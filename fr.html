@@ -12441,7 +12441,7 @@ body.phone #ed #edAnim, body.phone #ed #edFs { display: none !important; }
       if (now - HX.t > 400 || !HX.u.length) { HX.u.push(HX.cur); if (HX.u.length > 40) HX.u.shift(); }
       HX.t = now; HX.r = []; HX.cur = s; hBtns();
     }
-    function saveE() { try { syncBack(); gcComps(); const s = JSON.stringify(ROOT || E); hSnap(s); localStorage.setItem(storeKey(), s); } catch (_) {} }
+    function saveE() { try { syncBack(); gcComps(); const s = JSON.stringify(ROOT || E); hSnap(s); localStorage.setItem(storeKey(), s); mlSync(); } catch (_) {} }
     function hApply(s) {
       HX.lock = 1;
       try { stop(); localStorage.setItem(storeKey(), s); loadE1(); sel = null; changed(); } finally { HX.lock = 0; }
@@ -12482,8 +12482,33 @@ body.phone #ed #edAnim, body.phone #ed #edFs { display: none !important; }
         T0.audio.push({ id: a.id, name: String(a.name || 'Sonido').slice(0, 60), start: Math.max(0, num(a.start, 0)), in: inn, out: Math.max(inn + 0.05, num(a.out, inn + 1)), gain: clampV(num(a.gain, 1), 0, 1.5), fadeIn: clampV(num(a.fadeIn, 0.05), 0, 10), fadeOut: clampV(num(a.fadeOut, 0.1), 0, 10), kv: kfClean(a.kv, 0, 150), src: typeof a.src === 'string' ? a.src.slice(0, 80) : undefined, tk: clampV(num(a.tk, 0) | 0, 0, 7) });
       }
     }
+    /* v110-mlib: biblioteca de archivos importados compartida por todos los proyectos del perfil */
+    const mlKey = () => 'tp-medlib-' + pjDb(), mgKey = () => 'tp-medgone-' + pjDb();
+    const mlRead = (k) => { try { const a = JSON.parse(localStorage.getItem(k) || '[]'); return Array.isArray(a) ? a : []; } catch (_) { return []; } };
+    const MLIB = { has: (id) => mlRead(mlKey()).some((m) => m && m.id === id) };
+    let mlScanned = '';
+    function mlAdd(arr) {
+      try {
+        const gone = new Set(mlRead(mgKey())), lib = mlRead(mlKey()), have = new Set(lib.map((m) => m && m.id)); let ch = false;
+        for (const m of arr) if (m && m.id && !have.has(m.id) && !gone.has(m.id)) { lib.push(m); have.add(m.id); ch = true; }
+        if (ch) localStorage.setItem(mlKey(), JSON.stringify(lib));
+      } catch (_) {}
+    }
+    function mlSync() { try { if (E.media && E.media.length) mlAdd(E.media); } catch (_) {} }
+    function mlMerge() {
+      try {
+        if (mlScanned !== pjDb()) { mlScanned = pjDb(); for (const x of pjList()) { const oo = pjRead(x.id); if (oo && Array.isArray(oo.media)) mlAdd(e4media(oo.media)); } }
+        const gone = new Set(mlRead(mgKey()));
+        E.media = (E.media || []).filter((m) => !(m && gone.has(m.id)));
+        const have = new Set(E.media.map((m) => m.id));
+        for (const m of e4media(mlRead(mlKey()).filter((q) => q && !have.has(q.id) && !gone.has(q.id)))) E.media.push(m);
+      } catch (_) {}
+    }
+    function mlForget(id) { try { const g = mlRead(mgKey()); g.push(id); localStorage.setItem(mgKey(), JSON.stringify(g.slice(-500))); localStorage.setItem(mlKey(), JSON.stringify(mlRead(mlKey()).filter((m) => m && m.id !== id))); } catch (_) {} }
+    const mlUsedElsewhere = (id) => { try { for (const x of pjList()) { if (x.id === pjAct()) continue; if ((localStorage.getItem(pjKey(x.id)) || '').includes('"m:' + id + '"')) return true; } } catch (_) {} return false; };
     function loadE() { loadE1(); HX.u = []; HX.r = []; HX.cur = null; try { HX.cur = JSON.stringify(ROOT || E); } catch (_) {} hBtns(); }
-    function loadE1() {
+    function loadE1() { loadE1a(); mlMerge(); }
+    function loadE1a() {
       let o = null;
       try { o = JSON.parse(localStorage.getItem(storeKey()) || 'null'); } catch (_) { o = null; }
       E = { clips: [], fx: [], cam: [], audio: [], ratio: 'auto', media: [], comp: {}, ov: [] };
@@ -14727,6 +14752,8 @@ body.phone #ed #edAnim, body.phone #ed #edFs { display: none !important; }
     }
     function delMedia(m) {
       if ((E.ov || []).some((c) => c.proj === 'm:' + m.id) || E.clips.some((c) => c.proj === 'm:' + m.id) || Object.values(E.comp || {}).some((sb) => sb.clips.some((c) => c.proj === 'm:' + m.id))) { toast(e4('inUse')); return; }
+      if (mlUsedElsewhere(m.id)) { toast(e4('inUse')); return; }
+      mlForget(m.id);
       E.media = E.media.filter((x) => x !== m);
       const e = medEls.get(m.id);
       if (e) { try { e.el.pause && e.el.pause(); URL.revokeObjectURL(e.url); } catch (_) {} medEls.delete(m.id); }
@@ -15300,7 +15327,7 @@ body.phone #ed #edAnim, body.phone #ed #edFs { display: none !important; }
                 const l = pjList().filter((q) => q.id !== x.id), keep = new Set();
                 for (const q of l) { const oo = pjRead(q.id); if (oo && Array.isArray(oo.media)) for (const mm of oo.media) if (mm && mm.id) keep.add(mm.id); }
                 const wasAct = x.id === act; try { localStorage.removeItem(pjKey(x.id)); } catch (_) {}
-                for (const mm of med) if (mm && mm.id && !keep.has(mm.id)) { try { await audDel(mm.id); } catch (_) {} const e = medEls.get(mm.id); if (e) { try { e.el.pause && e.el.pause(); URL.revokeObjectURL(e.url); } catch (_) {} medEls.delete(mm.id); } bufs.delete(mm.id); }
+                for (const mm of med) if (mm && mm.id && !keep.has(mm.id) && !MLIB.has(mm.id)) { try { await audDel(mm.id); } catch (_) {} const e = medEls.get(mm.id); if (e) { try { e.el.pause && e.el.pause(); URL.revokeObjectURL(e.url); } catch (_) {} medEls.delete(mm.id); } bufs.delete(mm.id); }
                 pjPut(l);
                 if (wasAct) { try { localStorage.setItem('tp-edact-' + pjDb(), l[0] ? l[0].id : ''); } catch (_) {} loadE(); sel = null; changed(); renderLib(); }
                 draw();
