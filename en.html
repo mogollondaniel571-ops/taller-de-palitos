@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head>
+<head><script>window.__recKd=null;window.addEventListener("keydown",function(e){if(window.__recKd)window.__recKd(e)},true);</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -645,6 +645,16 @@ body.no-tracks .ftr, body.no-tracks .tl-lab { display: none; }
 .ed-lib-list.pv .ed-it .ic canvas { width: 100%; height: 100%; display: block; }
 .ed-lib-list.pv .ed-it .tx b { font-size: .72rem; white-space: normal; line-height: 1.15; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; } .ed-lib-list.pv .ed-it .tx small { display: none; }
 .ed-lib-list.pv .ed-it:hover .ic { box-shadow: 0 0 0 2px var(--accent, #8b7cf6); }
+#rcRing { position: fixed; z-index: 99999; pointer-events: none; width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%; border: 3px solid #ffd84d; box-shadow: 0 0 18px rgba(255,216,77,.7); animation: rcR .55s ease-out forwards; }
+@keyframes rcR { from { transform: scale(.3); opacity: 1; } to { transform: scale(1.5); opacity: 0; } }
+#rcHalo { position: fixed; z-index: 99998; pointer-events: none; left: 0; top: 0; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; background: rgba(255,216,77,.22); border: 2px solid rgba(255,216,77,.55); display: none; will-change: transform; }
+body.rec-mode #rcHalo { display: block; }
+body.rec-mode #toast, body.rec-mode #edLibTip { display: none !important; }
+#rcKeys { position: fixed; z-index: 99999; left: 50%; bottom: 18px; transform: translateX(-50%); display: flex; gap: 6px; pointer-events: none; }
+#rcKeys span { background: rgba(20,20,30,.92); color: #fff; border: 1px solid #5a5f82; border-bottom-width: 3px; border-radius: 9px; padding: 6px 12px; font: 700 18px system-ui, sans-serif; animation: rcK 1.3s ease-out forwards; }
+@keyframes rcK { 0%,70% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(-8px); } }
+#edRec[aria-pressed=true] { background: #d33; color: #fff; }
+.ed-exp-row.wrapr { flex-wrap: wrap; } .ed-exp-lab { margin: 0 !important; font-size: .78rem !important; opacity: .8; }
 .ed-qmenu { position: fixed; z-index: 9999; display: grid; gap: 4px; padding: 6px; width: 150px; background: #1b1d2b; border: 1px solid #3d4363; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.55); }
 .ed-qmenu .btn { display: flex; justify-content: space-between; align-items: center; width: 100%; }
 .ed-qmenu .btn small { opacity: .65; }
@@ -13804,8 +13814,49 @@ body.tablet .ed-insp select { min-height: 2.75rem; font-size: 16px; }
       toast('🎙️ Recording… talk over the video and press «Stop».');
     });
 
+
+    /* v108-rec: modo grabación (círculo en clics, teclas visibles, sin avisos) */
+    const REC = { on: false, halo: null, keys: null, mv: null, dn: null, kd: null, kt: 0 };
+    function recToggle(on) {
+      REC.on = on == null ? !REC.on : on; document.body.classList.toggle('rec-mode', REC.on);
+      const b = $('#edRec'); if (b) b.setAttribute('aria-pressed', String(REC.on));
+      if (REC.on) {
+        if (!REC.halo) { REC.halo = document.createElement('div'); REC.halo.id = 'rcHalo'; document.body.appendChild(REC.halo); REC.keys = document.createElement('div'); REC.keys.id = 'rcKeys'; document.body.appendChild(REC.keys); }
+        REC.mv = (e) => { REC.halo.style.transform = 'translate(' + e.clientX + 'px,' + e.clientY + 'px)'; };
+        REC.dn = (e) => { const r = document.createElement('div'); r.id = 'rcRing'; r.style.left = e.clientX + 'px'; r.style.top = e.clientY + 'px'; document.body.appendChild(r); setTimeout(() => r.remove(), 600); };
+        REC.kd = (e) => {
+          if (e.repeat || ['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) return;
+          const t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA') && t.type !== 'range') return;
+          const nm = { ' ': 'Espacio', ArrowLeft: '←', ArrowRight: '→', ArrowUp: '↑', ArrowDown: '↓', Escape: 'Esc', Delete: 'Supr', Backspace: '⌫', Enter: 'Enter' }, parts = [];
+          if (e.ctrlKey) parts.push('Ctrl'); if (e.altKey) parts.push('Alt'); if (e.shiftKey) parts.push('Shift'); parts.push(nm[e.key] || (e.key.length === 1 ? e.key.toUpperCase() : e.key));
+          REC.keys.textContent = ''; for (const p of parts) { const s = document.createElement('span'); s.textContent = p; REC.keys.appendChild(s); }
+          clearTimeout(REC.kt); REC.kt = setTimeout(() => { REC.keys.textContent = ''; }, 1300);
+        };
+        window.addEventListener('pointermove', REC.mv, true); window.addEventListener('pointerdown', REC.dn, true); window.__recKd = REC.kd;
+      } else { window.removeEventListener('pointermove', REC.mv, true); window.removeEventListener('pointerdown', REC.dn, true); window.__recKd = null; if (REC.keys) REC.keys.textContent = ''; }
+    }
+    /* v108-demo: proyecto de ejemplo con 4 paisajes */
+    async function demoLoad() {
+      const P = {'demo': 'Load example project', 'demoSub': '4 landscapes with transitions and effects, ready to try', 'load': 'Loading the example…', 'fail': "Couldn't load the example (online?).", 'rec': 'Recording mode', 'recTip': 'Recording mode: shows your clicks and keys and hides pop-ups', 'recOn': '🔴 Recording mode on', 'recOff': 'Recording mode off', 'res': 'Quality', 'fps': 'Frames per second', 'big': '2160p uses a lot of memory; on a modest PC, prefer 1080p.', 'ej': 'Example', 'cap': ['Mountain', 'Hills', 'Road', 'Lake']}; toast(P.load);
+      let files = [];
+      try { for (let n = 1; n <= 4; n++) { const r = await fetch('demo/' + n + '.jpg'); if (!r.ok) throw new Error('x'); files.push(new File([await r.blob()], P.cap[n - 1] + '.jpg', { type: 'image/jpeg' })); } } catch (_) { toast(P.fail); return; }
+      if (E.clips.length || (E.media || []).length) { if (window.__tpNewProj) window.__tpNewProj(P.ej); }
+      E.ratio = '9:16';
+      await importFiles(files, null, true);
+      const L = layout(), ks = ['whip', 'circpunto', 'fugaluz'];
+      for (let i = 1; i < L.length; i++) L[i].c.tr = { k: ks[(i - 1) % ks.length], d: 0.7 };
+      const tot = videoEnd();
+      E.fx = [{ id: newId(), k: 'zlento', start: 0, dur: tot }, { id: newId(), k: 'corr', start: 0, dur: tot }, { id: newId(), k: 'letterbox', start: 0, dur: tot }, { id: newId(), k: 'aberr', start: Math.max(0, L[1].s - 0.4), dur: 0.8 }];
+      sel = null; setT(0); lastShots.clear(); changed(); renderLib();
+    }
     /* --- exportar --- */
-    let expH = 720, expBusy2 = false, expStop = false;
+    let expH = 720, expFps = 30, expBusy2 = false, expStop = false;
+    /* v108-exp: 720/1080/1440/2160 y 24/30/36/50/60 fps */
+    { const row = document.querySelector('#edExpBox [data-h]').parentElement; row.classList.add('wrapr');
+      const lab = (t) => { const p = document.createElement('p'); p.className = 'ed-exp-lab'; p.textContent = t; return p; };
+      const fr = document.createElement('div'); fr.className = 'ed-exp-row wrapr';
+      for (const f of [24, 30, 36, 50, 60]) { const b = document.createElement('button'); b.className = 'btn small'; b.type = 'button'; b.dataset.f = f; b.setAttribute('aria-pressed', String(f === 30)); b.textContent = f + ' fps'; b.addEventListener('click', () => { expFps = f; for (const x of fr.children) x.setAttribute('aria-pressed', String(x === b)); }); fr.appendChild(b); }
+      row.before(lab('Quality')); row.after(fr); fr.before(lab('Frames per second')); fr.after(Object.assign(lab('2160p uses a lot of memory; on a modest PC, prefer 1080p.'), { style: 'font-size:.72rem;opacity:.65' })); }
     for (const b of document.querySelectorAll('#edExpBox [data-h]')) b.addEventListener('click', () => { expH = +b.dataset.h; for (const x of document.querySelectorAll('#edExpBox [data-h]')) x.setAttribute('aria-pressed', String(x === b)); });
     $('#edExport').addEventListener('click', () => {
       if (!E.clips.length) { toast('Put at least one scene first.'); return; }
@@ -13820,7 +13871,7 @@ body.tablet .ed-insp select { min-height: 2.75rem; font-size: 16px; }
       if (typeof VideoEncoder !== 'function') { msg('To create the video you need an up-to-date Edge or Chrome.'); return; }
       const [rw0, rh0] = resWH(), ev = (n) => Math.max(2, Math.round(n / 2) * 2), rr = rw0 / rh0;
       const w = rr >= 1 ? ev(expH * rr) : expH, h = rr >= 1 ? expH : ev(expH / rr);
-      const fps = 30, end = videoEnd(), nOut = Math.max(1, Math.round(end * fps));
+      const fps = expFps, end = videoEnd(), nOut = Math.max(1, Math.round(end * fps));
       expBusy2 = true; expStop = false; edExp = true; window.__tpExp = true; $('#edExpGo').disabled = true; $('#edExpClose').textContent = 'Cancel';
       const slots = new Map();
       const getSc = (proj) => (proj === state.id ? liveScene() : (slots.get(proj) || null));
@@ -13837,7 +13888,7 @@ body.tablet .ed-insp select { min-height: 2.75rem; font-size: 16px; }
         msg('Mixing the sound…');
         let au = null, conSon = false;
         try { const list = await buildAudio(); conSon = list.length > 0; const mixed = await mixAudio(end, list); if (mixed) au = await encodeAac(mixed); } catch (_) { au = null; }
-        const cfg = { codec: w * h > 2100000 ? 'avc1.640033' : h >= 1080 ? 'avc1.640028' : 'avc1.64001f', width: w, height: h, bitrate: w * h > 6e6 ? 40e6 : w * h > 2100000 ? 20e6 : h >= 1080 ? 10e6 : 6e6, framerate: fps, avc: { format: 'avc' } };
+        const cfg = { codec: w * h > 2100000 ? (fps > 30 ? 'avc1.640034' : 'avc1.640033') : h >= 1080 ? (fps > 30 ? 'avc1.64002a' : 'avc1.640028') : (fps > 30 ? 'avc1.640020' : 'avc1.64001f'), width: w, height: h, bitrate: Math.round((w * h > 6e6 ? 40e6 : w * h > 2100000 ? 20e6 : h >= 1080 ? 10e6 : 6e6) * Math.max(1, fps / 30)), framerate: fps, avc: { format: 'avc' } };
         let sup = null;
         try { sup = await VideoEncoder.isConfigSupported(cfg); } catch (_) { sup = null; }
         if (!sup || !sup.supported) { msg('This browser can\'t create MP4. Use Edge or Chrome.'); return; }
@@ -15102,6 +15153,7 @@ body.tablet .ed-insp select { min-height: 2.75rem; font-size: 16px; }
       $('#edLibTip').textContent = e4('medTip');
       const up = libItem('⬆', e4('imp'), e4('impSub'), () => medFile.click());
       up.classList.add('act'); ul.appendChild(up);
+      { const dm = libItem('✨', 'Load example project', '4 landscapes with transitions and effects, ready to try', () => demoLoad()); dm.classList.add('act'); ul.appendChild(dm); }
       const F = fRead(), have = new Set((E.media || []).map((m) => m.id));
       for (const k of Object.keys(F.map)) if (!have.has(k) || !F.folders.some((f) => f.id === F.map[k])) delete F.map[k];
       const redo = () => { fWrite(F); renderMedia(); };
@@ -15212,6 +15264,8 @@ body.tablet .ed-insp select { min-height: 2.75rem; font-size: 16px; }
         const P = {'btn': '📚 Projects', 'tip': 'Your editing projects, with their files saved', 'ttl': 'My editing projects', 'nw': '➕ New project', 'nm': 'Project', 'files': 'files', 'open': 'Open', 'dup': 'Duplicate', 'del_': 'Delete', 'sure': 'Sure? (its files are deleted)', 'on': 'Open now', 'cp': 'copy', 'hint': 'Each project keeps its own imported files on this device.', 'cl': 'Close'};
         const pb = document.createElement('button'); pb.type = 'button'; pb.className = 'btn small'; pb.id = 'edProj'; pb.textContent = ''; pb.title = P.tip;
         $('#edImport').before(pb);
+        window.__tpNewProj = (name) => { const l = pjList(), id = Date.now().toString(36); l.push({ id, name, upd: Date.now() }); pjPut(l); swap(id); };
+        const rb = document.createElement('button'); rb.type = 'button'; rb.className = 'btn small'; rb.id = 'edRec'; rb.textContent = '🔴'; rb.title = 'Recording mode: shows your clicks and keys and hides pop-ups'; rb.setAttribute('aria-label', 'Recording mode'); rb.setAttribute('aria-pressed', 'false'); rb.addEventListener('click', () => { recToggle(); toast(REC.on ? '🔴 Recording mode on' : 'Recording mode off'); }); pb.before(rb);
         const swap = (id) => { saveE(); const a = pjList(), c = a.find((x) => x.id === pjAct()); if (c) c.upd = Date.now(); pjPut(a); try { localStorage.setItem('tp-edact-' + pjDb(), id); } catch (_) {} loadE(); sel = null; changed(); renderLib(); };
         const nm = (x, i) => x.name || (P.nm + ' ' + (i + 1));
         const open = () => {
