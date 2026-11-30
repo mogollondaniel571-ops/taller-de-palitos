@@ -10324,7 +10324,7 @@ body.tablet .ed-insp select { min-height: 2.75rem; font-size: 16px; }
         if (rec.id === state.id) {
           state.dirty = false; state.id = null;
           const left = (await dbAll()).sort((a, b) => b.updated - a.updated);
-          if (left.length) await openRecord(left[0]); else await newProject();
+          if (left.length) await openRecord(left[0]); else await createProject({ name: '', w: W, h: H, mode: state.mode });
         }
         await renderProjects();
       });
@@ -11967,7 +11967,8 @@ body.tablet .ed-insp select { min-height: 2.75rem; font-size: 16px; }
       ref.parentNode.insertBefore(b, ref);
     }
     setTimeout(() => { refresh(); }, 1500);
-    return { has: () => on, ask, mark, FX };
+    const BETA_ALL = true; /* beta: todo desbloqueado */
+    return { has: () => BETA_ALL || on, ask, mark, FX };
   })();
   const ED = (() => {
     const ed = $('#ed'), view = $('#edView'), vx = view.getContext('2d');
@@ -12334,14 +12335,21 @@ body.tablet .ed-insp select { min-height: 2.75rem; font-size: 16px; }
       applyTf(x, c, local, w, h);
       return true;
     }
+    const shotKey = (c, w, ed) => c.id + '|' + c.in + '|' + c.out + '|' + w + '|' + (c.fh | 0) + (c.fv | 0) + (c.frz | 0) + (c.rev | 0) + '|' + (c.cr ? c.cr.join(',') : '') + '|' + (c.spd || 1) + ed;
     function lastShot(c, w, h, getSc) {
-      const k = c.id + '|' + c.in + '|' + c.out + '|' + w + '|' + (c.fh | 0) + (c.fv | 0) + (c.frz | 0);
+      const k = shotKey(c, w, 'e');
       if (lastShots.has(k)) return lastShots.get(k);
-      if (isVid(c) && !c.frz) return vidEnd(c, w, h, k);
+      if (isVid(c) && !c.frz) return vidEnd(c, w, h, k, 'e');
       const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
-      if (!clipShot(cv.getContext('2d'), c, c.frz ? c.in : Math.max(c.in, c.out - 1e-4), w, h, getSc)) return null;
+      if (!clipShot(cv.getContext('2d'), c, c.frz || c.rev ? c.in : Math.max(c.in, c.out - 1e-4), w, h, getSc)) return null;
       lastShots.set(k, cv);
       return cv;
+    }
+    function firstShot(c, w, h) {
+      if (!isVid(c) || c.frz) return null;
+      const k = shotKey(c, w, 's');
+      if (lastShots.has(k)) return lastShots.get(k);
+      return vidEnd(c, w, h, k, 's');
     }
     function blend(x, k, e, out, inc, w, h) {
       const put = (img, dx, dy, al) => { if (!img) return; x.globalAlpha = al == null ? 1 : al; x.drawImage(img, dx, dy, w, h); x.globalAlpha = 1; };
@@ -12419,7 +12427,10 @@ body.tablet .ed-insp select { min-height: 2.75rem; font-size: 16px; }
         if (ok && hd2 > 0 && Tg >= nx.s - hd2) {
           const bx = sized(depth ? dbuf(depth, 'B') : bufB, w, h), cx = sized(depth ? dbuf(depth, 'C') : bufC, w, h);
           bx.drawImage(ax.canvas, 0, 0);
-          if (clipShot(cx, nx.c, nx.c.in, w, h, getSc)) blend(ax, nx.c.tr.k, easeIO(Math.max(0, Math.min(1, (Tg - (nx.s - hd2)) / (2 * hd2)))), bx.canvas, cx.canvas, w, h);
+          const fs0 = firstShot(nx.c, w, h); let okn;
+          if (fs0) { cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; cx.clearRect(0, 0, w, h); cx.drawImage(fs0, 0, 0, w, h); okn = true; }
+          else okn = clipShot(cx, nx.c, nx.c.frz ? nx.c.in : nx.c.rev ? Math.max(nx.c.in, nx.c.out - 1e-3) : nx.c.in, w, h, getSc);
+          if (okn) blend(ax, nx.c.tr.k, easeIO(Math.max(0, Math.min(1, (Tg - (nx.s - hd2)) / (2 * hd2)))), bx.canvas, cx.canvas, w, h);
           else ok = false;
         }
       }
@@ -12543,6 +12554,13 @@ body.tablet .ed-insp select { min-height: 2.75rem; font-size: 16px; }
         return b;
       } catch (_) { return null; }
     }
+    function revBuf(b, i0, o0) {
+      const sr = b.sampleRate, s0 = Math.max(0, Math.floor(i0 * sr)), s1 = Math.min(b.length, Math.floor(o0 * sr)), n = s1 - s0;
+      if (n < 2) return null;
+      const rb = new AudioBuffer({ length: n, numberOfChannels: b.numberOfChannels, sampleRate: sr });
+      for (let ch = 0; ch < b.numberOfChannels; ch++) { const sc = b.getChannelData(ch), ds = rb.getChannelData(ch); for (let i = 0; i < n; i++) ds[i] = sc[s1 - 1 - i] || 0; }
+      return rb;
+    }
     async function audioTL(TL, M, lo, hi, out, depth) {
       const put = (it, t0, src0, src1, minLen) => {
         const len = src1 - src0, s0 = Math.max(t0, lo), s1 = Math.min(t0 + len, hi);
@@ -12585,7 +12603,10 @@ body.tablet .ed-insp select { min-height: 2.75rem; font-size: 16px; }
         const b = await bufOf(id);
         if (!b) { noAud.add(id); continue; }
         if (c.out - c.in < 0.03) continue;
-        put({ buffer: b, gain: vol / 100, fadeIn: 0.02, fadeOut: 0.03 }, o.s, c.in, Math.min(c.out, b.duration), 0.02);
+        /* v92-audit */
+        const afi = c.afi == null ? 0.02 : c.afi, afo = c.afo == null ? 0.03 : c.afo;
+        if (c.rev) { const rb = revBuf(b, c.in, Math.min(c.out, b.duration)); if (rb) put({ buffer: rb, gain: vol / 100, fadeIn: afi, fadeOut: afo }, o.s, 0, rb.duration, 0.02); }
+        else put({ buffer: b, gain: vol / 100, fadeIn: afi, fadeOut: afo }, o.s, c.in, Math.min(c.out, b.duration), 0.02);
       }
     }
     async function buildAudio() {
@@ -12625,6 +12646,7 @@ body.tablet .ed-insp select { min-height: 2.75rem; font-size: 16px; }
     function play() {
       if (playing || !E.clips.length) return;
       if (T >= videoEnd() - 0.02) T = 0;
+      prewarmSoon();
       playing = true; $('#edPlay').textContent = '⏸';
       pFrom = T; audioFrom(T); pT0 = performance.now() + 80;
       raf = requestAnimationFrame(loop);
@@ -13343,7 +13365,7 @@ body.tablet .ed-insp select { min-height: 2.75rem; font-size: 16px; }
       zoomTo(pps * Math.exp(-e.deltaY * 0.002), e.clientX - scroll.getBoundingClientRect().left);
     }, { passive: false });
 
-    function changed() { fixLanes(); lastShots.clear(); saveE(); render(); paint(); buildAudio(); }
+    function changed() { fixLanes(); lastShots.clear(); saveE(); render(); paint(); buildAudio(); prewarmSoon(); }
 
     /* --- menús --- */
     function popup(anchor, key, build) {
@@ -13883,8 +13905,11 @@ body.tablet .ed-insp select { min-height: 2.75rem; font-size: 16px; }
     const medEls = new Map(), medLoading = new Map(), noAud = new Set();
     let edExp = false;
     function seekV(v, t) {
-      return new Promise((ok) => {
-        if (Math.abs(v.currentTime - t) < 0.001 && v.readyState >= 2 && !v.seeking) { ok(); return; }
+      /* v92-seek: tras un salto largo espera a que el cuadro nuevo de verdad se pinte (si no, salen cuadros viejos al exportar) */
+      const jump = Math.abs(v.currentTime - t) > 0.25 && !!v.requestVideoFrameCallback;
+      return new Promise((ok0) => {
+        const ok = jump ? () => { let tf = 0; const fin = () => { clearTimeout(tf); ok0(); }; tf = setTimeout(fin, 300); try { v.requestVideoFrameCallback(fin); } catch (_) { fin(); } } : ok0;
+        if (Math.abs(v.currentTime - t) < 0.001 && v.readyState >= 2 && !v.seeking) { ok0(); return; }
         let tm = 0;
         const done = () => { v.removeEventListener('seeked', done); clearTimeout(tm); ok(); };
         tm = setTimeout(done, 2000);
@@ -14021,45 +14046,69 @@ body.tablet .ed-insp select { min-height: 2.75rem; font-size: 16px; }
     }
     function applyTf(x, c, local, w, h) { if (c.fh || c.fv) flipCv(x, c, w, h); applyTf0(x, c, local, w, h); if (c.mk) applyMask(x, c, local, w, h); }
     // Último cuadro de un video (para la transición), buscado aparte.
-    const vePend = new Set();
+    const vePend = new Map();
+    let stillQ = Promise.resolve();
     async function medReady(id) { const e = medEls.get(id); if (e) return e; return (await medLoad(id)) || null; }
-    async function vidEndAsync(c, w, h, key) {
-      if (lastShots.has(key)) return lastShots.get(key);
-      if (vePend.has(key)) return null;
-      vePend.add(key);
-      try {
-        const e = await medReady(c.proj.slice(2));
-        if (!e || e.kind !== 'vid') return null;
-        const v = e.still;
-        if (v.readyState < 1) await new Promise((ok) => { v.addEventListener('loadedmetadata', ok, { once: true }); setTimeout(ok, 4000); });
-        await seekV(v, Math.max(0, c.out - 0.05));
-        const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
-        const cx = cv.getContext('2d');
-        drawFit(cx, v, v.videoWidth, v.videoHeight, w, h);
-        applyTf(cx, c, Math.max(c.in, c.out - 1e-4), w, h);
-        lastShots.set(key, cv);
-        return cv;
-      } catch (_) { return null; } finally { vePend.delete(key); }
+    function vidEndAsync(c, w, h, key, ed) {
+      if (lastShots.has(key)) return Promise.resolve(lastShots.get(key));
+      if (vePend.has(key)) return vePend.get(key);
+      const run = async () => {
+        try {
+          const e = await medReady(c.proj.slice(2));
+          if (!e || e.kind !== 'vid') return null;
+          const v = e.still;
+          if (v.readyState < 1) await new Promise((ok) => { v.addEventListener('loadedmetadata', ok, { once: true }); setTimeout(ok, 4000); });
+          const atEnd = ed === 'e';
+          const t = atEnd ? (c.rev ? Math.min(c.out, c.in + 0.01) : Math.max(0, c.out - 0.05)) : (c.rev ? Math.max(0, c.out - 0.05) : c.in);
+          await seekV(v, t);
+          const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+          const cx = cv.getContext('2d');
+          drawFit(cx, v, v.videoWidth, v.videoHeight, w, h, c.cr);
+          applyTf(cx, c, atEnd ? (c.rev ? c.in : Math.max(c.in, c.out - 1e-4)) : (c.rev ? Math.max(c.in, c.out - 1e-3) : c.in), w, h);
+          lastShots.set(key, cv);
+          return cv;
+        } catch (_) { return null; }
+      };
+      const pr = stillQ.then(run, run);
+      stillQ = pr.then(() => {}, () => {});
+      vePend.set(key, pr);
+      pr.then(() => { vePend.delete(key); }, () => { vePend.delete(key); });
+      return pr;
     }
-    function vidEnd(c, w, h, key) {
+    function vidEnd(c, w, h, key, ed) {
       if (lastShots.has(key)) return lastShots.get(key);
-      vidEndAsync(c, w, h, key).then((cv) => { if (cv && isOpen && !playing && !edExp) paint(); });
+      vidEndAsync(c, w, h, key, ed).then((cv) => { if (cv && isOpen && !playing && !edExp) paint(); });
       return null;
     }
+    // Deja listos los cuadros de las transiciones antes de reproducir (evita el destello blanco).
+    function prewarmTr() {
+      const [w, h] = previewSize(), L = layout(), ps = [];
+      for (let i = 1; i < L.length; i++) {
+        const c = L[i].c, p = L[i - 1].c;
+        if (!c.tr) continue;
+        if (isVid(p) && !p.frz) ps.push(vidEndAsync(p, w, h, shotKey(p, w, 'e'), 'e'));
+        if (isVid(c) && !c.frz) ps.push(vidEndAsync(c, w, h, shotKey(c, w, 's'), 's'));
+      }
+      return Promise.all(ps);
+    }
+    let pwT = 0;
+    function prewarmSoon() { clearTimeout(pwT); pwT = setTimeout(() => { if (isOpen && !edExp) prewarmTr().then(() => { if (isOpen && !playing && !edExp) paint(); }).catch(() => {}); }, 350); }
     const isVid = (c) => isM(c.proj) && medOf(c.proj) && medOf(c.proj).kind === 'vid';
     async function prepTL(TL, t, w, h, d) {
       const L = layout(TL);
       let k = L.findIndex((o) => t < o.e - 1e-9);
       if (k < 0) k = L.length - 1;
       if (k < 0) return;
-      const o = L[k], c = o.c, local = c.rev ? Math.max(c.in, c.out - 1e-3 - Math.max(0, t - o.s) * c.spd) : Math.min(c.out - 1e-4, c.in + Math.max(0, t - o.s) * c.spd);
+      const o = L[k], c = o.c, local = c.frz ? Math.min(c.out - 1e-4, c.in) : c.rev ? Math.max(c.in, c.out - 1e-3 - Math.max(0, t - o.s) * c.spd) : Math.min(c.out - 1e-4, c.in + Math.max(0, t - o.s) * c.spd);
       if (isM(c.proj)) {
         const e = await medReady(c.proj.slice(2));
         if (e && e.kind === 'vid') await seekV(e.el, local);
       } else if (isC(c.proj) && d < 3) {
         const sub = compOf(c.proj); if (sub) await prepTL(sub, local, w, h, d + 1);
       }
-      if (c.tr && k > 0 && isVid(L[k - 1].c)) { const p = L[k - 1].c; await vidEndAsync(p, w, h, p.id + '|' + p.in + '|' + p.out + '|' + w); }
+      if (c.tr && k > 0 && isVid(L[k - 1].c) && !L[k - 1].c.frz) { const p = L[k - 1].c; await vidEndAsync(p, w, h, shotKey(p, w, 'e'), 'e'); }
+      const nx = L[k + 1];
+      if (nx && nx.c.tr && isVid(nx.c) && !nx.c.frz && t >= nx.s - trHalf(nx, o) - 1e-9) await vidEndAsync(nx.c, w, h, shotKey(nx.c, w, 's'), 's');
     }
     async function edPrep(t, L, w, h) {
       await prepTL(E, t, w, h, 0);
@@ -14067,26 +14116,6 @@ body.tablet .ed-insp select { min-height: 2.75rem; font-size: 16px; }
         if (t < o.start || t >= o.start + o.dur) continue;
         const e = await medReady(o.proj.slice(2));
         if (e && e.kind === 'vid') await seekV(ovVid(e), Math.min(o.rev ? Math.max(o.in, o.out - 1e-3 - (t - o.start)) : o.in + (t - o.start), Math.max(0, (e.dur || 1) - 0.05)));
-      }
-    }
-    // Sonido de los videos (solo a velocidad normal).
-    async function e4VidAudio(out) {
-      for (const o of layout()) {
-        const c = o.c;
-        if (!isVid(c) || c.spd !== 1 || c.frz) continue; /* v81-frz */
-        const vol = c.vol == null ? 100 : c.vol, id = c.proj.slice(2);
-        if (vol <= 0 || noAud.has(id)) continue;
-        const b = await bufOf(id);
-        if (!b) { noAud.add(id); continue; }
-        if (c.out - c.in < 0.03) continue;
-        if (c.rev) {
-          const sr = b.sampleRate, s0 = Math.floor(c.in * sr), s1 = Math.min(b.length, Math.floor(c.out * sr)), n = Math.max(1, s1 - s0);
-          const rb = new AudioBuffer({ length: n, numberOfChannels: b.numberOfChannels, sampleRate: sr });
-          for (let ch = 0; ch < b.numberOfChannels; ch++) { const sc = b.getChannelData(ch), ds = rb.getChannelData(ch); for (let i = 0; i < n; i++) ds[i] = sc[s1 - 1 - i] || 0; }
-          out.push({ buffer: rb, start: o.s, gain: vol / 100, in: 0, out: rb.duration, fadeIn: c.afi == null ? 0.02 : c.afi, fadeOut: c.afo == null ? 0.03 : c.afo });
-          continue;
-        }
-        out.push({ buffer: b, start: o.s, gain: vol / 100, in: c.in, out: Math.min(c.out, b.duration), fadeIn: c.afi == null ? 0.02 : c.afi, fadeOut: c.afo == null ? 0.03 : c.afo });
       }
     }
     // Para dejar de reproducir también los videos.
