@@ -14310,7 +14310,7 @@ body.phone #ed #edAnim, body.phone #ed #edFs { display: none !important; }
           ul.appendChild(libItem('🎞️', r.id === state.id ? state.name || r.name : r.name || '名前なし', fmtSec(durOf(r.id)) + (r.id === state.id ? ' · 今アニメ中のもの' : ''), (t) => placeScene(r, t), { img: typeof r.thumb === 'string' ? r.thumb : '' }));
         }
       } else if (libTab === 'tr') {
-        for (const k of TR_KINDS) ul.appendChild(libItem(TR_ICON[k], k === 'cortina' ? 'カーテン（シーンが下りる）' : TR_NAME[k], '2つのシーンの間', (t) => placeTrans(k, t), { pv: { kind: 'tr', k } })));
+        for (const k of TR_KINDS) ul.appendChild(libItem(TR_ICON[k], k === 'cortina' ? 'カーテン（シーンが下りる）' : TR_NAME[k], '2つのシーンの間', (t) => placeTrans(k, t), { pv: { kind: 'tr', k } }));
       } else if (libTab === 'fx') {
         for (const [k, d] of EFX_LIST) {
           const nm = FX_NAME[k];
