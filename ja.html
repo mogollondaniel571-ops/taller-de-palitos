@@ -13953,7 +13953,7 @@ body.tablet .ed-insp select { min-height: 2.75rem; font-size: 16px; }
     }
     function pvTick(now) {
       const a = PV.act; if (!a) return; PV.raf = requestAnimationFrame(pvTick);
-      if (now - a.last < 41) return; a.last = now;
+      a.last = now; /* v105: a todos los cuadros (sin límite de 24 fps) */
       if (playing || edExp) return;
       const u = (((now - a.t0) / 1000) % a.per) / a.per; try { pvDraw(a.cv, a.o, u); } catch (_) {}
     }
@@ -13966,7 +13966,7 @@ body.tablet .ed-insp select { min-height: 2.75rem; font-size: 16px; }
       return cv;
     }
     function pvHover(li, cv, o) {
-      li.addEventListener('pointerenter', async (e) => { if (e.pointerType === 'touch' || playing || edExp) return; await pvSrc(); pvStop(); PV.act = { cv, o, t0: performance.now(), last: 0, per: Math.max(1.1, Math.min(2.4, o.kind === 'tr' ? 1.6 : o.d || 1.5)) }; PV.raf = requestAnimationFrame(pvTick); });
+      li.addEventListener('pointerenter', async (e) => { if (e.pointerType === 'touch' || playing || edExp) return; await pvSrc(); pvStop(); PV.act = { cv, o, t0: performance.now(), last: 0, per: Math.max(1, Math.min(2.4, o.kind === 'tr' ? 1.2 : o.d || 1.5)) }; PV.raf = requestAnimationFrame(pvTick); });
       li.addEventListener('pointerleave', () => { if (PV.act && PV.act.cv === cv) pvStop(); });
     }
     function libItem(icon, title, sub, onPlace, opts) {
