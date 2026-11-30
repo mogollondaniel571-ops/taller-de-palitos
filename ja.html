@@ -8570,7 +8570,7 @@ body.tablet .ed-insp select { min-height: 2.75rem; font-size: 16px; }
         });
         break;
       }
-      case 'persianas': { put(out); const n = 8, bh = h / n; clipPut(inc, () => { for (let i = 0; i < n; i++) x.rect(0, i * bh, w, bh * e + 0.5); }); break; }
+      case 'persianas': { /* v106: tiempo lineal (sin el easing cúbico que la hacía saltar) y sin rayitas en el primer cuadro */ e = e < 0.5 ? Math.cbrt(e / 4) : 1 - Math.cbrt(2 * (1 - e)) / 2; put(out); if (e < 0.002) break; const n = 8, bh = h / n; clipPut(inc, () => { for (let i = 0; i < n; i++) x.rect(0, i * bh, w, e > 0.998 ? bh + 1 : bh * e + 0.5); }); break; }
       case 'zoom': put(inc); scaled(out, 1 + e * 0.8, 1 - e, 0); break;
       case 'zoomout': put(out); scaled(inc, 1.8 - e * 0.8, e, 0); break;
       case 'pixelar': {
