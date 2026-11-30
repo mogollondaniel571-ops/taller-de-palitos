@@ -607,6 +607,25 @@ body.no-tracks .ftr, body.no-tracks .tl-lab { display: none; }
 .ed-clip.sel .ed-hd, .ed-bar2.sel .ed-hd { background: rgba(255, 255, 255, 0.85); }
 /* v96-handles: en las barras elegidas las asas blancas quedan AFUERA (como CapCut) y no tapan nada */
 .ed-bar2.sel { overflow: visible; }
+.ed-trp { position: fixed; z-index: 9999; padding: 12px; background: #171a27; border: 1px solid #3d4363; border-radius: 14px; box-shadow: 0 16px 48px rgba(0,0,0,.6); color: #fff; font-family: var(--font-body); }
+.ed-trp .th { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.ed-trp .th b { flex: 1; font-size: .92rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ed-trp .th .v { font: 800 1.5rem/1 var(--font-body); }
+.ed-trp canvas { width: 100%; height: auto; display: block; border-radius: 10px; background: #0e1019; aspect-ratio: 16 / 9; }
+.ed-trp .tl { position: relative; display: flex; height: 26px; border-radius: 7px; overflow: hidden; margin: 10px 0 3px; background: #0e1019; }
+.ed-trp .tl i { display: block; background: #2a2f47; } .ed-trp .tl i + i { background: #20243a; margin-left: 2px; }
+.ed-trp .tl u { position: absolute; top: 0; bottom: 0; background: rgba(123,92,255,.55); border-left: 2px solid #b18cff; border-right: 2px solid #b18cff; text-decoration: none; }
+.ed-trp .cap { display: flex; justify-content: space-between; font-size: .68rem; opacity: .65; }
+.ed-trp .sl { position: relative; margin: 12px 2px 2px; }
+.ed-trp .sl input { width: 100%; -webkit-appearance: none; appearance: none; height: 8px; border-radius: 6px; background: #3a3f5e; outline: none; margin: 0; display: block; }
+.ed-trp .sl input::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 3px solid #7b5cff; box-shadow: 0 2px 6px rgba(0,0,0,.5); }
+.ed-trp .sl input::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 3px solid #7b5cff; }
+.ed-trp .sl .hat { position: absolute; top: 0; height: 8px; border-radius: 0 6px 6px 0; background: repeating-linear-gradient(135deg, #5a5f82 0 3px, #171a27 3px 7px); pointer-events: none; }
+.ed-trp .tk { display: flex; justify-content: space-between; font-size: .66rem; opacity: .6; margin-top: 3px; }
+.ed-trp .ch { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 8px; }
+.ed-trp .ch .btn { padding: 3px 10px; } .ed-trp .ch .btn.on { outline: 2px solid var(--accent); } .ed-trp .ch .btn[disabled] { opacity: .35; }
+.ed-trp .nt { margin: 6px 0 0; font-size: .72rem; opacity: .8; min-height: 1.1em; }
+.ed-trp .ft { display: flex; justify-content: space-between; margin-top: 8px; }
 .ed-spd { position: fixed; z-index: 9999; padding: 12px; background: #171a27; border: 1px solid #3d4363; border-radius: 14px; box-shadow: 0 16px 48px rgba(0,0,0,.6); color: #fff; font-family: var(--font-body); }
 .ed-spd .sp-h { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
 .ed-spd .sp-h b { font-size: .9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -12462,7 +12481,7 @@ body.phone #ed #edAnim, body.phone #ed #edFs { display: none !important; }
       }
       for (const c of Array.isArray(o.clips) ? o.clips.slice(0, 200) : []) {
         if (!c || typeof c.proj !== 'string') continue;
-        const tr = c.tr && TR_KINDS.includes(c.tr.k) ? { k: c.tr.k, d: clampV(num(c.tr.d, 0.6), 0.2, 1.3) } : null;
+        const tr = c.tr && TR_KINDS.includes(c.tr.k) ? { k: c.tr.k, d: clampV(num(c.tr.d, 0.6), 0.1, 2) } : null;
         T0.clips.push({ id: String(c.id || newId()), proj: c.proj, in: Math.max(0, num(c.in, 0)), out: Math.max(0, num(c.out, 1)), spd: clampV(num(c.spd, 1), 0.01, 100), tr, full: !!c.full, kf: e4kf(c.kf), tf: e4tf(c.tf), fh: c.fh ? 1 : undefined, fv: c.fv ? 1 : undefined, frz: c.frz ? 1 : undefined, mk: MKS.includes(c.mk) ? c.mk : undefined, mki: c.mki ? 1 : undefined, mkt: typeof c.mkt === 'string' ? c.mkt.slice(0, 24) : undefined, mc: /^#[0-9a-f]{6}$/i.test(c.mc || '') ? c.mc : undefined, fs: c.fs ? 1 : undefined, vol: c.vol == null ? undefined : clampV(num(c.vol, 100), 0, 150), afi: c.afi == null ? undefined : clampV(num(c.afi, 0), 0, 10), afo: c.afo == null ? undefined : clampV(num(c.afo, 0), 0, 10), rev: c.rev ? 1 : undefined, cr: e4cr(c.cr) });
       }
       for (const f of Array.isArray(o.fx) ? o.fx.slice(0, 200) : []) {
@@ -13657,17 +13676,69 @@ body.phone #ed #edAnim, body.phone #ed #edFs { display: none !important; }
       if (!menu.hidden && menuFor === key) { closeMenu(); return; }
       menuFor = key; menu.textContent = ''; build(); placeMenu(anchor);
     }
+    /* v111-trp: panel de duración de transición (0,1–2 s) con vista previa animada */
+    const TRP_T = {'done': 'Done', 'rm': 'Remove', 'half': 'Half over each clip', 'mx': 'max. %s s with these clips', 'lim': "That doesn't fit: each clip gives up at most half of itself.", 'short': 'These clips are too short for a transition.', 'cur': 'Curtain'};
+    function trOpen(c, k, anchor) {
+      const L = layout(), i = L.findIndex((x) => x.c === c); if (i < 1) return;
+      const lA = L[i - 1].e - L[i - 1].s, lB = L[i].e - L[i].s, mx = Math.floor(Math.min(lA, lB) * 10 + 1e-6) / 10;
+      if (mx < 0.1) { toast(TRP_T.short); return; }
+      document.querySelectorAll('.ed-trp').forEach((n) => n._close && n._close());
+      const nm = k === 'cortina' ? TRP_T.cur : TR_NAME[k];
+      const box = document.createElement('div'); box.className = 'ed-trp'; box.setAttribute('role', 'dialog');
+      box.innerHTML = '<div class="th"><b></b><span class="v"></span></div><canvas width="320" height="180"></canvas><div class="tl"><i></i><i></i><u></u></div><div class="cap"><span></span><span></span></div>'
+        + '<div class="sl"><input type="range" min="0.1" max="2" step="0.1" aria-label="duración"><div class="hat"></div></div><div class="tk"><span>0,1</span><span>0,5</span><span>1</span><span>1,5</span><span>2 s</span></div><div class="ch"></div><p class="nt"></p>'
+        + '<div class="ft"><button type="button" class="btn small trp-rm">' + TRP_T.rm + '</button><button type="button" class="btn small trp-ok">' + TRP_T.done + '</button></div>';
+      box.querySelector('.th b').textContent = TR_ICON[k] + ' ' + nm;
+      const rg = box.querySelector('.sl input'), v = box.querySelector('.v'), nt = box.querySelector('.nt'), zn = box.querySelector('.tl u'), cv = box.querySelector('canvas'), ch = box.querySelector('.ch');
+      const tls = box.querySelectorAll('.tl i'); tls[0].style.flex = String(lA); tls[1].style.flex = String(lB);
+      const caps = box.querySelectorAll('.cap span'); caps[0].textContent = TRP_T.half; caps[1].textContent = TRP_T.mx.replace('%s', fmtSec(mx).replace(/\s*s$/, ''));
+      let d = c.tr && c.tr.k === k ? c.tr.d : 0.6; d = Math.max(0.1, Math.min(mx, Math.round(d * 10) / 10));
+      const hat = box.querySelector('.hat');
+      const show = (lim) => {
+        rg.value = String(d); v.textContent = fmtSec(d); const tot = lA + lB;
+        zn.style.width = (d / tot * 100) + '%'; zn.style.left = ((lA - d / 2) / tot * 100) + '%';
+        rg.style.background = 'linear-gradient(90deg,#7b5cff ' + ((d - 0.1) / 1.9 * 100) + '%,#3a3f5e ' + ((d - 0.1) / 1.9 * 100) + '%)';
+        if (mx >= 2) hat.style.display = 'none'; else { hat.style.display = 'block'; const w = rg.offsetWidth - 22; hat.style.left = (11 + w * (mx - 0.1) / 1.9) + 'px'; hat.style.right = '11px'; }
+        ch.querySelectorAll('.btn').forEach((b) => b.classList.toggle('on', Math.abs(+b.dataset.v - d) < 0.01));
+        nt.textContent = lim ? TRP_T.lim : '';
+      };
+      const apply = (x) => { let lim = false; x = Math.round(x * 10) / 10; if (x > mx) { x = mx; lim = true; } d = Math.max(0.1, x); c.tr = { k, d }; changed(); show(lim); };
+      for (const x of [0.3, 0.5, 1, 1.5, 2]) { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn small'; b.dataset.v = String(x); b.textContent = fmtSec(x).replace(/\s*s$/, ''); if (x > mx + 1e-6) b.disabled = true; b.addEventListener('click', () => apply(x)); ch.append(b); }
+      rg.addEventListener('input', () => apply(+rg.value));
+      let raf = 0, t0 = performance.now(), alive = true;
+      const loop = async (now) => {
+        if (!alive) return; raf = requestAnimationFrame(loop);
+        if (playing || edExp || !PV.A) return;
+        const per = 0.5 + d + 0.5, p = (((now - t0) / 1000) % per), u = Math.max(0, Math.min(1, (p - 0.5) / d));
+        try { pvDraw(cv, { kind: 'tr', k }, u); } catch (_) {}
+      };
+      pvSrc().then(() => { if (alive) raf = requestAnimationFrame(loop); });
+      const closeP = () => { alive = false; cancelAnimationFrame(raf); box.remove(); window.removeEventListener('pointerdown', off, true); };
+      box._close = closeP;
+      const off = (e2) => { if (!box.contains(e2.target) && !(anchor && anchor.contains && anchor.contains(e2.target))) closeP(); };
+      box.querySelector('.trp-ok').addEventListener('click', closeP);
+      box.querySelector('.trp-rm').addEventListener('click', () => { closeP(); c.tr = null; changed(); });
+      const ar = anchor && anchor.getBoundingClientRect ? anchor.getBoundingClientRect() : null;
+      c.tr = { k, d }; changed();
+      document.body.appendChild(box);
+      const bw = Math.min(340, innerWidth - 16); box.style.width = bw + 'px'; show(false);
+      let left, top;
+      if (ar) { const r = ar; left = r.left - bw / 2; top = r.top - box.offsetHeight - 8; if (top < 8) top = r.bottom + 8; }
+      else { left = (innerWidth - bw) / 2; top = 70; }
+      box.style.left = Math.max(8, Math.min(innerWidth - bw - 8, left)) + 'px'; box.style.top = Math.max(8, Math.min(innerHeight - box.offsetHeight - 8, top)) + 'px'; box.style.maxHeight = (innerHeight - 16) + 'px'; box.style.overflowY = 'auto';
+      show(false);
+      setTimeout(() => window.addEventListener('pointerdown', off, true), 0);
+    }
     function joinMenu(c, anchor) {
       popup(anchor, 'edj' + c.id, () => {
         menu.append(askLine('Transition between these scenes'));
         if (c.tr) menu.append(menuBtn('Remove transition', () => { closeMenu(); c.tr = null; changed(); }, { warn: true }));
+        if (c.tr) menu.append(menuBtn('⏱  ' + fmtSec(c.tr.d), () => { closeMenu(); trOpen(c, c.tr.k, anchor); }));
         for (const k of TR_KINDS) {
           const nm = k === 'cortina' ? 'Curtain (the scene drops)' : TR_NAME[k];
           menu.append(menuBtn(TR_ICON[k] + '  ' + nm + (TR_PRO.has(k) ? '  👑' : '') + (c.tr && c.tr.k === k ? '  ✓' : ''), () => {
             if (TR_PRO.has(k) && !PRO.has()) { PRO.ask('tr'); return; }
-            menu.textContent = '';
-            menu.append(askLine(nm + ': how long does it last?'));
-            for (const d of [0.3, 0.5, 0.8, 1, 1.3]) menu.append(menuBtn(fmtSec(d) + (c.tr && c.tr.k === k && Math.abs(c.tr.d - d) < 0.01 ? '  ✓' : ''), () => { closeMenu(); c.tr = { k, d }; changed(); toast(TR_ICON[k] + ' ' + nm + ' of ' + fmtSec(d) + '.'); }));
+            closeMenu(); trOpen(c, k, anchor);
           }));
         }
       });
@@ -14111,9 +14182,7 @@ body.phone #ed #edAnim, body.phone #ed #edFs { display: none !important; }
       let best = 1;
       for (let i = 1; i < L.length; i++) if (Math.abs(L[i].s - at) < Math.abs(L[best].s - at)) best = i;
       const c = L[best].c;
-      c.tr = { k, d: Math.min(0.8, Math.max(0.2, L[best].e - L[best].s)) };
-      changed();
-      toast(TR_ICON[k] + ' ' + (k === 'cortina' ? 'Curtain' : TR_NAME[k]) + ' between «' + nameOf(L[best - 1].c.proj) + '» and «' + nameOf(c.proj) + '». Tap the joint button to change how long it lasts.');
+      trOpen(c, k, [...document.querySelectorAll('.ed-join')][best - 1] || null);
     }
     function placeBar(list, kind, k, dur, t) {
       const f = { id: newId(), k, start: t == null ? T : t, dur };
