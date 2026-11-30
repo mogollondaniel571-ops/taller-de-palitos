@@ -607,6 +607,8 @@ body.no-tracks .ftr, body.no-tracks .tl-lab { display: none; }
 .ed-clip.sel .ed-hd, .ed-bar2.sel .ed-hd { background: rgba(255, 255, 255, 0.85); }
 /* v96-handles: en las barras elegidas las asas blancas quedan AFUERA (como CapCut) y no tapan nada */
 .ed-bar2.sel { overflow: visible; }
+.ei-clr { margin: 6px 0; border: 1px solid #3d4363; border-radius: 10px; padding: 4px 8px; }
+.ei-clr > summary { cursor: pointer; font-weight: 800; padding: 4px 0; }
 .ed-qmenu { position: fixed; z-index: 9999; display: grid; gap: 4px; padding: 6px; width: 150px; background: #1b1d2b; border: 1px solid #3d4363; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.55); }
 .ed-qmenu .btn { display: flex; justify-content: space-between; align-items: center; width: 100%; }
 .ed-qmenu .btn small { opacity: .65; }
@@ -13955,6 +13957,7 @@ body.tablet .ed-insp select { min-height: 2.75rem; font-size: 16px; }
       fr: { medTab: 'Fichiers', medTip: 'Tes photos et vidéos. Glisse-les sur la piste des scènes ou touche-les pour les mettre à la fin. Pour les mettre PAR-DESSUS une autre scène, dépose-les sur la ligne « Dessus » (elle devient jaune) ou touche le bouton 🔼.', imp: 'Importer photos ou vidéos…', impSub: 'JPG, PNG, GIF, MP4, WEBM, MOV', impBtn: '📁 Importer', photo: 'Photo', video: 'Vidéo', scene: 'Scène', placed: '« {n} » est sur la timeline.', badFile: '« {n} » n’est ni une photo, ni une vidéo, ni un son.', noFit: '« {n} » ne tient pas dans la mémoire du navigateur.', badVid: 'Impossible d’ouvrir « {n} ». Essaie MP4 ou JPG.', inUse: 'Ce fichier est sur la timeline. Retire-le d’abord.', delMed: 'Retirer des Fichiers', insp: 'Propriétés', none: 'Choisis un clip ou un son sur la timeline pour le modifier.', noneSub: 'Ici tu changes zoom, position, rotation, opacité et volume. Avec ◆ tu les animes : pose un ◆, déplace la ligne rouge, change la valeur et l’appli fait le mouvement.', tf: 'Transformer', z: 'Zoom', x: 'Position X', y: 'Position Y', r: 'Rotation', o: 'Opacité', vol: 'Volume', fi: 'Apparition', fo: 'Disparition', dur: 'Durée', fades: 'Entrée et sortie', outHint: 'Mets la ligne rouge sur ce clip pour utiliser ◆.', kfAdd: 'Poser un ◆ ici', kfDel: 'Retirer ce ◆', prev: '◆ précédent', next: '◆ suivant', curve: 'Courbe depuis ce ◆', reset: '↺ Réinitialiser', cutHere: '✂️ Couper à la ligne rouge', cutOut: 'Mets la ligne rouge sur le son pour le couper.', cutAu: '✂️ Son coupé à {t}.', clipAudio: 'Son de la vidéo', spdMute: 'Le son de la vidéo ne joue qu’à vitesse normale.', noAnim: 'Ce clip est une photo ou une vidéo : il ne se dessine pas dans l’animateur.', drop: 'Dépose ici tes photos, vidéos ou sons', stretch: 'Étire-le ou déplace-le sur la timeline.', fx: 'Effet', cam: 'Caméra', snd: 'Son' },
       ja: { medTab: 'ファイル', medTip: '写真と動画。シーンのトラックにドラッグするか、タップして最後に追加。別のシーンの上に重ねるには「重ねる」行（黄色く光ります）にドロップするか、🔼ボタンをタップ。', imp: '写真・動画を読み込む…', impSub: 'JPG, PNG, GIF, MP4, WEBM, MOV', impBtn: '📁 読み込む', photo: '写真', video: '動画', scene: 'シーン', placed: '「{n}」をタイムラインに追加しました。', badFile: '「{n}」は写真・動画・音ではありません。', noFit: '「{n}」はブラウザーの保存領域に入りませんでした。', badVid: '「{n}」を開けません。MP4 か JPG を試してください。', inUse: 'このファイルはタイムラインで使われています。先にそこから外してください。', delMed: 'ファイルから削除', insp: 'プロパティ', none: 'タイムラインのクリップか音を選ぶと編集できます。', noneSub: 'ズーム・位置・回転・不透明度・音量を変えられます。◆ でアニメーション：◆ を置き、赤い線を動かし、値を変えると自動で動きます。', tf: '変形', z: 'ズーム', x: '位置 X', y: '位置 Y', r: '回転', o: '不透明度', vol: '音量', fi: 'フェードイン', fo: 'フェードアウト', dur: '長さ', fades: 'フェード', outHint: '◆ を使うには赤い線をこのクリップの上に置いてください。', kfAdd: 'ここに ◆', kfDel: 'この ◆ を削除', prev: '前の ◆', next: '次の ◆', curve: 'この ◆ からのカーブ', reset: '↺ リセット', cutHere: '✂️ 赤い線で分割', cutOut: '分割するには赤い線を音の上に置いてください。', cutAu: '✂️ {t} で音を分割しました。', clipAudio: '動画の音', spdMute: '動画の音は通常の速度でのみ鳴ります。', noAnim: 'このクリップは写真か動画なので、アニメーターでは描けません。', drop: '写真・動画・音をここにドロップ', stretch: 'タイムラインで伸ばしたり動かしたりできます。', fx: 'エフェクト', cam: 'カメラ', snd: '音' }
     };
+    Object.assign(E4D.es, {"secColor": "Color", "cb": "Brillo", "cc": "Contraste", "cs": "Saturación", "cn": "Nitidez", "ct": "Temperatura", "ci": "Tinte", "ch": "Matiz", "cw": "Blanco (mezcla)", "ck": "Negro (mezcla)", "byColor": "Por color", "cReset": "Quitar todo el color", "pWhite": "Todo blanco", "pBlack": "Todo negro", "pBw": "Blanco y negro", "hs": "Saturación", "hl": "Brillo", "hh": "Matiz", "names": ["Rojo", "Naranja", "Amarillo", "Verde", "Cian", "Azul", "Morado", "Rosa"], "hint": "Toca ◆ en cada ajuste para animarlo con keyframes."});
     const e4 = (k) => ((E4D[E4L] || E4D.es)[k] != null ? (E4D[E4L] || E4D.es)[k] : E4D.es[k] || k);
     const e4stop = (el) => { el.addEventListener('keydown', (e) => e.stopPropagation()); return el; };
 
@@ -13971,6 +13974,77 @@ body.tablet .ed-insp select { min-height: 2.75rem; font-size: 16px; }
     const TF0 = { z: 100, x: 0, y: 0, r: 0, o: 100, mS: 100, mF: 0, mX: 0, mY: 0, mB: 0, sx: 100, sy: 100 };
     const MKP = ['mS', 'mF', 'mX', 'mY', 'mB'];
     const TFR = { z: [1, 500, 1, '%'], x: [-100, 100, 1, '%'], y: [-100, 100, 1, '%'], r: [-180, 180, 1, '°'], o: [0, 100, 1, '%'], mS: [2, 300, 1, '%'], mF: [0, 100, 1, '%'], mX: [-100, 100, 1, '%'], mY: [-100, 100, 1, '%'], mB: [0, 100, 1, '%'], sx: [1, 500, 1, '%'], sy: [1, 500, 1, '%'] };
+    /* v98-color: ajustes de color por clip (con keyframes) */
+    const CLRK = ['cb','cc','cs','cn','ct','ci','ch','cw','ck'], CLRC = ['r','o','y','g','c','b','p','m'], CLRH = [0, 30, 60, 120, 180, 240, 280, 320];
+    for (const p of CLRK) { TF0[p] = 0; TFR[p] = p === 'cw' || p === 'ck' || p === 'cn' ? [0, 100, 1, '%'] : p === 'ch' ? [-180, 180, 1, '°'] : [-100, 100, 1, '%']; }
+    for (const k of CLRC) for (const q of ['hs','hl','hh']) { TF0[q + k] = 0; TFR[q + k] = [-100, 100, 1, '%']; }
+    const CLRALL = CLRK.concat([].concat(...CLRC.map((k) => ['hs','hl','hh'].map((q) => q + k))));
+    const bufK = document.createElement('canvas'), bufK2 = document.createElement('canvas');
+    function clrAt(c, local) {
+      if (!c.tf && !c.kf) return null;
+      let any = false; const o = {};
+      for (const p of CLRALL) { const v = kfAt(c.kf && c.kf[p], local, c.tf && c.tf[p] != null ? c.tf[p] : 0); o[p] = v; if (v) any = true; }
+      return any ? o : null;
+    }
+    function applyColor(x, c, local, w, h) {
+      const q = clrAt(c, local); if (!q) return;
+      const hasF = 'filter' in x;
+      const hueOn = CLRC.some((k) => q['hs' + k] || q['hl' + k] || q['hh' + k]);
+      /* 1) brillo, contraste, saturación y matiz con filtros (rápido) */
+      if (hasF && (q.cb || q.cc || q.cs || q.ch)) {
+        const fl = [];
+        if (q.cb) fl.push('brightness(' + Math.max(0, 1 + q.cb / 100).toFixed(3) + ')');
+        if (q.cc) fl.push('contrast(' + Math.max(0, 1 + q.cc / 100).toFixed(3) + ')');
+        if (q.cs) fl.push('saturate(' + Math.max(0, q.cs > 0 ? 1 + q.cs / 40 : 1 + q.cs / 100).toFixed(3) + ')');
+        if (q.ch) fl.push('hue-rotate(' + q.ch.toFixed(1) + 'deg)');
+        const tx = sized(bufK, w, h); tx.setTransform(1, 0, 0, 1, 0, 0); tx.globalCompositeOperation = 'source-over'; tx.globalAlpha = 1; tx.filter = 'none'; tx.clearRect(0, 0, w, h); tx.drawImage(x.canvas, 0, 0);
+        x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'copy'; x.filter = fl.join(' '); x.drawImage(bufK, 0, 0); x.restore();
+      }
+      /* 2) temperatura, tinte, colores por separado y nitidez (por píxel, solo si hace falta) */
+      const needSh = q.cn && hasF, needFb = !hasF && (q.cb || q.cc || q.cs);
+      if (q.ct || q.ci || hueOn || needSh || needFb) {
+        let im; try { im = x.getImageData(0, 0, w, h); } catch (_) { im = null; }
+        if (im) {
+          const d = im.data; let bd = null;
+          if (needSh) {
+            const tb = sized(bufK2, w, h); tb.setTransform(1, 0, 0, 1, 0, 0); tb.globalCompositeOperation = 'source-over'; tb.globalAlpha = 1; tb.clearRect(0, 0, w, h);
+            tb.filter = 'blur(' + Math.max(1, w / 540).toFixed(2) + 'px)'; tb.drawImage(x.canvas, 0, 0); tb.filter = 'none'; bd = tb.getImageData(0, 0, w, h).data;
+          }
+          const tp = q.ct * 0.28, ti = q.ci * 0.2, am = q.cn / 100 * 1.6;
+          const S = CLRC.map((k) => q['hs' + k] / 100), V = CLRC.map((k) => q['hl' + k] / 100), H = CLRC.map((k) => q['hh' + k] * 0.6);
+          const bB = 1 + (needFb ? q.cb / 100 : 0), cC = 1 + (needFb ? q.cc / 100 : 0), sS = needFb ? (q.cs > 0 ? 1 + q.cs / 40 : 1 + q.cs / 100) : 1;
+          for (let i = 0; i < d.length; i += 4) {
+            if (!d[i + 3]) continue;
+            let r = d[i], g = d[i + 1], b = d[i + 2];
+            if (needFb) { r = (r * bB - 128) * cC + 128; g = (g * bB - 128) * cC + 128; b = (b * bB - 128) * cC + 128; const l = 0.3 * r + 0.59 * g + 0.11 * b; r = l + (r - l) * sS; g = l + (g - l) * sS; b = l + (b - l) * sS; }
+            if (tp || ti) { r += tp + ti * 0.5; b += -tp + ti * 0.5; g -= ti; }
+            if (hueOn) {
+              const mx = Math.max(r, g, b), mn = Math.min(r, g, b), dl = mx - mn;
+              if (dl > 6 && mx > 4) {
+                let hh = mx === r ? ((g - b) / dl) % 6 : mx === g ? (b - r) / dl + 2 : (r - g) / dl + 4; hh *= 60; if (hh < 0) hh += 360;
+                let dS = 0, dV = 0, dH = 0;
+                for (let k = 0; k < 8; k++) { let dist = Math.abs(hh - CLRH[k]); if (dist > 180) dist = 360 - dist; if (dist < 50) { const wt = 1 - dist / 50; dS += S[k] * wt; dV += V[k] * wt; dH += H[k] * wt; } }
+                if (dS || dV || dH) {
+                  let s = dl / mx, v = mx; s = Math.max(0, Math.min(1, s * (1 + dS))); v = Math.max(0, Math.min(255, v * (1 + dV))); hh = (hh + dH + 360) % 360;
+                  const cch = v * s, xx = cch * (1 - Math.abs(((hh / 60) % 2) - 1)), m = v - cch, hi = (hh / 60) | 0;
+                  if (hi === 0) { r = cch; g = xx; b = 0; } else if (hi === 1) { r = xx; g = cch; b = 0; } else if (hi === 2) { r = 0; g = cch; b = xx; } else if (hi === 3) { r = 0; g = xx; b = cch; } else if (hi === 4) { r = xx; g = 0; b = cch; } else { r = cch; g = 0; b = xx; }
+                  r += m; g += m; b += m;
+                }
+              }
+            }
+            if (bd) { r += (r - bd[i]) * am; g += (g - bd[i + 1]) * am; b += (b - bd[i + 2]) * am; }
+            d[i] = r < 0 ? 0 : r > 255 ? 255 : r; d[i + 1] = g < 0 ? 0 : g > 255 ? 255 : g; d[i + 2] = b < 0 ? 0 : b > 255 ? 255 : b;
+          }
+          x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'copy'; x.putImageData(im, 0, 0); x.restore();
+        }
+      }
+      /* 3) mezcla a blanco / a negro (solo donde hay imagen: respeta la silueta) */
+      for (const [p, col] of [['cw', '#ffffff'], ['ck', '#000000']]) {
+        if (!q[p]) continue;
+        x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-atop'; x.globalAlpha = Math.min(1, q[p] / 100); x.fillStyle = col; x.fillRect(0, 0, w, h); x.restore();
+      }
+    }
+
     function e4kf(o) {
       if (!o || typeof o !== 'object') return undefined;
       const r = {}; let n = 0;
@@ -14127,7 +14201,7 @@ body.tablet .ed-insp select { min-height: 2.75rem; font-size: 16px; }
       }
       x.restore();
     }
-    function applyTf(x, c, local, w, h) { if (c.fh || c.fv) flipCv(x, c, w, h); applyTf0(x, c, local, w, h); if (c.mk) applyMask(x, c, local, w, h); }
+    function applyTf(x, c, local, w, h) { if (c.fh || c.fv) flipCv(x, c, w, h); applyColor(x, c, local, w, h); applyTf0(x, c, local, w, h); if (c.mk) applyMask(x, c, local, w, h); }
     // Último cuadro de un video (para la transición), buscado aparte.
     const vePend = new Map();
     let stillQ = Promise.resolve();
@@ -15120,7 +15194,7 @@ body.tablet .ed-insp select { min-height: 2.75rem; font-size: 16px; }
       { const fb = e4h('button', 'btn small' + (c.fs ? ' on' : ''), e4('fs')); fb.type = 'button'; fb.style.cssText = 'width:100%;margin-bottom:4px';
         fb.addEventListener('click', () => { if (c.fs) delete c.fs; else c.fs = 1; lastShots.clear(); done(false); }); insp.append(fb); }
       for (const p of Object.keys(TF0)) {
-        if (MKP.includes(p)) continue;
+        if (MKP.includes(p) || CLRALL.includes(p)) continue;
         if ((p === 'sx' || p === 'sy') && !c.fs) continue;
         const R = TFR[p];
         insp.append(kRow(e4(p), R[0], R[1], R[2], R[3], {
@@ -15130,6 +15204,34 @@ body.tablet .ed-insp select { min-height: 2.75rem; font-size: 16px; }
           keysW: () => { if (!c.kf) c.kf = {}; return c.kf[p] || (c.kf[p] = []); },
           tidy: () => { if (c.kf && c.kf[p] && !c.kf[p].length) delete c.kf[p]; if (c.kf && !Object.keys(c.kf).length) delete c.kf; }
         }, local));
+      }
+      /* v98-color */
+      {
+        const mkc = (p) => { const R = TFR[p]; return kRow(e4(p), R[0], R[1], R[2], R[3], {
+          base: () => (c.tf && c.tf[p] != null ? c.tf[p] : TF0[p]),
+          set: (v) => { if (!c.tf) c.tf = {}; c.tf[p] = v; },
+          keys: () => c.kf && c.kf[p],
+          keysW: () => { if (!c.kf) c.kf = {}; return c.kf[p] || (c.kf[p] = []); },
+          tidy: () => { if (c.kf && c.kf[p] && !c.kf[p].length) delete c.kf[p]; if (c.kf && !Object.keys(c.kf).length) delete c.kf; }
+        }, local); };
+        insp.append(e4h('div', 'ei-sec', e4('secColor')));
+        const pr = e4h('div', 'ei-nav'); pr.style.flexWrap = 'wrap';
+        const preset = (label, vals) => { const b = e4h('button', 'btn small', label); b.type = 'button'; b.addEventListener('click', () => { if (!c.tf) c.tf = {}; for (const p of CLRALL) delete c.tf[p]; Object.assign(c.tf, vals); lastShots.clear(); done(false); }); pr.append(b); };
+        preset(e4('pWhite'), { cw: 100 }); preset(e4('pBlack'), { ck: 100 }); preset(e4('pBw'), { cs: -100 });
+        insp.append(pr);
+        for (const p of CLRK) insp.append(mkc(p));
+        const dt = document.createElement('details'); dt.className = 'ei-clr'; dt.open = !!edInsp.clrOpen; const sm = document.createElement('summary'); sm.textContent = e4('byColor'); dt.append(sm);
+        dt.addEventListener('toggle', () => { edInsp.clrOpen = dt.open; });
+        const cs = edInsp.clrSel || 'r', SW = { r: '#e53935', o: '#fb8c00', y: '#fdd835', g: '#43a047', c: '#00bcd4', b: '#1e66f5', p: '#8e44ad', m: '#ec4899' }, NM = e4('names');
+        const chips = e4h('div', 'ei-nav'); chips.style.cssText = 'flex-wrap:wrap;gap:6px;margin:6px 0';
+        CLRC.forEach((k, n) => { const b = e4h('button', 'btn small' + (k === cs ? ' on' : '')); b.type = 'button'; b.title = NM[n]; b.setAttribute('aria-label', NM[n]); b.style.cssText = 'width:30px;height:30px;padding:0;border-radius:50%;background:' + SW[k] + ';' + (k === cs ? 'outline:3px solid #fff' : 'border:2px solid rgba(255,255,255,.25)');
+          b.addEventListener('click', () => { edInsp.clrSel = k; edInsp.clrOpen = true; edInsp(); }); chips.append(b); });
+        dt.append(chips);
+        for (const q2 of ['hs', 'hl', 'hh']) dt.append(mkc(q2 + cs));
+        insp.append(dt);
+        const rb = e4h('button', 'btn small', e4('cReset')); rb.type = 'button'; rb.style.cssText = 'width:100%;margin-top:6px';
+        rb.addEventListener('click', () => { if (c.tf) for (const p of CLRALL) delete c.tf[p]; if (c.kf) { for (const p of CLRALL) delete c.kf[p]; if (!Object.keys(c.kf).length) delete c.kf; } lastShots.clear(); done(false); });
+        insp.append(rb);
       }
       if (sel && sel.kind === 'ov') ghostUi(c);
       insp.append(e4h('div', 'ei-sec', e4('mask')));
