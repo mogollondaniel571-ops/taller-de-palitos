@@ -607,6 +607,28 @@ body.no-tracks .ftr, body.no-tracks .tl-lab { display: none; }
 .ed-clip.sel .ed-hd, .ed-bar2.sel .ed-hd { background: rgba(255, 255, 255, 0.85); }
 /* v96-handles: en las barras elegidas las asas blancas quedan AFUERA (como CapCut) y no tapan nada */
 .ed-bar2.sel { overflow: visible; }
+.ed-spd { position: fixed; z-index: 9999; padding: 12px; background: #171a27; border: 1px solid #3d4363; border-radius: 14px; box-shadow: 0 16px 48px rgba(0,0,0,.6); color: #fff; font-family: var(--font-body); }
+.ed-spd .sp-h { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+.ed-spd .sp-h b { font-size: .9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ed-spd .sp-big { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.ed-spd .sp-big .btn { width: 40px; height: 40px; font-size: 1.3rem; padding: 0; }
+.ed-spd .sp-num { display: flex; align-items: baseline; gap: 4px; background: #0e1019; border: 1px solid #3d4363; border-radius: 12px; padding: 4px 14px; }
+.ed-spd .sp-num input { width: 5.4ch; background: none; border: 0; color: #fff; font: 800 2rem/1.1 var(--font-body); text-align: right; outline: none; -moz-appearance: textfield; }
+.ed-spd .sp-num input::-webkit-outer-spin-button, .ed-spd .sp-num input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.ed-spd .sp-num span { font: 800 1.2rem var(--font-body); opacity: .7; }
+.ed-spd .sp-st { text-align: center; font-size: .78rem; opacity: .85; margin: 6px 0; min-height: 1.1em; }
+.ed-spd .sp-g { width: 100%; height: auto; background: #0e1019; border-radius: 10px; display: block; }
+.ed-spd .sp-sl { margin: 10px 2px 4px; }
+.ed-spd .sp-sl input { width: 100%; -webkit-appearance: none; appearance: none; height: 8px; border-radius: 6px; background: linear-gradient(90deg, #4aa3ff 0%, #c9ccd8 50%, #ffa23a 100%); outline: none; }
+.ed-spd .sp-sl input::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 3px solid #7b5cff; box-shadow: 0 2px 6px rgba(0,0,0,.5); cursor: grab; }
+.ed-spd .sp-sl input::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 3px solid #7b5cff; }
+.ed-spd .sp-tk { display: flex; justify-content: space-between; font-size: .66rem; opacity: .6; font-style: normal; margin-top: 3px; }
+.ed-spd .sp-tk i { font-style: normal; }
+.ed-spd .sp-ch { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+.ed-spd .sp-ch .btn { padding: 3px 8px; }
+.ed-spd .sp-ch .btn.on { outline: 2px solid var(--accent); }
+.ed-spd .sp-n { margin: 8px 0 0; font-size: .72rem; opacity: .75; line-height: 1.35; }
+
 .ei-clr { margin: 6px 0; border: 1px solid #3d4363; border-radius: 10px; padding: 4px 8px; }
 .ei-clr > summary { cursor: pointer; font-weight: 800; padding: 4px 0; }
 .ed-qmenu { position: fixed; z-index: 9999; display: grid; gap: 4px; padding: 6px; width: 150px; background: #1b1d2b; border: 1px solid #3d4363; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.55); }
@@ -12289,7 +12311,7 @@ body.tablet .ed-insp select { min-height: 2.75rem; font-size: 16px; }
       for (const c of Array.isArray(o.clips) ? o.clips.slice(0, 200) : []) {
         if (!c || typeof c.proj !== 'string') continue;
         const tr = c.tr && TR_KINDS.includes(c.tr.k) ? { k: c.tr.k, d: clampV(num(c.tr.d, 0.6), 0.2, 1.3) } : null;
-        T0.clips.push({ id: String(c.id || newId()), proj: c.proj, in: Math.max(0, num(c.in, 0)), out: Math.max(0, num(c.out, 1)), spd: SPDS.includes(+c.spd) ? +c.spd : 1, tr, full: !!c.full, kf: e4kf(c.kf), tf: e4tf(c.tf), fh: c.fh ? 1 : undefined, fv: c.fv ? 1 : undefined, frz: c.frz ? 1 : undefined, mk: MKS.includes(c.mk) ? c.mk : undefined, mki: c.mki ? 1 : undefined, mkt: typeof c.mkt === 'string' ? c.mkt.slice(0, 24) : undefined, mc: /^#[0-9a-f]{6}$/i.test(c.mc || '') ? c.mc : undefined, fs: c.fs ? 1 : undefined, vol: c.vol == null ? undefined : clampV(num(c.vol, 100), 0, 150), afi: c.afi == null ? undefined : clampV(num(c.afi, 0), 0, 10), afo: c.afo == null ? undefined : clampV(num(c.afo, 0), 0, 10), rev: c.rev ? 1 : undefined, cr: e4cr(c.cr) });
+        T0.clips.push({ id: String(c.id || newId()), proj: c.proj, in: Math.max(0, num(c.in, 0)), out: Math.max(0, num(c.out, 1)), spd: clampV(num(c.spd, 1), 0.01, 100), tr, full: !!c.full, kf: e4kf(c.kf), tf: e4tf(c.tf), fh: c.fh ? 1 : undefined, fv: c.fv ? 1 : undefined, frz: c.frz ? 1 : undefined, mk: MKS.includes(c.mk) ? c.mk : undefined, mki: c.mki ? 1 : undefined, mkt: typeof c.mkt === 'string' ? c.mkt.slice(0, 24) : undefined, mc: /^#[0-9a-f]{6}$/i.test(c.mc || '') ? c.mc : undefined, fs: c.fs ? 1 : undefined, vol: c.vol == null ? undefined : clampV(num(c.vol, 100), 0, 150), afi: c.afi == null ? undefined : clampV(num(c.afi, 0), 0, 10), afo: c.afo == null ? undefined : clampV(num(c.afo, 0), 0, 10), rev: c.rev ? 1 : undefined, cr: e4cr(c.cr) });
       }
       for (const f of Array.isArray(o.fx) ? o.fx.slice(0, 200) : []) {
         if (!f || !FX_NAME[f.k]) continue;
@@ -13472,15 +13494,65 @@ body.tablet .ed-insp select { min-height: 2.75rem; font-size: 16px; }
         }
       });
     }
+    /* v99-speed: velocidad libre 0,01–100 con gráfico */
+    const spdFix = (v) => { v = +v; if (!isFinite(v)) return 1; v = Math.max(0.01, Math.min(100, v)); return Math.round(v * 100) / 100; };
+    function speedPanel(c, anchor) {
+      const TXT = {"title": "Speed of “%s”", "now": "Now", "before": "Before", "sec": "s", "slow": "Slow motion", "fast": "Sped up", "norm": "Normal speed", "xA": "Time in your video →", "yA": "↑ Original clip time", "noAud": "At any other speed the clip plays without its sound.", "warn": "Above ×8 the preview skips frames; the export is complete.", "done": "Done", "len_slow": "lasts %s times longer", "len_fast": "lasts %s times shorter", "rng": "Any value from 0.01 to 100"};
+      document.querySelectorAll('.ed-spd').forEach((n) => n.remove());
+      const box = document.createElement('div'); box.className = 'ed-spd'; box.setAttribute('role', 'dialog');
+      const src = Math.max(0.05, c.out - c.in), isV = isVid(c);
+      box.innerHTML = '<div class="sp-h"><b></b><button type="button" class="btn small sp-x">' + TXT.done + '</button></div>'
+        + '<div class="sp-big"><button type="button" class="btn sp-m" aria-label="-">−</button><div class="sp-num"><input type="number" min="0.01" max="100" step="any" inputmode="decimal" aria-label="speed"><span>×</span></div><button type="button" class="btn sp-p" aria-label="+">+</button></div>'
+        + '<div class="sp-st"></div>'
+        + '<canvas class="sp-g" width="320" height="150"></canvas>'
+        + '<div class="sp-sl"><input type="range" min="0" max="1000" step="1" aria-label="log"><div class="sp-tk"><i>0,01</i><i>0,1</i><i>1</i><i>10</i><i>100</i></div></div>'
+        + '<div class="sp-ch"></div><p class="sp-n"></p>';
+      box.querySelector('.sp-h b').textContent = TXT.title.replace('%s', nameOf(c.proj));
+      const inp = box.querySelector('.sp-num input'), rg = box.querySelector('.sp-sl input'), cv = box.querySelector('.sp-g'), st = box.querySelector('.sp-st'), nt = box.querySelector('.sp-n');
+      const toP = (v) => Math.round(((Math.log10(v) + 2) / 4) * 1000), fromP = (p) => Math.pow(10, -2 + (p / 1000) * 4);
+      const fmtN = (v) => (v >= 10 ? String(Math.round(v * 10) / 10) : String(v)).replace('.', ".");
+      const draw = (v) => {
+        const g = cv.getContext('2d'), W = cv.width, H = cv.height, nl = src / v, X = Math.max(src, nl) * 1.04, pl = 34, pb = 22, pr = 10, pt = 10, gw = W - pl - pr, gh = H - pt - pb;
+        const px = (t) => pl + (t / X) * gw, py = (y) => pt + gh - (y / src) * gh;
+        g.clearRect(0, 0, W, H);
+        g.strokeStyle = 'rgba(255,255,255,.12)'; g.lineWidth = 1; g.fillStyle = 'rgba(255,255,255,.55)'; g.font = '10px sans-serif';
+        for (let i = 0; i <= 4; i++) { const y = pt + (gh * i) / 4; g.beginPath(); g.moveTo(pl, y); g.lineTo(W - pr, y); g.stroke(); const lv = src * (1 - i / 4); g.textAlign = 'right'; g.fillText(lv.toFixed(lv < 10 ? 1 : 0), pl - 4, y + 3); }
+        for (let i = 0; i <= 4; i++) { const t = (X * i) / 4; g.textAlign = 'center'; g.fillText(t.toFixed(t < 10 ? 1 : 0), px(t), H - 8); }
+        g.setLineDash([4, 4]); g.strokeStyle = 'rgba(255,255,255,.45)'; g.beginPath(); g.moveTo(px(0), py(0)); g.lineTo(px(src), py(src)); g.stroke(); g.setLineDash([]);
+        const col = v < 0.995 ? '#4aa3ff' : v > 1.005 ? '#ffa23a' : '#c9ccd8';
+        g.beginPath(); g.moveTo(px(0), py(0)); g.lineTo(px(nl), py(src)); g.lineTo(px(nl), py(0)); g.closePath(); g.fillStyle = col + '33'; g.fill();
+        g.strokeStyle = col; g.lineWidth = 3; g.lineCap = 'round'; g.beginPath(); g.moveTo(px(0), py(0)); g.lineTo(px(nl), py(src)); g.stroke();
+        g.fillStyle = col; g.beginPath(); g.arc(px(nl), py(src), 4.5, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#fff'; g.textAlign = nl > X * 0.7 ? 'right' : 'left'; g.font = '700 11px sans-serif'; g.fillText(TXT.now + ' ' + nl.toFixed(nl < 10 ? 2 : 1) + ' ' + TXT.sec, px(nl) + (nl > X * 0.7 ? -8 : 8), py(src) + 14);
+        g.fillStyle = 'rgba(255,255,255,.6)'; g.font = '10px sans-serif'; g.textAlign = 'left'; g.fillText(TXT.yA, pl + 4, pt + 10); g.textAlign = 'right'; g.fillText(TXT.xA, W - pr, H - 22);
+      };
+      const info = (v) => {
+        const nl = src / v;
+        st.textContent = (v < 0.995 ? '🐢 ' + TXT.slow : v > 1.005 ? '🐇 ' + TXT.fast : TXT.norm) + ' · ' + TXT.before + ' ' + src.toFixed(2).replace('.', ".") + ' ' + TXT.sec + ' → ' + TXT.now + ' ' + nl.toFixed(2).replace('.', ".") + ' ' + TXT.sec;
+        const k = v < 1 ? 1 / v : v; nt.textContent = [v !== 1 ? (v < 1 ? TXT.len_slow : TXT.len_fast).replace('%s', fmtN(Math.round(k * 100) / 100)) : TXT.rng, isV && v !== 1 ? TXT.noAud : '', v > 8 ? TXT.warn : ''].filter(Boolean).join(' · ');
+      };
+      const show = (v, from) => { if (from !== 'num') inp.value = String(v); if (from !== 'rg') rg.value = String(toP(v)); draw(v); info(v); box.querySelectorAll('.sp-ch .btn').forEach((b) => b.classList.toggle('on', Math.abs(+b.dataset.v - v) < 1e-9)); rg.style.setProperty('--p', (toP(v) / 10) + '%'); };
+      const apply = (v, from) => { v = spdFix(v); if (c.spd !== v) { c.spd = v; lastShots.clear(); changed(); } show(v, from); };
+      const ch = box.querySelector('.sp-ch');
+      for (const v of [0.1, 0.25, 0.5, 1, 1.5, 2, 3, 5, 10, 25, 50, 100]) { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn small'; b.dataset.v = String(v); b.textContent = '×' + fmtN(v); b.addEventListener('click', () => apply(v)); ch.append(b); }
+      const step = (d) => { const v = c.spd, s = v < 1 ? 0.01 : v < 10 ? 0.1 : 1; apply(Math.round((v + d * s) * 100) / 100); };
+      box.querySelector('.sp-m').addEventListener('click', () => step(-1)); box.querySelector('.sp-p').addEventListener('click', () => step(1));
+      rg.addEventListener('input', () => apply(fromP(+rg.value) < 10 ? Math.round(fromP(+rg.value) * 100) / 100 : Math.round(fromP(+rg.value) * 10) / 10, 'rg'));
+      inp.addEventListener('input', () => { const v = parseFloat(String(inp.value).replace(',', '.')); if (isFinite(v) && v >= 0.01) apply(v, 'num'); });
+      inp.addEventListener('change', () => show(spdFix(inp.value.replace(',', '.')) , null));
+      inp.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') box.remove(); });
+      const closeP = () => { box.remove(); window.removeEventListener('pointerdown', off, true); };
+      const off = (e2) => { if (!box.contains(e2.target) && e2.target !== anchor) closeP(); };
+      box.querySelector('.sp-x').addEventListener('click', closeP);
+      document.body.appendChild(box);
+      const r = anchor.getBoundingClientRect(), bw = Math.min(360, innerWidth - 16);
+      box.style.width = bw + 'px'; show(c.spd, null); box.style.maxHeight = (innerHeight - 16) + 'px'; box.style.overflowY = 'auto'; box.style.left = Math.max(8, Math.min(innerWidth - bw - 8, r.left)) + 'px'; box.style.top = Math.max(8, Math.min(innerHeight - box.offsetHeight - 8, r.bottom + 6)) + 'px';
+      setTimeout(() => window.addEventListener('pointerdown', off, true), 0);
+    }
     $('#edSpeed').addEventListener('click', (e) => {
       const c = sel && E.clips.find((x) => x.id === sel.id);
       if (!c) return;
-      popup(e.currentTarget, 'eds', () => {
-        menu.append(askLine('Speed of «' + nameOf(c.proj) + '»'));
-        for (const [v, t] of [[0.25, '🐢🐢 Super slow (×0.25)'], [0.5, '🐢 Slow (×0.5)'], [1, 'Normal'], [2, '🐇 Fast (×2)'], [3, '🐇🐇 Very fast (×3)']]) {
-          menu.append(menuBtn(t + (c.spd === v ? '  ✓' : ''), () => { closeMenu(); c.spd = v; changed(); }));
-        }
-      });
+      closeMenu(); speedPanel(c, e.currentTarget);
     });
     $('#edFx').addEventListener('click', (e) => popup(e.currentTarget, 'edf', () => {
       menu.append(askLine('Effect from ' + fmt(T) + ' (then stretch it on the red track)'));
@@ -14127,7 +14199,7 @@ body.tablet .ed-insp select { min-height: 2.75rem; font-size: 16px; }
       const v = ovT ? ovVid(e) : e.el; vidUsed.add(v);
       if (v.readyState >= 1 && !v.videoWidth) { placeholder(x, w, h, HVS.ph); if (!e.warned) { e.warned = true; hevcCard(); } return false; }
       if (!edExp) {
-        if (playing && !c.frz && !c.rev) {
+        if (playing && !c.frz && !c.rev && c.spd >= 0.1 && c.spd <= 8) {
           try { v.playbackRate = c.spd; } catch (_) {}
           if (v.paused) { try { v.currentTime = local; } catch (_) {} v.play().catch(() => {}); }
           else if (Math.abs(v.currentTime - local) > 0.3) { try { v.currentTime = local; } catch (_) {} }
