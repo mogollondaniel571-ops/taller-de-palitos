@@ -607,6 +607,10 @@ body.no-tracks .ftr, body.no-tracks .tl-lab { display: none; }
 .ed-clip.sel .ed-hd, .ed-bar2.sel .ed-hd { background: rgba(255, 255, 255, 0.85); }
 /* v96-handles: en las barras elegidas las asas blancas quedan AFUERA (como CapCut) y no tapan nada */
 .ed-bar2.sel { overflow: visible; }
+.ed-qmenu { position: fixed; z-index: 9999; display: grid; gap: 4px; padding: 6px; width: 150px; background: #1b1d2b; border: 1px solid #3d4363; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.55); }
+.ed-qmenu .btn { display: flex; justify-content: space-between; align-items: center; width: 100%; }
+.ed-qmenu .btn small { opacity: .65; }
+.ed-qmenu .btn.on { outline: 2px solid var(--accent); }
 .ed-clip.sel .ed-hd { background: rgba(255, 255, 255, 0.85); }
 .ed-bar2.sel .ed-hd { width: 14px; z-index: 6; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.35); top: 2px; bottom: 2px; }
 .ed-bar2.sel .ed-hd.l { left: -16px; border-radius: 7px 2px 2px 7px; }
@@ -1175,6 +1179,8 @@ html body #ed .ed-join.on { background: var(--accent); color: #111; border-color
 html body #ed .ed-trz { background: repeating-linear-gradient(45deg, var(--accent) 0 4px, transparent 4px 8px); }
 html body #ed .ed-head::before { background: #ff6b8b; }
 html body #ed .ed-head i { background: #ff6b8b; }
+/* v97-kf: los keyframes solo se ven en el objeto elegido */
+.ed-clip:not(.sel) .e4kd, .ed-bar2:not(.sel) .e4kd { display: none; }
 .e4kd { position: absolute; top: 50%; width: 9px; height: 9px; margin: -5px 0 0 -5px; background: #ffd84d; border: 1px solid #111; transform: rotate(45deg); pointer-events: none; z-index: 3; }
 .e4mk { position: absolute; top: 4px; right: 6px; font-size: 0.72rem; pointer-events: none; text-shadow: 0 1px 2px #000; }
 .e4fi, .e4fo { position: absolute; top: 0; bottom: 0; pointer-events: none; z-index: 1; }
@@ -12527,9 +12533,11 @@ body.tablet .ed-insp select { min-height: 2.75rem; font-size: 16px; }
       return ok;
     }
     /* v81-lite: modo ligero para PCs lentas (solo la vista previa) */
-    let LITE; { let v = null; try { v = localStorage.getItem('tp-lite'); } catch (_) {} LITE = v == null ? ((navigator.deviceMemory || 8) <= 4 || (navigator.hardwareConcurrency || 8) <= 4) : v === '1'; }
+    /* v97-q: calidad de la vista previa 0 baja · 1 media · 2 alta · 3 full */
+    const QMAX = [360, 540, 960, 1920], QNAME = ['Baja', 'Media', 'Alta', 'Full'];
+    let QV, LITE; { let v = null, o = null; try { v = localStorage.getItem('tp-q'); o = localStorage.getItem('tp-lite'); } catch (_) {} QV = v != null && +v >= 0 && +v <= 3 ? +v : (o === '1' ? 1 : o === '0' ? 2 : (((navigator.deviceMemory || 8) <= 4 || (navigator.hardwareConcurrency || 8) <= 4) ? 1 : 2)); LITE = QV <= 1; }
     let lastPaintT = 0;
-    function previewSize() { const [rw, rh] = resWH(), k = Math.min(1, (LITE ? 540 : 960) / Math.max(rw, rh)); return [Math.round(rw * k), Math.round(rh * k)]; }
+    function previewSize() { const [rw, rh] = resWH(), k = Math.min(1, QMAX[QV] / Math.max(rw, rh)); return [Math.round(rw * k), Math.round(rh * k)]; }
     /* --- caja con 4 puntitos sobre la vista previa: mover y escalar --- */
     const box = document.createElement('div');
     box.style.cssText = 'position:absolute;display:none;z-index:4;box-sizing:border-box;border:1.5px solid #9b82ff;pointer-events:none';
@@ -13395,11 +13403,19 @@ body.tablet .ed-insp select { min-height: 2.75rem; font-size: 16px; }
         } catch (_) { toast('Ese archivo no es una copia del editor.'); }
       });
     }
-    /* v81-lite-ui */
+    /* v81-lite-ui + v97-q */
     {
-      const top = $('#edFs'), lb = document.createElement('button'); lb.className = 'btn'; lb.id = 'edLite'; lb.type = 'button'; lb.textContent = '🍃';
-      const sync = () => { lb.title = 'Modo ligero: vista previa más liviana para PCs lentas (no cambia la exportación)'; lb.setAttribute('aria-label', lb.title); lb.classList.toggle('on', LITE); lb.style.outline = LITE ? '2px solid #5be0a0' : ''; };
-      lb.addEventListener('click', () => { LITE = !LITE; try { localStorage.setItem('tp-lite', LITE ? '1' : '0'); } catch (_) {} sync(); toast(LITE ? '🍃 Modo ligero ACTIVADO: vista previa más liviana (el video exportado sale igual de bueno)' : '🍃 Modo ligero desactivado: vista previa en alta calidad'); if (isOpen) paint(); });
+      const top = $('#edFs'), lb = document.createElement('button'); lb.className = 'btn'; lb.id = 'edLite'; lb.type = 'button';
+      const sync = () => { lb.textContent = '🎞 ' + QNAME[QV]; lb.title = 'Calidad de la vista previa (solo cambia la vista previa, no la exportación)'; lb.setAttribute('aria-label', lb.title); lb.style.outline = QV <= 1 ? '2px solid #5be0a0' : ''; };
+      const setQ = (n) => { QV = n; LITE = n <= 1; try { localStorage.setItem('tp-q', String(n)); localStorage.setItem('tp-lite', LITE ? '1' : '0'); } catch (_) {} sync(); toast('Calidad: ' + QNAME[n]); if (isOpen) paint(); };
+      lb.addEventListener('click', (e) => {
+        e.stopPropagation(); closeMenu();
+        const m = document.createElement('div'); m.className = 'ed-qmenu';
+        QNAME.forEach((nm, n) => { const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'btn small' + (n === QV ? ' on' : ''); bt.innerHTML = '<b>' + nm + '</b><small>' + (n === 3 ? 'HD+' : QMAX[n] + 'p') + '</small>'; bt.addEventListener('click', () => { m.remove(); setQ(n); }); m.appendChild(bt); });
+        const r = lb.getBoundingClientRect(); m.style.left = Math.max(4, Math.min(innerWidth - 160, r.left)) + 'px'; m.style.top = (r.bottom + 6) + 'px';
+        document.body.appendChild(m);
+        const off = (e2) => { if (!m.contains(e2.target)) { m.remove(); window.removeEventListener('pointerdown', off, true); } }; setTimeout(() => window.addEventListener('pointerdown', off, true), 0);
+      });
       top.parentNode.insertBefore(lb, top); sync();
     }
     /* v81-home */
