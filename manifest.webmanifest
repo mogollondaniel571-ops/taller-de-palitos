@@ -12,7 +12,7 @@
     "window-controls-overlay",
     "standalone"
   ],
-  "orientation": "landscape",
+  "orientation": "any",
   "background_color": "#16161d",
   "theme_color": "#16161d",
   "categories": [
