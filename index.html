@@ -605,6 +605,15 @@ body.no-tracks .ftr, body.no-tracks .tl-lab { display: none; }
 .ed-hd { position: absolute; top: 0; bottom: 0; width: 10px; cursor: ew-resize; background: rgba(255, 255, 255, 0.0); }
 .ed-hd.l { left: 0; } .ed-hd.r { right: 0; }
 .ed-clip.sel .ed-hd, .ed-bar2.sel .ed-hd { background: rgba(255, 255, 255, 0.85); }
+/* v96-handles: en las barras elegidas las asas blancas quedan AFUERA (como CapCut) y no tapan nada */
+.ed-bar2.sel { overflow: visible; }
+.ed-clip.sel .ed-hd { background: rgba(255, 255, 255, 0.85); }
+.ed-bar2.sel .ed-hd { width: 14px; z-index: 6; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.35); top: 2px; bottom: 2px; }
+.ed-bar2.sel .ed-hd.l { left: -16px; border-radius: 7px 2px 2px 7px; }
+.ed-bar2.sel .ed-hd.r { right: -16px; border-radius: 2px 7px 7px 2px; }
+.ed-bar2.sel .ed-hd.l.in { left: 0; }
+.ed-bar2.sel .ed-hd::after { content: ''; position: absolute; left: 50%; top: 28%; bottom: 28%; width: 2px; margin-left: -1px; background: #444; border-radius: 1px; }
+.ed-bar2:not(.sel) .ed-hd { width: 7px; }
 .ed-join { position: absolute; top: auto; bottom: -12px; width: 24px; height: 22px; margin: 0 0 0 -12px; border-radius: 7px; border: 1.5px solid #6d74a0; background: #1b1d28; color: #fff; font-size: 0.8rem; line-height: 1; cursor: pointer; z-index: 3; padding: 0; }
 .ed-join.on { background: #7b3fd1; border-color: #b18cff; }
 .ed-trz { position: absolute; top: 5px; height: 6px; background: repeating-linear-gradient(45deg, #b18cff 0 4px, transparent 4px 8px); border-radius: 3px; pointer-events: none; z-index: 2; }
@@ -13127,7 +13136,7 @@ body.tablet .ed-insp select { min-height: 2.75rem; font-size: 16px; }
         if (c.spd !== 1) { const sp = document.createElement('span'); sp.className = 'sp'; sp.textContent = (c.spd < 1 ? '🐢 ×' : '🐇 ×') + String(c.spd).replace('.', ','); el.appendChild(sp); }
         const hl = document.createElement('span'); hl.className = 'ed-hd l';
         const hr = document.createElement('span'); hr.className = 'ed-hd r';
-        el.append(hl, hr);
+        el.append(hl, hr); if (o.s * pps < 16) hl.classList.add('in');
         edDecorate(el, c);
         el.title = 'Arrástrala para cambiarla de lugar. Estira los bordes para recortarla. Doble clic: animarla.';
         el.addEventListener('pointerdown', (e) => clipDown(e, c, el, e.target === hl ? 'l' : e.target === hr ? 'r' : 'm'));
@@ -13216,7 +13225,7 @@ body.tablet .ed-insp select { min-height: 2.75rem; font-size: 16px; }
       const t = document.createElement('span'); t.textContent = label; el.appendChild(t);
       const hl = document.createElement('i'); hl.className = 'ed-hd l';
       const hr = document.createElement('i'); hr.className = 'ed-hd r';
-      el.append(hl, hr);
+      el.append(hl, hr); if (start * pps < 16) hl.classList.add('in');
       el.addEventListener('pointerdown', (e) => barDown(e, o, kind, e.target === hl ? 'l' : e.target === hr ? 'r' : 'm'));
       return el;
     }
