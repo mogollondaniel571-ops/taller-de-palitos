@@ -12184,7 +12184,7 @@ body.tablet .ed-insp select { min-height: 2.75rem; font-size: 16px; }
     /* v94-wide: lente. 'wide' = gran angular (curva los bordes); 'gota' = el agua se hunde en el centro y vuelve */
     function efxLens(ax, w, h, k, u, S) {
       efxCopy(ax, w, h, efB1);
-      /* v95-lens */ const cx = w / 2, cy = h / 2, R = Math.hypot(cx, cy), N = edExp ? 80 : (LITE ? 28 : 48);
+      /* v95-lens */ const cx = w / 2, cy = h / 2, R = Math.hypot(cx, cy), N = edExp ? 80 : (LITE ? 16 : 26); /* v103-perf */
       let sf;
       if (k === 'wide') { const kk = 0.85 * S * efxRamp(u); sf = (rn) => 1 + kk * (1 - rn * rn); }
       else {
@@ -12220,7 +12220,7 @@ body.tablet .ed-insp select { min-height: 2.75rem; font-size: 16px; }
       }
       if (k === 'corr') { efxFilter(ax, w, h, 'contrast(' + (1 + 0.22 * S * r).toFixed(3) + ') saturate(' + (1 + 0.35 * S * r).toFixed(3) + ') brightness(' + (1 + 0.05 * S * r).toFixed(3) + ')'); return; }
       if (k === 'camlenta') {
-        raw(); const n = LITE ? 3 : 5; ax.save(); reset(ax); ax.clearRect(0, 0, w, h);
+        raw(); const n = edExp ? 5 : (LITE ? 3 : 4); ax.save(); reset(ax); ax.clearRect(0, 0, w, h);
         for (let i = 0; i < n; i++) { const s = 1 + 0.035 * S * r * (i / (n - 1)), a = i === 0 ? 1 : 1 / (i + 1); ax.globalAlpha = a; ax.drawImage(efB1, (w - w * s) / 2, (h - h * s) / 2, w * s, h * s); }
         ax.globalAlpha = 1; if ('filter' in ax) { ax.filter = 'blur(' + (w * 0.004 * S * r).toFixed(2) + 'px) brightness(1.03)'; ax.drawImage(ax.canvas, 0, 0); } ax.restore(); return;
       }
@@ -12277,7 +12277,7 @@ body.tablet .ed-insp select { min-height: 2.75rem; font-size: 16px; }
           }
           else if (k === 'rayos') {
             efxCopy(ax, w, h, efB1);
-            S(() => { ax.globalCompositeOperation = 'lighter'; for (let j = 1; j <= 8; j++) { const s = 1 + 0.06 * j * (0.4 + 0.6 * r); ax.globalAlpha = 0.1 * r; ax.drawImage(efB1, w * 0.5 - w * s * 0.5, h * 0.1 - h * s * 0.1, w * s, h * s); } });
+            S(() => { ax.globalCompositeOperation = 'lighter'; for (let j = 1, JN = (LITE && !edExp) ? 5 : 8; j <= JN; j++) { const s = 1 + 0.06 * j * (8 / JN) * (0.4 + 0.6 * r); ax.globalAlpha = 0.1 * (8 / JN) * r; ax.drawImage(efB1, w * 0.5 - w * s * 0.5, h * 0.1 - h * s * 0.1, w * s, h * s); } });
           }
           else if (k === 'bordesneon') {
             efxCopy(ax, w, h, efB1);
@@ -12901,6 +12901,7 @@ body.tablet .ed-insp select { min-height: 2.75rem; font-size: 16px; }
     function syncBtns() { try { syncBtns0(); } finally { try { tbIcons(); } catch (_) {} } }
     /* --- barra de la línea de tiempo: iconos simples + nombre al pasar el mouse --- */
     const TBI = {
+      proj: '<path d="M3 8a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><path d="M7 4h9" opacity=".6"/>', /* v103-tb */
       undo: '<path d="M9 7L4 12l5 5"/><path d="M4 12h10a6 6 0 010 12" transform="translate(0 -6)"/>',
       redo: '<path d="M15 7l5 5-5 5"/><path d="M20 12H10a6 6 0 000 12" transform="translate(0 -6)"/>',
       split: '<path d="M12 3v18"/><path d="M8.5 3h7"/><path d="M8.5 21h7"/><path d="M4 9.5l4 2.5-4 2.5"/><path d="M20 9.5L16 12l4 2.5"/>',
@@ -12925,14 +12926,14 @@ body.tablet .ed-insp select { min-height: 2.75rem; font-size: 16px; }
       snap: '<path d="M5 3v8a7 7 0 0014 0V3"/><path d="M5 7h4M15 7h4"/>'
     };
     const TBN = {
-      es: { undo: 'Deshacer', redo: 'Rehacer', split: 'Dividir', frz: 'Congelar', mir: 'Espejo', lay: 'Capas', speed: 'Velocidad', imp: 'Importar', txt: 'Texto', add: 'Escena', beat: 'Beat', beatauto: 'Beats automáticos', multi: 'Elegir varias', comp: 'Juntar en un clip', compOpen: 'Abrir clip compuesto', uncomp: 'Separar clip', bg: 'Quitar fondo', fx: 'Efecto', snd: 'Sonido', voice: 'Grabar voz', edit: 'Animar esta escena', del: 'Borrar', snapOn: 'Imán: activado', snapOff: 'Imán: desactivado' },
-      en: { undo: 'Undo', redo: 'Redo', split: 'Split', frz: 'Freeze', mir: 'Mirror', lay: 'Layers', speed: 'Speed', imp: 'Import', txt: 'Text', add: 'Scene', beat: 'Beat', beatauto: 'Auto beats', multi: 'Select several', comp: 'Group into one clip', compOpen: 'Open compound clip', uncomp: 'Ungroup clip', bg: 'Remove background', fx: 'Effect', snd: 'Sound', voice: 'Record voice', edit: 'Animate this scene', del: 'Delete', snapOn: 'Magnet: on', snapOff: 'Magnet: off' },
-      fr: { undo: 'Annuler', redo: 'Rétablir', split: 'Diviser', frz: 'Figer', mir: 'Miroir', lay: 'Calques', speed: 'Vitesse', imp: 'Importer', txt: 'Texte', add: 'Scène', beat: 'Beat', beatauto: 'Beats auto', multi: 'Choisir plusieurs', comp: 'Grouper en un clip', compOpen: 'Ouvrir le clip groupé', uncomp: 'Dégrouper', bg: 'Retirer le fond', fx: 'Effet', snd: 'Son', voice: 'Enregistrer la voix', edit: 'Animer cette scène', del: 'Supprimer', snapOn: 'Aimant : activé', snapOff: 'Aimant : désactivé' },
-      ja: { undo: '元に戻す', redo: 'やり直す', split: '分割', frz: 'フリーズ', mir: 'ミラー', lay: 'レイヤー', speed: '速度', imp: '読み込み', txt: 'テキスト', add: 'シーン', beat: 'ビート', beatauto: '自動ビート', multi: '複数選択', comp: 'まとめる', compOpen: 'まとめたクリップを開く', uncomp: 'まとめを解除', bg: '背景を消す', fx: 'エフェクト', snd: 'サウンド', voice: '録音', edit: 'このシーンをアニメ化', del: '削除', snapOn: '磁石：オン', snapOff: '磁石：オフ' }
+      es: { proj: 'Proyectos', undo: 'Deshacer', redo: 'Rehacer', split: 'Dividir', frz: 'Congelar', mir: 'Espejo', lay: 'Capas', speed: 'Velocidad', imp: 'Importar', txt: 'Texto', add: 'Escena', beat: 'Beat', beatauto: 'Beats automáticos', multi: 'Elegir varias', comp: 'Juntar en un clip', compOpen: 'Abrir clip compuesto', uncomp: 'Separar clip', bg: 'Quitar fondo', fx: 'Efecto', snd: 'Sonido', voice: 'Grabar voz', edit: 'Animar esta escena', del: 'Borrar', snapOn: 'Imán: activado', snapOff: 'Imán: desactivado' },
+      en: { proj: 'Projects', undo: 'Undo', redo: 'Redo', split: 'Split', frz: 'Freeze', mir: 'Mirror', lay: 'Layers', speed: 'Speed', imp: 'Import', txt: 'Text', add: 'Scene', beat: 'Beat', beatauto: 'Auto beats', multi: 'Select several', comp: 'Group into one clip', compOpen: 'Open compound clip', uncomp: 'Ungroup clip', bg: 'Remove background', fx: 'Effect', snd: 'Sound', voice: 'Record voice', edit: 'Animate this scene', del: 'Delete', snapOn: 'Magnet: on', snapOff: 'Magnet: off' },
+      fr: { proj: 'Projets', undo: 'Annuler', redo: 'Rétablir', split: 'Diviser', frz: 'Figer', mir: 'Miroir', lay: 'Calques', speed: 'Vitesse', imp: 'Importer', txt: 'Texte', add: 'Scène', beat: 'Beat', beatauto: 'Beats auto', multi: 'Choisir plusieurs', comp: 'Grouper en un clip', compOpen: 'Ouvrir le clip groupé', uncomp: 'Dégrouper', bg: 'Retirer le fond', fx: 'Effet', snd: 'Son', voice: 'Enregistrer la voix', edit: 'Animer cette scène', del: 'Supprimer', snapOn: 'Aimant : activé', snapOff: 'Aimant : désactivé' },
+      ja: { proj: 'プロジェクト', undo: '元に戻す', redo: 'やり直す', split: '分割', frz: 'フリーズ', mir: 'ミラー', lay: 'レイヤー', speed: '速度', imp: '読み込み', txt: 'テキスト', add: 'シーン', beat: 'ビート', beatauto: '自動ビート', multi: '複数選択', comp: 'まとめる', compOpen: 'まとめたクリップを開く', uncomp: 'まとめを解除', bg: '背景を消す', fx: 'エフェクト', snd: 'サウンド', voice: '録音', edit: 'このシーンをアニメ化', del: '削除', snapOn: '磁石：オン', snapOff: '磁石：オフ' }
     };
-    const TBK = { edUndo: 'undo', edRedo: 'redo', edSplit: 'split', edFrz: 'frz', edMir: 'mir', edLay: 'lay', edSpeed: 'speed', edImport: 'imp', edTxt: 'txt', edAdd: 'add', edBeat: 'beat', edBeatAuto: 'beatauto', edMulti: 'multi', edComp: 'comp', edUncomp: 'uncomp', edBg: 'bg', edFx: 'fx', edSnd: 'snd', edVoice: 'voice', edEdit: 'edit', edDel: 'del', edSnap: 'snap' };
+    const TBK = { edProj: 'proj', edUndo: 'undo', edRedo: 'redo', edSplit: 'split', edFrz: 'frz', edMir: 'mir', edLay: 'lay', edSpeed: 'speed', edImport: 'imp', edTxt: 'txt', edAdd: 'add', edBeat: 'beat', edBeatAuto: 'beatauto', edMulti: 'multi', edComp: 'comp', edUncomp: 'uncomp', edBg: 'bg', edFx: 'fx', edSnd: 'snd', edVoice: 'voice', edEdit: 'edit', edDel: 'del', edSnap: 'snap' };
     const TBS = { undo: 'Ctrl+Z', redo: 'Ctrl+Y', split: 'S', beat: 'B', del: 'Supr' };
-    const TBGROUPS = [['edUndo', 'edRedo'], ['edSplit', 'edFrz', 'edMir', 'edLay', 'edSpeed'], ['edImport', 'edTxt', 'edAdd'], ['edBeat', 'edBeatAuto'], ['edMulti', 'edComp', 'edUncomp', 'edBg'], ['edFx', 'edSnd', 'edVoice'], ['edEdit', 'edDel']];
+    const TBGROUPS = [['edProj'], ['edUndo', 'edRedo'], ['edSplit', 'edFrz', 'edMir', 'edLay', 'edSpeed'], ['edImport', 'edTxt', 'edAdd'], ['edBeat', 'edBeatAuto'], ['edMulti', 'edComp', 'edUncomp', 'edBg'], ['edFx', 'edSnd', 'edVoice'], ['edEdit', 'edDel']];
     let snapOn = true; try { snapOn = localStorage.getItem('tp-snap') !== '0'; } catch (_) {}
     let tbDone = false, tbTip = null;
     function tbIcons() {
@@ -15209,7 +15210,7 @@ body.tablet .ed-insp select { min-height: 2.75rem; font-size: 16px; }
 
       { /* v101-proj: botón y panel */
         const P = {'btn': '📚 プロジェクト', 'tip': '編集プロジェクト（ファイル保存つき）', 'ttl': '編集プロジェクト', 'nw': '➕ 新規プロジェクト', 'nm': 'プロジェクト', 'files': 'ファイル', 'open': '開く', 'dup': '複製', 'del_': '削除', 'sure': '本当に？（ファイルも削除）', 'on': '開いています', 'cp': 'コピー', 'hint': '各プロジェクトの取り込みファイルはこの端末に保存されます。', 'cl': '閉じる'};
-        const pb = document.createElement('button'); pb.type = 'button'; pb.className = 'btn small'; pb.id = 'edProj'; pb.textContent = P.btn; pb.title = P.tip;
+        const pb = document.createElement('button'); pb.type = 'button'; pb.className = 'btn small'; pb.id = 'edProj'; pb.textContent = ''; pb.title = P.tip;
         $('#edImport').before(pb);
         const swap = (id) => { saveE(); const a = pjList(), c = a.find((x) => x.id === pjAct()); if (c) c.upd = Date.now(); pjPut(a); try { localStorage.setItem('tp-edact-' + pjDb(), id); } catch (_) {} loadE(); sel = null; changed(); renderLib(); };
         const nm = (x, i) => x.name || (P.nm + ' ' + (i + 1));
