@@ -13855,7 +13855,7 @@ body.tablet .ed-insp select { min-height: 2.75rem; font-size: 16px; }
     { const row = document.querySelector('#edExpBox [data-h]').parentElement; row.classList.add('wrapr');
       const lab = (t) => { const p = document.createElement('p'); p.className = 'ed-exp-lab'; p.textContent = t; return p; };
       const fr = document.createElement('div'); fr.className = 'ed-exp-row wrapr';
-      for (const f of [24, 30, 36, 50, 60]) { const b = document.createElement('button'); b.className = 'btn small'; b.type = 'button'; b.dataset.f = f; b.setAttribute('aria-pressed', String(f === 30)); b.textContent = f + ' fps'; b.addEventListener('click', () => { expFps = f; for (const x of fr.children) x.setAttribute('aria-pressed', String(x === b)); }); fr.appendChild(b); }
+      for (const f of [24, 30, 36, 50, 60]) { const b = document.createElement('button'); b.className = 'btn small'; b.type = 'button'; b.dataset.f = f; b.setAttribute('aria-pressed', String(f === 30)); b.textContent = f + ' fps' + (f > 30 ? ' 👑' : ''); b.addEventListener('click', () => { if (f > 30 && !PRO.has()) { PRO.ask('res'); return; } expFps = f; for (const x of fr.children) x.setAttribute('aria-pressed', String(x === b)); }); fr.appendChild(b); }
       row.before(lab('Qualité')); row.after(fr); fr.before(lab('Images par seconde')); fr.after(Object.assign(lab('Le 2160p utilise beaucoup de mémoire ; sur un PC modeste, préfère 1080p.'), { style: 'font-size:.72rem;opacity:.65' })); }
     for (const b of document.querySelectorAll('#edExpBox [data-h]')) b.addEventListener('click', () => { expH = +b.dataset.h; for (const x of document.querySelectorAll('#edExpBox [data-h]')) x.setAttribute('aria-pressed', String(x === b)); });
     $('#edExport').addEventListener('click', () => {
