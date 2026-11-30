@@ -1395,6 +1395,40 @@ body.tablet .ed-insp select { min-height: 2.75rem; font-size: 16px; }
 .fonts-extra .btn { flex: 1 1 auto; }
 .fonts .font-own { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; font-size: 0.95rem; }
 #textPanel { max-height: calc(100vh - 2rem); overflow-y: auto; }
+
+/* v93 · editor en celular vertical: hojas desde abajo + barra de pestañas */
+#edNav, .ed-sheetx { display: none; }
+@media (max-width: 640px) {
+  html body #ed#ed { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; box-sizing: border-box; padding-bottom: var(--navh, 60px); }
+  #ed#ed .ed-top { padding: 0.35rem 0.5rem; flex: none; gap: 0.4rem; }
+  #ed#ed .ed-title span { display: none; }
+  #ed#ed .ed-title b { font-size: 0.95rem; }
+  #ed#ed .ed-acts { flex-wrap: nowrap; overflow-x: auto; gap: 0.35rem; scrollbar-width: none; }
+  #ed#ed .ed-acts .btn { white-space: nowrap; padding: 0.35rem 0.65rem; font-size: 0.78rem; flex: none; }
+  #ed#ed .ed-stage { flex: 1 1 0; min-height: 5rem; padding: 0.3rem; grid-column: auto; grid-row: auto; }
+  #ed#ed .ed-bar { flex: none; flex-wrap: nowrap; overflow-x: auto; gap: 0.3rem; padding: 0.3rem 0.5rem; scrollbar-width: none; }
+  #ed#ed .ed-bar .btn { flex: none; white-space: nowrap; }
+  #ed#ed .ed-tl { flex: none; max-height: 34dvh; grid-template-columns: 2.6rem minmax(0, 1fr); grid-column: auto; }
+  #ed#ed .ed-lib, #ed#ed .ed-insp { position: fixed; left: 0; right: 0; bottom: 0; top: auto; z-index: 50; display: none; width: auto; max-height: none; border: 0; border-top: 1px solid var(--line); border-radius: 18px 18px 0 0; box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.5); grid-column: auto; grid-row: auto; }
+  #ed#ed .ed-lib { height: 52dvh; }
+  #ed#ed .ed-insp { height: 46dvh; padding-top: 2.6rem; }
+  #ed#ed.lib-open .ed-lib { display: grid; }
+  #ed#ed.has-sel:not(.insp-shut):not(.lib-open) .ed-insp { display: flex; }
+  #ed#ed.lib-open { --navh: 52dvh; }
+  #ed#ed.has-sel:not(.insp-shut):not(.lib-open) { --navh: 46dvh; }
+  #ed#ed.lib-open .ed-insp { display: none; }
+  #ed#ed #edLibToggle { display: none !important; }
+  #edNav { position: fixed; left: 0; right: 0; bottom: 0; height: 60px; display: flex; z-index: 49; background: var(--panel, #1d1d27); border-top: 1px solid var(--line, #34344a); padding-bottom: env(safe-area-inset-bottom); }
+  #ed.lib-open #edNav, #ed.has-sel:not(.insp-shut) #edNav { display: none; }
+  #edNav button { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border: 0; background: none; color: #b4b2cc; font: 600 0.68rem/1 var(--font-body, sans-serif); cursor: pointer; }
+  #edNav svg { width: 22px; height: 22px; }
+  #ed#ed .ed-sheetx { display: none; position: fixed; right: 0.6rem; bottom: calc(var(--navh, 60px) + 0.5rem); width: 38px; height: 38px; place-items: center; border: 0; border-radius: 19px; background: rgba(255, 255, 255, 0.14); color: #fff; font-size: 1.1rem; cursor: pointer; z-index: 51; }
+  #ed#ed.lib-open .ed-sheetx, #ed#ed.has-sel:not(.insp-shut) .ed-sheetx { display: grid; }
+  #ed#ed #edFs, #ed#ed #edMini { display: none; }
+  #ed#ed .ed-acts { flex-wrap: wrap; overflow: visible; }
+  #ed#ed .ed-acts .ed-hide-m { display: none; }
+  #ed#ed.lib-open .ed-tl, #ed#ed.has-sel:not(.insp-shut) .ed-tl { max-height: 20dvh; }
+}
 </style>
 
 </head>
@@ -14950,7 +14984,7 @@ body.tablet .ed-insp select { min-height: 2.75rem; font-size: 16px; }
       }
       insp.append(...out.filter((d) => d.children.length > 1));
     }
-    function edInsp() { edInsp0(); try { inspFold(); } catch (_) {} }
+    function edInsp() { /* v93-sel */ const sk = sel ? sel.kind + ':' + sel.id : ''; if (sk !== edInsp.lastSel) { edInsp.lastSel = sk; ed.classList.remove('insp-shut'); } ed.classList.toggle('has-sel', !!sk); edInsp0(); try { inspFold(); } catch (_) {} }
     function edInsp0() {
       if (!isOpen) return;
       if (e4drag) return;
@@ -15555,6 +15589,35 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && locat
   // Recalcula el tamaño del lienzo al girar la tableta
   const refit = () => { window.dispatchEvent(new Event('resize')); };
   window.addEventListener('orientationchange', () => { setTimeout(refit, 120); setTimeout(refit, 500); });
+})();
+
+/* v93 · editor en celular: barra de pestañas y botones de cerrar las hojas */
+(function () {
+  const ed = document.getElementById('ed'); if (!ed || document.getElementById('edNav')) return;
+  const L = (document.documentElement.lang || 'es').slice(0, 2);
+  const N = {
+    es: ['Archivos', 'Efectos', 'Transic.', 'Audio', 'Cámara', 'Cerrar'], en: ['Files', 'Effects', 'Transitions', 'Audio', 'Camera', 'Close'],
+    fr: ['Fichiers', 'Effets', 'Transitions', 'Audio', 'Caméra', 'Fermer'], ja: ['ファイル', 'エフェクト', '切替', '音', 'カメラ', '閉じる']
+  }[L] || ['Archivos', 'Efectos', 'Transic.', 'Audio', 'Cámara', 'Cerrar'];
+  const P = ['<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 9"/>', '<path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z"/>', '<rect x="3" y="6" width="11" height="12" rx="2"/><rect x="10" y="6" width="11" height="12" rx="2"/>', '<path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>', '<rect x="3" y="7" width="13" height="10" rx="2"/><path d="M16 11l5-3v8l-5-3z"/>'];
+  const T = ['med', 'fx', 'tr', 'au', 'cam'];
+  const nav = document.createElement('nav'); nav.id = 'edNav'; nav.setAttribute('aria-label', 'Editor');
+  T.forEach((t, i) => {
+    const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', N[i]);
+    b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + P[i] + '</svg><span>' + N[i] + '</span>';
+    b.addEventListener('click', () => {
+      ed.classList.add('lib-open');
+      const tb = ed.querySelector('.ed-tabs [data-tab="' + t + '"]'); if (tb) tb.click();
+      window.dispatchEvent(new Event('resize'));
+    });
+    nav.append(b);
+  });
+  ed.append(nav);
+  const x = document.createElement('button'); x.type = 'button'; x.className = 'ed-sheetx'; x.textContent = '✕'; x.setAttribute('aria-label', N[5]);
+  x.addEventListener('click', () => { if (ed.classList.contains('lib-open')) ed.classList.remove('lib-open'); else ed.classList.add('insp-shut'); window.dispatchEvent(new Event('resize')); });
+  ed.append(x);
+  const hidePro = () => { ed.querySelectorAll('.ed-acts .btn').forEach((b) => { if (/👑\s*Pro\s*$/.test(b.textContent)) b.classList.add('ed-hide-m'); }); };
+  hidePro(); setTimeout(hidePro, 600); setTimeout(hidePro, 2500);
 })();
 </script>
 </body>
