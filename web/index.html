@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stickman Workshop · Taller de Palitos — anima y edita video gratis</title>
+<meta name="description" content="Anima stickmans cuadro por cuadro y edita tus videos con más de 60 transiciones y 55 efectos. Gratis, sin cuenta, funciona sin internet y se instala en tu celular, tablet o PC.">
+<meta name="theme-color" content="#16161d">
+<meta property="og:title" content="Stickman Workshop · Taller de Palitos">
+<meta property="og:description" content="Animador + editor de video gratis. Se instala en tu pantalla de inicio.">
+<meta property="og:image" content="img/editor.jpg">
+<link rel="icon" href="../icons/icon-48.png">
+<link rel="apple-touch-icon" href="../icons/icon-192.png">
+<style>
+:root{--bg:#13131a;--panel:#1b1c27;--line:#2a2c3d;--txt:#ecebf5;--mut:#a4a2b8;--ac:#b8a5ff;--ac2:#7c5cff;--pk:#ff7eb6;--gn:#6ee7b7;--or:#ffb86b}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+img{max-width:100%;height:auto;display:block}a{color:inherit}
+.wrap{width:min(1120px,100% - 2rem);margin-inline:auto}
+header.top{position:sticky;top:0;z-index:20;backdrop-filter:blur(12px);background:rgba(19,19,26,.82);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;gap:.75rem;min-height:56px}
+.logo{display:flex;align-items:center;gap:.55rem;font-weight:800;text-decoration:none;letter-spacing:-.01em}
+.logo img{width:30px;height:30px;border-radius:8px}
+nav.m{margin-left:auto;display:flex;gap:1.1rem;align-items:center;font-size:.92rem;color:var(--mut)}
+nav.m a{text-decoration:none}nav.m a:hover{color:#fff}
+.lang{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.lang button{all:unset;cursor:pointer;padding:.25rem .65rem;font-size:.8rem;color:var(--mut)}
+.lang button[aria-pressed=true]{background:var(--ac);color:#17122b;font-weight:700}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:48px;padding:0 1.35rem;border-radius:14px;font-weight:700;font-size:1rem;text-decoration:none;border:1px solid var(--line);background:var(--panel);color:var(--txt);cursor:pointer}
+.btn.pri{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#120d2a;border:0;box-shadow:0 10px 30px -10px rgba(124,92,255,.7)}
+.btn:active{transform:translateY(1px)}
+.hero{padding:clamp(2rem,6vw,5rem) 0 2rem;background:radial-gradient(900px 420px at 80% -10%,rgba(124,92,255,.28),transparent),radial-gradient(700px 360px at 0% 10%,rgba(255,126,182,.14),transparent)}
+.hero .wrap{display:grid;gap:2rem;grid-template-columns:1.05fr 1fr;align-items:center}
+.badge{display:inline-flex;gap:.45rem;align-items:center;padding:.3rem .8rem;border-radius:999px;background:rgba(110,231,183,.12);color:var(--gn);font-size:.82rem;font-weight:700;border:1px solid rgba(110,231,183,.3)}
+h1{font-size:clamp(2.1rem,5.4vw,3.7rem);line-height:1.05;margin:.9rem 0 .8rem;letter-spacing:-.03em}
+h1 em{font-style:normal;background:linear-gradient(120deg,var(--ac),var(--pk));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:clamp(1.02rem,2.2vw,1.2rem);color:var(--mut);max-width:34em}
+.cta{display:flex;flex-wrap:wrap;gap:.75rem;margin:1.5rem 0 1rem}
+.mini{display:flex;flex-wrap:wrap;gap:.5rem 1.2rem;color:var(--mut);font-size:.86rem;padding:0;margin:0;list-style:none}
+.mini li::before{content:"✓ ";color:var(--gn);font-weight:800}
+.shot{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#000;box-shadow:0 30px 70px -25px rgba(0,0,0,.8)}
+.hero .shot{transform:perspective(1400px) rotateY(-6deg) rotateX(2deg)}
+section{padding:clamp(2.4rem,6vw,4.5rem) 0}
+h2{font-size:clamp(1.55rem,3.6vw,2.3rem);letter-spacing:-.02em;margin:0 0 .5rem}
+.sub{color:var(--mut);max-width:40em;margin:0 0 1.8rem}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:.8rem;margin-top:1rem}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1rem;text-align:center}
+.stat b{display:block;font-size:1.9rem;color:var(--ac);line-height:1.1}.stat span{font-size:.82rem;color:var(--mut)}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:1.2rem}
+.card .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:1.3rem;margin-bottom:.7rem}
+.card h3{margin:.1rem 0 .4rem;font-size:1.08rem}.card p{margin:0;color:var(--mut);font-size:.93rem}
+.card ul{margin:.5rem 0 0;padding-left:1.1rem;color:var(--mut);font-size:.9rem}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:center}
+.split.rev .txt{order:2}
+.gal{display:grid;grid-template-columns:1fr 1fr;gap:1rem}.gal .shot:first-child{grid-column:1/-1}
+.cap{font-size:.82rem;color:var(--mut);padding:.55rem .8rem;background:var(--panel);border-top:1px solid var(--line)}
+.tabs{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem}
+.tabs button{all:unset;cursor:pointer;padding:.6rem 1.05rem;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-weight:700;font-size:.92rem;min-height:44px;box-sizing:border-box;display:inline-flex;align-items:center}
+.tabs button[aria-selected=true]{background:var(--ac);color:#17122b;border-color:var(--ac)}
+.pane{display:none;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:1.3rem}
+.pane.on{display:block}
+ol.steps{counter-reset:s;list-style:none;margin:0;padding:0;display:grid;gap:.8rem}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:2.2rem 1fr;gap:.8rem;align-items:start}
+ol.steps li::before{content:counter(s);width:2.2rem;height:2.2rem;border-radius:50%;background:rgba(184,165,255,.16);color:var(--ac);display:grid;place-items:center;font-weight:800}
+.note{margin-top:1rem;padding:.8rem 1rem;border-radius:12px;background:rgba(255,184,107,.09);border:1px solid rgba(255,184,107,.28);color:#ffd9a8;font-size:.9rem}
+details{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:.2rem 1.1rem;margin-bottom:.6rem}
+summary{cursor:pointer;font-weight:700;padding:.85rem 0;min-height:44px}
+details p{margin:0 0 1rem;color:var(--mut)}
+.final{text-align:center;background:radial-gradient(600px 260px at 50% 0%,rgba(124,92,255,.25),transparent);border-top:1px solid var(--line)}
+.final .cta{justify-content:center}
+footer{border-top:1px solid var(--line);padding:1.6rem 0 2.4rem;color:var(--mut);font-size:.85rem}
+footer .wrap{display:flex;flex-wrap:wrap;gap:.6rem 1.5rem;justify-content:space-between}
+@media (max-width:900px){
+ .hero .wrap,.split{grid-template-columns:1fr}.split.rev .txt{order:0}
+ .hero .shot{transform:none}.cards{grid-template-columns:1fr 1fr}.stats{grid-template-columns:1fr 1fr}
+ nav.m a.hide-s{display:none}
+}
+@media (max-width:600px){.cards{grid-template-columns:1fr}.gal{grid-template-columns:1fr}.cta .btn{flex:1 1 100%}.mini{gap:.4rem 1rem}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="logo" href="#"><img src="../icons/icon-192.png" alt="" width="30" height="30"><span>Stickman Workshop</span></a>
+  <nav class="m">
+    <a class="hide-s" href="#funciones" data-i="nav1">Funciones</a>
+    <a class="hide-s" href="#instalar" data-i="nav2">Instalar</a>
+    <div class="lang" role="group" aria-label="Idioma"><button data-l="es" aria-pressed="true">ES</button><button data-l="en" aria-pressed="false">EN</button></div>
+  </nav>
+</div></header>
+
+<main>
+<section class="hero"><div class="wrap">
+  <div>
+    <span class="badge" data-i="beta">● Beta gratis · todo desbloqueado</span>
+    <h1 data-i="h1">Anima tus stickmans y <em>edita tus videos</em> en un solo lugar</h1>
+    <p class="lead" data-i="lead">Un animador cuadro por cuadro y un editor de video con transiciones, efectos y keyframes. Sin cuenta, sin descargar nada pesado y funciona sin internet.</p>
+    <div class="cta">
+      <a class="btn pri" id="openApp" href="../index.html" data-i="open">▶ Abrir la app</a>
+      <a class="btn" href="#instalar" data-i="inst">📲 Cómo instalarla</a>
+    </div>
+    <ul class="mini"><li data-i="m1">Gratis</li><li data-i="m2">Sin cuenta</li><li data-i="m3">Tus archivos quedan en tu dispositivo</li></ul>
+  </div>
+  <div class="shot"><img src="img/editor.jpg" alt="Editor de video de Stickman Workshop con línea de tiempo" width="1280" height="750" fetchpriority="high"></div>
+</div></section>
+
+<section id="numeros" style="padding-top:1rem"><div class="wrap">
+  <div class="stats">
+    <div class="stat"><b>68</b><span data-i="s1">transiciones</span></div>
+    <div class="stat"><b>55</b><span data-i="s2">efectos</span></div>
+    <div class="stat"><b>0,01–100×</b><span data-i="s3">velocidad del clip</span></div>
+    <div class="stat"><b>4</b><span data-i="s4">idiomas</span></div>
+  </div>
+</div></section>
+
+<section id="funciones"><div class="wrap">
+  <h2 data-i="fh">Dos herramientas, una sola app</h2>
+  <p class="sub" data-i="fs">Dibuja y anima, y después pasa tu animación al editor para armar el video final.</p>
+  <div class="cards">
+    <article class="card"><div class="ic" style="background:rgba(184,165,255,.15)">✏️</div><h3 data-i="c1h">Animador</h3><p data-i="c1p">Dibuja cuadro por cuadro con capas, papel cebolla y muchos pinceles.</p>
+      <ul><li data-i="c1a">Esqueleto para mover brazos y piernas</li><li data-i="c1b">Modo fluido: movimiento suave sin notar los cuadros</li><li data-i="c1c">Tira de frames con miniaturas</li></ul></article>
+    <article class="card"><div class="ic" style="background:rgba(255,126,182,.15)">🎬</div><h3 data-i="c2h">Editor de video</h3><p data-i="c2p">Importa fotos y clips, ponles transiciones y efectos, y exporta.</p>
+      <ul><li data-i="c2a">Keyframes en zoom, posición, color y más</li><li data-i="c2b">Color por canal, nitidez y velocidad del 0,01 al 100</li><li data-i="c2c">Varios proyectos con sus archivos guardados</li></ul></article>
+    <article class="card"><div class="ic" style="background:rgba(110,231,183,.15)">🔒</div><h3 data-i="c3h">Privada y sin internet</h3><p data-i="c3p">Todo se guarda en tu propio dispositivo. Después de abrirla una vez, funciona sin conexión.</p>
+      <ul><li data-i="c3a">Sin cuenta ni anuncios</li><li data-i="c3b">Español, inglés, francés y japonés</li><li data-i="c3c">Se actualiza sola</li></ul></article>
+  </div>
+</div></section>
+
+<section><div class="wrap split">
+  <div class="txt">
+    <h2 data-i="th">Hecha también para tablet</h2>
+    <p class="sub" data-i="tp">Botones grandes para el dedo, paneles que se acomodan a la pantalla y la línea de tiempo con gestos. En tablet se siente como una app de verdad.</p>
+    <ul class="mini" style="flex-direction:column"><li data-i="t1">Doble toque para abrir herramientas</li><li data-i="t2">Pantalla completa desde la pantalla de inicio</li><li data-i="t3">Calidad de vista previa ajustable para equipos modestos</li></ul>
+  </div>
+  <div class="shot"><img src="img/tablet.jpg" alt="Editor en una tablet" width="1100" height="765" loading="lazy" decoding="async"><div class="cap" data-i="tcap">Editor de video en pantalla de tablet</div></div>
+</div></section>
+
+<section><div class="wrap">
+  <h2 data-i="gh">Míralo por dentro</h2>
+  <p class="sub" data-i="gs">Capturas reales de la app.</p>
+  <div class="gal">
+    <figure class="shot" style="margin:0"><img src="img/animador.jpg" alt="Animador con herramientas y tira de frames" width="1280" height="750" loading="lazy" decoding="async"><figcaption class="cap" data-i="g1">El animador: pinceles, capas y tira de frames</figcaption></figure>
+  </div>
+</div></section>
+
+<section id="instalar"><div class="wrap">
+  <h2 data-i="ih">Instálala en tu pantalla de inicio</h2>
+  <p class="sub" data-i="is">No está en una tienda de apps: se instala directo desde el navegador y queda como cualquier otra app.</p>
+  <div class="tabs" role="tablist">
+    <button role="tab" aria-selected="false" data-p="android">🤖 Android</button>
+    <button role="tab" aria-selected="false" data-p="ios">🍎 iPhone / iPad</button>
+    <button role="tab" aria-selected="false" data-p="pc">💻 PC</button>
+  </div>
+  <div class="pane" id="p-android"><ol class="steps">
+    <li><span data-i="a1">Abre esta página en <b>Chrome</b> y toca <b>Abrir la app</b>.</span></li>
+    <li><span data-i="a2">Toca el menú <b>⋮</b> (arriba a la derecha).</span></li>
+    <li><span data-i="a3">Elige <b>Instalar app</b> o <b>Agregar a la pantalla de inicio</b>.</span></li>
+    <li><span data-i="a4">Confirma. El ícono aparece junto a tus apps y se abre a pantalla completa.</span></li></ol></div>
+  <div class="pane" id="p-ios"><ol class="steps">
+    <li><span data-i="i1">Abre la app en <b>Safari</b> (en iPhone y iPad tiene que ser Safari).</span></li>
+    <li><span data-i="i2">Toca el botón <b>Compartir</b> (el cuadrito con la flecha hacia arriba).</span></li>
+    <li><span data-i="i3">Baja y elige <b>Agregar a pantalla de inicio</b>.</span></li>
+    <li><span data-i="i4">Toca <b>Agregar</b>. Listo: ábrela desde el ícono nuevo.</span></li></ol></div>
+  <div class="pane" id="p-pc"><ol class="steps">
+    <li><span data-i="c4">Abre la app en <b>Chrome</b> o <b>Edge</b>.</span></li>
+    <li><span data-i="c5">Busca el ícono de instalar <b>⊕</b> a la derecha de la barra de direcciones (o el menú ⋮ → <b>Instalar</b>).</span></li>
+    <li><span data-i="c6">Confirma y se abre como programa propio, con su ventana.</span></li></ol></div>
+  <p class="note" data-i="note">💡 Mejor instálala conectado a internet la primera vez. Después ya funciona sin conexión.</p>
+</div></section>
+
+<section><div class="wrap">
+  <h2 data-i="qh">Preguntas rápidas</h2>
+  <details><summary data-i="q1">¿Es gratis?</summary><p data-i="q1a">Sí. Mientras dure la beta todo está desbloqueado. Más adelante puede llegar una versión Pro opcional, pero lo básico seguirá gratis.</p></details>
+  <details><summary data-i="q2">¿Dónde se guardan mis proyectos?</summary><p data-i="q2a">En tu propio dispositivo, dentro del navegador. No se suben a ningún servidor. Usa el botón de guardar copia para hacer respaldos.</p></details>
+  <details><summary data-i="q3">¿Funciona en celular?</summary><p data-i="q3a">Se abre y se puede usar, pero está pensada sobre todo para tablet y PC. La versión para celular en vertical todavía se está mejorando.</p></details>
+  <details><summary data-i="q4">¿Funciona sin internet?</summary><p data-i="q4a">Sí, después de abrirla una vez con conexión. Se actualiza sola cuando vuelves a tener internet.</p></details>
+</div></section>
+
+<section class="final"><div class="wrap">
+  <h2 data-i="fin">Pruébala ahora, sin registrarte</h2>
+  <p class="sub" style="margin-inline:auto" data-i="fins">Abre, dibuja, anima y exporta tu primer video.</p>
+  <div class="cta"><a class="btn pri" id="openApp2" href="../index.html" data-i="open">▶ Abrir la app</a></div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <span>© Amazing Free · Stickman Workshop</span>
+  <span><a href="../privacidad.html" data-i="priv">Privacidad</a></span>
+</div></footer>
+
+<script>
+(function(){
+  var D={
+   es:{},
+   en:{nav1:"Features",nav2:"Install",beta:"● Free beta · everything unlocked",h1:"Animate your stickmen and <em>edit your videos</em> in one place",lead:"A frame-by-frame animator and a video editor with transitions, effects and keyframes. No account, no heavy download, and it works offline.",open:"▶ Open the app",inst:"📲 How to install",m1:"Free",m2:"No account",m3:"Your files stay on your device",s1:"transitions",s2:"effects",s3:"clip speed",s4:"languages",fh:"Two tools, one app",fs:"Draw and animate, then bring your animation into the editor to build the final video.",c1h:"Animator",c1p:"Draw frame by frame with layers, onion skin and lots of brushes.",c1a:"Skeleton to move arms and legs",c1b:"Fluid mode: smooth motion without visible frames",c1c:"Frame strip with thumbnails",c2h:"Video editor",c2p:"Import photos and clips, add transitions and effects, then export.",c2a:"Keyframes on zoom, position, color and more",c2b:"Per-color grading, sharpness and speed from 0.01 to 100",c2c:"Multiple projects with their files saved",c3h:"Private and offline",c3p:"Everything is saved on your own device. After opening it once, it works without a connection.",c3a:"No account, no ads",c3b:"English, Spanish, French and Japanese",c3c:"Updates itself",th:"Made for tablets too",tp:"Big touch-friendly buttons, panels that fit the screen and a gesture-friendly timeline. On a tablet it feels like a real app.",t1:"Double tap to open tools",t2:"Fullscreen from the home screen",t3:"Adjustable preview quality for modest devices",tcap:"Video editor on a tablet screen",gh:"See it inside",gs:"Real screenshots of the app.",g1:"The animator: brushes, layers and frame strip",ih:"Install it on your home screen",is:"It isn't in an app store: you install it straight from the browser and it behaves like any other app.",a1:"Open this page in <b>Chrome</b> and tap <b>Open the app</b>.",a2:"Tap the <b>⋮</b> menu (top right).",a3:"Choose <b>Install app</b> or <b>Add to Home screen</b>.",a4:"Confirm. The icon shows up with your apps and opens fullscreen.",i1:"Open the app in <b>Safari</b> (on iPhone and iPad it must be Safari).",i2:"Tap the <b>Share</b> button (the square with an arrow pointing up).",i3:"Scroll down and choose <b>Add to Home Screen</b>.",i4:"Tap <b>Add</b>. Done: open it from the new icon.",c4:"Open the app in <b>Chrome</b> or <b>Edge</b>.",c5:"Look for the install icon <b>⊕</b> at the right of the address bar (or menu ⋮ → <b>Install</b>).",c6:"Confirm and it opens as its own program, in its own window.",note:"💡 Install it while online the first time. After that it works offline.",qh:"Quick questions",q1:"Is it free?",q1a:"Yes. While the beta lasts everything is unlocked. An optional Pro version may come later, but the basics will stay free.",q2:"Where are my projects saved?",q2a:"On your own device, inside the browser. Nothing is uploaded to a server. Use the save-copy button to make backups.",q3:"Does it work on a phone?",q3a:"It opens and works, but it's designed mainly for tablets and PCs. The vertical phone version is still being improved.",q4:"Does it work offline?",q4a:"Yes, after opening it once with a connection. It updates itself when you're back online.",fin:"Try it now, no sign-up",fins:"Open it, draw, animate and export your first video.",priv:"Privacy"}
+  };
+  var es={};document.querySelectorAll('[data-i]').forEach(function(e){es[e.dataset.i]=e.innerHTML});D.es=es;
+  function setL(l){document.documentElement.lang=l;document.querySelectorAll('[data-i]').forEach(function(e){var v=D[l][e.dataset.i];if(v!=null)e.innerHTML=v});
+    document.querySelectorAll('.lang button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.l===l))});
+    var h=l==='en'?'../en.html':'../index.html';document.getElementById('openApp').href=h;document.getElementById('openApp2').href=h;
+    try{localStorage.setItem('tpw-lang',l)}catch(_){}}
+  document.querySelectorAll('.lang button').forEach(function(b){b.addEventListener('click',function(){setL(b.dataset.l)})});
+  var sv=null;try{sv=localStorage.getItem('tpw-lang')}catch(_){}
+  setL(sv||((navigator.language||'es').slice(0,2)==='en'?'en':'es'));
+  /* pestañas de instalación: se elige sola según el dispositivo */
+  var ua=navigator.userAgent||'',pl=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)?'ios':/Android/.test(ua)?'android':'pc';
+  function tab(p){document.querySelectorAll('.tabs button').forEach(function(b){b.setAttribute('aria-selected',String(b.dataset.p===p))});
+    document.querySelectorAll('.pane').forEach(function(x){x.classList.toggle('on',x.id==='p-'+p)})}
+  document.querySelectorAll('.tabs button').forEach(function(b){b.addEventListener('click',function(){tab(b.dataset.p)})});
+  tab(pl);
+})();
+</script>
+</body>
+</html>
