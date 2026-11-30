@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Stickman">
 <meta name="color-scheme" content="dark">
 <script>
-(function(){var ME='ja',F={"es": "./", "en": "en.html", "ja": "ja.html", "zh": "zh.html", "fr": "fr.html"},L=null;try{L=localStorage.getItem('tp-lang');}catch(e){}
+(function(){var ME='ja',F={"es": "./", "en": "en.html", "ja": "ja.html", "zh": "zh.html", "fr": "fr.html"},L=null;window.__tpLang={me:ME,f:F};/*v116-lang*/try{L=localStorage.getItem('tp-lang');}catch(e){}
 if(L&&L!==ME&&F[L]){location.replace(F[L]+location.search);return;}
 if(!L){document.addEventListener('DOMContentLoaded',function(){
 var o=document.createElement('div');o.id='langPick';
@@ -9855,12 +9855,24 @@ body.phone #ed #edAnim { display: none !important; }
         : '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg><span class="t">プロフィール作成</span>';
       if (cur) { const av = btn.querySelector('.av'); av.textContent = cur.name.charAt(0).toUpperCase(); av.style.background = colorOf(cur); av.style.color = '#fff'; btn.querySelector('.t').textContent = cur.name; }
     }
+    function langMenu() {
+      menu.textContent = '';
+      const LG = window.__tpLang || { me: 'es', f: {} };
+      [['es','Español'],['en','English'],['fr','Français'],['ja','日本語'],['zh','中文']].forEach(([k, n]) => {
+        menu.append(menuBtn((k === LG.me ? '✓ ' : '\u2003') + n, () => {
+          closeMenu();
+          try { localStorage.setItem('tp-lang', k); } catch (_) {}
+          if (k !== LG.me && LG.f[k]) location.href = LG.f[k] + location.search; else if (k === LG.me) { /* ya está */ }
+        }));
+      });
+      placeMenu(btn);
+    }
     function menuFor_() {
       menuFor = 'profile'; menu.textContent = '';
       if (cur) {
         menu.append(
           menuBtn('プロフィールを切り替え', () => { closeMenu(); open('login', null); }),
-          menuBtn('🌐 Idioma · Language · 言語 · 语言 · Langue', () => { closeMenu(); try { localStorage.removeItem('tp-lang'); } catch (_) {} location.reload(); }),
+          menuBtn('🌐 Idioma · Language · 言語 · 语言 · Langue', (ev) => { ev.stopPropagation(); langMenu(); }),
           menuBtn('チュートリアルを見る', () => { closeMenu(); TUT.start(); }),
           menuBtn('ログアウト', () => { closeMenu(); logout(); }),
           menuBtn('プロフィールを削除…', () => confirmDel(), { warn: true })
