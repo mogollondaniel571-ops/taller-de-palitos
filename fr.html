@@ -12077,18 +12077,22 @@ body.tablet .ed-insp select { min-height: 2.75rem; font-size: 16px; }
     /* v94-wide: lente. 'wide' = gran angular (curva los bordes); 'gota' = el agua se hunde en el centro y vuelve */
     function efxLens(ax, w, h, k, u, S) {
       efxCopy(ax, w, h, efB1);
-      const cx = w / 2, cy = h / 2, R = Math.hypot(cx, cy), N = edExp ? 56 : (LITE ? 22 : 34);
+      /* v95-lens */ const cx = w / 2, cy = h / 2, R = Math.hypot(cx, cy), N = edExp ? 80 : (LITE ? 28 : 48);
       let sf;
-      if (k === 'wide') { const kk = 0.9 * S * efxRamp(u); sf = (rn) => (1 + kk * rn * rn) / (1 + kk); }
+      if (k === 'wide') { const kk = 0.85 * S * efxRamp(u); sf = (rn) => 1 + kk * (1 - rn * rn); }
       else {
         const A = 1.5 * Math.exp(-3.2 * u) * Math.sin(8.5 * u), rc = 0.1 + 0.8 * u;
         sf = (rn) => 1 + 0.55 * S * (A * Math.exp(-Math.pow(rn / 0.55, 2)) - 0.3 * (1 - u) * Math.exp(-Math.pow((rn - rc) / 0.16, 2)));
       }
+      /* fuente con bordes en espejo (como el shake): 2w x 2h con el cuadro al centro y reflejos alrededor */
+      const mc = sized(efB2, w * 2, h * 2); mc.setTransform(1, 0, 0, 1, 0, 0); mc.globalCompositeOperation = 'source-over'; mc.globalAlpha = 1; mc.filter = 'none'; mc.clearRect(0, 0, w * 2, h * 2);
+      mirTiles(mc, efB1, w / 2, h / 2, w, h, w * 2, h * 2, true);
       ax.save(); ax.setTransform(1, 0, 0, 1, 0, 0); ax.globalAlpha = 1; ax.globalCompositeOperation = 'source-over'; ax.filter = 'none'; ax.clearRect(0, 0, w, h);
+      ax.imageSmoothingEnabled = true; ax.imageSmoothingQuality = 'high';
       for (let i = 0; i < N; i++) {
-        const r0 = R * i / N, r1 = Math.min(R, R * (i + 1) / N + 1.5), s = Math.max(0.2, sf((i + 0.5) / N));
+        const r0 = R * i / N, r1 = Math.min(R, R * (i + 1) / N + 1.5), s = Math.max(0.5, Math.min(2, sf((i + 0.5) / N)));
         ax.save(); ax.beginPath(); ax.arc(cx, cy, r1, 0, Math.PI * 2); if (i > 0) ax.arc(cx, cy, r0, 0, Math.PI * 2, true); ax.clip();
-        ax.translate(cx, cy); ax.scale(1 / s, 1 / s); ax.drawImage(efB1, -cx, -cy); ax.restore();
+        ax.translate(cx, cy); ax.scale(1 / s, 1 / s); ax.drawImage(efB2, -w, -h); ax.restore();
       }
       ax.restore();
     }
