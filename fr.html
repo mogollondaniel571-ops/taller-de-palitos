@@ -12008,8 +12008,8 @@ body.tablet .ed-insp select { min-height: 2.75rem; font-size: 16px; }
     const ed = $('#ed'), view = $('#edView'), vx = view.getContext('2d');
     const scroll = $('#edScroll'), inner = $('#edInner'), ruler = $('#edRuler');
     const rowV = $('#edRowV'), rowO = $('#edRowO'), rowF = $('#edRowF'), rowC = $('#edRowC'), rowA = $('#edRowA'), head = $('#edHead');
-    const FX_NAME = { fadein: '🌅 Apparition depuis le noir', fadeout: '🌑 Disparition vers le noir', flicker: '🔦 Lumière qui clignote', marco: '🖼️ Cadre blanc', contraste: '◐ Fort contraste', boil: '✏️ Dessin tremblant', rayos: '☀️ Rayons de lumière', bordesneon: '💠 Contours néon', tvoff: '📺 Extinction de la télé', bloom: '✨ Éclat lumineux', flare: '🌟 Reflet d\'objectif', pulso: '💓 Pulsation de zoom', kaleido: '🔷 Kaléidoscope', calido: '🌅 Ton chaud', frio: '❄️ Ton froid', dramatico: '🎭 Dramatique', shk: '🎥 Secousse caméra', ghost: '👻 Coup fantôme', shk1: '📳 Léger tremblement', shk2: '📳 Fort tremblement', flash: '💥 Flash blanc', imp: '⚡ Impact anime', vign: '🕶️ Vignette', bw: '⚫ Noir et blanc', sepia: '🟤 Sépia', blur: '🌫️ Flou', bri: '🔆 Plus lumineux', dark: '🌑 Assombrir', blink: '💡 Clignotement', invert: '🔄 Négatif', sat: '🌈 Couleurs vives', bars: '🎞️ Bandes cinéma', glitch: '👾 Glitch', rgb: '🔴 Décalage RVB', vhs: '📼 VHS', pixel: '🟦 Pixelisation', mirror: '🪞 Miroir', wave: '🌊 Ondes', zblur: '💨 Flou de zoom', duo: '💜 Duotone néon', grain: '🎥 Grain de film', scan: '📺 Vieil écran', cinema: '🎬 Couleur ciné' };
-    const EFX_LIST = [['shk', 0.8], ['ghost', 0.9], ['fadein', 1], ['fadeout', 1], ['flicker', 1], ['marco', 1], ['contraste', 1], ['boil', 1], ['rayos', 1], ['bordesneon', 1], ['tvoff', 1], ['bloom', 1], ['flare', 1], ['pulso', 1], ['kaleido', 1], ['calido', 1], ['frio', 1], ['dramatico', 1], ['imp', 0.35], ['shk1', 0.6], ['shk2', 0.5], ['flash', 0.25]].concat(['vign','bw','sepia','blur','bri','dark','blink','invert','sat','bars','glitch','rgb','vhs','pixel','mirror','wave','zblur','duo','grain','scan','cinema'].map((k) => [k, 1]));
+    const FX_NAME = { fadein: '🌅 Apparition depuis le noir', fadeout: '🌑 Disparition vers le noir', flicker: '🔦 Lumière qui clignote', marco: '🖼️ Cadre blanc', contraste: '◐ Fort contraste', boil: '✏️ Dessin tremblant', rayos: '☀️ Rayons de lumière', bordesneon: '💠 Contours néon', tvoff: '📺 Extinction de la télé', bloom: '✨ Éclat lumineux', flare: '🌟 Reflet d\'objectif', pulso: '💓 Pulsation de zoom', kaleido: '🔷 Kaléidoscope', calido: '🌅 Ton chaud', frio: '❄️ Ton froid', dramatico: '🎭 Dramatique', shk: '🎥 Secousse caméra', ghost: '👻 Coup fantôme', wide: '🔭 Grand angle', gota: '💧 Goutte d’eau', shk1: '📳 Léger tremblement', shk2: '📳 Fort tremblement', flash: '💥 Flash blanc', imp: '⚡ Impact anime', vign: '🕶️ Vignette', bw: '⚫ Noir et blanc', sepia: '🟤 Sépia', blur: '🌫️ Flou', bri: '🔆 Plus lumineux', dark: '🌑 Assombrir', blink: '💡 Clignotement', invert: '🔄 Négatif', sat: '🌈 Couleurs vives', bars: '🎞️ Bandes cinéma', glitch: '👾 Glitch', rgb: '🔴 Décalage RVB', vhs: '📼 VHS', pixel: '🟦 Pixelisation', mirror: '🪞 Miroir', wave: '🌊 Ondes', zblur: '💨 Flou de zoom', duo: '💜 Duotone néon', grain: '🎥 Grain de film', scan: '📺 Vieil écran', cinema: '🎬 Couleur ciné' };
+    const EFX_LIST = [['shk', 0.8], ['ghost', 0.9], ['wide', 1.2], ['gota', 1.4], ['fadein', 1], ['fadeout', 1], ['flicker', 1], ['marco', 1], ['contraste', 1], ['boil', 1], ['rayos', 1], ['bordesneon', 1], ['tvoff', 1], ['bloom', 1], ['flare', 1], ['pulso', 1], ['kaleido', 1], ['calido', 1], ['frio', 1], ['dramatico', 1], ['imp', 0.35], ['shk1', 0.6], ['shk2', 0.5], ['flash', 0.25]].concat(['vign','bw','sepia','blur','bri','dark','blink','invert','sat','bars','glitch','rgb','vhs','pixel','mirror','wave','zblur','duo','grain','scan','cinema'].map((k) => [k, 1]));
     const EFXP = new Set(['boil','rayos','bordesneon','tvoff','bloom','flare','pulso','kaleido','calido','frio','dramatico','shk','ghost','glitch','rgb','vhs','pixel','mirror','wave','zblur','duo','grain','scan','cinema']);
     const efB1 = document.createElement('canvas'), efB2 = document.createElement('canvas');
     let efNoise = null;
@@ -12030,15 +12030,16 @@ body.tablet .ed-insp select { min-height: 2.75rem; font-size: 16px; }
 
     const FXD = {
       shk: { fz: 40, fx: 40, fy: 40, hz: 2.5, zm: 8, rt: 3, fl: 0, sd: 7, orb: 35, jl: 25, cv: 0, hd: 60, so: 0.25, mr: 1 },
+      wide: { st: 60 }, gota: { st: 60 },
       ghost: { gz: 60, gw: 100, gh: 100, n: 2, op: 70, rp: 1, c1: '#00e5ff', c2: '#ff2bd6', tn: 1, gl: 60 }
     };
-    const FXR = { fx: [0, 100, 1, '%'], fy: [0, 100, 1, '%'], fz: [0, 100, 1, '%'], hz: [0.5, 12, 0.1, ' Hz'], orb: [0, 100, 1, '%'], jl: [0, 100, 1, '%'], zm: [0, 40, 1, '%'], rt: [0, 15, 0.5, '°'], fl: [0, 100, 1, '%'], sd: [1, 99, 1, ''], sm: [0, 100, 1, '%'], hd: [0, 100, 1, '%'], so: [0, 1.5, 0.05, ' s'],
+    const FXR = { st: [0, 100, 1, '%'], fx: [0, 100, 1, '%'], fy: [0, 100, 1, '%'], fz: [0, 100, 1, '%'], hz: [0.5, 12, 0.1, ' Hz'], orb: [0, 100, 1, '%'], jl: [0, 100, 1, '%'], zm: [0, 40, 1, '%'], rt: [0, 15, 0.5, '°'], fl: [0, 100, 1, '%'], sd: [1, 99, 1, ''], sm: [0, 100, 1, '%'], hd: [0, 100, 1, '%'], so: [0, 1.5, 0.05, ' s'],
       gz: [10, 200, 1, '%'], gw: [20, 300, 1, '%'], gh: [20, 300, 1, '%'], n: [1, 4, 1, ''], op: [10, 100, 1, '%'], rp: [1, 6, 1, 'x'], gl: [0, 100, 1, '%'] };
-    const FXO = { shk: ['fz', 'hz', 'hd', 'so', 'mr'], ghost: ['gz', 'gw', 'gh', 'n', 'op', 'rp', 'c1', 'c2', 'tn', 'gl'] };
+    const FXO = { wide: ['st'], gota: ['st'], shk: ['fz', 'hz', 'hd', 'so', 'mr'], ghost: ['gz', 'gw', 'gh', 'n', 'op', 'rp', 'c1', 'c2', 'tn', 'gl'] };
     const FXU = {fx: 'Force X', fy: 'Force Y', sp: 'Vitesse', zm: 'Zoom pulsé', rt: 'Inclinaison', fl: 'Éclat', sd: 'Graine', sm: 'Douceur', cv: 'Courbe', hz: 'Vitesse', orb: 'Orbite (mouvement rond)', jl: 'Gros coups', fz: 'Force', cv0: 'Constante', cv1: 'Monte', cv2: 'Descend', cv3: 'Coup qui se calme', gz: 'Croissance', gw: 'Étirer largeur', gh: 'Étirer hauteur', n: 'Fantômes', op: 'Opacité', rp: 'Répétitions', c1: 'Couleur 1', c2: 'Couleur 2', tn: 'Teinter', gl: 'Lueur néon', reset: 'Valeurs par défaut'};
-    Object.assign(FXU, {hd: 'Dureté (doux ↔ sec)', so: 'Sortie douce (s)', mr: 'Bords en miroir'});
+    Object.assign(FXU, {st: 'Force', hd: 'Dureté (doux ↔ sec)', so: 'Sortie douce (s)', mr: 'Bords en miroir'});
     function fxp(f) { const d = FXD[f.k]; if (!d) return null; if (!f.p) f.p = {}; for (const k of Object.keys(d)) if (f.p[k] == null) f.p[k] = d[k]; return f.p; }
-    const FXK = new Set(['fz','fx','fy','hz','zm','rt','fl','orb','jl','gz','gw','gh','op','gl']);
+    const FXK = new Set(['st','fz','fx','fy','hz','zm','rt','fl','orb','jl','gz','gw','gh','op','gl']);
     function fxv(f, loc) { const P = fxp(f); if (!f.kf) return P; const o = Object.assign({}, P); for (const k of Object.keys(f.kf)) if (FXK.has(k) && f.kf[k] && f.kf[k].length) o[k] = kfAt(f.kf[k], loc, P[k]); return o; }
     function fxPh(f, loc) {
       const P = fxp(f), k = f.kf && f.kf.hz;
@@ -12073,9 +12074,28 @@ body.tablet .ed-insp select { min-height: 2.75rem; font-size: 16px; }
         ax.restore();
       }
     }
+    /* v94-wide: lente. 'wide' = gran angular (curva los bordes); 'gota' = el agua se hunde en el centro y vuelve */
+    function efxLens(ax, w, h, k, u, S) {
+      efxCopy(ax, w, h, efB1);
+      const cx = w / 2, cy = h / 2, R = Math.hypot(cx, cy), N = edExp ? 56 : (LITE ? 22 : 34);
+      let sf;
+      if (k === 'wide') { const kk = 0.9 * S * efxRamp(u); sf = (rn) => (1 + kk * rn * rn) / (1 + kk); }
+      else {
+        const A = 1.5 * Math.exp(-3.2 * u) * Math.sin(8.5 * u), rc = 0.1 + 0.8 * u;
+        sf = (rn) => 1 + 0.55 * S * (A * Math.exp(-Math.pow(rn / 0.55, 2)) - 0.3 * (1 - u) * Math.exp(-Math.pow((rn - rc) / 0.16, 2)));
+      }
+      ax.save(); ax.setTransform(1, 0, 0, 1, 0, 0); ax.globalAlpha = 1; ax.globalCompositeOperation = 'source-over'; ax.filter = 'none'; ax.clearRect(0, 0, w, h);
+      for (let i = 0; i < N; i++) {
+        const r0 = R * i / N, r1 = Math.min(R, R * (i + 1) / N + 1.5), s = Math.max(0.2, sf((i + 0.5) / N));
+        ax.save(); ax.beginPath(); ax.arc(cx, cy, r1, 0, Math.PI * 2); if (i > 0) ax.arc(cx, cy, r0, 0, Math.PI * 2, true); ax.clip();
+        ax.translate(cx, cy); ax.scale(1 / s, 1 / s); ax.drawImage(efB1, -cx, -cy); ax.restore();
+      }
+      ax.restore();
+    }
     function efxPost(ax, w, h, act) {
       for (const { k, u, t, g } of act) {
         const r = efxRamp(u), q = Math.floor(t * 24);
+        if (k === 'wide' || k === 'gota') { efxLens(ax, w, h, k, u, Math.max(0, Math.min(1, (g.p.st == null ? 60 : g.p.st) / 100))); continue; }
         if (k === 'ghost') { fxGhost(ax, w, h, g, u); continue; }
         if (['fadein','fadeout','flicker','marco','contraste','boil','rayos','bordesneon','tvoff'].includes(k)) {
           const S = (fn) => { ax.save(); ax.setTransform(1, 0, 0, 1, 0, 0); fn(); ax.restore(); };
@@ -14373,7 +14393,8 @@ body.tablet .ed-insp select { min-height: 2.75rem; font-size: 16px; }
           const nx = pt(k0, 0) + (pt(k0 + 1, 0) - pt(k0, 0)) * ee, ny = pt(k0, 1) + (pt(k0 + 1, 1) - pt(k0, 1)) * ee;
           const A = 0.08 * (P.fz / 100) * cu;
           sx += nx * A * w; sy += ny * A * h; if (P.mr) mr = 1;
-        } else if (f.k === 'ghost') act.push({ k: 'ghost', u, t: Tg - f.start, g: { p: fxv(f, Tg - f.start) } });
+        } else if (f.k === 'wide' || f.k === 'gota') act.push({ k: f.k, u, t: Tg - f.start, g: { p: fxv(f, Tg - f.start) } });
+        else if (f.k === 'ghost') act.push({ k: 'ghost', u, t: Tg - f.start, g: { p: fxv(f, Tg - f.start) } });
         else if (f.k === 'flash') flash = Math.max(flash, 0.95 * (1 - u));
         else if (f.k === 'imp') imp = (Math.floor((Tg - f.start) * 12) % 2) ? 2 : 1;
         else act.push({ k: f.k, u, t: Tg - f.start });
