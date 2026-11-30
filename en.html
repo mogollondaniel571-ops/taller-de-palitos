@@ -626,6 +626,10 @@ body.no-tracks .ftr, body.no-tracks .tl-lab { display: none; }
 .ed-trp .ch .btn { padding: 3px 10px; } .ed-trp .ch .btn.on { outline: 2px solid var(--accent); } .ed-trp .ch .btn[disabled] { opacity: .35; }
 .ed-trp .nt { margin: 6px 0 0; font-size: .72rem; opacity: .8; min-height: 1.1em; }
 .ed-trp .ft { display: flex; justify-content: space-between; margin-top: 8px; }
+#ed.cine .ed-top, #ed.cine .ed-lib, #ed.cine .ed-insp, #ed.cine .ed-tl, #ed.cine .ed-bar, #ed.cine #edNav, #ed.cine .ed-sheetx, #ed.cine #edMini { display: none !important; }
+#ed.cine .ed-stage { position: fixed !important; inset: 0; z-index: 9990; padding: 0 !important; background: #000 !important; grid-column: auto !important; grid-row: auto !important; }
+#edCineX { display: none; position: absolute; top: 14px; left: 50%; transform: translateX(-50%); width: 46px; height: 46px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.35); background: rgba(13,14,20,.72); color: #fff; font-size: 1.3rem; line-height: 1; cursor: pointer; z-index: 9991; place-items: center; padding: 0; }
+#ed.cine #edCineX { display: grid; }
 .ed-spd { position: fixed; z-index: 9999; padding: 12px; background: #171a27; border: 1px solid #3d4363; border-radius: 14px; box-shadow: 0 16px 48px rgba(0,0,0,.6); color: #fff; font-family: var(--font-body); }
 .ed-spd .sp-h { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
 .ed-spd .sp-h b { font-size: .9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1510,14 +1514,14 @@ body.tablet .ed-insp select { min-height: 2.75rem; font-size: 16px; }
   #edNav svg { width: 22px; height: 22px; }
   #ed#ed .ed-sheetx { display: none; position: fixed; right: 0.6rem; bottom: calc(var(--navh, 60px) + 0.5rem); width: 38px; height: 38px; place-items: center; border: 0; border-radius: 19px; background: rgba(255, 255, 255, 0.14); color: #fff; font-size: 1.1rem; cursor: pointer; z-index: 51; }
   #ed#ed.lib-open .ed-sheetx, #ed#ed.has-sel:not(.insp-shut) .ed-sheetx { display: grid; }
-  #ed#ed #edFs, #ed#ed #edMini { display: none; }
+  #ed#ed #edMini { display: none; }
   #ed#ed .ed-acts { flex-wrap: wrap; overflow: visible; }
   #ed#ed .ed-acts .ed-hide-m { display: none; }
   #ed#ed.lib-open .ed-tl, #ed#ed.has-sel:not(.insp-shut) .ed-tl { max-height: 20dvh; }
 }
 
 /* v109 · celular = solo editor */
-body.phone #ed #edAnim, body.phone #ed #edFs { display: none !important; }
+body.phone #ed #edAnim { display: none !important; }
 @media (max-width: 640px) {
   body.phone #ed#ed .ed-top { padding: 0.25rem 0.4rem; gap: 0.3rem; flex-wrap: nowrap; }
   body.phone #ed#ed .ed-title { display: none; }
@@ -14388,7 +14392,21 @@ body.phone #ed #edAnim, body.phone #ed #edFs { display: none !important; }
       }
     }));
 
-    $('#edFs').addEventListener('click', () => { const st = $('#edStage'); try { if (document.fullscreenElement) document.exitFullscreen(); else st.requestFullscreen(); } catch (_) {} });
+    /* v113-cine: vista completa del proyecto (solo el video); la × redonda sale */
+    {
+      const ed = $('#ed'), st = $('#edStage'), x = document.createElement('button'); x.type = 'button'; x.id = 'edCineX'; x.textContent = '✕'; x.setAttribute('aria-label', 'x'); st.appendChild(x);
+      const refit = () => { window.dispatchEvent(new Event('resize')); setTimeout(() => window.dispatchEvent(new Event('resize')), 120); };
+      const off = () => { if (!ed.classList.contains('cine')) return; ed.classList.remove('cine'); try { if (document.fullscreenElement) document.exitFullscreen(); } catch (_) {} stop && stop(); refit(); };
+      const on = () => {
+        ed.classList.add('cine'); try { if (!document.fullscreenElement && ed.requestFullscreen) ed.requestFullscreen().catch(() => {}); } catch (_) {}
+        refit(); if (!playing) setTimeout(() => { try { if (T >= videoEnd() - 0.05) setT(0); } catch (_) {} $('#edPlay').click(); }, 200);
+      };
+      $('#edFs').addEventListener('click', () => { if (ed.classList.contains('cine')) off(); else on(); });
+      x.addEventListener('click', (e) => { e.stopPropagation(); off(); });
+      document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) off(); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && ed.classList.contains('cine')) off(); }, true);
+      $('#edView').addEventListener('click', () => { if (ed.classList.contains('cine')) $('#edPlay').click(); });
+    }
 
     /* ===== v38 · Etapa 4: fotos y videos, inspector con ◆, sonido pro ===== */
     const E4L = (document.documentElement.lang || 'es').slice(0, 2);
