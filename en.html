@@ -639,6 +639,12 @@ body.no-tracks .ftr, body.no-tracks .tl-lab { display: none; }
 .ed-pj .pj .th { width: 56px; height: 56px; border-radius: 8px; background: #0d0e17 center/cover; display: grid; place-items: center; font-size: 1.4rem; }
 .ed-pj .pj input { width: 100%; background: transparent; border: 0; border-bottom: 1px dashed #3d4363; color: inherit; font: inherit; font-weight: 600; padding: 2px 0; }
 .ed-pj .pj .m { font-size: .74rem; opacity: .65; margin: 2px 0 6px; } .ed-pj .pj .ac { display: flex; gap: 6px; flex-wrap: wrap; }
+.ed-lib-list.pv { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.ed-lib-list.pv .ed-it { flex-direction: column; align-items: stretch; gap: 4px; padding: 5px; }
+.ed-lib-list.pv .ed-it .ic { width: 100%; height: auto; aspect-ratio: 16 / 9; padding: 0; overflow: hidden; border-radius: 6px; }
+.ed-lib-list.pv .ed-it .ic canvas { width: 100%; height: 100%; display: block; }
+.ed-lib-list.pv .ed-it .tx b { font-size: .72rem; white-space: normal; line-height: 1.15; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; } .ed-lib-list.pv .ed-it .tx small { display: none; }
+.ed-lib-list.pv .ed-it:hover .ic { box-shadow: 0 0 0 2px var(--accent, #8b7cf6); }
 .ed-qmenu { position: fixed; z-index: 9999; display: grid; gap: 4px; padding: 6px; width: 150px; background: #1b1d2b; border: 1px solid #3d4363; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.55); }
 .ed-qmenu .btn { display: flex; justify-content: space-between; align-items: center; width: 100%; }
 .ed-qmenu .btn small { opacity: .65; }
@@ -13898,10 +13904,70 @@ body.tablet .ed-insp select { min-height: 2.75rem; font-size: 16px; }
       const r = $('.ed-tl').getBoundingClientRect(), sr = scroll.getBoundingClientRect();
       return ev.clientX >= sr.left && ev.clientX <= sr.right && ev.clientY >= r.top && ev.clientY <= r.bottom;
     }
+
+    /* v101-pv: miniaturas animadas (con tus fotos) para transiciones, efectos y cámara; se mueven al pasar el cursor */
+    const PV = { A: null, B: null, key: '', act: null, raf: 0, io: null };
+    function pvScene(c, i) {
+      const g = c.getContext('2d'), w = c.width, h = c.height, hs = [[210, 60], [20, 70]][i];
+      const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, 'hsl(' + hs[0] + ',' + hs[1] + '%,45%)'); gr.addColorStop(1, 'hsl(' + (hs[0] + 60) + ',' + hs[1] + '%,28%)'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+      g.fillStyle = 'rgba(255,255,255,.9)'; g.beginPath(); g.arc(w * (0.35 + 0.3 * i), h * 0.38, h * 0.16, 0, 7); g.fill(); g.fillRect(w * (0.35 + 0.3 * i) - h * 0.1, h * 0.54, h * 0.2, h * 0.34);
+    }
+    function pvSrc() {
+      const ms0 = (E.media || []).filter((m) => m && m.thumb && String(m.thumb).startsWith('data:image')).slice(0, 2), k0 = ms0.map((m) => m.id).join(',');
+      if (!PV.p || PV.k0 !== k0) { PV.k0 = k0; PV.A = null; PV.p = pvSrc0(); }
+      return PV.p;
+    }
+    async function pvSrc0() {
+      const ms = (E.media || []).filter((m) => m && m.thumb && String(m.thumb).startsWith('data:image')).slice(0, 2), key = ms.map((m) => m.id).join(',');
+      if (PV.A && PV.key === key) return;
+      PV.key = key; const W = 144, H = 81; PV.A = document.createElement('canvas'); PV.B = document.createElement('canvas');
+      for (const c of [PV.A, PV.B]) { c.width = W; c.height = H; }
+      for (let i = 0; i < 2; i++) {
+        const c = i ? PV.B : PV.A, m = ms[i] || ms[0]; let ok = false;
+        if (m) { try { const im = new Image(); im.src = m.thumb; await im.decode(); const sc = Math.max(W / im.width, H / im.height); c.getContext('2d').drawImage(im, (W - im.width * sc) / 2, (H - im.height * sc) / 2, im.width * sc, im.height * sc); ok = !(ms.length < 2 && i === 1); } catch (_) {} }
+        if (!ok) { pvScene(c, i); if (m && ms.length < 2 && i === 1) { const g = c.getContext('2d'); g.globalAlpha = 0.0; } }
+      }
+      if (ms.length === 1) pvScene(PV.B, 1);
+    }
+    function pvDraw(cv, o, u) {
+      const w = cv.width, h = cv.height, g = cv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.filter = 'none';
+      if (o.kind === 'tr') { blend(g, o.k, easeIO(u), PV.A, PV.B, w, h); return; }
+      g.clearRect(0, 0, w, h);
+      if (o.kind === 'cam') {
+        const k = o.k; let s = 1, dx = 0, dy = 0;
+        if (k === 'zin') s = 1 + 0.4 * u; else if (k === 'zout') s = 1.4 - 0.4 * u; else if (k === 'punch') s = 1 + 0.45 * Math.sin(Math.PI * Math.min(1, u * 1.2));
+        else { s = 1.25; const p = (u - 0.5) * 0.2; if (k === 'panl') dx = -p * w * 1.5; else if (k === 'panr') dx = p * w * 1.5; else if (k === 'up') dy = -p * h * 1.5; else dy = p * h * 1.5; }
+        g.save(); g.translate(w / 2 + dx, h / 2 + dy); g.scale(s, s); g.drawImage(PV.A, -w / 2, -h / 2, w, h); g.restore(); return;
+      }
+      const k = o.k, t = u * o.d;
+      if (k === 'shk' || k === 'shk1' || k === 'shk2') { const A = k === 'shk1' ? 0.012 : 0.03; g.drawImage(PV.A, (hash01(Math.floor(t * 24) * 3 + 1) - 0.5) * w * A * 2, (hash01(Math.floor(t * 24) * 3 + 2) - 0.5) * h * A * 2, w, h); return; }
+      g.drawImage(PV.A, 0, 0, w, h);
+      if (k === 'flash') { g.fillStyle = 'rgba(255,255,255,' + (0.95 * (1 - u)).toFixed(2) + ')'; g.fillRect(0, 0, w, h); return; }
+      if (k === 'imp') { if (Math.floor(t * 12) % 2) { g.drawImage(PV.A, -w * 0.5, -h * 0.5, w * 2, h * 2); } return; }
+      try { const P = fxp({ k, p: {} }) || {}; efxPost(g, w, h, [{ k, u, t, g: { p: P } }]); } catch (_) {}
+    }
+    function pvTick(now) {
+      const a = PV.act; if (!a) return; PV.raf = requestAnimationFrame(pvTick);
+      if (now - a.last < 41) return; a.last = now;
+      if (playing || edExp) return;
+      const u = (((now - a.t0) / 1000) % a.per) / a.per; try { pvDraw(a.cv, a.o, u); } catch (_) {}
+    }
+    function pvStop() { if (PV.act) { const a = PV.act; PV.act = null; cancelAnimationFrame(PV.raf); try { pvDraw(a.cv, a.o, 0.5); } catch (_) {} } }
+    function pvMake(o) {
+      const cv = document.createElement('canvas'); cv.width = 144; cv.height = 81;
+      const still = async () => { await pvSrc(); try { pvDraw(cv, o, 0.5); } catch (_) {} };
+      if ('IntersectionObserver' in window) { if (!PV.io) PV.io = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { PV.io.unobserve(e.target); e.target.__pv && e.target.__pv(); } }, { root: $('#edLibList'), rootMargin: '60px' }); cv.__pv = still; PV.io.observe(cv); } else still();
+      cv.__o = o;
+      return cv;
+    }
+    function pvHover(li, cv, o) {
+      li.addEventListener('pointerenter', async (e) => { if (e.pointerType === 'touch' || playing || edExp) return; await pvSrc(); pvStop(); PV.act = { cv, o, t0: performance.now(), last: 0, per: Math.max(1.1, Math.min(2.4, o.kind === 'tr' ? 1.6 : o.d || 1.5)) }; PV.raf = requestAnimationFrame(pvTick); });
+      li.addEventListener('pointerleave', () => { if (PV.act && PV.act.cv === cv) pvStop(); });
+    }
     function libItem(icon, title, sub, onPlace, opts) {
       const li = document.createElement('li'); li.className = 'ed-it';
       const ic = document.createElement('span'); ic.className = 'ic';
-      if (opts && opts.img) ic.style.backgroundImage = 'url("' + opts.img + '")'; else ic.textContent = icon;
+      if (opts && opts.pv) { const pc = pvMake(opts.pv); ic.appendChild(pc); setTimeout(() => pvHover(li, pc, opts.pv), 0); } else if (opts && opts.img) ic.style.backgroundImage = 'url("' + opts.img + '")'; else ic.textContent = icon;
       const tx = document.createElement('span'); tx.className = 'tx';
       const b = document.createElement('b'); b.textContent = title; tx.appendChild(b);
       if (sub) { const sm = document.createElement('small'); sm.textContent = sub; tx.appendChild(sm); }
@@ -14070,7 +14136,7 @@ body.tablet .ed-insp select { min-height: 2.75rem; font-size: 16px; }
     }
 
     async function renderLib() {
-      const ul = $('#edLibList'); ul.textContent = '';
+      const ul = $('#edLibList'); ul.textContent = ''; pvStop(); ul.classList.toggle('pv', libTab === 'tr' || libTab === 'fx' || libTab === 'cam');
       $('#edLibTip').textContent = TIPS[libTab];
       for (const b of document.querySelectorAll('.ed-tabs button')) b.setAttribute('aria-pressed', String(b.dataset.tab === libTab));
       $('#edFab').hidden = libTab !== 'fab';
@@ -14084,16 +14150,16 @@ body.tablet .ed-insp select { min-height: 2.75rem; font-size: 16px; }
           ul.appendChild(libItem('🎞️', r.id === state.id ? state.name || r.name : r.name || 'Untitled', fmtSec(durOf(r.id)) + (r.id === state.id ? ' · the one you\'re animating' : ''), (t) => placeScene(r, t), { img: typeof r.thumb === 'string' ? r.thumb : '' }));
         }
       } else if (libTab === 'tr') {
-        for (const k of TR_KINDS) ul.appendChild(libItem(TR_ICON[k], k === 'cortina' ? 'Curtain (the scene drops)' : TR_NAME[k], 'Between two scenes', (t) => placeTrans(k, t)));
+        for (const k of TR_KINDS) ul.appendChild(libItem(TR_ICON[k], k === 'cortina' ? 'Curtain (the scene drops)' : TR_NAME[k], 'Between two scenes', (t) => placeTrans(k, t), { pv: { kind: 'tr', k } })));
       } else if (libTab === 'fx') {
         for (const [k, d] of EFX_LIST) {
           const nm = FX_NAME[k];
-          ul.appendChild(libItem(nm.split(' ')[0], nm.replace(/^\S+\s/, '') + (EFXP.has(k) ? ' 👑' : ''), 'Lasts ' + fmtSec(d) + ' (you can stretch it)', (t) => { if (EFXP.has(k) && !PRO.has()) { PRO.ask('fx'); return; } placeFxT(k, d, t); }));
+          ul.appendChild(libItem(nm.split(' ')[0], nm.replace(/^\S+\s/, '') + (EFXP.has(k) ? ' 👑' : ''), 'Lasts ' + fmtSec(d) + ' (you can stretch it)', (t) => { if (EFXP.has(k) && !PRO.has()) { PRO.ask('fx'); return; } placeFxT(k, d, t); }, { pv: { kind: 'fx', k, d } }));
         }
       } else if (libTab === 'cam') {
         for (const k of Object.keys(CAM_NAME)) {
           const nm = CAM_NAME[k];
-          ul.appendChild(libItem(nm.split(' ')[0], nm.replace(/^\S+\s/, ''), 'Lasts ' + fmtSec(CAM_DUR[k]) + ' (you can stretch it)', (t) => placeBar(E.cam, 'cam', k, CAM_DUR[k], t)));
+          ul.appendChild(libItem(nm.split(' ')[0], nm.replace(/^\S+\s/, ''), 'Lasts ' + fmtSec(CAM_DUR[k]) + ' (you can stretch it)', (t) => placeBar(E.cam, 'cam', k, CAM_DUR[k], t), { pv: { kind: 'cam', k, d: CAM_DUR[k] } }));
         }
       } else {
         const up = libItem('⬆', 'Upload sound or song…', 'It\'s saved in «My sounds»', () => $('#edLibFile').click());
