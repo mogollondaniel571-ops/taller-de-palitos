@@ -12858,6 +12858,7 @@ body.phone #ed #edAnim { display: none !important; }
         if (k < 0) k = L.length - 1;
         const o = L[k], c = o.c, local = c.frz ? Math.min(c.out - 1e-4, c.in) : c.rev ? Math.max(c.in, c.out - 1e-3 - Math.max(0, Tg - o.s) * c.spd) : Math.min(c.out - 1e-4, c.in + Math.max(0, Tg - o.s) * c.spd);
         ok = clipShot(ax, c, local, w, h, getSc);
+        if (ok) { const cf = TL.fx.filter((q) => q.tg === c.id && Tg >= q.start && Tg < q.start + q.dur); if (cf.length) fxApply(cf, ax, Tg, w, h); }
         const hd1 = c.tr && k > 0 ? trHalf(o, L[k - 1]) : 0;
         if (ok && hd1 > 0 && Tg - o.s < hd1) {
           const out = lastShot(L[k - 1].c, w, h, getSc);
@@ -15133,6 +15134,7 @@ body.phone #ed #edAnim { display: none !important; }
       const l = e4h('label', ''), sl = document.createElement('select'); l.style.cssText = 'display:flex;gap:8px;align-items:center;margin:8px 0;font-size:0.8rem';
       const o0 = document.createElement('option'); o0.value = ''; o0.textContent = FXT.all; sl.appendChild(o0);
       for (const o of (E.ov || [])) { const op = document.createElement('option'), m = medOf(o.proj); op.value = o.id; op.textContent = '🎯 ' + (o.tx ? o.tx.t.replace(/\s+/g, ' ').slice(0, 20) : (m && m.name) || '…'); sl.appendChild(op); }
+      for (const c0 of E.clips) { const op = document.createElement('option'); op.value = c0.id; op.textContent = '🎬 ' + (nameOf(c0.proj) || '…'); sl.appendChild(op); }
       sl.style.cssText = 'flex:1;min-width:0;padding:5px;border-radius:6px;background:#14162a;color:inherit;border:1px solid #3a3f5c'; sl.value = f.tg || ''; if (sl.value !== (f.tg || '')) sl.value = '';
       sl.addEventListener('keydown', (e) => e.stopPropagation());
       sl.addEventListener('change', () => { if (sl.value) f.tg = sl.value; else delete f.tg; lastShots.clear(); done(false); });
@@ -15411,6 +15413,111 @@ body.phone #ed #edAnim { display: none !important; }
         ax.drawImage(bufG, cx - cx * sx, cy - cy * sy, w * sx, h * sy); ax.restore();
       }
     }
+    const FSU = {sec: 'Effects on this clip (stacked)', none: 'No effects yet. Add one below; they apply from top to bottom.', add: '＋ Add effect to this clip…', up: 'Move up', dn: 'Move down', rm: 'Remove'}, TRU = {sec: 'Motion tracking', btn: '🎯 Track a point in the video', hint: 'This clip will follow a point in the video below (a face, a ball…). Put the red line where the point is clearly visible, tap the button, then tap the point in the video.', pick: 'Tap the point you want to follow in the video…', busy: 'Analyzing… {n}%', ok: 'Done! The clip now follows that point (saved in the position ◆ keys).', fail: 'Could not track that point. Try a spot with more contrast.', out: 'Put the red line inside this clip first.', rm: 'Remove tracking'};
+
+    const SHORTFX = new Set(['fadein','fadeout','imp','shk','shk1','shk2','ghost','flash','pulso','tvoff','flare','blink','glitch']);
+    function fxStackUi(c) {
+      const isOv = c.start != null;
+      let s0, d0;
+      if (isOv) { s0 = c.start; d0 = c.dur; } else { const lo = layout(E).find((o) => o.c === c); if (!lo) return; s0 = lo.s; d0 = lo.e - lo.s; }
+      insp.append(e4h('div', 'ei-sec', FSU.sec));
+      const mine = E.fx.filter((q) => q.tg === c.id);
+      if (!mine.length) insp.append(e4h('p', 'ei-hint', FSU.none));
+      mine.forEach((f, i) => {
+        const row = e4h('div', 'ei-nav'); row.style.cssText = 'display:flex;gap:4px;align-items:center;margin:3px 0';
+        const nb = e4h('button', 'btn small', (FX_NAME[f.k] || f.k)); nb.type = 'button'; nb.style.cssText = 'flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
+        nb.addEventListener('click', () => { sel = { kind: 'fx', id: f.id }; render(); });
+        const mk = (txt, tip, fn, dis) => { const b = e4h('button', 'btn small', txt); b.type = 'button'; b.title = tip; b.setAttribute('aria-label', tip); b.disabled = !!dis; b.addEventListener('click', fn); return b; };
+        const swap = (j) => { const g = mine[j], a = E.fx.indexOf(f), bq = E.fx.indexOf(g); E.fx[a] = g; E.fx[bq] = f; changed(); };
+        row.append(nb, mk('▲', FSU.up, () => swap(i - 1), i === 0), mk('▼', FSU.dn, () => swap(i + 1), i === mine.length - 1), mk('✕', FSU.rm, () => { E.fx = E.fx.filter((q) => q !== f); changed(); }));
+        insp.append(row);
+      });
+      const sl = document.createElement('select'); sl.style.cssText = 'width:100%;padding:6px;border-radius:6px;background:#14162a;color:inherit;border:1px solid #3a3f5c;margin:4px 0 8px';
+      const o0 = document.createElement('option'); o0.value = ''; o0.textContent = FSU.add; sl.appendChild(o0);
+      for (const [k, d] of EFX_LIST) { const op = document.createElement('option'); op.value = k; op.textContent = FX_NAME[k] || k; sl.appendChild(op); }
+      sl.addEventListener('keydown', (e) => e.stopPropagation());
+      sl.addEventListener('change', () => {
+        const k = sl.value; if (!k) return;
+        const d = (EFX_LIST.find((x) => x[0] === k) || [k, 1])[1];
+        let st = s0, du = d0;
+        if (SHORTFX.has(k)) { du = Math.max(0.1, Math.min(d, d0)); if (k === 'fadeout') st = s0 + d0 - du; }
+        E.fx.push({ id: newId(), k, start: st, dur: Math.max(0.1, du), tk: 0, tg: c.id });
+        sel = { kind: 'fx', id: E.fx[E.fx.length - 1].id }; changed();
+      });
+      insp.append(sl);
+    }
+    let trkBusy = false;
+    function trackUi(c) {
+      insp.append(e4h('div', 'ei-sec', TRU.sec));
+      const has = c.kf && (c.kf.x || c.kf.y);
+      const b = e4h('button', 'btn small', TRU.btn); b.type = 'button'; b.style.cssText = 'width:100%;margin-bottom:4px'; b.disabled = trkBusy;
+      const msg = e4h('p', 'ei-hint', TRU.hint);
+      b.addEventListener('click', () => {
+        if (T < c.start - 1e-6 || T > c.start + c.dur + 1e-6) { msg.textContent = TRU.out; return; }
+        msg.textContent = TRU.pick; b.disabled = true;
+        const onClick = (ev) => {
+          const r = view.getBoundingClientRect();
+          if (ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom) return;
+          ev.stopPropagation(); ev.preventDefault(); document.removeEventListener('click', onClick, true);
+          trackRun(c, (ev.clientX - r.left) / r.width, (ev.clientY - r.top) / r.height, msg, b);
+        };
+        document.addEventListener('click', onClick, true);
+      });
+      insp.append(b, msg);
+      if (has) {
+        const rb = e4h('button', 'btn small', TRU.rm); rb.type = 'button'; rb.style.cssText = 'width:100%';
+        rb.addEventListener('click', () => { delete c.kf.x; delete c.kf.y; if (!Object.keys(c.kf).length) delete c.kf; changed(); });
+        insp.append(rb);
+      }
+    }
+    async function trackRun(c, nx, ny, msg, btn) {
+      trkBusy = true; const T0 = T, ex0 = edExp; if (playing) stop(); edExp = true;
+      const W = 320, H = Math.max(16, Math.round(W * view.height / view.width)), cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+      const cx = cv.getContext('2d', { willReadFrequently: true });
+      const TLb = Object.assign({}, E, { ov: [], fx: [], cam: [] });
+      const grab = async (t) => {
+        await edPrep(t, null, W, H);
+        drawE(cx, t, W, H, sceneNow, TLb, 0);
+        const d = cx.getImageData(0, 0, W, H).data, g = new Float32Array(W * H);
+        for (let i = 0, j = 0; i < d.length; i += 4, j++) g[j] = d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114;
+        return g;
+      };
+      const P = 10, R = Math.max(10, Math.round(W * 0.05));
+      const patch = (g, x, y) => { const o = new Float32Array((2 * P + 1) * (2 * P + 1)); let n = 0; for (let j = -P; j <= P; j++) for (let i = -P; i <= P; i++) o[n++] = g[(y + j) * W + (x + i)]; return o; };
+      const sad = (g, x, y, tp) => { let s = 0, n = 0; for (let j = -P; j <= P; j++) { const row = (y + j) * W + x; for (let i = -P; i <= P; i++) s += Math.abs(g[row + i] - tp[n++]); } return s; };
+      const end = c.start + c.dur, step = Math.max(1 / 12, c.dur / 300);
+      const times = []; for (let t = c.start; t < end - 1e-6; t += step) times.push(t);
+      const iStart = Math.max(0, Math.min(times.length - 1, times.reduce((bi, t, i) => (Math.abs(t - T0) < Math.abs(times[bi] - T0) ? i : bi, 0), 0)));
+      const pos = new Array(times.length);
+      const x0 = Math.max(P, Math.min(W - 1 - P, Math.round(nx * W))), y0 = Math.max(P, Math.min(H - 1 - P, Math.round(ny * H)));
+      try {
+        const g0 = await grab(times[iStart]); const orig = patch(g0, x0, y0); pos[iStart] = [x0, y0];
+        for (const dir of [1, -1]) {
+          let px = x0, py = y0, prev = g0, tp = orig, lost = false;
+          for (let i = iStart + dir; i >= 0 && i < times.length; i += dir) {
+            if (lost) { pos[i] = [px, py]; continue; }
+            const g = await grab(times[i]); tp = patch(prev, px, py);
+            let best = 1e18, bx = px, by = py;
+            for (let dy = -R; dy <= R; dy++) { const yy = py + dy; if (yy < P || yy > H - 1 - P) continue; for (let dx = -R; dx <= R; dx++) { const xx = px + dx; if (xx < P || xx > W - 1 - P) continue; const s = sad(g, xx, yy, tp) + 0.6 * sad(g, xx, yy, orig) + 0.4 * (Math.abs(dx) + Math.abs(dy)); if (s < best) { best = s; bx = xx; by = yy; } } }
+            px = bx; py = by; prev = g; pos[i] = [px, py];
+            if (px <= P + 1 || px >= W - 2 - P || py <= P + 1 || py >= H - 2 - P) lost = true;
+            msg.textContent = TRU.busy.replace('{n}', Math.round(100 * (Math.abs(i - iStart) + (dir < 0 ? times.length - 1 - iStart : 0)) / Math.max(1, times.length - 1)));
+          }
+        }
+        const sm = pos.map((p, i) => { const a = pos[Math.max(0, i - 1)], z = pos[Math.min(pos.length - 1, i + 1)]; return [(a[0] + p[0] + z[0]) / 3, (a[1] + p[1] + z[1]) / 3]; });
+        const loc = (t) => (c.rev ? Math.max(c.in, c.out - 1e-3 - (t - c.start)) : c.in + (t - c.start));
+        const tf0 = tfAt(c, loc(times[iStart])), kx = [], ky = [];
+        times.forEach((t, i) => {
+          kx.push({ t: loc(t), v: Math.max(-100, Math.min(100, tf0.x + (sm[i][0] - sm[iStart][0]) / W * 100)), e: 'lin' });
+          ky.push({ t: loc(t), v: Math.max(-100, Math.min(100, tf0.y + (sm[i][1] - sm[iStart][1]) / H * 100)), e: 'lin' });
+        });
+        if (c.rev) { kx.sort((a, b) => a.t - b.t); ky.sort((a, b) => a.t - b.t); }
+        if (!c.kf) c.kf = {}; c.kf.x = kx; c.kf.y = ky;
+        msg.textContent = TRU.ok;
+      } catch (e) { msg.textContent = TRU.fail; }
+      edExp = ex0; trkBusy = false; T = T0; lastShots.clear(); changed();
+    }
+    /*v117-stack*/
     const BMU = {lab: 'Blend mode', hint: 'How this clip mixes with what is below. “Screen” removes black (great for fire, lights and particles); “Multiply” removes white.', n: 'Normal', screen: 'Screen (removes black)', lighter: 'Add (more light)', multiply: 'Multiply (removes white)', overlay: 'Overlay', 'soft-light': 'Soft light', 'hard-light': 'Hard light', lighten: 'Lighten', darken: 'Darken', 'color-dodge': 'Color dodge', 'color-burn': 'Color burn', difference: 'Difference', exclusion: 'Exclusion', hue: 'Hue', color: 'Color', luminosity: 'Luminosity'};
     function ghostUi(c) {
       insp.append(e4h('div', 'ei-sec', TXS.ghost));
@@ -15894,6 +16001,8 @@ body.phone #ed #edAnim { display: none !important; }
         rb.addEventListener('click', () => { if (c.tf) for (const p of CLRALL) delete c.tf[p]; if (c.kf) { for (const p of CLRALL) delete c.kf[p]; if (!Object.keys(c.kf).length) delete c.kf; } lastShots.clear(); done(false); });
         insp.append(rb);
       }
+      fxStackUi(c);
+      if (sel && sel.kind === 'ov') trackUi(c);
       if (sel && sel.kind === 'ov') ghostUi(c);
       if (sel && sel.kind === 'ov') blendUi(c);
       insp.append(e4h('div', 'ei-sec', e4('mask')));
