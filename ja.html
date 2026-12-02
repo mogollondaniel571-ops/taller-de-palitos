@@ -12170,8 +12170,8 @@ body.phone #ed #edAnim { display: none !important; }
     const ed = $('#ed'), view = $('#edView'), vx = view.getContext('2d');
     const scroll = $('#edScroll'), inner = $('#edInner'), ruler = $('#edRuler');
     const rowV = $('#edRowV'), rowO = $('#edRowO'), rowF = $('#edRowF'), rowC = $('#edRowC'), rowA = $('#edRowA'), head = $('#edHead');
-    const FX_NAME = { fadein: '🌅 暗転から表示', fadeout: '🌑 暗転へフェード', flicker: '🔦 ちらつく光', marco: '🖼️ 白い枠', contraste: '◐ ハイコントラスト', boil: '✏️ ゆれる絵', rayos: '☀️ 光の筋', bordesneon: '💠 ネオン輪郭', tvoff: '📺 テレビ消灯', bloom: '✨ ブルーム', flare: '🌟 レンズフレア', pulso: '💓 ズームの鼓動', kaleido: '🔷 万華鏡', calido: '🌅 暖色', frio: '❄️ 寒色', dramatico: '🎭 ドラマチック', shk: '🎥 カメラシェイク', ghost: '👻 ゴーストヒット', zlento: '🎬 スロームーズ（ケン・バーンズ）', nitidez: '🔍 シャープ', corr: '🎨 かんたん色補正', camlenta: '🐌 スローぼかし', aberr: '🌈 色収差', letterbox: '🎞️ アニメ付きレターボックス', ritmo: '🥁 リズムズーム', velo: '💨 スピード線', eco: '👥 エコー／残像', recorte: '🎯 カラーポップ（1色だけ残す）', wide: '🔭 広角', gota: '💧 水滴', shk1: '📳 弱いゆれ', shk2: '📳 強いゆれ', flash: '💥 白フラッシュ', imp: '⚡ アニメ衝撃', vign: '🕶️ ビネット', bw: '⚫ 白黒', sepia: '🟤 セピア', blur: '🌫️ ぼかし', bri: '🔆 明るく', dark: '🌑 暗く', blink: '💡 点滅', invert: '🔄 ネガ', sat: '🌈 あざやかな色', bars: '🎞️ シネマバー', glitch: '👾 グリッチ', rgb: '🔴 RGBずらし', vhs: '📼 VHS', pixel: '🟦 モザイク', mirror: '🪞 ミラー', wave: '🌊 波', zblur: '💨 ズームぼかし', duo: '💜 ネオン2色', grain: '🎥 フィルムグレイン', scan: '📺 古い画面', cinema: '🎬 シネマ調色' };
-    const EFX_LIST = [['shk', 0.8], ['ghost', 0.9], ['zlento', 3], ['nitidez', 1.5], ['corr', 2], ['camlenta', 1.5], ['aberr', 1.2], ['letterbox', 2.5], ['ritmo', 3], ['velo', 1.2], ['eco', 2], ['recorte', 3], ['wide', 1.2], ['gota', 1.4], ['fadein', 1], ['fadeout', 1], ['flicker', 1], ['marco', 1], ['contraste', 1], ['boil', 1], ['rayos', 1], ['bordesneon', 1], ['tvoff', 1], ['bloom', 1], ['flare', 1], ['pulso', 1], ['kaleido', 1], ['calido', 1], ['frio', 1], ['dramatico', 1], ['imp', 0.35], ['shk1', 0.6], ['shk2', 0.5], ['flash', 0.25]].concat(['vign','bw','sepia','blur','bri','dark','blink','invert','sat','bars','glitch','rgb','vhs','pixel','mirror','wave','zblur','duo','grain','scan','cinema'].map((k) => [k, 1]));
+    const FX_NAME = { lleak: '🌟 ライトリーク', dust: '✨ フィルムの埃とキズ', sparks: '🔥 火花と残り火', rain: '🌧️ 雨', snow: '❄️ 雪', bokeh: '🔮 ボケ（ぼやけた光）', haz: '🌤️ 光の筋', ajuste: '🎚️ 色の調整（露出・シャドウ…）', look: '🎞️ シネマルック（LUT）', fadein: '🌅 暗転から表示', fadeout: '🌑 暗転へフェード', flicker: '🔦 ちらつく光', marco: '🖼️ 白い枠', contraste: '◐ ハイコントラスト', boil: '✏️ ゆれる絵', rayos: '☀️ 光の筋', bordesneon: '💠 ネオン輪郭', tvoff: '📺 テレビ消灯', bloom: '✨ ブルーム', flare: '🌟 レンズフレア', pulso: '💓 ズームの鼓動', kaleido: '🔷 万華鏡', calido: '🌅 暖色', frio: '❄️ 寒色', dramatico: '🎭 ドラマチック', shk: '🎥 カメラシェイク', ghost: '👻 ゴーストヒット', zlento: '🎬 スロームーズ（ケン・バーンズ）', nitidez: '🔍 シャープ', corr: '🎨 かんたん色補正', camlenta: '🐌 スローぼかし', aberr: '🌈 色収差', letterbox: '🎞️ アニメ付きレターボックス', ritmo: '🥁 リズムズーム', velo: '💨 スピード線', eco: '👥 エコー／残像', recorte: '🎯 カラーポップ（1色だけ残す）', wide: '🔭 広角', gota: '💧 水滴', shk1: '📳 弱いゆれ', shk2: '📳 強いゆれ', flash: '💥 白フラッシュ', imp: '⚡ アニメ衝撃', vign: '🕶️ ビネット', bw: '⚫ 白黒', sepia: '🟤 セピア', blur: '🌫️ ぼかし', bri: '🔆 明るく', dark: '🌑 暗く', blink: '💡 点滅', invert: '🔄 ネガ', sat: '🌈 あざやかな色', bars: '🎞️ シネマバー', glitch: '👾 グリッチ', rgb: '🔴 RGBずらし', vhs: '📼 VHS', pixel: '🟦 モザイク', mirror: '🪞 ミラー', wave: '🌊 波', zblur: '💨 ズームぼかし', duo: '💜 ネオン2色', grain: '🎥 フィルムグレイン', scan: '📺 古い画面', cinema: '🎬 シネマ調色' };
+    const EFX_LIST = [['shk', 0.8], ['ghost', 0.9], ['zlento', 3], ['nitidez', 1.5], ['corr', 2], ['camlenta', 1.5], ['aberr', 1.2], ['letterbox', 2.5], ['ritmo', 3], ['velo', 1.2], ['eco', 2], ['recorte', 3], ['wide', 1.2], ['gota', 1.4], ['fadein', 1], ['fadeout', 1], ['flicker', 1], ['marco', 1], ['contraste', 1], ['boil', 1], ['rayos', 1], ['bordesneon', 1], ['tvoff', 1], ['bloom', 1], ['flare', 1], ['pulso', 1], ['kaleido', 1], ['calido', 1], ['frio', 1], ['dramatico', 1], ['imp', 0.35], ['shk1', 0.6], ['shk2', 0.5], ['flash', 0.25]].concat([['lleak', 4], ['dust', 4], ['sparks', 4], ['rain', 4], ['snow', 4], ['bokeh', 4], ['haz', 4], ['ajuste', 3], ['look', 3]]).concat(['vign','bw','sepia','blur','bri','dark','blink','invert','sat','bars','glitch','rgb','vhs','pixel','mirror','wave','zblur','duo','grain','scan','cinema'].map((k) => [k, 1]));
     const EFXP = new Set(['boil','rayos','bordesneon','tvoff','bloom','flare','pulso','kaleido','calido','frio','dramatico','shk','ghost','glitch','rgb','vhs','pixel','mirror','wave','zblur','duo','grain','scan','cinema']);
     const efB1 = document.createElement('canvas'), efB2 = document.createElement('canvas');
     let efNoise = null;
@@ -12193,15 +12193,19 @@ body.phone #ed #edAnim { display: none !important; }
     const FXD = {
       shk: { fz: 40, fx: 40, fy: 40, hz: 2.5, zm: 8, rt: 3, fl: 0, sd: 7, orb: 35, jl: 25, cv: 0, hd: 60, so: 0.25, mr: 1 },
       wide: { st: 60 }, gota: { st: 60 }, zlento: { st: 60 }, nitidez: { st: 60 }, corr: { st: 60 }, camlenta: { st: 60 }, aberr: { st: 60 }, letterbox: { st: 60 }, ritmo: { st: 60, hz: 2 }, velo: { st: 60 }, eco: { st: 60 }, recorte: { st: 100, hu: 0, rg: 40 },
-      ghost: { gz: 60, gw: 100, gh: 100, n: 2, op: 70, rp: 1, c1: '#00e5ff', c2: '#ff2bd6', tn: 1, gl: 60 }
+      ghost: { gz: 60, gw: 100, gh: 100, n: 2, op: 70, rp: 1, c1: '#00e5ff', c2: '#ff2bd6', tn: 1, gl: 60 },
+      lleak: { st: 70, sp: 1, ch: 25, sd: 7 }, dust: { st: 60, dn: 50, sp: 1, sd: 7 }, sparks: { st: 80, dn: 50, sp: 1, ch: 30, sd: 7 }, rain: { st: 60, dn: 50, sp: 1, sd: 7 }, snow: { st: 80, dn: 50, sp: 1, sd: 7 }, bokeh: { st: 70, dn: 40, sp: 1, ch: 40, sd: 7 }, haz: { st: 60, sp: 1, ch: 45, sd: 7 },
+      ajuste: { ex: 0, ct: 0, hl: 0, sh: 0, sa: 0, tp: 0, ti: 0 }, look: { lk: 0, st: 80 } /*v117-blend*/
     };
     const FXR = { hu: [0, 360, 1, '°'], rg: [10, 180, 1, '°'], st: [0, 100, 1, '%'], fx: [0, 100, 1, '%'], fy: [0, 100, 1, '%'], fz: [0, 100, 1, '%'], hz: [0.5, 12, 0.1, ' Hz'], orb: [0, 100, 1, '%'], jl: [0, 100, 1, '%'], zm: [0, 40, 1, '%'], rt: [0, 15, 0.5, '°'], fl: [0, 100, 1, '%'], sd: [1, 99, 1, ''], sm: [0, 100, 1, '%'], hd: [0, 100, 1, '%'], so: [0, 1.5, 0.05, ' s'],
-      gz: [10, 200, 1, '%'], gw: [20, 300, 1, '%'], gh: [20, 300, 1, '%'], n: [1, 4, 1, ''], op: [10, 100, 1, '%'], rp: [1, 6, 1, 'x'], gl: [0, 100, 1, '%'] };
-    const FXO = { zlento: ['st'], nitidez: ['st'], corr: ['st'], camlenta: ['st'], aberr: ['st'], letterbox: ['st'], ritmo: ['st','hz'], velo: ['st'], eco: ['st'], recorte: ['st','hu','rg'], wide: ['st'], gota: ['st'], shk: ['fz', 'hz', 'hd', 'so', 'mr'], ghost: ['gz', 'gw', 'gh', 'n', 'op', 'rp', 'c1', 'c2', 'tn', 'gl'] };
+      gz: [10, 200, 1, '%'], gw: [20, 300, 1, '%'], gh: [20, 300, 1, '%'], n: [1, 4, 1, ''], op: [10, 100, 1, '%'], rp: [1, 6, 1, 'x'], gl: [0, 100, 1, '%'],
+      sp: [0.2, 4, 0.1, 'x'], dn: [5, 100, 1, '%'], ch: [0, 360, 1, '°'], ex: [-100, 100, 1, ''], ct: [-100, 100, 1, ''], hl: [-100, 100, 1, ''], sh: [-100, 100, 1, ''], sa: [-100, 100, 1, ''], tp: [-100, 100, 1, ''], ti: [-100, 100, 1, ''], lk: [0, 9, 1, ''] };
+    const FXO = { zlento: ['st'], nitidez: ['st'], corr: ['st'], camlenta: ['st'], aberr: ['st'], letterbox: ['st'], ritmo: ['st','hz'], velo: ['st'], eco: ['st'], recorte: ['st','hu','rg'], wide: ['st'], gota: ['st'], shk: ['fz', 'hz', 'hd', 'so', 'mr'], ghost: ['gz', 'gw', 'gh', 'n', 'op', 'rp', 'c1', 'c2', 'tn', 'gl'], lleak: ['st', 'sp', 'ch', 'sd'], dust: ['st', 'dn', 'sp', 'sd'], sparks: ['st', 'dn', 'sp', 'ch', 'sd'], rain: ['st', 'dn', 'sp', 'sd'], snow: ['st', 'dn', 'sp', 'sd'], bokeh: ['st', 'dn', 'sp', 'ch', 'sd'], haz: ['st', 'sp', 'ch', 'sd'], ajuste: ['ex', 'ct', 'hl', 'sh', 'sa', 'tp', 'ti'], look: ['lk', 'st'] };
     const FXU = {fx: '強さ X', fy: '強さ Y', sp: '速さ', zm: 'ズームの脈動', rt: '傾き', fl: 'フラッシュ', sd: 'シード', sm: 'なめらかさ', cv: 'カーブ', hz: '速さ', orb: '円運動', jl: '強い衝撃', fz: '強さ', cv0: '一定', cv1: '上がる', cv2: '下がる', cv3: '打って落ち着く', gz: '拡大量', gw: '横に伸ばす', gh: '縦に伸ばす', n: 'ゴースト数', op: '不透明度', rp: '繰り返し', c1: '色1', c2: '色2', tn: '色をつける', gl: 'ネオンの光', reset: '初期値に戻す'};
     Object.assign(FXU, {hu: '残す色（色相）', rg: '色の範囲', st: '強さ', hd: '強さ（なめらか ↔ キレ）', so: 'ゆっくり終わる（秒）', mr: '端をミラー'});
+    Object.assign(FXU, {dn: '量', sp: '速さ', ch: '色（色相）', ex: '露出', ct: 'コントラスト', hl: 'ハイライト', sh: 'シャドウ', sa: '彩度', tp: '色温度（寒色 ↔ 暖色）', ti: '色合い（緑 ↔ マゼンタ）', lk: 'ルック', lk0: 'シネマ（ティール＆オレンジ）', lk1: '古いフィルム', lk2: 'ドラマチックな白黒', lk3: 'サイバーパンク', lk4: '黄金の夕焼け', lk5: '冷たい青', lk6: 'マトリックスの緑', lk7: 'マットで色あせた感じ', lk8: 'パステルの夢', lk9: '沈んだホラー'});
     function fxp(f) { const d = FXD[f.k]; if (!d) return null; if (!f.p) f.p = {}; for (const k of Object.keys(d)) if (f.p[k] == null) f.p[k] = d[k]; return f.p; }
-    const FXK = new Set(['hu','rg','st','fz','fx','fy','hz','zm','rt','fl','orb','jl','gz','gw','gh','op','gl']);
+    const FXK = new Set(['sp','dn','ch','ex','ct','hl','sh','sa','tp','ti','hu','rg','st','fz','fx','fy','hz','zm','rt','fl','orb','jl','gz','gw','gh','op','gl']);
     function fxv(f, loc) { const P = fxp(f); if (!f.kf) return P; const o = Object.assign({}, P); for (const k of Object.keys(f.kf)) if (FXK.has(k) && f.kf[k] && f.kf[k].length) o[k] = kfAt(f.kf[k], loc, P[k]); return o; }
     function fxPh(f, loc) {
       const P = fxp(f), k = f.kf && f.kf.hz;
@@ -12260,9 +12264,138 @@ body.phone #ed #edAnim { display: none !important; }
     }
 
     /* v101-efx: 10 efectos nuevos (todos con Fuerza 'st' animable) */
-    const FXN = new Set(['zlento','nitidez','corr','camlenta','aberr','letterbox','ritmo','velo','eco','recorte']);
+    const FXN = new Set(['zlento','nitidez','corr','camlenta','aberr','letterbox','ritmo','velo','eco','recorte','lleak','dust','sparks','rain','snow','bokeh','haz','ajuste','look']);
     const efxHue = (r, g, b) => { const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; if (d < 1) return [0, 0]; let hh = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; hh *= 60; if (hh < 0) hh += 360; return [hh, d / (mx || 1)]; };
     const efMk = document.createElement('canvas');
+
+    const GEN = new Set(['lleak','dust','sparks','rain','snow','bokeh','haz']);
+    const LOOKS = [
+      {ct:1.12,sa:1.1,br:0,fd:0,lo:[-14,2,16],hi:[22,6,-18]},
+      {ct:0.92,sa:0.75,br:0.02,fd:18,lo:[10,6,0],hi:[14,8,-10]},
+      {bw:1,ct:1.35,sa:1,br:0,fd:0,lo:[0,0,0],hi:[0,0,0]},
+      {ct:1.2,sa:1.4,br:0,fd:0,lo:[-10,10,30],hi:[35,-10,25]},
+      {ct:1.05,sa:1.1,br:0.03,fd:0,lo:[8,2,-8],hi:[30,14,-26]},
+      {ct:1.05,sa:0.9,br:0,fd:0,lo:[-8,2,16],hi:[-10,4,22]},
+      {ct:1.15,sa:0.8,br:0,fd:0,lo:[-18,10,-18],hi:[-20,28,-22]},
+      {ct:0.85,sa:0.9,br:0,fd:24,lo:[0,0,0],hi:[0,0,0]},
+      {ct:0.9,sa:0.85,br:0.06,fd:8,lo:[10,6,14],hi:[16,8,22]},
+      {ct:1.25,sa:0.55,br:-0.06,fd:0,lo:[-10,6,-4],hi:[-6,14,-8]}
+    ];
+    function efxGrade(ax, w, h, o, L, m) {
+      const im = ax.getImageData(0, 0, w, h), d = im.data, n = d.length;
+      const mul = Math.pow(2, (o.ex || 0) / 100 * 1.5), ctv = Math.max(0, 1 + (o.ct || 0) / 100), hl = (o.hl || 0) / 100, sh = (o.sh || 0) / 100, sa = 1 + (o.sa || 0) / 100, tp = (o.tp || 0) / 100 * 34, ti = (o.ti || 0) / 100 * 24;
+      const lut = new Uint8ClampedArray(256);
+      for (let v = 0; v < 256; v++) {
+        let x = v / 255 * mul; const q = Math.max(0, Math.min(1, x));
+        x += hl * 0.3 * q * q; x += sh * 0.3 * (1 - q) * (1 - q);
+        x = (x - 0.5) * ctv + 0.5; lut[v] = x * 255;
+      }
+      const tt = tp !== 0 || ti !== 0;
+      for (let i = 0; i < n; i += 4) {
+        const r0 = d[i], g0 = d[i + 1], b0 = d[i + 2];
+        let r = lut[r0], g = lut[g0], b = lut[b0], y;
+        if (tt) { r += tp + ti * 0.6; g -= ti; b += -tp + ti * 0.6; }
+        if (sa !== 1) { y = 0.299 * r + 0.587 * g + 0.114 * b; r = y + (r - y) * sa; g = y + (g - y) * sa; b = y + (b - y) * sa; }
+        if (L) {
+          y = 0.299 * r + 0.587 * g + 0.114 * b;
+          if (L.bw) { r = g = b = y; } else if (L.sa !== 1) { r = y + (r - y) * L.sa; g = y + (g - y) * L.sa; b = y + (b - y) * L.sa; }
+          r = (r - 128) * L.ct + 128 + L.br * 255; g = (g - 128) * L.ct + 128 + L.br * 255; b = (b - 128) * L.ct + 128 + L.br * 255;
+          if (L.fd) { const k = 1 - L.fd / 255; r = L.fd + r * k; g = L.fd + g * k; b = L.fd + b * k; }
+          let yy = (0.299 * r + 0.587 * g + 0.114 * b) / 255; yy = yy < 0 ? 0 : yy > 1 ? 1 : yy;
+          const wS = (1 - yy) * (1 - yy), wH = yy * yy;
+          r += L.lo[0] * wS + L.hi[0] * wH; g += L.lo[1] * wS + L.hi[1] * wH; b += L.lo[2] * wS + L.hi[2] * wH;
+        }
+        if (m < 1) { r = r0 + (r - r0) * m; g = g0 + (g - g0) * m; b = b0 + (b - b0) * m; }
+        d[i] = r; d[i + 1] = g; d[i + 2] = b;
+      }
+      ax.putImageData(im, 0, 0);
+    }
+    function efxGen(ax, w, h, k, u, t, P) {
+      const S = Math.max(0, Math.min(1, (P.st == null ? 60 : P.st) / 100)) * efxRamp(u);
+      const sp = P.sp == null ? 1 : P.sp, dn = (P.dn == null ? 50 : P.dn) / 100, ch = P.ch == null ? 30 : P.ch, sd = (P.sd || 7) * 101;
+      const H = (i, j) => hash01(sd + i * 7.31 + (j || 0) * 131.7);
+      const hs = (hh, l, a) => 'hsla(' + (((hh % 360) + 360) % 360).toFixed(0) + ',100%,' + l + '%,' + Math.max(0, Math.min(1, a)).toFixed(3) + ')';
+      const lite = (LITE && !edExp) ? 0.6 : 1, T = t * sp, fr = (v) => ((v % 1) + 1) % 1;
+      ax.save(); ax.setTransform(1, 0, 0, 1, 0, 0); ax.globalAlpha = 1; ax.filter = 'none';
+      if (k === 'lleak') {
+        ax.globalCompositeOperation = 'screen';
+        for (let i = 0; i < 3; i++) {
+          const ph = T * (0.35 + 0.15 * i) + H(i) * 6.28, cx = w * (0.5 + 0.62 * Math.sin(ph)), cy = h * (0.5 + 0.55 * Math.cos(ph * 0.8 + i)), rad = Math.max(w, h) * (0.45 + 0.25 * H(i, 2));
+          const a = S * (0.55 + 0.25 * Math.sin(T * 2.1 + i * 2) + 0.1 * hash01(Math.floor(T * 12) + i));
+          const g = ax.createRadialGradient(cx, cy, 0, cx, cy, rad);
+          g.addColorStop(0, hs(ch + i * 22, 60, a)); g.addColorStop(0.45, hs(ch + i * 22 - 10, 50, a * 0.45)); g.addColorStop(1, hs(ch, 50, 0));
+          ax.fillStyle = g; ax.fillRect(0, 0, w, h);
+        }
+      } else if (k === 'dust') {
+        ax.globalCompositeOperation = 'lighter';
+        const n = Math.floor((14 + dn * 90) * lite);
+        for (let i = 0; i < n; i++) {
+          const x = fr(H(i) + Math.sin(T * 0.3 + H(i, 1) * 6) * 0.02 + T * 0.01 * (H(i, 3) - 0.5)) * w, y = fr(H(i, 2) + T * 0.015 * (H(i, 8) - 0.4)) * h;
+          const tw = 0.5 + 0.5 * Math.sin(T * (1.5 + 3 * H(i, 4)) + H(i, 5) * 6.28), r = (0.6 + 2.6 * H(i, 6) * H(i, 6)) * w / 1000, a = S * tw * (0.25 + 0.6 * H(i, 7));
+          ax.fillStyle = 'rgba(255,250,235,' + a.toFixed(3) + ')'; ax.beginPath(); ax.arc(x, y, r, 0, 6.2832); ax.fill();
+        }
+        const m = Math.floor(2 + dn * 4);
+        for (let j = 0; j < m; j++) { const q = Math.floor(T * 10); if (hash01(q * 13 + j * 7 + sd) > 0.82) { const x = hash01(q * 5 + j + sd) * w; ax.strokeStyle = 'rgba(255,250,235,' + (S * 0.35).toFixed(3) + ')'; ax.lineWidth = Math.max(1, w * 0.0009); ax.beginPath(); ax.moveTo(x, h * hash01(q + j * 3 + sd) * 0.4); ax.lineTo(x + (hash01(q * 2 + j) - 0.5) * 6, h * (0.5 + 0.5 * hash01(q * 3 + j + sd))); ax.stroke(); } }
+      } else if (k === 'sparks') {
+        ax.globalCompositeOperation = 'lighter';
+        const n = Math.floor((10 + dn * 70) * lite);
+        for (let i = 0; i < n; i++) {
+          const life = 1.2 + 1.6 * H(i, 1), ph = fr(T / life + H(i, 2) * 7), x = w * (H(i, 3) * 1.1 - 0.05) + Math.sin(T * 2 + H(i, 4) * 9) * w * 0.02 * (ph * 4), y = h * (1.05 - ph * (0.55 + 0.5 * H(i, 5)));
+          const a = S * (1 - ph) * (ph < 0.05 ? ph / 0.05 : 1), r = w * (0.0018 + 0.003 * H(i, 6)) * (1 - ph * 0.5), hh = ch + H(i, 7) * 30;
+          const g = ax.createRadialGradient(x, y, 0, x, y, r * 5); g.addColorStop(0, hs(hh, 65, a * 0.8)); g.addColorStop(1, hs(hh, 50, 0));
+          ax.fillStyle = g; ax.fillRect(x - r * 5, y - r * 5, r * 10, r * 10);
+          ax.fillStyle = hs(hh, 90, a); ax.beginPath(); ax.arc(x, y, r, 0, 6.2832); ax.fill();
+        }
+      } else if (k === 'rain') {
+        ax.fillStyle = 'rgba(25,40,70,' + (0.14 * S).toFixed(3) + ')'; ax.fillRect(0, 0, w, h);
+        ax.globalCompositeOperation = 'screen'; ax.lineCap = 'round';
+        const n = Math.floor((30 + dn * 220) * lite);
+        for (let i = 0; i < n; i++) {
+          const v = 0.9 + 0.8 * H(i, 1), ph = fr(T * v + H(i, 2)), len = h * (0.05 + 0.07 * H(i, 3)), y = ph * (h + len) - len, x = w * (H(i, 4) * 1.3 - 0.05) - ph * (h + len) * 0.18;
+          ax.strokeStyle = 'rgba(210,225,255,' + (S * (0.2 + 0.4 * H(i, 5))).toFixed(3) + ')'; ax.lineWidth = Math.max(1, w * 0.0013 * (0.6 + H(i, 6)));
+          ax.beginPath(); ax.moveTo(x + len * 0.18, y - len); ax.lineTo(x, y); ax.stroke();
+        }
+      } else if (k === 'snow') {
+        const n = Math.floor((25 + dn * 180) * lite);
+        for (let i = 0; i < n; i++) {
+          const z = H(i, 1), v = 0.025 + 0.07 * z, ph = fr(T * v + H(i, 2)), y = ph * h * 1.1 - h * 0.05, x = w * H(i, 3) + Math.sin(T * (0.6 + z) + H(i, 4) * 6.28) * w * 0.025, r = w * (0.0018 + 0.0055 * z), a = S * (0.45 + 0.5 * z);
+          if (r > w * 0.004) { const g = ax.createRadialGradient(x, y, 0, x, y, r * 1.6); g.addColorStop(0, 'rgba(255,255,255,' + a.toFixed(3) + ')'); g.addColorStop(0.6, 'rgba(255,255,255,' + (a * 0.8).toFixed(3) + ')'); g.addColorStop(1, 'rgba(255,255,255,0)'); ax.fillStyle = g; ax.fillRect(x - r * 1.6, y - r * 1.6, r * 3.2, r * 3.2); }
+          else { ax.fillStyle = 'rgba(255,255,255,' + a.toFixed(3) + ')'; ax.beginPath(); ax.arc(x, y, r, 0, 6.2832); ax.fill(); }
+        }
+      } else if (k === 'bokeh') {
+        ax.globalCompositeOperation = 'screen';
+        const n = Math.floor((6 + dn * 18) * lite);
+        for (let i = 0; i < n; i++) {
+          const r = Math.min(w, h) * (0.04 + 0.1 * H(i, 1)), x = w * fr(H(i, 2) + Math.sin(T * 0.15 + H(i, 3) * 6.28) * 0.08), y = h * (H(i, 4) + Math.cos(T * 0.12 + H(i, 5) * 6.28) * 0.08), pulse = 0.6 + 0.4 * Math.sin(T * 0.9 + H(i, 6) * 6.28), a = S * 0.5 * pulse, hh = ch + H(i, 7) * 80;
+          const g = ax.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, hs(hh, 60, a * 0.5)); g.addColorStop(0.8, hs(hh, 60, a * 0.7)); g.addColorStop(0.92, hs(hh, 75, a)); g.addColorStop(1, hs(hh, 60, 0));
+          ax.fillStyle = g; ax.fillRect(x - r, y - r, r * 2, r * 2);
+        }
+      } else if (k === 'haz') {
+        ax.globalCompositeOperation = 'screen';
+        for (let i = 0; i < 6; i++) {
+          const ox = w * (0.05 + 0.4 * H(i)), oy = -h * 0.1, a = 0.35 + (i - 2.5) * 0.12 + Math.sin(T * 0.25 + i) * 0.05, L = h * 1.7, wd = 0.03 + 0.05 * H(i, 2);
+          const al = S * 0.55 * (0.5 + 0.5 * Math.sin(T * 0.8 + i * 1.7 + 1)), ex = ox + Math.sin(a) * L, ey = oy + Math.cos(a) * L;
+          const g = ax.createLinearGradient(ox, oy, ex, ey); g.addColorStop(0, hs(ch + i * 6, 75, al)); g.addColorStop(1, hs(ch, 70, 0));
+          ax.fillStyle = g; ax.beginPath(); ax.moveTo(ox, oy); ax.lineTo(ox + Math.sin(a - wd) * L, oy + Math.cos(a - wd) * L); ax.lineTo(ox + Math.sin(a + wd) * L, oy + Math.cos(a + wd) * L); ax.closePath(); ax.fill();
+        }
+      }
+      ax.restore();
+    }
+    function efxExtra(ax, w, h, k, u, t, P) {
+      if (GEN.has(k)) { efxGen(ax, w, h, k, u, t, P); return true; }
+      if (k === 'ajuste') { efxGrade(ax, w, h, P, null, 1); return true; }
+      if (k === 'look') { efxGrade(ax, w, h, {}, LOOKS[(P.lk | 0)] || LOOKS[0], Math.max(0, Math.min(1, (P.st == null ? 80 : P.st) / 100))); return true; }
+      return false;
+    }
+    const BMS = ['', 'screen', 'lighter', 'multiply', 'overlay', 'soft-light', 'hard-light', 'lighten', 'darken', 'color-dodge', 'color-burn', 'difference', 'exclusion', 'hue', 'color', 'luminosity'];
+    function blendUi(c) {
+      insp.append(e4h('div', 'ei-sec', BMU.lab));
+      const sl = document.createElement('select'); sl.style.cssText = 'width:100%;padding:6px;border-radius:6px;background:#14162a;color:inherit;border:1px solid #3a3f5c;margin-bottom:6px';
+      for (const k of BMS) { const o = document.createElement('option'); o.value = k; o.textContent = BMU[k || 'n']; sl.appendChild(o); }
+      sl.value = c.bm || ''; sl.addEventListener('keydown', (e) => e.stopPropagation());
+      sl.addEventListener('change', () => { if (sl.value) c.bm = sl.value; else delete c.bm; lastShots.clear(); done(false); });
+      insp.append(sl, e4h('p', 'ei-hint', BMU.hint));
+    }
     function efxNew(ax, w, h, k, u, t, P) {
       const S = Math.max(0, Math.min(1, (P.st == null ? 60 : P.st) / 100)), r = efxRamp(u);
       const raw = () => efxCopy(ax, w, h, efB1);
@@ -12316,7 +12449,7 @@ body.phone #ed #edAnim { display: none !important; }
     function efxPost(ax, w, h, act) {
       for (const { k, u, t, g } of act) {
         const r = efxRamp(u), q = Math.floor(t * 24);
-        if (FXN.has(k)) { efxNew(ax, w, h, k, u, t, g.p); continue; }
+        if (FXN.has(k)) { if (!efxExtra(ax, w, h, k, u, t, g.p)) efxNew(ax, w, h, k, u, t, g.p); continue; }
         if (k === 'wide' || k === 'gota') { efxLens(ax, w, h, k, u, Math.max(0, Math.min(1, (g.p.st == null ? 60 : g.p.st) / 100))); continue; }
         if (k === 'ghost') { fxGhost(ax, w, h, g, u); continue; }
         if (['fadein','fadeout','flicker','marco','contraste','boil','rayos','bordesneon','tvoff'].includes(k)) {
@@ -12489,7 +12622,7 @@ body.phone #ed #edAnim { display: none !important; }
       if (Array.isArray(o.ov) && T0.ov) for (const c of o.ov.slice(0, 100)) {
         if (!c || typeof c.proj !== 'string' || c.proj.slice(0, 2) !== 'm:') continue;
         const dur = clampV(num(c.dur, 3), 0.1, 3600), i0 = Math.max(0, num(c.in, 0));
-        T0.ov.push({ id: String(c.id || newId()), proj: c.proj, start: Math.max(0, num(c.start, 0)), dur, in: i0, out: i0 + dur, spd: 1, tk: clampV(num(c.tk, 0) | 0, 0, 7), kf: e4kf(c.kf), tf: e4tf(c.tf), fh: c.fh ? 1 : undefined, fv: c.fv ? 1 : undefined, frz: c.frz ? 1 : undefined, rev: c.rev ? 1 : undefined, cr: e4cr(c.cr), tx: c.tx ? e4tx(c.tx) : undefined, tkf: c.tx ? e4tkf(c.tkf) : undefined, mk: MKS.includes(c.mk) ? c.mk : undefined, mki: c.mki ? 1 : undefined, mkt: typeof c.mkt === 'string' ? c.mkt.slice(0, 24) : undefined, mc: /^#[0-9a-f]{6}$/i.test(c.mc || '') ? c.mc : undefined, fs: c.fs ? 1 : undefined, hid: c.hid ? 1 : undefined, gh: e4gh(c.gh) });
+        T0.ov.push({ id: String(c.id || newId()), proj: c.proj, start: Math.max(0, num(c.start, 0)), dur, in: i0, out: i0 + dur, spd: 1, tk: clampV(num(c.tk, 0) | 0, 0, 7), kf: e4kf(c.kf), tf: e4tf(c.tf), fh: c.fh ? 1 : undefined, fv: c.fv ? 1 : undefined, frz: c.frz ? 1 : undefined, rev: c.rev ? 1 : undefined, cr: e4cr(c.cr), tx: c.tx ? e4tx(c.tx) : undefined, tkf: c.tx ? e4tkf(c.tkf) : undefined, mk: MKS.includes(c.mk) ? c.mk : undefined, mki: c.mki ? 1 : undefined, mkt: typeof c.mkt === 'string' ? c.mkt.slice(0, 24) : undefined, mc: /^#[0-9a-f]{6}$/i.test(c.mc || '') ? c.mc : undefined, fs: c.fs ? 1 : undefined, hid: c.hid ? 1 : undefined, gh: e4gh(c.gh), bm: BMS.includes(c.bm) && c.bm ? c.bm : undefined });
       }
       for (const f of Array.isArray(o.cam) ? o.cam.slice(0, 200) : []) {
         if (!f || !CAM_NAME[f.k]) continue;
@@ -12699,7 +12832,7 @@ body.phone #ed #edAnim { display: none !important; }
         let FR = null; { const tfx = TL.fx.filter((q) => q.tg === o.id && Tg >= q.start && Tg < q.start + q.dur); if (tfx.length) FR = fxApply(tfx, ox, Tg, w, h); }
         if (FR && FR.flash > 0) { ox.save(); ox.globalCompositeOperation = 'source-atop'; ox.fillStyle = 'rgba(255,255,255,' + FR.flash.toFixed(3) + ')'; ox.fillRect(0, 0, w, h); ox.restore(); }
         if (o.gh) ovGhost(ax, o, Tg - o.start, local, w, h);
-        ax.save(); ax.setTransform(1, 0, 0, 1, 0, 0); ax.globalAlpha = 1; ax.drawImage(bufO, FR ? FR.sx : 0, FR ? FR.sy : 0); ax.restore();
+        ax.save(); ax.setTransform(1, 0, 0, 1, 0, 0); ax.globalAlpha = 1; if (o.bm && BMS.includes(o.bm)) ax.globalCompositeOperation = o.bm; ax.drawImage(bufO, FR ? FR.sx : 0, FR ? FR.sy : 0); ax.restore();
       }
     }
     // Devuelve false si alguna escena todavía está cargando.
@@ -15278,6 +15411,7 @@ body.phone #ed #edAnim { display: none !important; }
         ax.drawImage(bufG, cx - cx * sx, cy - cy * sy, w * sx, h * sy); ax.restore();
       }
     }
+    const BMU = {lab: 'ブレンドモード', hint: 'このクリップを下の映像とどう混ぜるか。「スクリーン」は黒を消します（炎・光・パーティクルに最適）。「乗算」は白を消します。', n: '通常', screen: 'スクリーン（黒を消す）', lighter: '加算（より明るく）', multiply: '乗算（白を消す）', overlay: 'オーバーレイ', 'soft-light': 'ソフトライト', 'hard-light': 'ハードライト', lighten: '比較（明）', darken: '比較（暗）', 'color-dodge': '覆い焼きカラー', 'color-burn': '焼き込みカラー', difference: '差の絶対値', exclusion: '除外', hue: '色相', color: 'カラー', luminosity: '輝度'};
     function ghostUi(c) {
       insp.append(e4h('div', 'ei-sec', TXS.ghost));
       const tb = e4h('button', 'btn small' + (c.gh ? ' on' : ''), c.gh ? '👻 ON' : '👻 OFF'); tb.type = 'button'; tb.style.cssText = 'width:100%;margin-bottom:4px';
@@ -15662,7 +15796,12 @@ body.phone #ed #edAnim { display: none !important; }
                 audio: false }, lf));
               continue;
             }
-            if (key === 'cv') {
+            if (key === 'lk') {
+              inp = document.createElement('select');
+              for (let i = 0; i < 10; i++) { const o = document.createElement('option'); o.value = String(i); o.textContent = FXU['lk' + i]; inp.appendChild(o); }
+              inp.value = String(P.lk | 0);
+              inp.addEventListener('change', () => { P.lk = +inp.value; changed(); });
+            } else if (key === 'cv') {
               inp = document.createElement('select');
               for (let i = 0; i < 4; i++) { const o = document.createElement('option'); o.value = String(i); o.textContent = FXU['cv' + i]; inp.appendChild(o); }
               inp.value = String(P.cv);
@@ -15756,6 +15895,7 @@ body.phone #ed #edAnim { display: none !important; }
         insp.append(rb);
       }
       if (sel && sel.kind === 'ov') ghostUi(c);
+      if (sel && sel.kind === 'ov') blendUi(c);
       insp.append(e4h('div', 'ei-sec', e4('mask')));
       const mkRow = e4h('div', 'ei-nav'); mkRow.style.flexWrap = 'wrap';
       const mkSet = (k) => { if (k) c.mk = k; else { delete c.mk; delete c.mki; delete c.mkt; delete c.mc; if (c.kf) for (const p of MKP) delete c.kf[p]; if (c.tf) for (const p of MKP) delete c.tf[p]; if (c.kf && !Object.keys(c.kf).length) delete c.kf; if (c.tf && !Object.keys(c.tf).length) delete c.tf; } lastShots.clear(); done(false); };
