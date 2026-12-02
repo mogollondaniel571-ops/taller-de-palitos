@@ -8504,7 +8504,7 @@ body.phone #ed #edAnim { display: none !important; }
   }
 
   /* ---------- 🎥 Captura de movimiento: de un video con una persona a cuadros del personaje armado ---------- */
-  const MOCS = {btn:'🎥 Capture de mouvement',title:'🎥 Capture de mouvement',intro:'Envoie une vidéo d’une personne en pied (de face, bien éclairée, fond simple). Ton personnage refera les mêmes mouvements dans de nouvelles images. Les calques doivent s’appeler Torse, Tête, Bras et Jambe (gauche/droite).',fps:'Images par seconde',smooth:'Lissage',mirror:'Miroir (caméra frontale)',follow:'Suivre le mouvement du corps',from:'De (s)',to:'À (s)',go:'Créer l’animation',close:'Fermer',pick:'Choisis d’abord une vidéo.',loading:'Préparation du détecteur (la première fois, environ 12 Mo)…',work:'Analyse de l’image {n} sur {t}…',build:'Création des images…',done:'Terminé : {n} nouvelles images. Appuie sur ▶ pour les voir.',noRig:'Monte d’abord ton personnage avec « Monter le personnage ».',noParts:'Je n’ai pas trouvé de parties nommées torse, tête, bras ou jambe. Renomme tes calques ainsi.',noPose:'Je n’ai pas vu de personne dans la vidéo. Essaie avec une personne en pied.',fail:'Impossible d’analyser la vidéo.',limit:'Limité à {n} images pour ne pas saturer la mémoire : baisse les images par seconde ou raccourcis l’extrait.',cancelling:'Annulation…',cancelled:'Annulé.'};
+  const MOCS = {test:'🧍 Utiliser un bonhomme de test (enregistre ton projet et en ouvre un nouveau)',btn:'🎥 Capture de mouvement',title:'🎥 Capture de mouvement',intro:'Envoie une vidéo d’une personne en pied (de face, bien éclairée, fond simple). Ton personnage refera les mêmes mouvements dans de nouvelles images. Les calques doivent s’appeler Torse, Tête, Bras et Jambe (gauche/droite).',fps:'Images par seconde',smooth:'Lissage',mirror:'Miroir (caméra frontale)',follow:'Suivre le mouvement du corps',from:'De (s)',to:'À (s)',go:'Créer l’animation',close:'Fermer',pick:'Choisis d’abord une vidéo.',loading:'Préparation du détecteur (la première fois, environ 12 Mo)…',work:'Analyse de l’image {n} sur {t}…',build:'Création des images…',done:'Terminé : {n} nouvelles images. Appuie sur ▶ pour les voir.',noRig:'Monte d’abord ton personnage avec « Monter le personnage ».',noParts:'Je n’ai pas trouvé de parties nommées torse, tête, bras ou jambe. Renomme tes calques ainsi.',noPose:'Je n’ai pas vu de personne dans la vidéo. Essaie avec une personne en pied.',fail:'Impossible d’analyser la vidéo.',limit:'Limité à {n} images pour ne pas saturer la mémoire : baisse les images par seconde ou raccourcis l’extrait.',cancelling:'Annulation…',cancelled:'Annulé.'};
   let mocBusy = false, mocAbort = false, mocLib = null;
   function mocLoadLib() {
     if (mocLib) return mocLib;
@@ -8641,11 +8641,13 @@ body.phone #ed #edAnim { display: none !important; }
     document.body.appendChild(p); return p;
   }
   function mocOpen() {
-    if (!Object.keys(state.rig.parts).length) { toast(MOCS.noRig); return; }
     const p = mocPanel(); p.hidden = false; p.textContent = '';
     const H1 = document.createElement('div'); H1.style.cssText = 'font-weight:800;font-size:15px;margin-bottom:6px'; H1.textContent = MOCS.title; p.append(H1);
     const intro = document.createElement('p'); intro.style.cssText = 'margin:0 0 8px;opacity:.85'; intro.textContent = MOCS.intro; p.append(intro);
     const row = (lab, el) => { const r = document.createElement('label'); r.style.cssText = 'display:flex;gap:8px;align-items:center;margin:6px 0'; const s = document.createElement('span'); s.style.flex = '1'; s.textContent = lab; r.append(s, el); p.append(r); return el; };
+    const tb = document.createElement('button'); tb.type = 'button'; tb.className = 'btn small'; tb.textContent = MOCS.test; tb.style.cssText = 'width:100%;margin:2px 0 8px;white-space:normal';
+    tb.addEventListener('click', async () => { tb.disabled = true; try { await loadExample2(); } catch (_) {} mocOpen(); });
+    p.append(tb);
     const fi = document.createElement('input'); fi.type = 'file'; fi.accept = 'video/*'; fi.style.cssText = 'width:100%;margin:4px 0 8px'; p.append(fi);
     const fps = row(MOCS.fps, Object.assign(document.createElement('input'), { type: 'number', min: 2, max: 30, value: Math.max(2, Math.min(30, state.fps || 12)) })); fps.style.width = '60px';
     const sm = row(MOCS.smooth, Object.assign(document.createElement('input'), { type: 'range', min: 0, max: 8, step: 1, value: 3 })); sm.style.width = '110px';
@@ -8670,6 +8672,7 @@ body.phone #ed #edAnim { display: none !important; }
     mocBusy = true; mocAbort = false; go.disabled = true;
     const url = URL.createObjectURL(file);
     try {
+      if (!Object.keys(state.rig.parts).length) { msg.textContent = MOCS.noRig; return; }
       const P = mocPlan();
       if (!P.torso && !P.limbs.length && !P.head) { msg.textContent = MOCS.noParts; return; }
       msg.textContent = MOCS.loading;

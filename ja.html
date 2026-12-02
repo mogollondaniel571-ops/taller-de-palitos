@@ -8504,7 +8504,7 @@ body.phone #ed #edAnim { display: none !important; }
   }
 
   /* ---------- 🎥 Captura de movimiento: de un video con una persona a cuadros del personaje armado ---------- */
-  const MOCS = {btn:'🎥 モーションキャプチャ',title:'🎥 モーションキャプチャ',intro:'全身が映った人の動画（正面・明るい場所・シンプルな背景）をアップロードしてください。キャラクターが同じ動きを新しいコマで再現します。レイヤー名は「胴体」「頭」「腕」「脚」（左/右）にしてください。',fps:'毎秒のコマ数',smooth:'なめらかさ',mirror:'ミラー（インカメラ）',follow:'体の移動についていく',from:'開始（秒）',to:'終了（秒）',go:'アニメを作る',close:'閉じる',pick:'先に動画を選んでください。',loading:'検出器を準備中（初回は約12 MBをダウンロード）…',work:'{t}コマ中 {n} コマ目を解析中…',build:'コマを作成中…',done:'完了：新しいコマが {n} 枚できました。▶で再生できます。',noRig:'先に「キャラクターを組む」でキャラクターを組んでください。',noParts:'胴体・頭・腕・脚という名前のパーツが見つかりません。レイヤー名を変更してください。',noPose:'動画に人が見つかりません。全身が映った人で試してください。',fail:'動画を解析できませんでした。',limit:'メモリ節約のため {n} コマに制限しました。毎秒のコマ数を下げるか、範囲を短くしてください。',cancelling:'キャンセル中…',cancelled:'キャンセルしました。'};
+  const MOCS = {test:'🧍 テスト用の棒人間を使う（今のプロジェクトを保存して新規で開きます）',btn:'🎥 モーションキャプチャ',title:'🎥 モーションキャプチャ',intro:'全身が映った人の動画（正面・明るい場所・シンプルな背景）をアップロードしてください。キャラクターが同じ動きを新しいコマで再現します。レイヤー名は「胴体」「頭」「腕」「脚」（左/右）にしてください。',fps:'毎秒のコマ数',smooth:'なめらかさ',mirror:'ミラー（インカメラ）',follow:'体の移動についていく',from:'開始（秒）',to:'終了（秒）',go:'アニメを作る',close:'閉じる',pick:'先に動画を選んでください。',loading:'検出器を準備中（初回は約12 MBをダウンロード）…',work:'{t}コマ中 {n} コマ目を解析中…',build:'コマを作成中…',done:'完了：新しいコマが {n} 枚できました。▶で再生できます。',noRig:'先に「キャラクターを組む」でキャラクターを組んでください。',noParts:'胴体・頭・腕・脚という名前のパーツが見つかりません。レイヤー名を変更してください。',noPose:'動画に人が見つかりません。全身が映った人で試してください。',fail:'動画を解析できませんでした。',limit:'メモリ節約のため {n} コマに制限しました。毎秒のコマ数を下げるか、範囲を短くしてください。',cancelling:'キャンセル中…',cancelled:'キャンセルしました。'};
   let mocBusy = false, mocAbort = false, mocLib = null;
   function mocLoadLib() {
     if (mocLib) return mocLib;
@@ -8641,11 +8641,13 @@ body.phone #ed #edAnim { display: none !important; }
     document.body.appendChild(p); return p;
   }
   function mocOpen() {
-    if (!Object.keys(state.rig.parts).length) { toast(MOCS.noRig); return; }
     const p = mocPanel(); p.hidden = false; p.textContent = '';
     const H1 = document.createElement('div'); H1.style.cssText = 'font-weight:800;font-size:15px;margin-bottom:6px'; H1.textContent = MOCS.title; p.append(H1);
     const intro = document.createElement('p'); intro.style.cssText = 'margin:0 0 8px;opacity:.85'; intro.textContent = MOCS.intro; p.append(intro);
     const row = (lab, el) => { const r = document.createElement('label'); r.style.cssText = 'display:flex;gap:8px;align-items:center;margin:6px 0'; const s = document.createElement('span'); s.style.flex = '1'; s.textContent = lab; r.append(s, el); p.append(r); return el; };
+    const tb = document.createElement('button'); tb.type = 'button'; tb.className = 'btn small'; tb.textContent = MOCS.test; tb.style.cssText = 'width:100%;margin:2px 0 8px;white-space:normal';
+    tb.addEventListener('click', async () => { tb.disabled = true; try { await loadExample2(); } catch (_) {} mocOpen(); });
+    p.append(tb);
     const fi = document.createElement('input'); fi.type = 'file'; fi.accept = 'video/*'; fi.style.cssText = 'width:100%;margin:4px 0 8px'; p.append(fi);
     const fps = row(MOCS.fps, Object.assign(document.createElement('input'), { type: 'number', min: 2, max: 30, value: Math.max(2, Math.min(30, state.fps || 12)) })); fps.style.width = '60px';
     const sm = row(MOCS.smooth, Object.assign(document.createElement('input'), { type: 'range', min: 0, max: 8, step: 1, value: 3 })); sm.style.width = '110px';
@@ -8670,6 +8672,7 @@ body.phone #ed #edAnim { display: none !important; }
     mocBusy = true; mocAbort = false; go.disabled = true;
     const url = URL.createObjectURL(file);
     try {
+      if (!Object.keys(state.rig.parts).length) { msg.textContent = MOCS.noRig; return; }
       const P = mocPlan();
       if (!P.torso && !P.limbs.length && !P.head) { msg.textContent = MOCS.noParts; return; }
       msg.textContent = MOCS.loading;
