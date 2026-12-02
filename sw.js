@@ -1,5 +1,5 @@
 // Stickman Workshop: funciona sin internet. Cambia VERSION en cada actualización.
-const VERSION = 'tp-v118';
+const VERSION = 'tp-v119';
 const CORE = ['./', 'index.html', 'en.html', 'ja.html', 'zh.html', 'fr.html', 'manifest.webmanifest', 'privacidad.html', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));
@@ -19,7 +19,7 @@ self.addEventListener('fetch', (e) => {
     return;
   }
   // IA para quitar fondos: se baja una vez y queda guardada aparte (no se borra al actualizar).
-  if (url.origin === location.origin && /\/ai\//.test(url.pathname)) {
+  if (url.origin === location.origin && /\/(ai|pose)\//.test(url.pathname)) {
     e.respondWith(caches.open('tp-ai').then((c) => c.match(req).then((hit) => hit || fetch(req).then((r) => { if (r.ok) c.put(req, r.clone()); return r; }))));
     return;
   }

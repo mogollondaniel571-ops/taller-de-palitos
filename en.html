@@ -1680,6 +1680,7 @@ body.phone #ed #edAnim { display: none !important; }
         </div>
         <p class="hint" id="skelModeHint"></p>
         <button class="btn small primary" id="btnSkelAuto" type="button" title="You pick which layers are parts of the character and tap the point where each one rotates">Build character</button>
+        <button class="btn small" id="btnMocap" type="button" title="Turn a video of you (or someone else) into frames of your character">🎥 Motion capture</button>
         <div class="chips" id="partChips" aria-label="Character parts"></div>
         <details class="more">
           <summary>More</summary>
@@ -8501,6 +8502,228 @@ body.phone #ed #edAnim { display: none !important; }
     dropOnion();
     renderLayers(); renderFrames(); requestRender(); markDirty();
   }
+
+  /* ---------- 🎥 Captura de movimiento: de un video con una persona a cuadros del personaje armado ---------- */
+  const MOCS = {btn:'🎥 Motion capture',title:'🎥 Motion capture',intro:'Upload a video of a full-body person (facing the camera, good light, simple background). Your character will copy the moves in new frames. Layers should be named Torso, Head, Arm and Leg (left/right).',fps:'Frames per second',smooth:'Smoothing',mirror:'Mirror (front camera)',follow:'Follow body movement',from:'From (s)',to:'To (s)',go:'Create animation',close:'Close',pick:'Pick a video first.',loading:'Getting the detector ready (first time downloads about 12 MB)…',work:'Analyzing frame {n} of {t}…',build:'Building the frames…',done:'Done: {n} new frames. Press ▶ to watch them.',noRig:'Rig your character first with “Rig character”.',noParts:'I could not find parts named torso, head, arm or leg. Rename your layers like that.',noPose:'I could not see a person in the video. Try a full-body person.',fail:'The video could not be analyzed.',limit:'Limited to {n} frames to avoid running out of memory: lower the frames per second or shorten the clip.',cancelling:'Cancelling…',cancelled:'Cancelled.'};
+  let mocBusy = false, mocAbort = false, mocLib = null;
+  function mocLoadLib() {
+    if (mocLib) return mocLib;
+    mocLib = new Promise((ok, no) => {
+      if (window.Pose) { ok(); return; }
+      const s = document.createElement('script'); s.src = 'pose/pose.js';
+      s.onload = () => (window.Pose ? ok() : no(new Error('pose'))); s.onerror = () => { mocLib = null; no(new Error('lib')); };
+      document.head.appendChild(s);
+    });
+    return mocLib;
+  }
+  const mocNorm = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  // Qué parte del cuerpo es cada capa (por su nombre): torso, cabeza, brazo o pierna; lado y si es la parte de arriba o de abajo.
+  function mocClassify(l) {
+    const nm = mocNorm(l.name), ky = String(l.key || '');
+    if (/fondo|background|sombra|shadow/.test(nm)) return null;
+    let kind = null;
+    if (/torso|tronco|cuerpo|body|chest|espalda|corps|胴|体/.test(nm)) kind = 'torso';
+    else if (/cabeza|head|craneo|\bcara\b|face|tete|頭/.test(nm)) kind = 'head';
+    else if (/brazo|\barm|antebrazo|forearm|bras|腕/.test(nm)) kind = 'arm';
+    else if (/pierna|muslo|\bleg|thigh|pantorrilla|shin|calf|jambe|cuisse|脚|足/.test(nm)) kind = 'leg';
+    else { const m = /^(brazo|pierna)[ID][12]$/.exec(ky); if (m) kind = m[1] === 'brazo' ? 'arm' : 'leg'; else if (ky === 'torso') kind = 'torso'; else if (ky === 'cabeza') kind = 'head'; }
+    if (!kind) return null;
+    let side = null;
+    if (/izq|left|gauche|左/.test(nm)) side = 'I'; else if (/der\b|derecha|right|droit|右/.test(nm)) side = 'D';
+    else { const m = /([ID])[12]?$/.exec(ky); if (m && /^(brazo|pierna)/.test(ky)) side = m[1]; }
+    const lower = /^(brazo|pierna)[ID]2$/.test(ky) || /antebrazo|forearm|pantorrilla|calf|shin|avant-bras|mollet|下/.test(nm);
+    return { kind, side, lower };
+  }
+  // Punta del dibujo de la capa: el pedazo más lejano al pivote (así sabemos hacia dónde apunta la parte en reposo).
+  function mocTip(l, pv) {
+    const d = l.ctx.getImageData(0, 0, W, H).data; let best = 0;
+    for (let y = 0; y < H; y += 2) for (let x = 0; x < W; x += 2) if (d[(y * W + x) * 4 + 3] > 40) { const q = Math.hypot(x - pv.x, y - pv.y); if (q > best) best = q; }
+    if (best < 4) return null;
+    let sx = 0, sy = 0, n = 0;
+    for (let y = 0; y < H; y += 2) for (let x = 0; x < W; x += 2) if (d[(y * W + x) * 4 + 3] > 40 && Math.hypot(x - pv.x, y - pv.y) >= best * 0.88) { sx += x; sy += y; n++; }
+    return n ? { x: sx / n, y: sy / n, len: best } : null;
+  }
+  function mocPlan() {
+    const f = frame(), P = { torso: null, head: null, limbs: [] };
+    const items = [];
+    for (const l of f.layers) {
+      if (!l.visible) continue;
+      const c = mocClassify(l); if (!c) continue;
+      const g = groupOfKey(l.key), bone = isBone(l);
+      if (!bone && !g) continue;
+      const piv = bone ? state.rig.parts[l.key] : g;
+      const pv = { x: piv.px, y: piv.py }, tip = mocTip(l, pv);
+      if (!tip) continue;
+      items.push(Object.assign({ l, g: g || null, bone, pv, rho: Math.atan2(tip.y - pv.y, tip.x - pv.x), len: tip.len }, c));
+    }
+    P.torso = items.find((i) => i.kind === 'torso' && i.bone) || null;
+    P.head = items.find((i) => i.kind === 'head' && i.bone) || null;
+    const tx = P.torso ? P.torso.pv.x : W / 2;
+    for (const kind of ['arm', 'leg']) {
+      const of = items.filter((i) => i.kind === kind);
+      for (const i of of) if (!i.side) i.side = i.pv.x < tx ? 'I' : 'D';
+      for (const side of ['I', 'D']) {
+        const mine = of.filter((i) => i.side === side);
+        const lower = mine.find((i) => i.lower), upper = mine.find((i) => !i.lower);
+        if (upper) P.limbs.push({ kind, side, upper, lower: lower || null });
+        else if (lower) P.limbs.push({ kind, side, upper: lower, lower: null });
+      }
+    }
+    return P;
+  }
+  const MOCJ = { I: { arm: [12, 14, 16], leg: [24, 26, 28] }, D: { arm: [11, 13, 15], leg: [23, 25, 27] } };
+  const mocAng = (a, b) => Math.atan2(b.y - a.y, b.x - a.x);
+  const mocWrap = (a) => { while (a > Math.PI) a -= 2 * Math.PI; while (a <= -Math.PI) a += 2 * Math.PI; return a; };
+  // Pone la pose de una persona (puntos del cuerpo) en el cuadro f2 del personaje.
+  function mocApply(f2, P, J, mirror, root) {
+    const byKey = (l) => f2.layers.find((x) => x.key === l.key);
+    const get = (i) => J[i];
+    const hip = { x: (get(23).x + get(24).x) / 2, y: (get(23).y + get(24).y) / 2 }, neck = { x: (get(11).x + get(12).x) / 2, y: (get(11).y + get(12).y) / 2 };
+    let T = mIdent();
+    const tl = P.torso ? byKey(P.torso.l) : null;
+    if (tl) { tl.t = { x: root.x, y: root.y, r: mocWrap(mocAng(hip, neck) - P.torso.rho) }; T = layerM(tl, f2); }
+    else if (root.x || root.y) T = [1, 0, 0, 1, root.x, root.y];
+    const delta = (pv) => { const q = mApply(T, pv); return { x: q.x - pv.x, y: q.y - pv.y }; };
+    if (P.head) {
+      const hl = byKey(P.head.l), e1 = get(7), e2 = get(8), top = (e1.v > 0.4 && e2.v > 0.4) ? { x: (e1.x + e2.x) / 2, y: (e1.y + e2.y) / 2 } : get(0);
+      const d = delta(P.head.pv);
+      if (hl) hl.t = { x: d.x, y: d.y, r: mocWrap(mocAng(neck, top) - P.head.rho) };
+    }
+    for (const L of P.limbs) {
+      const sd = mirror ? (L.side === 'I' ? 'D' : 'I') : L.side, ids = MOCJ[sd][L.kind];
+      const A = get(ids[0]), B = get(ids[1]), C = get(ids[2]);
+      const up = L.upper, ul = byKey(up.l);
+      const endU = L.lower ? B : C;
+      const thU = mocWrap(mocAng(A, endU) - up.rho);
+      const root0 = up.g ? up.g.id : null;
+      const d = delta(up.pv);
+      if (up.g) { if (!f2.gt) f2.gt = Object.create(null); f2.gt[up.g.id] = { x: d.x, y: d.y, r: thU }; }
+      else if (ul) ul.t = { x: d.x, y: d.y, r: thU };
+      if (L.lower) {
+        const lo = L.lower, ll = byKey(lo.l), thL = mocAng(B, C) - lo.rho;
+        if (up.g && lo.g === up.g) { if (ll) ll.t = { x: 0, y: 0, r: mocWrap(thL - thU) }; }
+        else if (ll) {
+          const Mu = ul ? layerM(ul, f2) : mIdent(), q = mApply(Mu, lo.pv);
+          ll.t = { x: q.x - lo.pv.x, y: q.y - lo.pv.y, r: mocWrap(thL) };
+        }
+      }
+    }
+  }
+  function mocSmooth(seq, R) {
+    const n = seq.length;
+    for (let j = 0; j < 33; j++) {
+      let last = -1;
+      for (let i = 0; i < n; i++) {
+        const p = seq[i][j];
+        if (p && p.v >= 0.3) {
+          if (last >= 0 && i - last > 1) for (let k = last + 1; k < i; k++) { const u = (k - last) / (i - last), a = seq[last][j]; seq[k][j] = { x: a.x + (p.x - a.x) * u, y: a.y + (p.y - a.y) * u, v: 0.31 }; }
+          else if (last < 0) for (let k = 0; k < i; k++) seq[k][j] = { x: p.x, y: p.y, v: 0.31 };
+          last = i;
+        }
+      }
+      if (last >= 0) for (let k = last + 1; k < n; k++) seq[k][j] = { x: seq[last][j].x, y: seq[last][j].y, v: 0.31 };
+    }
+    if (R < 1) return seq;
+    const out = seq.map((fr) => fr.map((p) => (p ? { x: p.x, y: p.y, v: p.v } : p)));
+    const sg = Math.max(0.6, R / 2), ker = []; for (let k = -R; k <= R; k++) ker.push(Math.exp(-(k * k) / (2 * sg * sg)));
+    for (let i = 0; i < n; i++) for (let j = 0; j < 33; j++) {
+      if (!seq[i][j]) continue;
+      let sx = 0, sy = 0, sw = 0;
+      for (let k = -R; k <= R; k++) { const q = seq[i + k] && seq[i + k][j]; if (!q) continue; const w = ker[k + R]; sx += q.x * w; sy += q.y * w; sw += w; }
+      if (sw) { out[i][j].x = sx / sw; out[i][j].y = sy / sw; }
+    }
+    return out;
+  }
+  function mocPanel() {
+    let p = document.getElementById('mocPanel'); if (p) return p;
+    p = document.createElement('div'); p.id = 'mocPanel';
+    p.style.cssText = 'position:fixed;left:12px;top:70px;z-index:9000;background:#16141f;color:#fff;border:2px solid #7ec8ff;border-radius:14px;padding:14px 16px;width:340px;max-height:calc(100vh - 90px);overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.5);font-size:13px;line-height:1.35';
+    document.body.appendChild(p); return p;
+  }
+  function mocOpen() {
+    if (!Object.keys(state.rig.parts).length) { toast(MOCS.noRig); return; }
+    const p = mocPanel(); p.hidden = false; p.textContent = '';
+    const H1 = document.createElement('div'); H1.style.cssText = 'font-weight:800;font-size:15px;margin-bottom:6px'; H1.textContent = MOCS.title; p.append(H1);
+    const intro = document.createElement('p'); intro.style.cssText = 'margin:0 0 8px;opacity:.85'; intro.textContent = MOCS.intro; p.append(intro);
+    const row = (lab, el) => { const r = document.createElement('label'); r.style.cssText = 'display:flex;gap:8px;align-items:center;margin:6px 0'; const s = document.createElement('span'); s.style.flex = '1'; s.textContent = lab; r.append(s, el); p.append(r); return el; };
+    const fi = document.createElement('input'); fi.type = 'file'; fi.accept = 'video/*'; fi.style.cssText = 'width:100%;margin:4px 0 8px'; p.append(fi);
+    const fps = row(MOCS.fps, Object.assign(document.createElement('input'), { type: 'number', min: 2, max: 30, value: Math.max(2, Math.min(30, state.fps || 12)) })); fps.style.width = '60px';
+    const sm = row(MOCS.smooth, Object.assign(document.createElement('input'), { type: 'range', min: 0, max: 8, step: 1, value: 3 })); sm.style.width = '110px';
+    const mi = row(MOCS.mirror, Object.assign(document.createElement('input'), { type: 'checkbox' }));
+    const fo = row(MOCS.follow, Object.assign(document.createElement('input'), { type: 'checkbox' }));
+    const t0 = row(MOCS.from, Object.assign(document.createElement('input'), { type: 'number', min: 0, step: 0.5, value: 0 })); t0.style.width = '60px';
+    const t1 = row(MOCS.to, Object.assign(document.createElement('input'), { type: 'number', min: 0, step: 0.5, value: 8 })); t1.style.width = '60px';
+    const msg = document.createElement('p'); msg.style.cssText = 'margin:8px 0;min-height:18px;color:#ffd97a'; p.append(msg);
+    const go = document.createElement('button'); go.type = 'button'; go.className = 'btn small primary'; go.textContent = MOCS.go; go.style.marginRight = '6px';
+    const cl = document.createElement('button'); cl.type = 'button'; cl.className = 'btn small'; cl.textContent = MOCS.close;
+    p.append(go, cl);
+    cl.addEventListener('click', () => { if (mocBusy) { mocAbort = true; msg.textContent = MOCS.cancelling; } else p.hidden = true; });
+    go.addEventListener('click', () => {
+      if (mocBusy) return;
+      const file = fi.files && fi.files[0]; if (!file) { msg.textContent = MOCS.pick; return; }
+      mocRun(file, { fps: Math.max(2, Math.min(30, +fps.value || 12)), smooth: +sm.value, mirror: mi.checked, follow: fo.checked, t0: Math.max(0, +t0.value || 0), t1: Math.max(0.5, +t1.value || 8) }, msg, go);
+    });
+  }
+  async function mocRun(file, o, msg, go) {
+    if (!COLLAB.structOK()) return;
+    commitSel(); cancelText();
+    mocBusy = true; mocAbort = false; go.disabled = true;
+    const url = URL.createObjectURL(file);
+    try {
+      const P = mocPlan();
+      if (!P.torso && !P.limbs.length && !P.head) { msg.textContent = MOCS.noParts; return; }
+      msg.textContent = MOCS.loading;
+      await mocLoadLib();
+      const pose = new window.Pose({ locateFile: (n) => 'pose/' + n });
+      pose.setOptions({ modelComplexity: 0, smoothLandmarks: false, enableSegmentation: false, minDetectionConfidence: 0.4, minTrackingConfidence: 0.4 });
+      let res = null; pose.onResults((r) => { res = r; });
+      await pose.initialize();
+      const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = url;
+      await new Promise((ok, no) => { v.onloadedmetadata = ok; v.onerror = () => no(new Error('video')); });
+      const dur = isFinite(v.duration) ? v.duration : 0, vw = v.videoWidth, vh = v.videoHeight;
+      if (!dur || !vw) throw new Error('video');
+      const a0 = Math.min(o.t0, Math.max(0, dur - 0.1)), a1 = Math.min(dur, Math.max(o.t1, a0 + 0.1));
+      const nl = Math.max(1, state.frames[state.fi].layers.length);
+      const maxN = Math.max(8, Math.min(600, Math.floor(2.2e9 / (nl * W * H * 4))));
+      let n = Math.max(1, Math.floor((a1 - a0) * o.fps)), limited = false;
+      if (n > maxN) { n = maxN; limited = true; }
+      const seq = [];
+      for (let i = 0; i < n; i++) {
+        if (mocAbort) throw new Error('abort');
+        msg.textContent = MOCS.work.replace('{n}', i + 1).replace('{t}', n);
+        const tm = Math.min(a1 - 0.01, a0 + i / o.fps);
+        await new Promise((ok) => { const h = () => { v.removeEventListener('seeked', h); ok(); }; v.addEventListener('seeked', h); v.currentTime = tm; });
+        res = null; await pose.send({ image: v });
+        const L = res && res.poseLandmarks;
+        seq.push(L ? L.map((q) => ({ x: q.x * vw, y: q.y * vh, v: q.visibility == null ? 1 : q.visibility })) : new Array(33).fill(null));
+      }
+      if (!seq.some((s) => s[11])) { msg.textContent = MOCS.noPose; return; }
+      const sm = mocSmooth(seq, o.smooth | 0);
+      msg.textContent = MOCS.build;
+      const base = frame();
+      let k0 = 0; while (k0 < sm.length && !sm[k0][11]) k0++;
+      const J0 = sm[k0], h0 = { x: (J0[23].x + J0[24].x) / 2, y: (J0[23].y + J0[24].y) / 2 }, n0 = { x: (J0[11].x + J0[12].x) / 2, y: (J0[11].y + J0[12].y) / 2 };
+      const tl = Math.hypot(n0.x - h0.x, n0.y - h0.y) || 1, sc = P.torso ? P.torso.len / tl : 1;
+      const out = [];
+      for (let i = 0; i < sm.length; i++) {
+        const J = sm[i].map((q) => (q ? { x: q.x, y: q.y, v: q.v } : { x: 0, y: 0, v: 0 }));
+        if (!sm[i][11]) { out.push(copyFrame(base)); continue; }
+        const f2 = copyFrame(base);
+        const hp = { x: (J[23].x + J[24].x) / 2, y: (J[23].y + J[24].y) / 2 };
+        const root = o.follow ? { x: (hp.x - h0.x) * sc, y: (hp.y - h0.y) * sc } : { x: 0, y: 0 };
+        mocApply(f2, P, J, o.mirror, root);
+        out.push(f2);
+        if (i % 6 === 5) await new Promise((ok) => setTimeout(ok, 0));
+      }
+      state.frames.splice(state.fi + 1, 0, ...out);
+      state.fi += 1; dropOnion(); renderLayers(); renderFrames(); requestRender(); markDirty();
+      msg.textContent = MOCS.done.replace('{n}', out.length) + (limited ? ' ' + MOCS.limit.replace('{n}', n) : '');
+    } catch (e) {
+      msg.textContent = e && e.message === 'abort' ? MOCS.cancelled : MOCS.fail;
+    } finally { URL.revokeObjectURL(url); mocBusy = false; go.disabled = false; }
+  }
+  $('#btnMocap').addEventListener('click', mocOpen);
+  window.__tpMoc = { plan: mocPlan, apply: mocApply, classify: mocClassify };
   function deleteFrame(i) {
     commitSel(); cancelText();
     if (!COLLAB.structOK('frame', state.frames[i] || null)) return;
