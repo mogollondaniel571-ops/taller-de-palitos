@@ -13175,7 +13175,7 @@ body.phone #ed #edAnim { display: none !important; }
       const k0 = Math.min(w / sw, h / sh); return [sw * k0, sh * k0];
     }
     function boxUpdate() {
-      boxG = null;
+      boxG = null; mgUpdate();
       const s = isOpen && !playing && !edExp ? selObj() : null;
       if (!s || s.kind !== 'clip') { box.style.display = 'none'; return; }
       const c = s.o, local = localOf(s);
@@ -13217,6 +13217,67 @@ body.phone #ed #edAnim { display: none !important; }
     }
     boxBody.addEventListener('pointerdown', (e) => boxDrag(e, 'move'));
     for (const d of boxHd) d.addEventListener('pointerdown', (e) => boxDrag(e, 'scale'));
+
+    /* v125: ajustar la máscara directo sobre la pantalla (mover, tamaño, borde suave) */
+    const mg = document.createElement('div'); mg.style.cssText = 'position:absolute;display:none;z-index:6;pointer-events:none';
+    const mgc = document.createElement('canvas'); mgc.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none'; mg.appendChild(mgc);
+    const mgMk = (cur, col, tt) => { const d = document.createElement('div'); d.style.cssText = 'position:absolute;width:16px;height:16px;margin:-9px 0 0 -9px;border-radius:50%;border:2px solid #fff;background:' + col + ';pointer-events:auto;touch-action:none;cursor:' + cur + ';box-shadow:0 0 0 1px rgba(0,0,0,.6)'; d.title = tt; mg.appendChild(d); return d; };
+    const MGT = { es: ['Mover la máscara', 'Tamaño', 'Borde suave'], en: ['Move mask', 'Size', 'Soft edge'], fr: ['Déplacer le masque', 'Taille', 'Bord doux'], ja: ['マスクを移動', 'サイズ', 'ぼかし'] }[document.documentElement.lang] || ['Mover la máscara', 'Tamaño', 'Borde suave'];
+    const mgM = mgMk('move', '#ff9f43', MGT[0]), mgS = mgMk('pointer', '#7c5cff', MGT[1]), mgF = mgMk('pointer', '#2ee6a6', MGT[2]);
+    view.parentElement.appendChild(mg);
+    let mgG = null;
+    function mgGeo(c, t, w, h) {
+      const s = Math.max(0.001, t.mS / 100), m = Math.min(w, h), cx = w / 2 + (t.mX / 100) * w, cy = h / 2 + (t.mY / 100) * h, k = c.mk;
+      let P1, inv, base, d2;
+      if (k === 'star') { const R = s * m * 0.55; P1 = [cx, cy - R]; inv = (x, y) => Math.hypot(x - cx, y - cy) / (m * 0.55); base = [cx, cy + R]; d2 = [0, 1]; }
+      else if (k === 'heart') { const u = s * m * 0.5; P1 = [cx + u, cy]; inv = (x, y) => Math.hypot(x - cx, y - cy) / (m * 0.5); base = [cx, cy + 0.9 * u]; d2 = [0, 1]; }
+      else if (k === 'text') { P1 = [cx + s * h * 0.5, cy]; inv = (x) => Math.abs(x - cx) / (h * 0.5); base = [cx - s * h * 0.5, cy]; d2 = [-1, 0]; }
+      else if (k === 'rect') { P1 = [cx + 0.4 * s * w, cy + 0.4 * s * h]; inv = (x, y) => Math.hypot((x - cx) / (0.4 * w), (y - cy) / (0.4 * h)) / Math.SQRT2; base = [cx - 0.4 * s * w, cy - 0.4 * s * h]; d2 = [-0.7071, -0.7071]; }
+      else if (k === 'hor') { P1 = [cx, cy - s * h * 0.25]; inv = (x, y) => Math.abs(cy - y) / (h * 0.25); base = [cx, cy + s * h * 0.25]; d2 = [0, 1]; }
+      else if (k === 'vert') { P1 = [cx - s * w * 0.25, cy]; inv = (x) => Math.abs(cx - x) / (w * 0.25); base = [cx + s * w * 0.25, cy]; d2 = [1, 0]; }
+      else if (k === 'two') { P1 = [cx, cy - 0.25 * h - s * 0.1 * h]; inv = (x, y) => (cy - 0.25 * h - y) / (0.1 * h); base = [cx, cy + 0.25 * h + s * 0.1 * h]; d2 = [0, 1]; }
+      else if (k === 'diag') { const n0 = Math.sin(0.5), n1 = Math.cos(0.5), q = s * h * 0.25; P1 = [cx - n0 * q, cy - n1 * q]; inv = (x, y) => Math.abs((x - cx) * n0 + (y - cy) * n1) / (h * 0.25); base = [cx + n0 * q, cy + n1 * q]; d2 = [n0, n1]; }
+      else { P1 = [cx + s * m * 0.5, cy]; inv = (x, y) => Math.hypot(x - cx, y - cy) / (m * 0.5); base = [cx - s * m * 0.5, cy]; d2 = [-1, 0]; }
+      return { cx, cy, P1, inv, base, d2, m };
+    }
+    function mgUpdate() {
+      mgG = null;
+      const s = isOpen && !playing && !edExp ? selObj() : null;
+      if (!s || s.kind !== 'clip' || !s.o.mk) { mg.style.display = 'none'; return; }
+      const c = s.o, local = localOf(s);
+      if (local == null) { mg.style.display = 'none'; return; }
+      const t = tfAt(c, local), w = view.width, h = view.height;
+      const rs = view.getBoundingClientRect(), pr = view.parentElement.getBoundingClientRect();
+      const k = Math.min(rs.width / w, rs.height / h), dw = w * k, dh = h * k;
+      const ox = rs.left - pr.left + (rs.width - dw) / 2, oy = rs.top - pr.top + (rs.height - dh) / 2;
+      mg.style.left = ox + 'px'; mg.style.top = oy + 'px'; mg.style.width = dw + 'px'; mg.style.height = dh + 'px'; mg.style.display = 'block';
+      const g = mgGeo(c, t, w, h);
+      if (mgc.width !== Math.round(dw) || mgc.height !== Math.round(dh)) { mgc.width = Math.round(dw); mgc.height = Math.round(dh); }
+      const q = mgc.getContext('2d'); q.clearRect(0, 0, mgc.width, mgc.height);
+      if (c.mk !== 'text') { for (const [col, lw] of [['rgba(0,0,0,.55)', 4], ['#fff', 1.6]]) { mkPath(q, c.mk, g.cx * k, g.cy * k, Math.max(0.001, t.mS / 100), dw, dh); q.strokeStyle = col; q.lineWidth = lw; q.setLineDash([6, 4]); q.stroke(); } }
+      const put = (d, x, y) => { d.style.left = x * k + 'px'; d.style.top = y * k + 'px'; };
+      put(mgM, g.cx, g.cy); put(mgS, g.P1[0], g.P1[1]);
+      const f = t.mF / 100 * 0.08 * g.m; put(mgF, g.base[0] + g.d2[0] * f, g.base[1] + g.d2[1] * f);
+      mgG = { c, local, t, k, dw, dh, w, h, g };
+    }
+    function mgDrag(e, kind) {
+      if (e.button !== 0 || !mgG) return;
+      e.preventDefault(); e.stopPropagation();
+      const G = mgG, c = G.c, t0 = G.t, gg = G.g, rs = view.getBoundingClientRect();
+      const L = rs.left + (rs.width - G.dw) / 2, T0 = rs.top + (rs.height - G.dh) / 2, x0 = e.clientX, y0 = e.clientY;
+      const mv = (ev) => {
+        const px = (ev.clientX - L) / G.k, py = (ev.clientY - T0) / G.k;
+        if (kind === 'move') {
+          if (c.mk !== 'hor' && c.mk !== 'two') boxSet(c, 'mX', t0.mX + ((ev.clientX - x0) / G.dw) * 100, G.local);
+          if (c.mk !== 'vert') boxSet(c, 'mY', t0.mY + ((ev.clientY - y0) / G.dh) * 100, G.local);
+        } else if (kind === 'size') boxSet(c, 'mS', Math.max(1, gg.inv(px, py) * 100), G.local);
+        else boxSet(c, 'mF', Math.max(0, ((px - gg.base[0]) * gg.d2[0] + (py - gg.base[1]) * gg.d2[1]) / (0.08 * gg.m)) * 100, G.local);
+        lastShots.clear(); paint();
+      };
+      const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); done(false); };
+      window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+    }
+    mgM.addEventListener('pointerdown', (e) => mgDrag(e, 'move')); mgS.addEventListener('pointerdown', (e) => mgDrag(e, 'size')); mgF.addEventListener('pointerdown', (e) => mgDrag(e, 'feather'));
     function paint() {
       if (!isOpen) return;
       const [w, h] = previewSize();
