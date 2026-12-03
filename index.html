@@ -1554,6 +1554,53 @@ body.phone #ed #edAnim { display: none !important; }
   body.phone #ed#ed .ed-acts .btn { padding: 0.35rem 0.55rem; min-height: 2.4rem; }
   body.phone #ed#ed #edExport { order: -1; }
 }
+
+/* v136 · celular: barra inferior estilo CapCut */
+#edTool { display: none; }
+@media (max-width: 640px) {
+  body.phone #edNav { display: none !important; }
+  body.phone #ed#ed { --navh: 68px; }
+  body.phone #edTool { display: block; position: fixed; left: 0; right: 0; bottom: 0; height: 68px; z-index: 49; background: #14141b; border-top: 1px solid rgba(255, 255, 255, 0.08); padding-bottom: env(safe-area-inset-bottom); }
+  body.phone #ed.lib-open #edTool, body.phone #ed.insp-open #edTool { display: none; }
+  body.phone #edTool .edtl-row { display: flex; height: 100%; overflow-x: auto; scrollbar-width: none; align-items: stretch; -webkit-overflow-scrolling: touch; }
+  body.phone #edTool .edtl-row::-webkit-scrollbar { display: none; }
+  body.phone #edTool .edtl-sel { display: none; }
+  body.phone #ed.has-sel #edTool .edtl-root { display: none; }
+  body.phone #ed.has-sel #edTool .edtl-sel { display: flex; }
+  body.phone #edTool button { flex: 0 0 auto; min-width: 66px; padding: 0 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; border: 0; background: none; color: #ececf4; font: 600 0.68rem/1 var(--font-body, sans-serif); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  body.phone #edTool button[hidden] { display: none; }
+  body.phone #edTool button svg { width: 24px; height: 24px; }
+  body.phone #edTool button:active { background: rgba(255, 255, 255, 0.08); }
+  body.phone #edTool button:disabled { opacity: 0.32; }
+  body.phone #edTool button.on { color: #7ef2c8; }
+  /* la hoja de ajustes solo se abre con "Ajustar" */
+  html body.phone #ed#ed.has-sel:not(.insp-open):not(.lib-open) .ed-insp { display: none; }
+  html body.phone #ed#ed.has-sel:not(.insp-open):not(.lib-open) { --navh: 68px; }
+  html body.phone #ed#ed.has-sel.insp-open:not(.lib-open) .ed-insp { display: flex; }
+  html body.phone #ed#ed.has-sel.insp-open:not(.lib-open) { --navh: 46dvh; }
+  html body.phone #ed#ed.has-sel:not(.insp-open):not(.lib-open) .ed-tl { max-height: 34dvh; }
+  html body.phone #ed#ed.has-sel:not(.insp-open):not(.lib-open) .ed-sheetx { display: none; }
+  html body.phone #ed#ed.has-sel.insp-open:not(.lib-open) .ed-sheetx { display: grid; }
+  /* barra superior limpia: tamaño + exportar + "más" */
+  body.phone #ed#ed .ed-acts { flex-wrap: wrap; overflow: visible; justify-content: flex-end; gap: 0.35rem; }
+  body.phone #ed#ed .ed-acts > * { display: none; order: 5; }
+  body.phone #ed#ed .ed-acts > #edRes, body.phone #ed#ed .ed-acts > #edExport, body.phone #ed#ed .ed-acts > #edMore { display: inline-flex; align-items: center; }
+  body.phone #ed#ed .ed-acts > #edRes { order: 1; margin-right: auto; }
+  body.phone #ed#ed .ed-acts > #edExport { order: 3; background: linear-gradient(135deg, #b9a6ff, #8f7bff); color: #14141b; font-weight: 700; }
+  body.phone #ed#ed .ed-acts > #edMore { order: 4; }
+  body.phone #ed#ed.m-more .ed-acts > #edLite, body.phone #ed#ed.m-more .ed-acts > #edFs, body.phone #ed#ed.m-more .ed-acts > #edBak, body.phone #ed#ed.m-more .ed-acts > #edBakOpen, body.phone #ed#ed.m-more .ed-acts > .pro-btn { display: inline-flex; flex-basis: auto; }
+  body.phone #ed#ed .ed-acts > #edAnim { display: none !important; }
+  /* fila de reproducción: tiempo, play, deshacer y rehacer */
+  body.phone #ed#ed .ed-bar { overflow: visible; flex-wrap: nowrap; align-items: center; gap: 0.5rem; padding: 0.3rem 0.7rem; }
+  body.phone #ed#ed .ed-bar > * { display: none; }
+  body.phone #ed#ed .ed-bar > #edTime, body.phone #ed#ed .ed-bar > #edPlay, body.phone #ed#ed .ed-bar > #edUndo, body.phone #ed#ed .ed-bar > #edRedo, body.phone #ed#ed .ed-bar > .ed-zoom { display: inline-flex; }
+  body.phone #ed#ed .ed-bar > #edTime { order: 1; flex: 1; font-size: 0.8rem; }
+  body.phone #ed#ed .ed-bar > #edPlay { order: 2; }
+  body.phone #ed#ed .ed-bar > #edUndo { order: 3; margin-left: auto; }
+  body.phone #ed#ed .ed-bar > #edRedo { order: 4; }
+  body.phone #ed#ed .ed-bar > .ed-zoom { order: 5; }
+}
+@media (max-width: 640px) { body.phone #ed#ed .ed-zoom { margin-left: 0; } body.phone #ed#ed .ed-zoom input { width: 3.6rem; } }
 </style>
 
 </head>
@@ -14378,6 +14425,7 @@ body.phone #ed #edAnim { display: none !important; }
       }, true);
     }
     for (const r of [rowV, rowO, rowF, rowC, rowA]) r.addEventListener('pointerdown', (e) => { if (e.target === r) { sel = null; render(); scrubDown(e); } });
+    window.edDesel = () => { sel = null; multi.clear(); render(); };
     function zoomTo(np, anchorX) {
       const ax = anchorX == null ? scroll.clientWidth / 2 : anchorX;
       const tAt = (scroll.scrollLeft + ax) / pps;
@@ -17301,6 +17349,104 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && locat
   setTimeout(tick, 600);
   // el tutorial es del animador: en celular se salta solo
   const tut = $('#tut'); if (tut) new MutationObserver(() => { if (!tut.hidden) { const sk = $('#tutSkip'); if (sk) sk.click(); } }).observe(tut, { attributes: true, attributeFilter: ['hidden', 'class'] });
+})();
+
+/* v136 · celular: barra de herramientas inferior estilo CapCut (cambia al elegir un clip) */
+(function () {
+  const ed = document.getElementById('ed'); if (!ed || document.getElementById('edTool')) return;
+  const ua = navigator.userAgent || '';
+  const phone = /Mobi|iPhone|iPod|Android.*Mobile/i.test(ua) || (matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600);
+  if (!phone) return;
+  const L = (document.documentElement.lang || 'es').slice(0, 2);
+  const D = {
+    es: { med: 'Archivos', imp: 'Importar', txt: 'Texto', au: 'Audio', voz: 'Voz', fx: 'Efectos', tr: 'Transic.', cam: 'Cámara', esc: 'Escena', beat: 'Beat', multi: 'Varias', rng: 'Rango', snap: 'Imán', proj: 'Proyectos', back: 'Atrás', adj: 'Ajustar', spl: 'Dividir', spd: 'Velocidad', frz: 'Congelar', mir: 'Espejo', lay: 'Capas', bg: 'Quitar fondo', efx: 'Efecto', comp: 'Juntar', unc: 'Separar', anim: 'Animar', del: 'Borrar', more: 'Más', close: 'Cerrar' },
+    en: { med: 'Files', imp: 'Import', txt: 'Text', au: 'Audio', voz: 'Voice', fx: 'Effects', tr: 'Transitions', cam: 'Camera', esc: 'Scene', beat: 'Beat', multi: 'Multi', rng: 'Range', snap: 'Snap', proj: 'Projects', back: 'Back', adj: 'Adjust', spl: 'Split', spd: 'Speed', frz: 'Freeze', mir: 'Mirror', lay: 'Layers', bg: 'Remove BG', efx: 'Effect', comp: 'Group', unc: 'Ungroup', anim: 'Animate', del: 'Delete', more: 'More', close: 'Close' },
+    fr: { med: 'Fichiers', imp: 'Importer', txt: 'Texte', au: 'Audio', voz: 'Voix', fx: 'Effets', tr: 'Transitions', cam: 'Caméra', esc: 'Scène', beat: 'Beat', multi: 'Multiple', rng: 'Plage', snap: 'Aimant', proj: 'Projets', back: 'Retour', adj: 'Régler', spl: 'Diviser', spd: 'Vitesse', frz: 'Figer', mir: 'Miroir', lay: 'Calques', bg: 'Sans fond', efx: 'Effet', comp: 'Grouper', unc: 'Dégrouper', anim: 'Animer', del: 'Suppr.', more: 'Plus', close: 'Fermer' },
+    ja: { med: 'ファイル', imp: '読込', txt: 'テキスト', au: '音', voz: '音声', fx: 'エフェクト', tr: '切替', cam: 'カメラ', esc: 'シーン', beat: 'ビート', multi: '複数', rng: '範囲', snap: '吸着', proj: '保存', back: '戻る', adj: '調整', spl: '分割', spd: '速度', frz: '静止', mir: '反転', lay: 'レイヤー', bg: '背景削除', efx: '効果', comp: '結合', unc: '分離', anim: '描く', del: '削除', more: 'その他', close: '閉じる' }
+  }[L] || null;
+  const T = D || { med: 'Archivos', imp: 'Importar', txt: 'Texto', au: 'Audio', voz: 'Voz', fx: 'Efectos', tr: 'Transic.', cam: 'Cámara', esc: 'Escena', beat: 'Beat', multi: 'Varias', rng: 'Rango', snap: 'Imán', proj: 'Proyectos', back: 'Atrás', adj: 'Ajustar', spl: 'Dividir', spd: 'Velocidad', frz: 'Congelar', mir: 'Espejo', lay: 'Capas', bg: 'Quitar fondo', efx: 'Efecto', comp: 'Juntar', unc: 'Separar', anim: 'Animar', del: 'Borrar', more: 'Más', close: 'Cerrar' };
+  const I = {
+    med: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 9"/>',
+    imp: '<path d="M12 3v12M7 10l5 5 5-5M4 20h16"/>',
+    txt: '<path d="M5 6V4h14v2M12 4v16M9 20h6"/>',
+    au: '<path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
+    voz: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>',
+    fx: '<path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z"/>',
+    tr: '<rect x="3" y="6" width="11" height="12" rx="2"/><rect x="10" y="6" width="11" height="12" rx="2"/>',
+    cam: '<rect x="3" y="7" width="13" height="10" rx="2"/><path d="M16 11l5-3v8l-5-3z"/>',
+    esc: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 9v6M9 12h6"/>',
+    beat: '<path d="M3 12h3l2-6 4 12 3-9 2 3h4"/>',
+    multi: '<rect x="3" y="3" width="11" height="11" rx="2"/><rect x="10" y="10" width="11" height="11" rx="2"/>',
+    rng: '<path d="M4 6v12M20 6v12M4 12h16M8 9l-4 3 4 3M16 9l4 3-4 3"/>',
+    snap: '<path d="M6 3v8a6 6 0 0012 0V3M6 7h4M14 7h4"/>',
+    proj: '<path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>',
+    back: '<path d="M15 5l-7 7 7 7"/>',
+    adj: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
+    spl: '<path d="M12 3v18M7 7l-3 3 3 3M17 7l3 3-3 3"/>',
+    spd: '<path d="M4 17a8 8 0 1116 0"/><path d="M12 17l4-6"/>',
+    frz: '<path d="M12 2v20M4 6l16 12M20 6L4 18"/>',
+    mir: '<path d="M12 3v18M8 7L3 12l5 5zM16 7l5 5-5 5z"/>',
+    lay: '<path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/>',
+    bg: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0" stroke-dasharray="3 2"/>',
+    efx: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+    comp: '<rect x="3" y="8" width="8" height="8" rx="1.5"/><rect x="13" y="8" width="8" height="8" rx="1.5"/><path d="M11 12h2"/>',
+    unc: '<rect x="3" y="8" width="7" height="8" rx="1.5"/><rect x="14" y="8" width="7" height="8" rx="1.5"/>',
+    anim: '<path d="M4 20l4-1 11-11-3-3L5 16z"/>',
+    del: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+    more: '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>'
+  };
+  // [clave, id del botón original o pestaña de la biblioteca]
+  const ROOT = [['med', 'tab:med'], ['txt', 'edTxt'], ['au', 'edSnd'], ['voz', 'edVoice'], ['fx', 'tab:fx'], ['tr', 'tab:tr'], ['cam', 'tab:cam'], ['imp', 'edImport'], ['esc', 'edAdd'], ['beat', 'edBeat'], ['multi', 'edMulti'], ['rng', 'edRange'], ['snap', 'edSnap'], ['proj', 'edProj']];
+  const SEL = [['back', 'sel:back'], ['adj', 'sel:adj'], ['spl', 'edSplit'], ['spd', 'edSpeed'], ['frz', 'edFrz'], ['mir', 'edMir'], ['bg', 'edBg'], ['efx', 'edFx'], ['lay', 'edLay'], ['comp', 'edComp'], ['unc', 'edUncomp'], ['anim', 'edEdit'], ['del', 'edDel']];
+  const tool = document.createElement('div'); tool.id = 'edTool'; tool.setAttribute('role', 'toolbar');
+  const mk = (list, cls) => {
+    const row = document.createElement('div'); row.className = 'edtl-row ' + cls;
+    list.forEach(([k, tgt]) => {
+      const b = document.createElement('button'); b.type = 'button'; b.dataset.t = tgt; b.setAttribute('aria-label', T[k]);
+      b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + I[k] + '</svg><span>' + T[k] + '</span>';
+      row.append(b);
+    });
+    return row;
+  };
+  const rowR = mk(ROOT, 'edtl-root'), rowS = mk(SEL, 'edtl-sel');
+  tool.append(rowR, rowS); ed.append(tool);
+  const refit = () => window.dispatchEvent(new Event('resize'));
+  tool.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b || b.disabled) return;
+    const t = b.dataset.t;
+    if (t.startsWith('tab:')) { ed.classList.add('lib-open'); const tb = ed.querySelector('.ed-tabs [data-tab="' + t.slice(4) + '"]'); if (tb) tb.click(); refit(); return; }
+    if (t === 'sel:adj') { ed.classList.remove('insp-shut'); ed.classList.add('insp-open'); refit(); return; }
+    if (t === 'sel:back') {
+      ed.classList.remove('insp-open');
+      if (window.edDesel) window.edDesel();
+      refit(); return;
+    }
+    const src = document.getElementById(t); if (src && !src.disabled) src.click();
+  });
+  // el botón ✕ de las hojas también cierra "Ajustar"
+  ed.addEventListener('click', (e) => { if (e.target.closest('.ed-sheetx')) ed.classList.remove('insp-open'); }, true);
+  // "Más" del menú superior
+  const acts = ed.querySelector('.ed-acts');
+  if (acts) {
+    const m = document.createElement('button'); m.type = 'button'; m.className = 'btn small'; m.id = 'edMore'; m.setAttribute('aria-label', T.more);
+    m.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">' + I.more.replace(/<circle/g, '<circle') + '</svg>';
+    m.addEventListener('click', () => { ed.classList.toggle('m-more'); refit(); });
+    acts.append(m);
+  }
+  // sincroniza deshabilitados y la selección
+  const sync = () => {
+    tool.querySelectorAll('button').forEach((b) => {
+      const t = b.dataset.t; if (t.includes(':')) return;
+      const src = document.getElementById(t);
+      const dis = !src || !!src.disabled, hid = !src || !!src.hidden, on = !!(src && src.getAttribute('aria-pressed') === 'true');
+      if (b.disabled !== dis) b.disabled = dis;
+      if (b.hidden !== hid) b.hidden = hid;
+      if (b.classList.contains('on') !== on) b.classList.toggle('on', on);
+    });
+    if (!ed.classList.contains('has-sel') && ed.classList.contains('insp-open')) ed.classList.remove('insp-open');
+  };
+  let q = 0; new MutationObserver(() => { if (q) return; q = setTimeout(() => { q = 0; sync(); }, 120); }).observe(ed, { attributes: true, subtree: true, attributeFilter: ['disabled', 'hidden', 'class', 'aria-pressed'] });
+  setInterval(sync, 700); sync();
 })();
 </script>
 </body>
