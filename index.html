@@ -1291,7 +1291,6 @@ html body #ed .ed-head i { background: #ff6b8b; }
 .ed-insp .e4sw-b { aspect-ratio: 1; border-radius: 10px; border: 2px solid #3b3f86; cursor: pointer; padding: 0; position: relative; }
 .ed-insp .e4sw-b.has::after { content: ''; position: absolute; right: 3px; top: 3px; width: 8px; height: 8px; border-radius: 50%; background: #ffcf4a; box-shadow: 0 0 5px #ffcf4a; }
 .ed-insp .e4hid { display: none !important; }
-#edFrz { display: none !important; }
 
 .flg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; width: min(372px, 82vw); padding: 2px; }
 #menu .flg button, .ed-trp .flg button { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 5px 2px 4px; border: 1px solid #3b3f86; border-radius: 9px; background: #17193a; color: #cfd2f5; font: 700 0.6rem/1.1 var(--font-body); cursor: pointer; min-width: 0; }
@@ -12966,7 +12965,7 @@ body.phone #ed #edAnim { display: none !important; }
       if (Array.isArray(o.ov) && T0.ov) for (const c of o.ov.slice(0, 100)) {
         if (!c || typeof c.proj !== 'string' || c.proj.slice(0, 2) !== 'm:') continue;
         const dur = clampV(num(c.dur, 3), 0.1, 3600), i0 = Math.max(0, num(c.in, 0));
-        T0.ov.push({ id: String(c.id || newId()), proj: c.proj, start: Math.max(0, num(c.start, 0)), dur, in: i0, out: i0 + dur, spd: 1, tk: clampV(num(c.tk, 0) | 0, 0, 7), kf: e4kf(c.kf), tf: e4tf(c.tf), fh: c.fh ? 1 : undefined, fv: c.fv ? 1 : undefined, frz: c.frz ? 1 : undefined, rev: c.rev ? 1 : undefined, cr: e4cr(c.cr), tx: c.tx ? e4tx(c.tx) : undefined, tkf: c.tx ? e4tkf(c.tkf) : undefined, mk: MKS.includes(c.mk) ? c.mk : undefined, mki: c.mki ? 1 : undefined, bgo: typeof c.bgo === 'string' && /^m:/.test(c.bgo) ? c.bgo.slice(0, 80) : undefined, oc: c.oc && typeof c.oc === 'object' ? Object.fromEntries(['s', 't', 'n', 'e', 'f'].filter((k) => /^#[0-9a-f]{6}$/i.test(c.oc[k] || '')).map((k) => [k, c.oc[k]])) : undefined, mkt: typeof c.mkt === 'string' ? c.mkt.slice(0, 24) : undefined, mc: /^#[0-9a-f]{6}$/i.test(c.mc || '') ? c.mc : undefined, fs: c.fs ? 1 : undefined, hid: c.hid ? 1 : undefined, gh: e4gh(c.gh), bm: BMS.includes(c.bm) && c.bm ? c.bm : undefined });
+        T0.ov.push({ id: String(c.id || newId()), proj: c.proj, start: Math.max(0, num(c.start, 0)), dur, in: i0, out: i0 + dur, spd: 1, tk: clampV(num(c.tk, 0) | 0, 0, 7), kf: e4kf(c.kf), tf: e4tf(c.tf), fh: c.fh ? 1 : undefined, fv: c.fv ? 1 : undefined, frz: c.frz ? 1 : undefined, rev: c.rev ? 1 : undefined, cr: e4cr(c.cr), tx: c.tx ? e4tx(c.tx) : undefined, tkf: c.tx ? e4tkf(c.tkf) : undefined, mk: MKS.includes(c.mk) ? c.mk : undefined, mki: c.mki ? 1 : undefined, bgo: typeof c.bgo === 'string' && /^m:/.test(c.bgo) ? c.bgo.slice(0, 80) : undefined, bgi: Number.isFinite(+c.bgi) && c.bgi != null ? +c.bgi : undefined, oc: c.oc && typeof c.oc === 'object' ? Object.fromEntries(['s', 't', 'n', 'e', 'f'].filter((k) => /^#[0-9a-f]{6}$/i.test(c.oc[k] || '')).map((k) => [k, c.oc[k]])) : undefined, mkt: typeof c.mkt === 'string' ? c.mkt.slice(0, 24) : undefined, mc: /^#[0-9a-f]{6}$/i.test(c.mc || '') ? c.mc : undefined, fs: c.fs ? 1 : undefined, hid: c.hid ? 1 : undefined, gh: e4gh(c.gh), bm: BMS.includes(c.bm) && c.bm ? c.bm : undefined });
       }
       for (const f of Array.isArray(o.cam) ? o.cam.slice(0, 200) : []) {
         if (!f || !CAM_NAME[f.k]) continue;
@@ -12975,7 +12974,7 @@ body.phone #ed #edAnim { display: none !important; }
       for (const c of Array.isArray(o.clips) ? o.clips.slice(0, 200) : []) {
         if (!c || typeof c.proj !== 'string') continue;
         const tr = c.tr && TR_KINDS.includes(c.tr.k) ? Object.assign({ k: c.tr.k, d: clampV(num(c.tr.d, 0.6), 0.1, 2) }, typeof c.tr.fl === 'string' && Object.prototype.hasOwnProperty.call(FL_EASE, c.tr.fl) ? { fl: c.tr.fl } : ((c.tr.fl | 0) > 0 && (c.tr.fl | 0) < 5 ? { fl: TRFKEY[c.tr.fl | 0] } : {})) : null;
-        T0.clips.push({ id: String(c.id || newId()), proj: c.proj, in: Math.max(0, num(c.in, 0)), out: Math.max(0, num(c.out, 1)), spd: clampV(num(c.spd, 1), 0.01, 100), tr, full: !!c.full, kf: e4kf(c.kf), tf: e4tf(c.tf), fh: c.fh ? 1 : undefined, fv: c.fv ? 1 : undefined, frz: c.frz ? 1 : undefined, mk: MKS.includes(c.mk) ? c.mk : undefined, mki: c.mki ? 1 : undefined, bgo: typeof c.bgo === 'string' && /^m:/.test(c.bgo) ? c.bgo.slice(0, 80) : undefined, oc: c.oc && typeof c.oc === 'object' ? Object.fromEntries(['s', 't', 'n', 'e', 'f'].filter((k) => /^#[0-9a-f]{6}$/i.test(c.oc[k] || '')).map((k) => [k, c.oc[k]])) : undefined, mkt: typeof c.mkt === 'string' ? c.mkt.slice(0, 24) : undefined, mc: /^#[0-9a-f]{6}$/i.test(c.mc || '') ? c.mc : undefined, fs: c.fs ? 1 : undefined, vol: c.vol == null ? undefined : clampV(num(c.vol, 100), 0, 150), afi: c.afi == null ? undefined : clampV(num(c.afi, 0), 0, 10), afo: c.afo == null ? undefined : clampV(num(c.afo, 0), 0, 10), rev: c.rev ? 1 : undefined, cr: e4cr(c.cr) });
+        T0.clips.push({ id: String(c.id || newId()), proj: c.proj, in: Math.max(0, num(c.in, 0)), out: Math.max(0, num(c.out, 1)), spd: clampV(num(c.spd, 1), 0.01, 100), tr, full: !!c.full, kf: e4kf(c.kf), tf: e4tf(c.tf), fh: c.fh ? 1 : undefined, fv: c.fv ? 1 : undefined, frz: c.frz ? 1 : undefined, mk: MKS.includes(c.mk) ? c.mk : undefined, mki: c.mki ? 1 : undefined, bgo: typeof c.bgo === 'string' && /^m:/.test(c.bgo) ? c.bgo.slice(0, 80) : undefined, bgi: Number.isFinite(+c.bgi) && c.bgi != null ? +c.bgi : undefined, oc: c.oc && typeof c.oc === 'object' ? Object.fromEntries(['s', 't', 'n', 'e', 'f'].filter((k) => /^#[0-9a-f]{6}$/i.test(c.oc[k] || '')).map((k) => [k, c.oc[k]])) : undefined, mkt: typeof c.mkt === 'string' ? c.mkt.slice(0, 24) : undefined, mc: /^#[0-9a-f]{6}$/i.test(c.mc || '') ? c.mc : undefined, fs: c.fs ? 1 : undefined, vol: c.vol == null ? undefined : clampV(num(c.vol, 100), 0, 150), afi: c.afi == null ? undefined : clampV(num(c.afi, 0), 0, 10), afo: c.afo == null ? undefined : clampV(num(c.afo, 0), 0, 10), rev: c.rev ? 1 : undefined, cr: e4cr(c.cr) });
       }
       for (const f of Array.isArray(o.fx) ? o.fx.slice(0, 200) : []) {
         if (!f || !FX_NAME[f.k]) continue;
@@ -13913,7 +13912,7 @@ body.phone #ed #edAnim { display: none !important; }
     function splitAtT(t) {
       const o = layout().find((q) => t > q.s + 0.02 && t < q.e - 0.02); if (!o) return;
       const c = o.c, cut = c.rev ? c.out - (t - o.s) * c.spd : c.in + (t - o.s) * c.spd;
-      const b = { id: newId(), proj: c.proj, in: cut, out: c.out, spd: c.spd, tr: null, full: c.full, kf: c.kf ? JSON.parse(JSON.stringify(c.kf)) : undefined, tf: c.tf ? Object.assign({}, c.tf) : undefined, mk: c.mk, mki: c.mki, bgo: c.bgo, oc: c.oc, mkt: c.mkt, vol: c.vol };
+      const b = { id: newId(), proj: c.proj, in: cut, out: c.out, spd: c.spd, tr: null, full: c.full, kf: c.kf ? JSON.parse(JSON.stringify(c.kf)) : undefined, tf: c.tf ? Object.assign({}, c.tf) : undefined, mk: c.mk, mki: c.mki, bgo: c.bgo, bgi: c.bgi, oc: c.oc, mkt: c.mkt, vol: c.vol };
       if (c.fh) b.fh = 1; if (c.fv) b.fv = 1; if (c.frz) b.frz = 1; if (c.cr) b.cr = c.cr.slice(); if (c.afo != null) { b.afo = c.afo; delete c.afo; }
       if (c.rev) { b.rev = 1; b.in = c.in; b.out = cut; c.in = cut; } else { c.out = cut; }
       c.full = false;
@@ -14578,7 +14577,7 @@ body.phone #ed #edAnim { display: none !important; }
       const L = layout(), o = L.find((q) => T > q.s + 0.02 && T < q.e - 0.02);
       if (!o) { toast('Pon la línea roja encima de una escena para cortarla ahí.'); return; }
       const c = o.c, cut = c.rev ? c.out - (T - o.s) * c.spd : c.in + (T - o.s) * c.spd;
-      const b = { id: newId(), proj: c.proj, in: cut, out: c.out, spd: c.spd, tr: null, full: c.full, kf: c.kf ? JSON.parse(JSON.stringify(c.kf)) : undefined, tf: c.tf ? Object.assign({}, c.tf) : undefined, mk: c.mk, mki: c.mki, bgo: c.bgo, oc: c.oc, mkt: c.mkt, vol: c.vol };
+      const b = { id: newId(), proj: c.proj, in: cut, out: c.out, spd: c.spd, tr: null, full: c.full, kf: c.kf ? JSON.parse(JSON.stringify(c.kf)) : undefined, tf: c.tf ? Object.assign({}, c.tf) : undefined, mk: c.mk, mki: c.mki, bgo: c.bgo, bgi: c.bgi, oc: c.oc, mkt: c.mkt, vol: c.vol };
       if (c.fh) b.fh = 1; if (c.fv) b.fv = 1; if (c.frz) b.frz = 1; if (c.cr) b.cr = c.cr.slice(); if (c.afo != null) { b.afo = c.afo; delete c.afo; }
       if (c.rev) { b.rev = 1; b.in = c.in; b.out = cut; c.in = cut; } else { c.out = cut; }
       c.full = false;
@@ -15792,26 +15791,35 @@ body.phone #ed #edAnim { display: none !important; }
       sl.addEventListener('change', () => { if (sl.value) f.tg = sl.value; else delete f.tg; lastShots.clear(); done(false); });
       l.append(e4h('span', 'ei-lab', FXT.lab), sl); insp.append(l);
     }
-    async function bgAuto(m, target, btn, T5) {
+    async function vidFrame(m, t) {
+      const en = await medReady(m.id); if (!en || !en.el) return null;
+      const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = en.el.currentSrc || en.el.src;
+      try {
+        await new Promise((ok, bad) => { v.onloadeddata = ok; v.onerror = bad; setTimeout(bad, 8000); });
+        v.currentTime = Math.max(0, t); await new Promise((ok) => { v.onseeked = ok; setTimeout(ok, 4000); });
+        return bgFit(v, 1600);
+      } catch (_) { return null; } finally { v.removeAttribute('src'); try { v.load(); } catch (_) {} }
+    }
+    async function bgAuto(m, target, btn, T5, srcCv) {
       if (!PRO.has()) { PRO.ask('bg'); return; }
-      const en = await medReady(m.id); if (!en || !en.el) return;
+      const en = srcCv ? null : await medReady(m.id); if (!srcCv && (!en || !en.el)) return;
       const old = btn.textContent; btn.disabled = true; btn.textContent = T5[4];
       try {
-        const src = bgFit(en.el, 1600), pv = bgFit(src, 480);
+        const src = srcCv || bgFit(en.el, 1600), pv = bgFit(src, 480);
         const mask = await bgAiMask(pv, (t) => { btn.textContent = t || T5[4]; });
         const res = bgApplyMask(src, mask);
         const blob = await new Promise((ok) => res.toBlob(ok, 'image/png'));
         if (!blob) throw new Error('x');
         const f = new File([blob], (m.name || 'foto').replace(/\.[^.]+$/, '') + '-sin-fondo.png', { type: 'image/png' });
         const nm2 = await importOne(f, 'img');
-        if (nm2) { if (!target.bgo) target.bgo = target.proj; target.proj = 'm:' + nm2.id; lastShots.clear(); changed(); if (libTab === 'med') renderLib(); toast(e4('bgDone')); }
+        if (nm2) { if (!target.bgo) target.bgo = target.proj; if (target.frz) { const ln = target.out - target.in; target.bgi = target.in; target.in = 0; target.out = ln; delete target.frz; } target.proj = 'm:' + nm2.id; lastShots.clear(); changed(); if (libTab === 'med') renderLib(); toast(e4('bgDone')); }
       } catch (_) { toast(T5[5]); }
       btn.disabled = false; btn.textContent = old;
     }
-    async function bgOpen(m, target) {
-      const en = await medReady(m.id);
-      if (!en || !en.el) return;
-      const src = bgFit(en.el, 1600), pv = bgFit(src, 480);
+    async function bgOpen(m, target, srcCv) {
+      const en = srcCv ? null : await medReady(m.id);
+      if (!srcCv && (!en || !en.el)) return;
+      const src = srcCv || bgFit(en.el, 1600), pv = bgFit(src, 480);
       const wrap = e4h('div', 'e4bg'), card = e4h('div', 'e4bg-card'); wrap.append(card);
       card.append(e4h('h3', '', e4('bgTitle')));
       const modes = e4h('div', 'e4bg-row'), bCk = e4h('button', 'btn small on', e4('bgCk')), bAi = e4h('button', 'btn small', e4('bgAi'));
@@ -15894,7 +15902,7 @@ body.phone #ed #edAnim { display: none !important; }
           const nm = (m.name || 'foto').replace(/\.[^.]+$/, '') + '-sin-fondo.png';
           const f = new File([blob], nm, { type: 'image/png' });
           const nm2 = await importOne(f, 'img');
-          if (nm2 && target) { if (!target.bgo) target.bgo = target.proj; target.proj = 'm:' + nm2.id; lastShots.clear(); changed(); }
+          if (nm2 && target) { if (!target.bgo) target.bgo = target.proj; if (target.frz) { const ln = target.out - target.in; target.bgi = target.in; target.in = 0; target.out = ln; delete target.frz; } target.proj = 'm:' + nm2.id; lastShots.clear(); changed(); }
           if (libTab === 'med') renderLib();
           toast(e4('bgDone'));
         }
@@ -16627,16 +16635,17 @@ body.phone #ed #edAnim { display: none !important; }
       edMirrorUi(c);
       if (m && !m.tx && !c.tx) edRevCrop(c, m, local);
       if (m && m.tx) { const eb = e4h('button', 'btn small', TXS.edit); eb.type = 'button'; eb.style.cssText = 'width:100%;margin-top:6px'; eb.addEventListener('click', () => txCard(m)); insp.append(eb); }
-      const TABN = ["General", "Máscara", "Fondo", "Color", "Fusión"], BGT = ["✂ Quitar fondo (un toque)", "↺ Restaurar fondo", "🖌 Eliminación personalizada…", "Solo funciona con fotos.", "Quitando fondo…", "No se pudo quitar el fondo."], CNM = ["Negro", "Blanco", "Rojo", "Naranja", "Amarillo", "Verde", "Cian", "Azul", "Morado", "Rosa"], PLT = "Color plano (cubre o tiñe el clip)", AMT = "Cantidad";
+      const TABN = ["General", "Máscara", "Fondo", "Color", "Fusión"], BGT = ["✂ Quitar fondo (un toque)", "↺ Restaurar fondo", "🖌 Eliminación personalizada…", "Solo funciona con fotos y clips congelados.", "Quitando fondo…", "No se pudo quitar el fondo."], CNM = ["Negro", "Blanco", "Rojo", "Naranja", "Amarillo", "Verde", "Cian", "Azul", "Morado", "Rosa"], PLT = "Color plano (cubre o tiñe el clip)", AMT = "Cantidad";
       const TABK = ['g', 'm', 'b', 'c', 'f'], tabNow = () => (TABK.includes(edInsp.tab) ? edInsp.tab : 'g');
       const tabBar = e4h('div', 'e4tabs'); const tabBs = [];
       const tabApply = () => { const t = tabNow(); insp.querySelectorAll('[data-sec]').forEach((nd) => nd.classList.toggle('e4hid', nd.dataset.sec !== t)); tabBs.forEach((b, i) => b.classList.toggle('on', TABK[i] === t)); };
       TABK.forEach((k, i) => { const b = e4h('button', '', TABN[i]); b.type = 'button'; b.addEventListener('click', () => { edInsp.tab = k; tabApply(); }); tabBar.append(b); tabBs.push(b); });
       const M1 = insp.children.length;
-      if (m && m.kind === 'img') {
-        const a1 = e4h('button', 'e4big', BGT[0]); a1.type = 'button'; a1.addEventListener('click', () => bgAuto(m, c, a1, BGT)); insp.append(a1);
-        if (c.bgo && medOf(c.bgo)) { const a2 = e4h('button', 'btn small', BGT[1]); a2.type = 'button'; a2.style.cssText = 'width:100%;margin-top:6px'; a2.addEventListener('click', () => { c.proj = c.bgo; delete c.bgo; lastShots.clear(); done(false); }); insp.append(a2); }
-        const a3 = e4h('button', 'btn small', BGT[2]); a3.type = 'button'; a3.title = e4('bgTip'); a3.style.cssText = 'width:100%;margin-top:6px'; a3.addEventListener('click', () => bgOpen(m, c)); insp.append(a3);
+      const bgFrz = !!(m && m.kind === 'vid' && c.frz && c.start == null), bgSrc = () => (bgFrz ? vidFrame(m, c.in) : Promise.resolve(null));
+      if (m && (m.kind === 'img' || bgFrz)) {
+        const a1 = e4h('button', 'e4big', BGT[0]); a1.type = 'button'; a1.addEventListener('click', async () => { const sc = await bgSrc(); if (bgFrz && !sc) { toast(BGT[5]); return; } bgAuto(m, c, a1, BGT, sc); }); insp.append(a1);
+        if (c.bgo && medOf(c.bgo)) { const a2 = e4h('button', 'btn small', BGT[1]); a2.type = 'button'; a2.style.cssText = 'width:100%;margin-top:6px'; a2.addEventListener('click', () => { c.proj = c.bgo; delete c.bgo; if (c.bgi != null) { const ln = c.out - c.in; c.frz = 1; c.in = c.bgi; c.out = c.in + ln; delete c.bgi; } lastShots.clear(); done(false); }); insp.append(a2); }
+        const a3 = e4h('button', 'btn small', BGT[2]); a3.type = 'button'; a3.title = e4('bgTip'); a3.style.cssText = 'width:100%;margin-top:6px'; a3.addEventListener('click', async () => { const sc = await bgSrc(); if (bgFrz && !sc) { toast(BGT[5]); return; } bgOpen(m, c, sc); }); insp.append(a3);
       } else insp.append(e4h('p', 'ei-hint', BGT[3]));
       {
         const CNL = [["Sombra", "Trazo", "Neón", "Electricidad", "Llama"], "Contorno", "Tamaño", "Color", "Otro color"];
