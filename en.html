@@ -8840,6 +8840,78 @@ body.phone #ed #edAnim { display: none !important; }
     arrugado(x, e, out, inc, w, h, put) { put(inc); if (!out) return; const al = 1 - trSm(0.7, 1, e); if (al <= 0.001) return; x.save(); x.globalAlpha = al; x.translate(w / 2 + e * w * 0.2, h / 2 + e * h * 0.25); x.rotate(e * 0.9); const s = Math.max(0.01, 1 - 0.8 * Math.pow(e, 1.4)); x.scale(s, s); x.drawImage(out, -w / 2, -h / 2, w, h); const k = trSm(0, 0.5, e); for (let i = 0; i < 12; i++) { const ax = TRH(i * 3.7) * w - w / 2, ay = TRH(i * 5.9) * h - h / 2, bx = TRH(i * 7.1) * w - w / 2, by = TRH(i * 2.3) * h - h / 2, cx = TRH(i * 9.7) * w - w / 2, cy = TRH(i * 1.9) * h - h / 2; x.fillStyle = (i % 2 ? 'rgba(0,0,0,' : 'rgba(255,255,255,') + (0.28 * k).toFixed(3) + ')'; x.beginPath(); x.moveTo(ax, ay); x.lineTo(bx, by); x.lineTo(cx, cy); x.closePath(); x.fill(); } x.restore(); }
   };
   { const K = ["whip", "zblur", "elastico", "mano", "atravesar", "inclinar", "circpunto", "corazon", "estrella", "tinta", "pincel", "cebra", "hexa", "telon", "rgbshift", "columnas", "tvnoise", "sacudida", "gotatr", "reflejo", "quemado", "fugaluz", "tintabn", "foco", "negativo", "estrobo", "lineasvel", "lapiz", "impacto", "arrugado"], I = {"whip": "💨", "zblur": "🔎", "elastico": "🪀", "mano": "📹", "atravesar": "🚀", "inclinar": "📐", "circpunto": "◔", "corazon": "❤", "estrella": "⭐", "tinta": "🖋", "pincel": "🖌", "cebra": "🦓", "hexa": "⬢", "telon": "🎪", "rgbshift": "🌈", "columnas": "▥", "tvnoise": "📺", "sacudida": "💢", "gotatr": "💧", "reflejo": "🪞", "quemado": "🔥", "fugaluz": "🌅", "tintabn": "◑", "foco": "🔦", "negativo": "🔄", "estrobo": "⚡", "lineasvel": "💥", "lapiz": "✏", "impacto": "👊", "arrugado": "📄"}; K.forEach((k) => { TR_ICON[k] = I[k]; TR_NEW.add(k); TR_KINDS.push(k); }); Object.assign(TR_NAME, {"whip": "Whip pan", "zblur": "Zoom blur", "elastico": "Elastic push", "mano": "Handheld", "atravesar": "Zoom-through", "inclinar": "Tilt and fall", "circpunto": "Circle from corner", "corazon": "Heart", "estrella": "Star", "tinta": "Ink blot", "pincel": "Brush stroke", "cebra": "Zebra stripes", "hexa": "Hexagons", "telon": "Theater curtain", "rgbshift": "RGB shift", "columnas": "Falling columns", "tvnoise": "TV static", "sacudida": "Shake and cut", "gotatr": "Water drop", "reflejo": "Mirror reflection", "quemado": "Film burn", "fugaluz": "Light leak", "tintabn": "Black & white ink", "foco": "Spotlight close", "negativo": "Negative", "estrobo": "Strobe", "lineasvel": "Speed lines", "lapiz": "Pencil strokes", "impacto": "Anime impact", "arrugado": "Crumpled paper"}); }
+  /* v130: transiciones 3D con perspectiva real (cubo y variantes, tarjeta, puerta, carrusel) */
+  function tri3(x, img, s0, s1, s2, d0, d1, d2) {
+    const det = s0[0] * (s1[1] - s2[1]) - s0[1] * (s1[0] - s2[0]) + (s1[0] * s2[1] - s2[0] * s1[1]);
+    if (Math.abs(det) < 1e-9) return;
+    const sol = (v0, v1, v2) => [
+      (v0 * (s1[1] - s2[1]) - s0[1] * (v1 - v2) + (v1 * s2[1] - v2 * s1[1])) / det,
+      (s0[0] * (v1 - v2) - v0 * (s1[0] - s2[0]) + (s1[0] * v2 - s2[0] * v1)) / det,
+      (s0[0] * (s1[1] * v2 - s2[1] * v1) - s0[1] * (s1[0] * v2 - s2[0] * v1) + v0 * (s1[0] * s2[1] - s2[0] * s1[1])) / det];
+    const A = sol(d0[0], d1[0], d2[0]), B = sol(d0[1], d1[1], d2[1]);
+    const cx = (d0[0] + d1[0] + d2[0]) / 3, cy = (d0[1] + d1[1] + d2[1]) / 3;
+    x.save(); x.beginPath();
+    [d0, d1, d2].forEach((p, i) => { const dx = p[0] - cx, dy = p[1] - cy, l = Math.hypot(dx, dy) || 1, X = p[0] + dx / l * 0.7, Y = p[1] + dy / l * 0.7; if (i) x.lineTo(X, Y); else x.moveTo(X, Y); });
+    x.closePath(); x.clip(); x.transform(A[0], B[0], A[1], B[1], A[2], B[2]); x.drawImage(img, 0, 0); x.restore();
+  }
+  function mesh3(x, img, w, h, P, N) {
+    if (!img) return; N = N || 12; const g = [];
+    for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) g.push(P(i / N, j / N));
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+      const p00 = g[j * (N + 1) + i], p10 = g[j * (N + 1) + i + 1], p01 = g[(j + 1) * (N + 1) + i], p11 = g[(j + 1) * (N + 1) + i + 1];
+      const s00 = [i / N * w, j / N * h], s10 = [(i + 1) / N * w, j / N * h], s01 = [i / N * w, (j + 1) / N * h], s11 = [(i + 1) / N * w, (j + 1) / N * h];
+      tri3(x, img, s00, s10, s01, p00, p10, p01); tri3(x, img, s10, s11, s01, p10, p11, p01);
+    }
+  }
+  function shade3(x, P, a) {
+    if (a <= 0.005) return; const q = [P(0, 0), P(1, 0), P(1, 1), P(0, 1)];
+    x.save(); x.fillStyle = 'rgba(0,0,0,' + Math.min(0.85, a).toFixed(3) + ')'; x.beginPath(); q.forEach((p, i) => (i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1]))); x.closePath(); x.fill(); x.restore();
+  }
+  function cube3(x, out, inc, e, w, h, vert, dir, zoom, wash) {
+    wash('#000000', 1);
+    const L = vert ? h : w, M = vert ? w : h, a = e * Math.PI / 2 * dir, ca = Math.cos(a), sa = Math.sin(a), f = L * 1.7, zc = -L / 2 - (zoom ? Math.sin(Math.PI * e) * L * 0.85 : 0);
+    const proj = (s, t, z) => { const s2 = s * ca - z * sa, z2 = s * sa + z * ca + zc, k = f / (f - z2); return vert ? [w / 2 + t * k, h / 2 + s2 * k, z2] : [w / 2 + s2 * k, h / 2 + t * k, z2]; };
+    const face = (isIn) => (u, v) => { const q = vert ? v : u, o = vert ? u : v; let s, z; if (!isIn) { s = (q - 0.5) * L; z = L / 2; } else { s = dir * L / 2; z = dir > 0 ? L / 2 - q * L : -L / 2 + q * L; } return proj(s, (o - 0.5) * M, z); };
+    const fo = face(false), fi = face(true), list = [[out, fo, 0.6 * e], [inc, fi, 0.6 * (1 - e)]];
+    if (fo(0.5, 0.5)[2] > fi(0.5, 0.5)[2]) list.reverse();
+    for (const [img, P, sh] of list) { mesh3(x, img, w, h, P, 12); shade3(x, P, sh); }
+  }
+  function plane3(x, out, inc, e, w, h, vert, wash) {
+    wash('#000000', 1);
+    const th = e * Math.PI, isIn = e >= 0.5, a = isIn ? th - Math.PI : th, ca = Math.cos(a), sa = Math.sin(a), f = (vert ? h : w) * 1.7, img = isIn ? inc : out;
+    const P = (u, v) => { const X = (u - 0.5) * w, Y = (v - 0.5) * h; let X2 = X, Y2 = Y, z; if (vert) { Y2 = Y * ca; z = Y * sa; } else { X2 = X * ca; z = X * sa; } const k = f / (f - z); return [w / 2 + X2 * k, h / 2 + Y2 * k, z]; };
+    mesh3(x, img, w, h, P, 12); shade3(x, P, 0.55 * (1 - Math.abs(ca)));
+  }
+  function door3(x, out, inc, e, w, h, put, wash) {
+    wash('#000000', 1); put(inc, 0, 0);
+    const a = e * Math.PI * 0.5, ca = Math.cos(a), sa = Math.sin(a), f = w * 1.5;
+    const P = (u, v) => { const X = u * w, Y = (v - 0.5) * h, x2 = X * ca, z = -X * sa, k = f / (f - z); return [w / 2 + (x2 - w / 2) * k, h / 2 + Y * k, z]; };
+    mesh3(x, out, w, h, P, 12); shade3(x, P, 0.5 * e);
+  }
+  function carousel3(x, out, inc, e, w, h, wash) {
+    wash('#000000', 1);
+    const R = w * 0.9, f = w * 1.7, D = 1.15;
+    const mk = (al) => (u, v) => { const X = (u - 0.5) * w, Y = (v - 0.5) * h, px = R * Math.sin(al) + X * Math.cos(al), z = -R + R * Math.cos(al) - X * Math.sin(al), k = f / (f - z); return [w / 2 + px * k, h / 2 + Y * k, z]; };
+    const list = [[out, mk(-e * D), 0.5 * e], [inc, mk((1 - e) * D), 0.5 * (1 - e)]];
+    list.sort((p, q) => p[1](0.5, 0.5)[2] - q[1](0.5, 0.5)[2]);
+    for (const [img, P, sh] of list) { mesh3(x, img, w, h, P, 12); shade3(x, P, sh); }
+  }
+  { const K3 = ['cubol', 'cubor', 'cubou', 'cubod', 'cubozl', 'cubozr', 'cubozu', 'cubozd', 'tarjeta', 'tarjetav', 'puerta3d', 'carrusel'];
+    const ARR = { l: '←', r: '→', u: '↑', d: '↓' }, ICON3 = { cubol: '🧊', cubor: '🧊', cubou: '🧊', cubod: '🧊', cubozl: '📦', cubozr: '📦', cubozu: '📦', cubozd: '📦', tarjeta: '🃏', tarjetav: '🃏', puerta3d: '🚪', carrusel: '🎠' };
+    const W3 = {"cube": "3D cube", "zoom": "zoomed out", "card": "3D card flip", "cardv": "3D vertical card flip", "door": "3D door", "carou": "3D carousel"};
+    const NM3 = { tarjeta: W3.card, tarjetav: W3.cardv, puerta3d: W3.door, carrusel: W3.carou };
+    K3.forEach((k) => { if (k.startsWith('cubo')) { const z = k.charAt(4) === 'z', d = k.charAt(k.length - 1); NM3[k] = W3.cube + (z ? ' ' + W3.zoom : '') + ' ' + ARR[d]; } });
+    K3.forEach((k) => { TR_ICON[k] = ICON3[k]; TR_NAME[k] = NM3[k]; TR_NEW.add(k); TR_KINDS.push(k); });
+    const cb = (vert, dir, zoom) => (x, e, out, inc, w, h, put, scaled, wash) => cube3(x, out, inc, e, w, h, vert, dir, zoom, wash);
+    Object.assign(TRX2, {
+      cubol: cb(false, 1, false), cubor: cb(false, -1, false), cubou: cb(true, 1, false), cubod: cb(true, -1, false),
+      cubozl: cb(false, 1, true), cubozr: cb(false, -1, true), cubozu: cb(true, 1, true), cubozd: cb(true, -1, true),
+      tarjeta: (x, e, out, inc, w, h, put, scaled, wash) => plane3(x, out, inc, e, w, h, false, wash),
+      tarjetav: (x, e, out, inc, w, h, put, scaled, wash) => plane3(x, out, inc, e, w, h, true, wash),
+      puerta3d: (x, e, out, inc, w, h, put, scaled, wash) => door3(x, out, inc, e, w, h, put, wash),
+      carrusel: (x, e, out, inc, w, h, put, scaled, wash) => carousel3(x, out, inc, e, w, h, wash)
+    });
+  }
   /* v123: curvas medidas del video de referencia */
   const ASP4 = [0, 0.098, 0.216, 0.292, 0.35, 0.393, 0.422, 0.446, 0.462, 0.474, 0.482, 0.488, 0.49, 0.492, 0.493, 0.493, 0.493, 0.494, 0.495, 0.5, 0.507, 0.517, 0.533, 0.556, 0.586, 0.632, 0.699, 0.796, 1.04];
   const ASP5 = [0, 0.176, 0.28, 0.353, 0.404, 0.436, 0.459, 0.474, 0.483, 0.488, 0.491, 0.491, 0.491, 0.492, 0.495, 0.502, 0.516, 0.538, 0.576, 0.638, 0.741, 1.04];
