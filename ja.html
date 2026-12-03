@@ -15074,7 +15074,7 @@ body.phone #ed #edAnim { display: none !important; }
     const bufK = document.createElement('canvas'), bufK2 = document.createElement('canvas');
 
     /* v128: contorno de la silueta (sombra, trazo, neón, electricidad, llama) */
-    const CNT = ['s', 't', 'n', 'e', 'f'], CNTD = { s: '#000000', t: '#ffffff', n: '#00e5ff', e: '#4da3ff', f: '#ff7a1a' };
+    const CNT = ['s', 't', 'n', 'e'], CNTD = { s: '#000000', t: '#ffffff', n: '#00e5ff', e: '#4da3ff' };
     for (const k of CNT) { TF0['o_' + k] = 0; TFR['o_' + k] = [0, 100, 1, '%']; }
     TF0.o_w = 30; TFR.o_w = [1, 100, 1, '%'];
     const bufC1 = document.createElement('canvas'), bufC2 = document.createElement('canvas'), bufC3 = document.createElement('canvas'), bufC4 = document.createElement('canvas');
@@ -15118,39 +15118,27 @@ body.phone #ed #edAnim { display: none !important; }
       let edge = null; const getEdge = () => edge || (edge = cntEdge(bufC1, w, h));
       const tk = Math.floor(local * 18);
       if (q.s > 0.5) { sil(col('s')); blurDraw(bufC3, r * 0.9, q.s / 100 * 0.9, r * 0.9, r * 0.9); }
-      if (q.f > 0.5) {
-        sil(col('f')); blurDraw(bufC3, r * 1.6, q.f / 100 * 0.55);
-        const E = getEdge(), a = q.f / 100;
-        if (E.length) {
-          const cnt = Math.min(E.length, Math.round(24 + a * 90)), stp = E.length / cnt;
-          og.save(); og.globalCompositeOperation = 'lighter';
-          for (let i = 0; i < cnt; i++) {
-            const p = E[Math.floor(i * stp)], rd = cntRnd(i, 7), fk = 0.65 + 0.35 * Math.sin(local * 13 + i * 1.7 + rd * 6);
-            let dx = p[2] * 0.6, dy = p[3] * 0.6 - 1; const dl = Math.hypot(dx, dy) || 1; dx /= dl; dy /= dl;
-            const len = r * (2.2 + a * 5) * fk * (0.6 + 0.9 * rd), wd = r * (1.3 + rd * 1.2), px = -dy, py = dx, tx = p[0] + dx * len, ty = p[1] + dy * len;
-            const gr = og.createRadialGradient(p[0] + dx * len * 0.3, p[1] + dy * len * 0.3, 0, p[0] + dx * len * 0.35, p[1] + dy * len * 0.35, len * 0.8);
-            gr.addColorStop(0, cntMix(col('f'), 0.8)); gr.addColorStop(0.45, col('f')); gr.addColorStop(1, 'rgba(0,0,0,0)');
-            og.fillStyle = gr; og.globalAlpha = 0.75; og.beginPath(); og.moveTo(p[0] - px * wd / 2, p[1] - py * wd / 2);
-            og.quadraticCurveTo(p[0] - px * wd * 0.6 + dx * len * 0.55, p[1] - py * wd * 0.6 + dy * len * 0.55, tx, ty);
-            og.quadraticCurveTo(p[0] + px * wd * 0.6 + dx * len * 0.55, p[1] + py * wd * 0.6 + dy * len * 0.55, p[0] + px * wd / 2, p[1] + py * wd / 2);
-            og.closePath(); og.fill();
-          }
-          og.restore();
-        }
-      }
       if (q.e > 0.5) {
-        sil(col('e')); blurDraw(bufC3, r * 1.4, q.e / 100 * 0.8); blurDraw(bufC3, r * 0.5, q.e / 100 * 0.5, 0, 0, 'lighter');
-        const E = getEdge(), a = q.e / 100;
+        const a = q.e / 100, re = r * 0.6;
+        sil(col('e')); blurDraw(bufC3, re * 1.3, a * 0.55, 0, 0, 'lighter'); blurDraw(bufC3, re * 0.45, a * 0.35, 0, 0, 'lighter');
+        const E = getEdge();
         if (E.length) {
-          const nb = Math.round(5 + a * 26);
-          og.save(); og.globalCompositeOperation = 'lighter'; og.lineCap = 'round'; og.lineJoin = 'round'; og.shadowColor = col('e'); og.shadowBlur = r * 1.6;
+          og.save(); og.globalCompositeOperation = 'lighter'; og.lineCap = 'round'; og.lineJoin = 'round'; og.shadowColor = col('e'); og.shadowBlur = re * 1.1;
+          const na = Math.round(40 + a * 240), lw = Math.max(0.8, m / 650);
+          for (let i = 0; i < na; i++) {
+            const p = E[Math.floor(cntRnd(i, tk) * E.length)], tx = -p[3], ty = p[2], L = re * (1.6 + cntRnd(i, tk + 4) * 3.2), seg = 6, off = re * (0.15 + cntRnd(i, tk + 6) * 0.5);
+            og.beginPath();
+            for (let s2 = 0; s2 <= seg; s2++) { const u = s2 / seg - 0.5, j = (cntRnd(i * 17 + s2, tk + 1) - 0.4) * re * 1.2 + off; const px = p[0] + tx * u * L + p[2] * j, py = p[1] + ty * u * L + p[3] * j; if (s2) og.lineTo(px, py); else og.moveTo(px, py); }
+            og.strokeStyle = cntMix(col('e'), 0.7); og.globalAlpha = 0.45 + 0.55 * cntRnd(i, tk + 2); og.lineWidth = lw * (0.7 + cntRnd(i, 4) * 0.8); og.stroke();
+          }
+          const nb = Math.round(2 + a * 8);
           for (let i = 0; i < nb; i++) {
-            const p = E[Math.floor(cntRnd(i, tk) * E.length)];
-            let dx = p[2] + (cntRnd(i, tk + 3) - 0.5) * 0.9, dy = p[3] + (cntRnd(i, tk + 5) - 0.5) * 0.9; const dl = Math.hypot(dx, dy) || 1; dx /= dl; dy /= dl;
-            const len = r * (2 + cntRnd(i, tk + 9) * 6) * (0.6 + a), seg = 7; let cx = p[0], cy = p[1];
+            const p = E[Math.floor(cntRnd(i + 91, tk) * E.length)];
+            let dx = p[2] + (cntRnd(i, tk + 3) - 0.5) * 0.8, dy = p[3] + (cntRnd(i, tk + 5) - 0.5) * 0.8; const dl = Math.hypot(dx, dy) || 1; dx /= dl; dy /= dl;
+            const len = re * (1.8 + cntRnd(i, tk + 9) * 3), seg = 5; let cx = p[0], cy = p[1];
             og.beginPath(); og.moveTo(cx, cy);
-            for (let s2 = 1; s2 <= seg; s2++) { cx += dx * len / seg + (-dy) * (cntRnd(i * 13 + s2, tk) - 0.5) * r * 1.5; cy += dy * len / seg + dx * (cntRnd(i * 13 + s2, tk + 1) - 0.5) * r * 1.5; og.lineTo(cx, cy); }
-            og.strokeStyle = cntMix(col('e'), 0.65); og.globalAlpha = 0.5 + 0.5 * cntRnd(i, tk + 2); og.lineWidth = Math.max(1, m / 380 * (0.6 + cntRnd(i, 4))); og.stroke();
+            for (let s2 = 1; s2 <= seg; s2++) { cx += dx * len / seg - dy * (cntRnd(i * 13 + s2, tk) - 0.5) * re * 1.3; cy += dy * len / seg + dx * (cntRnd(i * 13 + s2, tk + 1) - 0.5) * re * 1.3; og.lineTo(cx, cy); }
+            og.strokeStyle = cntMix(col('e'), 0.8); og.globalAlpha = 0.8; og.lineWidth = lw * 1.1; og.stroke();
           }
           og.restore();
         }
@@ -16574,7 +16562,7 @@ body.phone #ed #edAnim { display: none !important; }
       {
         const CNL = [["影", "輪郭線", "ネオン", "電気", "炎"], "縁取り", "サイズ", "色", "カスタム色"];
         const CPAL = ['#000000', '#ffffff', '#e53935', '#fb8c00', '#fdd835', '#43a047', '#00bcd4', '#1e66f5', '#8e44ad', '#ec4899'];
-        const csel = CNT.includes(edInsp.cnSel) ? edInsp.cnSel : 'f';
+        const csel = CNT.includes(edInsp.cnSel) ? edInsp.cnSel : 'e';
         insp.append(e4h('div', 'ei-sec', CNL[1]));
         const cr = e4h('div', 'ei-nav'); cr.style.flexWrap = 'wrap';
         CNT.forEach((k, i) => { const on = (c.tf && c.tf['o_' + k] > 0) || (c.kf && c.kf['o_' + k] && c.kf['o_' + k].length); const b = e4h('button', 'btn small' + (k === csel ? ' on' : ''), CNL[0][i] + (on ? ' •' : '')); b.type = 'button'; b.addEventListener('click', () => { edInsp.cnSel = k; edInsp(); }); cr.append(b); });
