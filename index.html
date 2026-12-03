@@ -1279,6 +1279,18 @@ html body #ed .ed-head i { background: #ff6b8b; }
 .ed-insp .ei-kf:disabled { opacity: 0.35; cursor: default; }
 .ed-insp .ei-nav { display: flex; gap: 0.35rem; margin-top: 0.2rem; }
 .ed-insp .ei-nav .btn { flex: 1; }
+
+.ed-insp .e4tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin: 8px 0 6px; }
+.ed-insp .e4tabs button { background: #17193a; border: 1px solid #3b3f86; color: #b9bce0; border-radius: 9px; padding: 8px 2px; font: 700 0.68rem/1 var(--font-body); cursor: pointer; transition: box-shadow .15s, border-color .15s, color .15s; }
+.ed-insp .e4tabs button:hover { border-color: #8b6cff; color: #fff; }
+.ed-insp .e4tabs button.on { background: #251c63; border-color: #b69cff; color: #fff; text-shadow: 0 0 6px #c9b8ff; box-shadow: 0 0 6px #8b6cff, 0 0 14px rgba(139,108,255,.55), inset 0 0 8px rgba(139,108,255,.35); }
+.ed-insp .ei-nav .btn.on, .ed-insp .e4big, .ed-insp .e4sw-b.on { border-color: #b69cff; box-shadow: 0 0 5px #8b6cff, 0 0 11px rgba(139,108,255,.45); }
+.ed-insp .e4big { width: 100%; margin-top: 8px; padding: 11px; font-weight: 800; background: #2b2075; color: #fff; border: 1px solid #b69cff; border-radius: 10px; cursor: pointer; }
+.ed-insp .e4big:disabled { opacity: .6; }
+.ed-insp .e4sw { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 8px 0; }
+.ed-insp .e4sw-b { aspect-ratio: 1; border-radius: 10px; border: 2px solid #3b3f86; cursor: pointer; padding: 0; position: relative; }
+.ed-insp .e4sw-b.has::after { content: ''; position: absolute; right: 3px; top: 3px; width: 8px; height: 8px; border-radius: 50%; background: #ffcf4a; box-shadow: 0 0 5px #ffcf4a; }
+.ed-insp .e4hid { display: none !important; }
 .ed-insp .ei-curve { display: grid; gap: 0.25rem; font-size: 0.74rem; color: #dcd7ea; }
 .ed-insp select { background: var(--raise); color: #fff; border: 1px solid var(--line); border-radius: 7px; padding: 0.3rem 0.4rem; font: inherit; }
 .ed-insp > .btn { margin-top: 0.3rem; }
@@ -12869,7 +12881,7 @@ body.phone #ed #edAnim { display: none !important; }
       if (Array.isArray(o.ov) && T0.ov) for (const c of o.ov.slice(0, 100)) {
         if (!c || typeof c.proj !== 'string' || c.proj.slice(0, 2) !== 'm:') continue;
         const dur = clampV(num(c.dur, 3), 0.1, 3600), i0 = Math.max(0, num(c.in, 0));
-        T0.ov.push({ id: String(c.id || newId()), proj: c.proj, start: Math.max(0, num(c.start, 0)), dur, in: i0, out: i0 + dur, spd: 1, tk: clampV(num(c.tk, 0) | 0, 0, 7), kf: e4kf(c.kf), tf: e4tf(c.tf), fh: c.fh ? 1 : undefined, fv: c.fv ? 1 : undefined, frz: c.frz ? 1 : undefined, rev: c.rev ? 1 : undefined, cr: e4cr(c.cr), tx: c.tx ? e4tx(c.tx) : undefined, tkf: c.tx ? e4tkf(c.tkf) : undefined, mk: MKS.includes(c.mk) ? c.mk : undefined, mki: c.mki ? 1 : undefined, mkt: typeof c.mkt === 'string' ? c.mkt.slice(0, 24) : undefined, mc: /^#[0-9a-f]{6}$/i.test(c.mc || '') ? c.mc : undefined, fs: c.fs ? 1 : undefined, hid: c.hid ? 1 : undefined, gh: e4gh(c.gh), bm: BMS.includes(c.bm) && c.bm ? c.bm : undefined });
+        T0.ov.push({ id: String(c.id || newId()), proj: c.proj, start: Math.max(0, num(c.start, 0)), dur, in: i0, out: i0 + dur, spd: 1, tk: clampV(num(c.tk, 0) | 0, 0, 7), kf: e4kf(c.kf), tf: e4tf(c.tf), fh: c.fh ? 1 : undefined, fv: c.fv ? 1 : undefined, frz: c.frz ? 1 : undefined, rev: c.rev ? 1 : undefined, cr: e4cr(c.cr), tx: c.tx ? e4tx(c.tx) : undefined, tkf: c.tx ? e4tkf(c.tkf) : undefined, mk: MKS.includes(c.mk) ? c.mk : undefined, mki: c.mki ? 1 : undefined, bgo: typeof c.bgo === 'string' && /^m:/.test(c.bgo) ? c.bgo.slice(0, 80) : undefined, mkt: typeof c.mkt === 'string' ? c.mkt.slice(0, 24) : undefined, mc: /^#[0-9a-f]{6}$/i.test(c.mc || '') ? c.mc : undefined, fs: c.fs ? 1 : undefined, hid: c.hid ? 1 : undefined, gh: e4gh(c.gh), bm: BMS.includes(c.bm) && c.bm ? c.bm : undefined });
       }
       for (const f of Array.isArray(o.cam) ? o.cam.slice(0, 200) : []) {
         if (!f || !CAM_NAME[f.k]) continue;
@@ -12878,7 +12890,7 @@ body.phone #ed #edAnim { display: none !important; }
       for (const c of Array.isArray(o.clips) ? o.clips.slice(0, 200) : []) {
         if (!c || typeof c.proj !== 'string') continue;
         const tr = c.tr && TR_KINDS.includes(c.tr.k) ? Object.assign({ k: c.tr.k, d: clampV(num(c.tr.d, 0.6), 0.1, 2) }, typeof c.tr.fl === 'string' && Object.prototype.hasOwnProperty.call(FL_EASE, c.tr.fl) ? { fl: c.tr.fl } : ((c.tr.fl | 0) > 0 && (c.tr.fl | 0) < 5 ? { fl: TRFKEY[c.tr.fl | 0] } : {})) : null;
-        T0.clips.push({ id: String(c.id || newId()), proj: c.proj, in: Math.max(0, num(c.in, 0)), out: Math.max(0, num(c.out, 1)), spd: clampV(num(c.spd, 1), 0.01, 100), tr, full: !!c.full, kf: e4kf(c.kf), tf: e4tf(c.tf), fh: c.fh ? 1 : undefined, fv: c.fv ? 1 : undefined, frz: c.frz ? 1 : undefined, mk: MKS.includes(c.mk) ? c.mk : undefined, mki: c.mki ? 1 : undefined, mkt: typeof c.mkt === 'string' ? c.mkt.slice(0, 24) : undefined, mc: /^#[0-9a-f]{6}$/i.test(c.mc || '') ? c.mc : undefined, fs: c.fs ? 1 : undefined, vol: c.vol == null ? undefined : clampV(num(c.vol, 100), 0, 150), afi: c.afi == null ? undefined : clampV(num(c.afi, 0), 0, 10), afo: c.afo == null ? undefined : clampV(num(c.afo, 0), 0, 10), rev: c.rev ? 1 : undefined, cr: e4cr(c.cr) });
+        T0.clips.push({ id: String(c.id || newId()), proj: c.proj, in: Math.max(0, num(c.in, 0)), out: Math.max(0, num(c.out, 1)), spd: clampV(num(c.spd, 1), 0.01, 100), tr, full: !!c.full, kf: e4kf(c.kf), tf: e4tf(c.tf), fh: c.fh ? 1 : undefined, fv: c.fv ? 1 : undefined, frz: c.frz ? 1 : undefined, mk: MKS.includes(c.mk) ? c.mk : undefined, mki: c.mki ? 1 : undefined, bgo: typeof c.bgo === 'string' && /^m:/.test(c.bgo) ? c.bgo.slice(0, 80) : undefined, mkt: typeof c.mkt === 'string' ? c.mkt.slice(0, 24) : undefined, mc: /^#[0-9a-f]{6}$/i.test(c.mc || '') ? c.mc : undefined, fs: c.fs ? 1 : undefined, vol: c.vol == null ? undefined : clampV(num(c.vol, 100), 0, 150), afi: c.afi == null ? undefined : clampV(num(c.afi, 0), 0, 10), afo: c.afo == null ? undefined : clampV(num(c.afo, 0), 0, 10), rev: c.rev ? 1 : undefined, cr: e4cr(c.cr) });
       }
       for (const f of Array.isArray(o.fx) ? o.fx.slice(0, 200) : []) {
         if (!f || !FX_NAME[f.k]) continue;
@@ -13808,7 +13820,7 @@ body.phone #ed #edAnim { display: none !important; }
     function splitAtT(t) {
       const o = layout().find((q) => t > q.s + 0.02 && t < q.e - 0.02); if (!o) return;
       const c = o.c, cut = c.rev ? c.out - (t - o.s) * c.spd : c.in + (t - o.s) * c.spd;
-      const b = { id: newId(), proj: c.proj, in: cut, out: c.out, spd: c.spd, tr: null, full: c.full, kf: c.kf ? JSON.parse(JSON.stringify(c.kf)) : undefined, tf: c.tf ? Object.assign({}, c.tf) : undefined, mk: c.mk, mki: c.mki, mkt: c.mkt, vol: c.vol };
+      const b = { id: newId(), proj: c.proj, in: cut, out: c.out, spd: c.spd, tr: null, full: c.full, kf: c.kf ? JSON.parse(JSON.stringify(c.kf)) : undefined, tf: c.tf ? Object.assign({}, c.tf) : undefined, mk: c.mk, mki: c.mki, bgo: c.bgo, mkt: c.mkt, vol: c.vol };
       if (c.fh) b.fh = 1; if (c.fv) b.fv = 1; if (c.frz) b.frz = 1; if (c.cr) b.cr = c.cr.slice(); if (c.afo != null) { b.afo = c.afo; delete c.afo; }
       if (c.rev) { b.rev = 1; b.in = c.in; b.out = cut; c.in = cut; } else { c.out = cut; }
       c.full = false;
@@ -14466,7 +14478,7 @@ body.phone #ed #edAnim { display: none !important; }
       const L = layout(), o = L.find((q) => T > q.s + 0.02 && T < q.e - 0.02);
       if (!o) { toast('Pon la línea roja encima de una escena para cortarla ahí.'); return; }
       const c = o.c, cut = c.rev ? c.out - (T - o.s) * c.spd : c.in + (T - o.s) * c.spd;
-      const b = { id: newId(), proj: c.proj, in: cut, out: c.out, spd: c.spd, tr: null, full: c.full, kf: c.kf ? JSON.parse(JSON.stringify(c.kf)) : undefined, tf: c.tf ? Object.assign({}, c.tf) : undefined, mk: c.mk, mki: c.mki, mkt: c.mkt, vol: c.vol };
+      const b = { id: newId(), proj: c.proj, in: cut, out: c.out, spd: c.spd, tr: null, full: c.full, kf: c.kf ? JSON.parse(JSON.stringify(c.kf)) : undefined, tf: c.tf ? Object.assign({}, c.tf) : undefined, mk: c.mk, mki: c.mki, bgo: c.bgo, mkt: c.mkt, vol: c.vol };
       if (c.fh) b.fh = 1; if (c.fv) b.fv = 1; if (c.frz) b.frz = 1; if (c.cr) b.cr = c.cr.slice(); if (c.afo != null) { b.afo = c.afo; delete c.afo; }
       if (c.rev) { b.rev = 1; b.in = c.in; b.out = cut; c.in = cut; } else { c.out = cut; }
       c.full = false;
@@ -15034,8 +15046,8 @@ body.phone #ed #edAnim { display: none !important; }
     const MKP = ['mS', 'mF', 'mX', 'mY', 'mB'];
     const TFR = { z: [1, 500, 1, '%'], x: [-100, 100, 1, '%'], y: [-100, 100, 1, '%'], r: [-180, 180, 1, '°'], o: [0, 100, 1, '%'], mS: [0, 300, 1, '%'], mF: [0, 100, 1, '%'], mX: [-200, 200, 1, '%'], mY: [-200, 200, 1, '%'], mB: [0, 100, 1, '%'], sx: [1, 500, 1, '%'], sy: [1, 500, 1, '%'] };
     /* v98-color: ajustes de color por clip (con keyframes) */
-    const CLRK = ['cb','cc','cs','cn','ct','ci','ch','cw','ck'], CLRC = ['r','o','y','g','c','b','p','m'], CLRH = [0, 30, 60, 120, 180, 240, 280, 320];
-    for (const p of CLRK) { TF0[p] = 0; TFR[p] = p === 'cw' || p === 'ck' || p === 'cn' ? [0, 100, 1, '%'] : p === 'ch' ? [-180, 180, 1, '°'] : [-100, 100, 1, '%']; }
+    const CLRK = ['cb','cc','cs','cn','ct','ci','ch','cw','ck','f_r','f_o','f_y','f_g','f_c','f_b','f_p','f_m'], CLRC = ['r','o','y','g','c','b','p','m'], CLRH = [0, 30, 60, 120, 180, 240, 280, 320];
+    for (const p of CLRK) { TF0[p] = 0; TFR[p] = p === 'cw' || p === 'ck' || p === 'cn' || p.startsWith('f_') ? [0, 100, 1, '%'] : p === 'ch' ? [-180, 180, 1, '°'] : [-100, 100, 1, '%']; }
     for (const k of CLRC) for (const q of ['hs','hl','hh']) { TF0[q + k] = 0; TFR[q + k] = [-100, 100, 1, '%']; }
     const CLRALL = CLRK.concat([].concat(...CLRC.map((k) => ['hs','hl','hh'].map((q) => q + k))));
     const bufK = document.createElement('canvas'), bufK2 = document.createElement('canvas');
@@ -15098,7 +15110,7 @@ body.phone #ed #edAnim { display: none !important; }
         }
       }
       /* 3) mezcla a blanco / a negro (solo donde hay imagen: respeta la silueta) */
-      for (const [p, col] of [['cw', '#ffffff'], ['ck', '#000000']]) {
+      for (const [p, col] of [['cw', '#ffffff'], ['ck', '#000000'], ['f_r', '#e53935'], ['f_o', '#fb8c00'], ['f_y', '#fdd835'], ['f_g', '#43a047'], ['f_c', '#00bcd4'], ['f_b', '#1e66f5'], ['f_p', '#8e44ad'], ['f_m', '#ec4899']]) {
         if (!q[p]) continue;
         x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-atop'; x.globalAlpha = Math.min(1, q[p] / 100); x.fillStyle = col; x.fillRect(0, 0, w, h); x.restore();
       }
@@ -15597,6 +15609,22 @@ body.phone #ed #edAnim { display: none !important; }
       sl.addEventListener('change', () => { if (sl.value) f.tg = sl.value; else delete f.tg; lastShots.clear(); done(false); });
       l.append(e4h('span', 'ei-lab', FXT.lab), sl); insp.append(l);
     }
+    async function bgAuto(m, target, btn, T5) {
+      if (!PRO.has()) { PRO.ask('bg'); return; }
+      const en = await medReady(m.id); if (!en || !en.el) return;
+      const old = btn.textContent; btn.disabled = true; btn.textContent = T5[4];
+      try {
+        const src = bgFit(en.el, 1600), pv = bgFit(src, 480);
+        const mask = await bgAiMask(pv, (t) => { btn.textContent = t || T5[4]; });
+        const res = bgApplyMask(src, mask);
+        const blob = await new Promise((ok) => res.toBlob(ok, 'image/png'));
+        if (!blob) throw new Error('x');
+        const f = new File([blob], (m.name || 'foto').replace(/\.[^.]+$/, '') + '-sin-fondo.png', { type: 'image/png' });
+        const nm2 = await importOne(f, 'img');
+        if (nm2) { if (!target.bgo) target.bgo = target.proj; target.proj = 'm:' + nm2.id; lastShots.clear(); changed(); if (libTab === 'med') renderLib(); toast(e4('bgDone')); }
+      } catch (_) { toast(T5[5]); }
+      btn.disabled = false; btn.textContent = old;
+    }
     async function bgOpen(m, target) {
       const en = await medReady(m.id);
       if (!en || !en.el) return;
@@ -15683,7 +15711,7 @@ body.phone #ed #edAnim { display: none !important; }
           const nm = (m.name || 'foto').replace(/\.[^.]+$/, '') + '-sin-fondo.png';
           const f = new File([blob], nm, { type: 'image/png' });
           const nm2 = await importOne(f, 'img');
-          if (nm2 && target) { target.proj = 'm:' + nm2.id; lastShots.clear(); changed(); }
+          if (nm2 && target) { if (!target.bgo) target.bgo = target.proj; target.proj = 'm:' + nm2.id; lastShots.clear(); changed(); }
           if (libTab === 'med') renderLib();
           toast(e4('bgDone'));
         }
@@ -16312,6 +16340,7 @@ body.phone #ed #edAnim { display: none !important; }
     }
     function inspFold() {
       miniSync();
+      if (insp.querySelector('.e4tabs')) return;
       if (!insp.querySelector('.ei-row')) return;
       const kids = Array.from(insp.children), s = selObj();
       const head = []; let i = 0;
@@ -16411,10 +16440,22 @@ body.phone #ed #edAnim { display: none !important; }
       insp.append(e4h('h4', '', (m ? (m.kind === 'img' ? '🖼️ ' : '🎬 ') : '🎞️ ') + nameOf(c.proj)), e4h('small', 'ei-sub', (m ? e4(m.kind === 'img' ? 'photo' : 'video') : e4('scene')) + ' · ' + fmtSec(lenOf(c))));
       if (local == null) insp.append(e4h('p', 'ei-hint', e4('outHint')));
       if (c.tx) txInsp(c, local);
+      const MH = insp.children.length;
       edMirrorUi(c);
       if (m && !m.tx && !c.tx) edRevCrop(c, m, local);
       if (m && m.tx) { const eb = e4h('button', 'btn small', TXS.edit); eb.type = 'button'; eb.style.cssText = 'width:100%;margin-top:6px'; eb.addEventListener('click', () => txCard(m)); insp.append(eb); }
-      if (m && m.kind === 'img') { const bgb = e4h('button', 'btn small', e4('bgTitle')); bgb.type = 'button'; bgb.title = e4('bgTip'); bgb.style.cssText = 'width:100%;margin-top:6px'; bgb.addEventListener('click', () => bgOpen(m, c)); insp.append(bgb); }
+      const TABN = ["General", "Máscara", "Fondo", "Color", "Fusión"], BGT = ["✂ Quitar fondo (un toque)", "↺ Restaurar fondo", "🖌 Eliminación personalizada…", "Solo funciona con fotos.", "Quitando fondo…", "No se pudo quitar el fondo."], CNM = ["Negro", "Blanco", "Rojo", "Naranja", "Amarillo", "Verde", "Cian", "Azul", "Morado", "Rosa"], PLT = "Color plano (cubre o tiñe el clip)", AMT = "Cantidad";
+      const TABK = ['g', 'm', 'b', 'c', 'f'], tabNow = () => (TABK.includes(edInsp.tab) ? edInsp.tab : 'g');
+      const tabBar = e4h('div', 'e4tabs'); const tabBs = [];
+      const tabApply = () => { const t = tabNow(); insp.querySelectorAll('[data-sec]').forEach((nd) => nd.classList.toggle('e4hid', nd.dataset.sec !== t)); tabBs.forEach((b, i) => b.classList.toggle('on', TABK[i] === t)); };
+      TABK.forEach((k, i) => { const b = e4h('button', '', TABN[i]); b.type = 'button'; b.addEventListener('click', () => { edInsp.tab = k; tabApply(); }); tabBar.append(b); tabBs.push(b); });
+      const M1 = insp.children.length;
+      if (m && m.kind === 'img') {
+        const a1 = e4h('button', 'e4big', BGT[0]); a1.type = 'button'; a1.addEventListener('click', () => bgAuto(m, c, a1, BGT)); insp.append(a1);
+        if (c.bgo && medOf(c.bgo)) { const a2 = e4h('button', 'btn small', BGT[1]); a2.type = 'button'; a2.style.cssText = 'width:100%;margin-top:6px'; a2.addEventListener('click', () => { c.proj = c.bgo; delete c.bgo; lastShots.clear(); done(false); }); insp.append(a2); }
+        const a3 = e4h('button', 'btn small', BGT[2]); a3.type = 'button'; a3.title = e4('bgTip'); a3.style.cssText = 'width:100%;margin-top:6px'; a3.addEventListener('click', () => bgOpen(m, c)); insp.append(a3);
+      } else insp.append(e4h('p', 'ei-hint', BGT[3]));
+      const M2 = insp.children.length;
       insp.append(e4h('div', 'ei-sec', e4('tf')));
       { const fb = e4h('button', 'btn small' + (c.fs ? ' on' : ''), e4('fs')); fb.type = 'button'; fb.style.cssText = 'width:100%;margin-bottom:4px';
         fb.addEventListener('click', () => { if (c.fs) delete c.fs; else c.fs = 1; lastShots.clear(); done(false); }); insp.append(fb); }
@@ -16430,6 +16471,7 @@ body.phone #ed #edAnim { display: none !important; }
           tidy: () => { if (c.kf && c.kf[p] && !c.kf[p].length) delete c.kf[p]; if (c.kf && !Object.keys(c.kf).length) delete c.kf; }
         }, local));
       }
+      const M3 = insp.children.length;
       /* v98-color */
       {
         const mkc = (p) => { const R = TFR[p]; return kRow(e4(p), R[0], R[1], R[2], R[3], {
@@ -16442,9 +16484,9 @@ body.phone #ed #edAnim { display: none !important; }
         insp.append(e4h('div', 'ei-sec', e4('secColor')));
         const pr = e4h('div', 'ei-nav'); pr.style.flexWrap = 'wrap';
         const preset = (label, vals) => { const b = e4h('button', 'btn small', label); b.type = 'button'; b.addEventListener('click', () => { if (!c.tf) c.tf = {}; for (const p of CLRALL) delete c.tf[p]; Object.assign(c.tf, vals); lastShots.clear(); done(false); }); pr.append(b); };
-        preset(e4('pWhite'), { cw: 100 }); preset(e4('pBlack'), { ck: 100 }); preset(e4('pBw'), { cs: -100 });
+        preset(e4('pBw'), { cs: -100 });
         insp.append(pr);
-        for (const p of CLRK) insp.append(mkc(p));
+        for (const p of CLRK) if (!/^f_|^c[wk]$/.test(p)) insp.append(mkc(p));
         const dt = document.createElement('details'); dt.className = 'ei-clr'; dt.open = !!edInsp.clrOpen; const sm = document.createElement('summary'); sm.textContent = e4('byColor'); dt.append(sm);
         dt.addEventListener('toggle', () => { edInsp.clrOpen = dt.open; });
         const cs = edInsp.clrSel || 'r', SW = { r: '#e53935', o: '#fb8c00', y: '#fdd835', g: '#43a047', c: '#00bcd4', b: '#1e66f5', p: '#8e44ad', m: '#ec4899' }, NM = e4('names');
@@ -16455,13 +16497,35 @@ body.phone #ed #edAnim { display: none !important; }
         for (const q2 of ['hs', 'hl', 'hh']) dt.append(mkc(q2 + cs));
         insp.append(dt);
         const rb = e4h('button', 'btn small', e4('cReset')); rb.type = 'button'; rb.style.cssText = 'width:100%;margin-top:6px';
-        rb.addEventListener('click', () => { if (c.tf) for (const p of CLRALL) delete c.tf[p]; if (c.kf) { for (const p of CLRALL) delete c.kf[p]; if (!Object.keys(c.kf).length) delete c.kf; } lastShots.clear(); done(false); });
+        rb.addEventListener('click', () => { const CA = CLRALL.filter((p) => !/^f_|^c[wk]$/.test(p)); if (c.tf) for (const p of CA) delete c.tf[p]; if (c.kf) { for (const p of CA) delete c.kf[p]; if (!Object.keys(c.kf).length) delete c.kf; } lastShots.clear(); done(false); });
         insp.append(rb);
+      }
+      const M4 = insp.children.length;
+      {
+        const SWL = [['ck', '#000000'], ['cw', '#ffffff'], ['f_r', '#e53935'], ['f_o', '#fb8c00'], ['f_y', '#fdd835'], ['f_g', '#43a047'], ['f_c', '#00bcd4'], ['f_b', '#1e66f5'], ['f_p', '#8e44ad'], ['f_m', '#ec4899']];
+        const fsel = SWL.some((q) => q[0] === edInsp.flSel) ? edInsp.flSel : 'ck';
+        insp.append(e4h('div', 'ei-sec', PLT));
+        const sg = e4h('div', 'e4sw');
+        SWL.forEach(([p, col], i) => {
+          const has = (c.tf && c.tf[p] > 0) || (c.kf && c.kf[p] && c.kf[p].length);
+          const b = e4h('button', 'e4sw-b' + (p === fsel ? ' on' : '') + (has ? ' has' : '')); b.type = 'button'; b.style.background = col; b.title = CNM[i]; b.setAttribute('aria-label', CNM[i]);
+          b.addEventListener('click', () => { edInsp.flSel = p; edInsp(); }); sg.append(b);
+        });
+        insp.append(sg);
+        { const p = fsel, R = TFR[p], nmx = CNM[SWL.findIndex((q) => q[0] === p)];
+          insp.append(kRow(nmx, R[0], R[1], R[2], R[3], {
+            base: () => (c.tf && c.tf[p] != null ? c.tf[p] : TF0[p]),
+            set: (v) => { if (!c.tf) c.tf = {}; c.tf[p] = v; },
+            keys: () => c.kf && c.kf[p],
+            keysW: () => { if (!c.kf) c.kf = {}; return c.kf[p] || (c.kf[p] = []); },
+            tidy: () => { if (c.kf && c.kf[p] && !c.kf[p].length) delete c.kf[p]; if (c.kf && !Object.keys(c.kf).length) delete c.kf; }
+          }, local)); }
       }
       fxStackUi(c);
       if (sel && sel.kind === 'ov') trackUi(c);
       if (sel && sel.kind === 'ov') ghostUi(c);
       if (sel && sel.kind === 'ov') blendUi(c);
+      const M5 = insp.children.length;
       insp.append(e4h('div', 'ei-sec', e4('mask')));
       const mkRow = e4h('div', 'ei-nav'); mkRow.style.flexWrap = 'wrap';
       const mkSet = (k) => { if (k) c.mk = k; else { delete c.mk; delete c.mki; delete c.mkt; delete c.mc; if (c.kf) for (const p of MKP) delete c.kf[p]; if (c.tf) for (const p of MKP) delete c.tf[p]; if (c.kf && !Object.keys(c.kf).length) delete c.kf; if (c.tf && !Object.keys(c.tf).length) delete c.tf; } lastShots.clear(); done(false); };
@@ -16490,9 +16554,11 @@ body.phone #ed #edAnim { display: none !important; }
           insp.append(ti);
         }
       }
+      const M6 = insp.children.length;
       const all = [];
       if (c.kf) for (const p of Object.keys(c.kf)) all.push(...c.kf[p]);
       e4nav(keyTimes(c.kf), (t) => { if (c.start != null) return c.start + (t - c.in); const o = layout().find((q) => q.c === c); return o ? o.s + (t - c.in) / c.spd : T; }, local, all, false, Object.values(c.kf || {}));
+      const M7 = insp.children.length;
       if (m && m.kind === 'img') {
         insp.append(e4h('div', 'ei-sec', e4('dur')));
         insp.append(kRow(e4('dur'), 0.5, 30, 0.1, ' s', { base: () => (c.start != null ? Math.round(c.dur * 10) / 10 : Math.round((c.out - c.in) * 10) / 10), set: (v) => { if (c.start != null) c.dur = v; c.out = c.in + v; render(); } }, local));
@@ -16505,6 +16571,9 @@ body.phone #ed #edAnim { display: none !important; }
           insp.append(kRow('Salida del sonido', 0, Math.min(10, len), 0.1, ' s', { audio: true, base: () => (c.afo == null ? 0.03 : c.afo), set: (v) => { c.afo = v; } }, local)); }
         if (c.spd !== 1) insp.append(e4h('p', 'ei-hint', e4('spdMute')));
       }
+      const M8 = insp.children.length;
+      { const kids = Array.from(insp.children), rg = (a, b, sc) => { for (let i = a; i < b; i++) kids[i].dataset.sec = sc; };
+        rg(MH, M1, 'g'); insp.insertBefore(tabBar, kids[MH] || null); rg(M1, M2, 'b'); rg(M2, M3, 'g'); rg(M3, M4, 'c'); rg(M4, M5, 'f'); rg(M5, M6, 'm'); rg(M7, M8, 'g'); tabApply(); }
       if (c.kf || c.tf) {
         const rb = e4h('button', 'btn small', e4('reset')); rb.type = 'button';
         rb.addEventListener('click', () => { delete c.kf; delete c.tf; lastShots.clear(); done(false); });
