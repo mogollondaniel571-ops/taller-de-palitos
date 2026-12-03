@@ -1291,6 +1291,12 @@ html body #ed .ed-head i { background: #ff6b8b; }
 .ed-insp .e4sw-b { aspect-ratio: 1; border-radius: 10px; border: 2px solid #3b3f86; cursor: pointer; padding: 0; position: relative; }
 .ed-insp .e4sw-b.has::after { content: ''; position: absolute; right: 3px; top: 3px; width: 8px; height: 8px; border-radius: 50%; background: #ffcf4a; box-shadow: 0 0 5px #ffcf4a; }
 .ed-insp .e4hid { display: none !important; }
+
+.flg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; width: min(372px, 82vw); padding: 2px; }
+#menu .flg button, .ed-trp .flg button { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 5px 2px 4px; border: 1px solid #3b3f86; border-radius: 9px; background: #17193a; color: #cfd2f5; font: 700 0.6rem/1.1 var(--font-body); cursor: pointer; min-width: 0; }
+#menu .flg button:hover, .ed-trp .flg button:hover { border-color: #8b6cff; }
+#menu .flg button.on, .ed-trp .flg button.on { border-color: #b69cff; background: #251c63; color: #fff; box-shadow: 0 0 5px #8b6cff, 0 0 11px rgba(139,108,255,.45); }
+.flg button span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ed-insp .ei-curve { display: grid; gap: 0.25rem; font-size: 0.74rem; color: #dcd7ea; }
 .ed-insp select { background: var(--raise); color: #fff; border: 1px solid var(--line); border-radius: 7px; padding: 0.3rem 0.4rem; font: inherit; }
 .ed-insp > .btn { margin-top: 0.3rem; }
@@ -12881,7 +12887,7 @@ body.phone #ed #edAnim { display: none !important; }
       if (Array.isArray(o.ov) && T0.ov) for (const c of o.ov.slice(0, 100)) {
         if (!c || typeof c.proj !== 'string' || c.proj.slice(0, 2) !== 'm:') continue;
         const dur = clampV(num(c.dur, 3), 0.1, 3600), i0 = Math.max(0, num(c.in, 0));
-        T0.ov.push({ id: String(c.id || newId()), proj: c.proj, start: Math.max(0, num(c.start, 0)), dur, in: i0, out: i0 + dur, spd: 1, tk: clampV(num(c.tk, 0) | 0, 0, 7), kf: e4kf(c.kf), tf: e4tf(c.tf), fh: c.fh ? 1 : undefined, fv: c.fv ? 1 : undefined, frz: c.frz ? 1 : undefined, rev: c.rev ? 1 : undefined, cr: e4cr(c.cr), tx: c.tx ? e4tx(c.tx) : undefined, tkf: c.tx ? e4tkf(c.tkf) : undefined, mk: MKS.includes(c.mk) ? c.mk : undefined, mki: c.mki ? 1 : undefined, bgo: typeof c.bgo === 'string' && /^m:/.test(c.bgo) ? c.bgo.slice(0, 80) : undefined, mkt: typeof c.mkt === 'string' ? c.mkt.slice(0, 24) : undefined, mc: /^#[0-9a-f]{6}$/i.test(c.mc || '') ? c.mc : undefined, fs: c.fs ? 1 : undefined, hid: c.hid ? 1 : undefined, gh: e4gh(c.gh), bm: BMS.includes(c.bm) && c.bm ? c.bm : undefined });
+        T0.ov.push({ id: String(c.id || newId()), proj: c.proj, start: Math.max(0, num(c.start, 0)), dur, in: i0, out: i0 + dur, spd: 1, tk: clampV(num(c.tk, 0) | 0, 0, 7), kf: e4kf(c.kf), tf: e4tf(c.tf), fh: c.fh ? 1 : undefined, fv: c.fv ? 1 : undefined, frz: c.frz ? 1 : undefined, rev: c.rev ? 1 : undefined, cr: e4cr(c.cr), tx: c.tx ? e4tx(c.tx) : undefined, tkf: c.tx ? e4tkf(c.tkf) : undefined, mk: MKS.includes(c.mk) ? c.mk : undefined, mki: c.mki ? 1 : undefined, bgo: typeof c.bgo === 'string' && /^m:/.test(c.bgo) ? c.bgo.slice(0, 80) : undefined, oc: c.oc && typeof c.oc === 'object' ? Object.fromEntries(['s', 't', 'n', 'e', 'f'].filter((k) => /^#[0-9a-f]{6}$/i.test(c.oc[k] || '')).map((k) => [k, c.oc[k]])) : undefined, mkt: typeof c.mkt === 'string' ? c.mkt.slice(0, 24) : undefined, mc: /^#[0-9a-f]{6}$/i.test(c.mc || '') ? c.mc : undefined, fs: c.fs ? 1 : undefined, hid: c.hid ? 1 : undefined, gh: e4gh(c.gh), bm: BMS.includes(c.bm) && c.bm ? c.bm : undefined });
       }
       for (const f of Array.isArray(o.cam) ? o.cam.slice(0, 200) : []) {
         if (!f || !CAM_NAME[f.k]) continue;
@@ -12890,7 +12896,7 @@ body.phone #ed #edAnim { display: none !important; }
       for (const c of Array.isArray(o.clips) ? o.clips.slice(0, 200) : []) {
         if (!c || typeof c.proj !== 'string') continue;
         const tr = c.tr && TR_KINDS.includes(c.tr.k) ? Object.assign({ k: c.tr.k, d: clampV(num(c.tr.d, 0.6), 0.1, 2) }, typeof c.tr.fl === 'string' && Object.prototype.hasOwnProperty.call(FL_EASE, c.tr.fl) ? { fl: c.tr.fl } : ((c.tr.fl | 0) > 0 && (c.tr.fl | 0) < 5 ? { fl: TRFKEY[c.tr.fl | 0] } : {})) : null;
-        T0.clips.push({ id: String(c.id || newId()), proj: c.proj, in: Math.max(0, num(c.in, 0)), out: Math.max(0, num(c.out, 1)), spd: clampV(num(c.spd, 1), 0.01, 100), tr, full: !!c.full, kf: e4kf(c.kf), tf: e4tf(c.tf), fh: c.fh ? 1 : undefined, fv: c.fv ? 1 : undefined, frz: c.frz ? 1 : undefined, mk: MKS.includes(c.mk) ? c.mk : undefined, mki: c.mki ? 1 : undefined, bgo: typeof c.bgo === 'string' && /^m:/.test(c.bgo) ? c.bgo.slice(0, 80) : undefined, mkt: typeof c.mkt === 'string' ? c.mkt.slice(0, 24) : undefined, mc: /^#[0-9a-f]{6}$/i.test(c.mc || '') ? c.mc : undefined, fs: c.fs ? 1 : undefined, vol: c.vol == null ? undefined : clampV(num(c.vol, 100), 0, 150), afi: c.afi == null ? undefined : clampV(num(c.afi, 0), 0, 10), afo: c.afo == null ? undefined : clampV(num(c.afo, 0), 0, 10), rev: c.rev ? 1 : undefined, cr: e4cr(c.cr) });
+        T0.clips.push({ id: String(c.id || newId()), proj: c.proj, in: Math.max(0, num(c.in, 0)), out: Math.max(0, num(c.out, 1)), spd: clampV(num(c.spd, 1), 0.01, 100), tr, full: !!c.full, kf: e4kf(c.kf), tf: e4tf(c.tf), fh: c.fh ? 1 : undefined, fv: c.fv ? 1 : undefined, frz: c.frz ? 1 : undefined, mk: MKS.includes(c.mk) ? c.mk : undefined, mki: c.mki ? 1 : undefined, bgo: typeof c.bgo === 'string' && /^m:/.test(c.bgo) ? c.bgo.slice(0, 80) : undefined, oc: c.oc && typeof c.oc === 'object' ? Object.fromEntries(['s', 't', 'n', 'e', 'f'].filter((k) => /^#[0-9a-f]{6}$/i.test(c.oc[k] || '')).map((k) => [k, c.oc[k]])) : undefined, mkt: typeof c.mkt === 'string' ? c.mkt.slice(0, 24) : undefined, mc: /^#[0-9a-f]{6}$/i.test(c.mc || '') ? c.mc : undefined, fs: c.fs ? 1 : undefined, vol: c.vol == null ? undefined : clampV(num(c.vol, 100), 0, 150), afi: c.afi == null ? undefined : clampV(num(c.afi, 0), 0, 10), afo: c.afo == null ? undefined : clampV(num(c.afo, 0), 0, 10), rev: c.rev ? 1 : undefined, cr: e4cr(c.cr) });
       }
       for (const f of Array.isArray(o.fx) ? o.fx.slice(0, 200) : []) {
         if (!f || !FX_NAME[f.k]) continue;
@@ -13028,6 +13034,14 @@ body.phone #ed #edAnim { display: none !important; }
         try { okC = drawE(x, local, w, h, getSc, sub, cdepth); } finally { cdepth--; }
         if (okC) applyTf(x, c, local, w, h);
         return okC;
+      }
+      if (isM(c.proj) && !ovT && hasCnt(c)) {
+        if (bufC5.width !== w || bufC5.height !== h) { bufC5.width = w; bufC5.height = h; }
+        const tg = bufC5.getContext('2d'); tg.setTransform(1, 0, 0, 1, 0, 0); tg.globalAlpha = 1; tg.globalCompositeOperation = 'source-over'; tg.filter = 'none'; tg.clearRect(0, 0, w, h);
+        let okT = false; ovT = true; tpTfDone = false;
+        try { okT = mediaShot(tg, c, local, w, h); if (okT && !tpTfDone) applyTf(tg, c, local, w, h); } finally { ovT = false; tpTfDone = false; }
+        if (okT) { x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; x.filter = 'none'; x.fillStyle = '#000000'; x.fillRect(0, 0, w, h); x.drawImage(bufC5, 0, 0); x.restore(); }
+        return okT;
       }
       if (isM(c.proj)) { tpTfDone = false; const okM = mediaShot(x, c, local, w, h); if (okM && !tpTfDone) applyTf(x, c, local, w, h); tpTfDone = false; return okM; }
       const sc = getSc(c.proj);
@@ -13820,7 +13834,7 @@ body.phone #ed #edAnim { display: none !important; }
     function splitAtT(t) {
       const o = layout().find((q) => t > q.s + 0.02 && t < q.e - 0.02); if (!o) return;
       const c = o.c, cut = c.rev ? c.out - (t - o.s) * c.spd : c.in + (t - o.s) * c.spd;
-      const b = { id: newId(), proj: c.proj, in: cut, out: c.out, spd: c.spd, tr: null, full: c.full, kf: c.kf ? JSON.parse(JSON.stringify(c.kf)) : undefined, tf: c.tf ? Object.assign({}, c.tf) : undefined, mk: c.mk, mki: c.mki, bgo: c.bgo, mkt: c.mkt, vol: c.vol };
+      const b = { id: newId(), proj: c.proj, in: cut, out: c.out, spd: c.spd, tr: null, full: c.full, kf: c.kf ? JSON.parse(JSON.stringify(c.kf)) : undefined, tf: c.tf ? Object.assign({}, c.tf) : undefined, mk: c.mk, mki: c.mki, bgo: c.bgo, oc: c.oc, mkt: c.mkt, vol: c.vol };
       if (c.fh) b.fh = 1; if (c.fv) b.fv = 1; if (c.frz) b.frz = 1; if (c.cr) b.cr = c.cr.slice(); if (c.afo != null) { b.afo = c.afo; delete c.afo; }
       if (c.rev) { b.rev = 1; b.in = c.in; b.out = cut; c.in = cut; } else { c.out = cut; }
       c.full = false;
@@ -14303,6 +14317,13 @@ body.phone #ed #edAnim { display: none !important; }
     function changed() { fixLanes(); lastShots.clear(); saveE(); render(); paint(); buildAudio(); prewarmSoon(); }
 
     /* --- menús --- */
+    function flThumb(k, w, h) { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('width', w); s.setAttribute('height', h); let d = ''; for (let i = 0; i <= 40; i++) { const t = i / 40, y = Math.max(-0.3, Math.min(1.3, FL_EASE[k](t))); d += (i ? 'L' : 'M') + (4 + t * (w - 8)).toFixed(1) + ' ' + (h - 4 - y * (h - 8)).toFixed(1); } s.innerHTML = '<line x1="4" y1="' + (h - 4) + '" x2="' + (w - 4) + '" y2="4" stroke="#555" stroke-dasharray="3"/><path d="' + d + '" fill="none" stroke="#a78bfa" stroke-width="2.2"/>'; return s; }
+    /* v128: curvas de velocidad en cuadrícula de 4 (items: [clave, nombre, curva para el dibujo]) */
+    function flGrid(items, cur, pick) {
+      const g = document.createElement('div'); g.className = 'flg';
+      for (const [k, nm, tk] of items) { const b = document.createElement('button'); b.type = 'button'; b.title = nm; b.dataset.fl = String(k); if (k === cur) b.classList.add('on'); const sp = document.createElement('span'); sp.textContent = nm; b.append(flThumb(tk || k, 64, 36), sp); b.addEventListener('click', () => { g.querySelectorAll('button').forEach((z) => z.classList.toggle('on', z === b)); pick(k); }); g.append(b); }
+      return g;
+    }
     function popup(anchor, key, build) {
       if (!menu.hidden && menuFor === key) { closeMenu(); return; }
       menuFor = key; menu.textContent = ''; build(); placeMenu(anchor);
@@ -14338,9 +14359,9 @@ body.phone #ed #edAnim { display: none !important; }
       const apply = (x) => { let lim = false; x = Math.round(x * 10) / 10; if (x > mx) { x = mx; lim = true; } d = Math.max(0.1, x); c.tr = trSet(); changed(); show(lim); };
       for (const x of [0.3, 0.5, 1, 1.5, 2]) { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn small'; b.dataset.v = String(x); b.textContent = fmtSec(x).replace(/\s*s$/, ''); if (x > mx + 1e-6) b.disabled = true; b.addEventListener('click', () => apply(x)); ch.append(b); }
       rg.addEventListener('input', () => apply(+rg.value));
-      { const fw = document.createElement('div'); fw.className = 'ch'; fw.style.cssText = 'margin-top:6px;flex-wrap:wrap'; const lb = document.createElement('span'); lb.textContent = TRFLN[0] + ':'; lb.style.cssText = 'font-size:.74rem;align-self:center;opacity:.8;margin-right:2px'; fw.append(lb);
+      { const fw = document.createElement('div'); fw.className = 'ch'; fw.style.cssText = 'margin-top:6px;flex-wrap:wrap;display:block'; const lb = document.createElement('span'); lb.textContent = TRFLN[0] + ':'; lb.style.cssText = 'font-size:.74rem;align-self:center;opacity:.8;margin-right:2px'; fw.append(lb);
         const opts = [[0, TRFLN[1]]].concat((TR_SP.has(k) ? ['ref'] : []).concat(['lin', 'ease', 'in', 'out', 'expo', 'expi', 'bounce', 'back', 'ball', 'elas', 'sine', 'flow2', 'adv', 'bnc1']).map((q) => [q, e4('fl_' + q)]));
-        for (const [q, nmf] of opts) { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn small' + (q === fl ? ' on' : ''); b.dataset.fl = String(q); b.textContent = nmf; b.addEventListener('click', () => { fl = q; fw.querySelectorAll('.btn').forEach((z) => z.classList.toggle('on', z.dataset.fl === String(q))); c.tr = trSet(); changed(); }); fw.append(b); }
+        fw.append(flGrid(opts.map(([q, nmf]) => [q, nmf, q === 0 ? (TR_SP.has(k) ? 'out' : 'ease') : q]), fl, (q) => { fl = q; c.tr = trSet(); changed(); }));
         ch.after(fw); }
       let raf = 0, t0 = performance.now(), alive = true;
       const loop = async (now) => {
@@ -14478,7 +14499,7 @@ body.phone #ed #edAnim { display: none !important; }
       const L = layout(), o = L.find((q) => T > q.s + 0.02 && T < q.e - 0.02);
       if (!o) { toast('Put the red line over a scene to cut it there.'); return; }
       const c = o.c, cut = c.rev ? c.out - (T - o.s) * c.spd : c.in + (T - o.s) * c.spd;
-      const b = { id: newId(), proj: c.proj, in: cut, out: c.out, spd: c.spd, tr: null, full: c.full, kf: c.kf ? JSON.parse(JSON.stringify(c.kf)) : undefined, tf: c.tf ? Object.assign({}, c.tf) : undefined, mk: c.mk, mki: c.mki, bgo: c.bgo, mkt: c.mkt, vol: c.vol };
+      const b = { id: newId(), proj: c.proj, in: cut, out: c.out, spd: c.spd, tr: null, full: c.full, kf: c.kf ? JSON.parse(JSON.stringify(c.kf)) : undefined, tf: c.tf ? Object.assign({}, c.tf) : undefined, mk: c.mk, mki: c.mki, bgo: c.bgo, oc: c.oc, mkt: c.mkt, vol: c.vol };
       if (c.fh) b.fh = 1; if (c.fv) b.fv = 1; if (c.frz) b.frz = 1; if (c.cr) b.cr = c.cr.slice(); if (c.afo != null) { b.afo = c.afo; delete c.afo; }
       if (c.rev) { b.rev = 1; b.in = c.in; b.out = cut; c.in = cut; } else { c.out = cut; }
       c.full = false;
@@ -15051,6 +15072,101 @@ body.phone #ed #edAnim { display: none !important; }
     for (const k of CLRC) for (const q of ['hs','hl','hh']) { TF0[q + k] = 0; TFR[q + k] = [-100, 100, 1, '%']; }
     const CLRALL = CLRK.concat([].concat(...CLRC.map((k) => ['hs','hl','hh'].map((q) => q + k))));
     const bufK = document.createElement('canvas'), bufK2 = document.createElement('canvas');
+
+    /* v128: contorno de la silueta (sombra, trazo, neón, electricidad, llama) */
+    const CNT = ['s', 't', 'n', 'e', 'f'], CNTD = { s: '#000000', t: '#ffffff', n: '#00e5ff', e: '#4da3ff', f: '#ff7a1a' };
+    for (const k of CNT) { TF0['o_' + k] = 0; TFR['o_' + k] = [0, 100, 1, '%']; }
+    TF0.o_w = 30; TFR.o_w = [1, 100, 1, '%'];
+    const bufC1 = document.createElement('canvas'), bufC2 = document.createElement('canvas'), bufC3 = document.createElement('canvas'), bufC4 = document.createElement('canvas');
+    const bufC5 = document.createElement('canvas');
+    const hasCnt = (c) => CNT.some((k) => (c.tf && c.tf['o_' + k] > 0) || (c.kf && c.kf['o_' + k] && c.kf['o_' + k].length));
+    function cntAt(c, local) {
+      if (!c.tf && !c.kf) return null;
+      let any = false; const o = { w: kfAt(c.kf && c.kf.o_w, local, c.tf && c.tf.o_w != null ? c.tf.o_w : 30) };
+      for (const k of CNT) { const v = kfAt(c.kf && c.kf['o_' + k], local, c.tf && c.tf['o_' + k] != null ? c.tf['o_' + k] : 0); o[k] = v; if (v > 0.5) any = true; }
+      return any ? o : null;
+    }
+    const cntRnd = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
+    const cntRgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+    const cntMix = (h, t) => { const r = cntRgb(h).map((v) => Math.round(v + (255 - v) * t)); return 'rgb(' + r.join(',') + ')'; };
+    function cntEdge(src, w, h) {
+      const gw = Math.min(160, w), gh = Math.max(8, Math.round(gw * h / w)), g = bufC4.getContext('2d');
+      if (bufC4.width !== gw || bufC4.height !== gh) { bufC4.width = gw; bufC4.height = gh; }
+      g.clearRect(0, 0, gw, gh); g.drawImage(src, 0, 0, gw, gh);
+      let d; try { d = g.getImageData(0, 0, gw, gh).data; } catch (_) { return []; }
+      const A = (px, py) => (px < 0 || py < 0 || px >= gw || py >= gh ? 0 : d[(py * gw + px) * 4 + 3]);
+      const pts = [];
+      for (let py = 0; py < gh; py++) for (let px = 0; px < gw; px++) {
+        if (A(px, py) < 120) continue;
+        if (A(px - 1, py) < 120 || A(px + 1, py) < 120 || A(px, py - 1) < 120 || A(px, py + 1) < 120) {
+          let nx = A(px - 2, py) - A(px + 2, py) + A(px - 1, py) - A(px + 1, py), ny = A(px, py - 2) - A(px, py + 2) + A(px, py - 1) - A(px, py + 1);
+          const l = Math.hypot(nx, ny) || 1; pts.push([(px + 0.5) * w / gw, (py + 0.5) * h / gh, nx / l, ny / l]);
+        }
+      }
+      return pts;
+    }
+    function applyContour(x, c, local, w, h) {
+      const q = cntAt(c, local); if (!q) return;
+      const m = Math.min(w, h), r = Math.max(1, q.w / 100 * m * 0.05), hasF = 'filter' in x;
+      const col = (k) => (c.oc && /^#[0-9a-f]{6}$/i.test(c.oc[k] || '') ? c.oc[k] : CNTD[k]);
+      const mk = (cv) => { if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } const g = cv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.filter = 'none'; g.shadowBlur = 0; g.clearRect(0, 0, w, h); return g; };
+      const sg = mk(bufC1); sg.drawImage(x.canvas, 0, 0);
+      const og = mk(bufC2);
+      const sil = (color) => { const g = mk(bufC3); g.drawImage(bufC1, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = color; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'source-over'; return bufC3; };
+      const blurDraw = (cv, px, a, dx, dy, op) => { og.save(); og.globalAlpha = Math.max(0, Math.min(1, a)); og.globalCompositeOperation = op || 'source-over'; if (hasF) og.filter = 'blur(' + px.toFixed(1) + 'px)'; og.drawImage(cv, dx || 0, dy || 0); og.restore(); };
+      const ring = (cv, rad, a, steps) => { og.save(); og.globalAlpha = Math.max(0, Math.min(1, a)); for (let i = 0; i < steps; i++) { const an = i / steps * Math.PI * 2; og.drawImage(cv, Math.cos(an) * rad, Math.sin(an) * rad); } og.restore(); };
+      let edge = null; const getEdge = () => edge || (edge = cntEdge(bufC1, w, h));
+      const tk = Math.floor(local * 18);
+      if (q.s > 0.5) { sil(col('s')); blurDraw(bufC3, r * 0.9, q.s / 100 * 0.9, r * 0.9, r * 0.9); }
+      if (q.f > 0.5) {
+        sil(col('f')); blurDraw(bufC3, r * 1.6, q.f / 100 * 0.55);
+        const E = getEdge(), a = q.f / 100;
+        if (E.length) {
+          const cnt = Math.min(E.length, Math.round(24 + a * 90)), stp = E.length / cnt;
+          og.save(); og.globalCompositeOperation = 'lighter';
+          for (let i = 0; i < cnt; i++) {
+            const p = E[Math.floor(i * stp)], rd = cntRnd(i, 7), fk = 0.65 + 0.35 * Math.sin(local * 13 + i * 1.7 + rd * 6);
+            let dx = p[2] * 0.6, dy = p[3] * 0.6 - 1; const dl = Math.hypot(dx, dy) || 1; dx /= dl; dy /= dl;
+            const len = r * (2.2 + a * 5) * fk * (0.6 + 0.9 * rd), wd = r * (1.3 + rd * 1.2), px = -dy, py = dx, tx = p[0] + dx * len, ty = p[1] + dy * len;
+            const gr = og.createRadialGradient(p[0] + dx * len * 0.3, p[1] + dy * len * 0.3, 0, p[0] + dx * len * 0.35, p[1] + dy * len * 0.35, len * 0.8);
+            gr.addColorStop(0, cntMix(col('f'), 0.8)); gr.addColorStop(0.45, col('f')); gr.addColorStop(1, 'rgba(0,0,0,0)');
+            og.fillStyle = gr; og.globalAlpha = 0.75; og.beginPath(); og.moveTo(p[0] - px * wd / 2, p[1] - py * wd / 2);
+            og.quadraticCurveTo(p[0] - px * wd * 0.6 + dx * len * 0.55, p[1] - py * wd * 0.6 + dy * len * 0.55, tx, ty);
+            og.quadraticCurveTo(p[0] + px * wd * 0.6 + dx * len * 0.55, p[1] + py * wd * 0.6 + dy * len * 0.55, p[0] + px * wd / 2, p[1] + py * wd / 2);
+            og.closePath(); og.fill();
+          }
+          og.restore();
+        }
+      }
+      if (q.e > 0.5) {
+        sil(col('e')); blurDraw(bufC3, r * 1.4, q.e / 100 * 0.8); blurDraw(bufC3, r * 0.5, q.e / 100 * 0.5, 0, 0, 'lighter');
+        const E = getEdge(), a = q.e / 100;
+        if (E.length) {
+          const nb = Math.round(5 + a * 26);
+          og.save(); og.globalCompositeOperation = 'lighter'; og.lineCap = 'round'; og.lineJoin = 'round'; og.shadowColor = col('e'); og.shadowBlur = r * 1.6;
+          for (let i = 0; i < nb; i++) {
+            const p = E[Math.floor(cntRnd(i, tk) * E.length)];
+            let dx = p[2] + (cntRnd(i, tk + 3) - 0.5) * 0.9, dy = p[3] + (cntRnd(i, tk + 5) - 0.5) * 0.9; const dl = Math.hypot(dx, dy) || 1; dx /= dl; dy /= dl;
+            const len = r * (2 + cntRnd(i, tk + 9) * 6) * (0.6 + a), seg = 7; let cx = p[0], cy = p[1];
+            og.beginPath(); og.moveTo(cx, cy);
+            for (let s2 = 1; s2 <= seg; s2++) { cx += dx * len / seg + (-dy) * (cntRnd(i * 13 + s2, tk) - 0.5) * r * 1.5; cy += dy * len / seg + dx * (cntRnd(i * 13 + s2, tk + 1) - 0.5) * r * 1.5; og.lineTo(cx, cy); }
+            og.strokeStyle = cntMix(col('e'), 0.65); og.globalAlpha = 0.5 + 0.5 * cntRnd(i, tk + 2); og.lineWidth = Math.max(1, m / 380 * (0.6 + cntRnd(i, 4))); og.stroke();
+          }
+          og.restore();
+        }
+      }
+      if (q.n > 0.5) {
+        const a = q.n / 100; sil(col('n'));
+        blurDraw(bufC3, r * 2.6, a * 0.9, 0, 0, 'lighter'); blurDraw(bufC3, r * 1.2, a, 0, 0, 'lighter');
+        sil(cntMix(col('n'), 0.7)); og.save(); og.globalCompositeOperation = 'lighter'; ring(bufC3, r * 0.45, Math.min(1, a * 1.2), 12); og.restore();
+      }
+      if (q.t > 0.5) { sil(col('t')); ring(bufC3, r, Math.min(1, q.t / 55), 20); ring(bufC3, r * 0.5, Math.min(1, q.t / 55), 12); }
+      og.globalCompositeOperation = 'source-over'; og.globalAlpha = 1; og.drawImage(bufC1, 0, 0);
+      x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; x.filter = 'none';
+      x.clearRect(0, 0, w, h); x.drawImage(bufC2, 0, 0);
+      if (!ovT) { x.globalCompositeOperation = 'destination-over'; x.fillStyle = '#000000'; x.fillRect(0, 0, w, h); }
+      x.restore();
+    }
     function clrAt(c, local) {
       if (!c.tf && !c.kf) return null;
       let any = false; const o = {};
@@ -15275,7 +15391,7 @@ body.phone #ed #edAnim { display: none !important; }
       }
       x.restore();
     }
-    function applyTf(x, c, local, w, h) { if (c.fh || c.fv) flipCv(x, c, w, h); applyColor(x, c, local, w, h); applyTf0(x, c, local, w, h); if (c.mk) applyMask(x, c, local, w, h); }
+    function applyTf(x, c, local, w, h) { if (c.fh || c.fv) flipCv(x, c, w, h); applyColor(x, c, local, w, h); applyTf0(x, c, local, w, h); if (c.mk) applyMask(x, c, local, w, h); applyContour(x, c, local, w, h); }
     // Último cuadro de un video (para la transición), buscado aparte.
     const vePend = new Map();
     let stillQ = Promise.resolve();
@@ -16455,12 +16571,37 @@ body.phone #ed #edAnim { display: none !important; }
         if (c.bgo && medOf(c.bgo)) { const a2 = e4h('button', 'btn small', BGT[1]); a2.type = 'button'; a2.style.cssText = 'width:100%;margin-top:6px'; a2.addEventListener('click', () => { c.proj = c.bgo; delete c.bgo; lastShots.clear(); done(false); }); insp.append(a2); }
         const a3 = e4h('button', 'btn small', BGT[2]); a3.type = 'button'; a3.title = e4('bgTip'); a3.style.cssText = 'width:100%;margin-top:6px'; a3.addEventListener('click', () => bgOpen(m, c)); insp.append(a3);
       } else insp.append(e4h('p', 'ei-hint', BGT[3]));
+      {
+        const CNL = [["Shadow", "Stroke", "Neon", "Electric", "Flame"], "Outline", "Size", "Color", "Custom color"];
+        const CPAL = ['#000000', '#ffffff', '#e53935', '#fb8c00', '#fdd835', '#43a047', '#00bcd4', '#1e66f5', '#8e44ad', '#ec4899'];
+        const csel = CNT.includes(edInsp.cnSel) ? edInsp.cnSel : 'f';
+        insp.append(e4h('div', 'ei-sec', CNL[1]));
+        const cr = e4h('div', 'ei-nav'); cr.style.flexWrap = 'wrap';
+        CNT.forEach((k, i) => { const on = (c.tf && c.tf['o_' + k] > 0) || (c.kf && c.kf['o_' + k] && c.kf['o_' + k].length); const b = e4h('button', 'btn small' + (k === csel ? ' on' : ''), CNL[0][i] + (on ? ' •' : '')); b.type = 'button'; b.addEventListener('click', () => { edInsp.cnSel = k; edInsp(); }); cr.append(b); });
+        insp.append(cr);
+        const kP = (p, label) => { const R = TFR[p]; return kRow(label, R[0], R[1], R[2], R[3], {
+          base: () => (c.tf && c.tf[p] != null ? c.tf[p] : TF0[p]),
+          set: (v) => { if (!c.tf) c.tf = {}; c.tf[p] = v; },
+          keys: () => c.kf && c.kf[p],
+          keysW: () => { if (!c.kf) c.kf = {}; return c.kf[p] || (c.kf[p] = []); },
+          tidy: () => { if (c.kf && c.kf[p] && !c.kf[p].length) delete c.kf[p]; if (c.kf && !Object.keys(c.kf).length) delete c.kf; }
+        }, local); };
+        insp.append(kP('o_' + csel, CNL[0][CNT.indexOf(csel)]));
+        insp.append(kP('o_w', CNL[2]));
+        const curc = (c.oc && /^#[0-9a-f]{6}$/i.test(c.oc[csel] || '') ? c.oc[csel] : CNTD[csel]);
+        const sg = e4h('div', 'e4sw');
+        CPAL.forEach((hx) => { const b = e4h('button', 'e4sw-b' + (hx === curc ? ' on' : '')); b.type = 'button'; b.style.background = hx; b.title = hx; b.addEventListener('click', () => { if (!c.oc) c.oc = {}; c.oc[csel] = hx; lastShots.clear(); done(false); }); sg.append(b); });
+        insp.append(sg);
+        const cu = e4h('div', 'ei-row'), ci = e4h('input', ''); ci.type = 'color'; ci.value = curc; ci.title = CNL[4]; ci.style.cssText = 'width:42px;height:26px;padding:0;border:0;background:none';
+        ci.addEventListener('input', () => { if (!c.oc) c.oc = {}; c.oc[csel] = ci.value; lastShots.clear(); quick(); }); ci.addEventListener('change', () => done(false));
+        cu.append(e4h('span', 'ei-lab', CNL[3] + ' · ' + CNL[4]), ci); insp.append(cu);
+      }
       const M2 = insp.children.length;
       insp.append(e4h('div', 'ei-sec', e4('tf')));
       { const fb = e4h('button', 'btn small' + (c.fs ? ' on' : ''), e4('fs')); fb.type = 'button'; fb.style.cssText = 'width:100%;margin-bottom:4px';
         fb.addEventListener('click', () => { if (c.fs) delete c.fs; else c.fs = 1; lastShots.clear(); done(false); }); insp.append(fb); }
       for (const p of Object.keys(TF0)) {
-        if (MKP.includes(p) || CLRALL.includes(p)) continue;
+        if (MKP.includes(p) || CLRALL.includes(p) || p.startsWith('o_')) continue;
         if ((p === 'sx' || p === 'sy') && !c.fs) continue;
         const R = TFR[p];
         insp.append(kRow(e4(p), R[0], R[1], R[2], R[3], {
@@ -16606,12 +16747,7 @@ body.phone #ed #edAnim { display: none !important; }
       fb.append(thumb(cur, 40, 24), e4h('b', '', e4('fl_' + cur)), e4h('span', '', ' ▾'));
       fb.addEventListener('click', () => popup(fb, 'edflow', () => {
         menu.append(askLine(e4('flowT')));
-        for (const k of FLK) {
-          const b = menuBtn('', () => { closeMenu(); for (const q of hereN) q.e = k; lastShots.clear(); done(audio); });
-          b.append(thumb(k, 84, 48), e4h('span', '', e4('fl_' + k) + (k === cur ? '  ✓' : '')));
-          if (k === cur) b.classList.add('cur');
-          menu.append(b);
-        }
+        menu.append(flGrid(FLK.map((k) => [k, e4('fl_' + k)]), cur, (k) => { closeMenu(); for (const q of hereN) q.e = k; lastShots.clear(); done(audio); }));
       }));
       insp.append(fb);
     }
