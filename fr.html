@@ -586,6 +586,13 @@ body.no-tracks .ftr, body.no-tracks .tl-lab { display: none; }
 .ed-labels .l-a, .ed-row.a { height: 48px; }
 .ed-labels .l-c, .ed-row.c { height: 32px; }
 .ed-tl { max-height: 46vh; overflow-y: auto; }
+.e4rng { position: absolute; top: 0; bottom: 0; left: 0; width: 0; z-index: 30; pointer-events: none; display: none; }
+.e4rng.on { display: block; }
+.e4rng .bd { position: absolute; inset: 0; background: rgba(177,140,255,.16); border-top: 2px solid #b18cff; border-bottom: 2px solid #b18cff; }
+.e4rng .hh { position: absolute; top: 0; bottom: 0; width: 26px; margin-left: -13px; cursor: ew-resize; pointer-events: auto; touch-action: none; }
+.e4rng .hh::before { content: ''; position: absolute; left: 11px; top: 0; bottom: 0; width: 4px; background: #b18cff; border-radius: 2px; }
+.e4rng .hh::after { content: ''; position: absolute; left: 5px; top: 50%; width: 16px; height: 34px; margin-top: -17px; background: #b18cff; border-radius: 8px; box-shadow: 0 0 0 2px #1b1727; }
+.e4rng .go { position: absolute; top: 3px; pointer-events: auto; white-space: nowrap; font: 700 .72rem/1 var(--font-body); padding: 6px 9px; border-radius: 8px; border: 0; background: #b18cff; color: #1b1727; cursor: pointer; }
 .ed-clip.msel { outline: 2px dashed #b18cff; outline-offset: -2px; }
 .ed-clip.cmp { border: 3px double #b18cff; }
 .ed-clip.cmp::after { content: '📦'; position: absolute; top: 3px; right: 5px; font-size: 0.8rem; pointer-events: none; }
@@ -12915,7 +12922,7 @@ body.phone #ed #edAnim { display: none !important; }
         for (const id of Object.keys(o.comp).slice(0, 80)) {
           const s = o.comp[id];
           if (!s || typeof s !== 'object') continue;
-          const t = { id, name: String(s.name || '').slice(0, 40) || 'Compuesto', clips: [], fx: [], cam: [], audio: [] };
+          const t = { id, name: String(s.name || '').slice(0, 40) || 'Compuesto', clips: [], fx: [], cam: [], audio: [], ov: [] };
           parseTL(s, t); E.comp[id] = t;
         }
       }
@@ -13103,7 +13110,7 @@ body.phone #ed #edAnim { display: none !important; }
           else ok = false;
         }
       }
-      if (!depth && TL.ov && TL.ov.length) ovDraw(ax, Tg, w, h, TL);
+      if (TL.ov && TL.ov.length) ovDraw(ax, Tg, w, h, TL);
       // efectos de la pista roja
       let { sx, sy, sc, flash, rot, mr } = fxApply(TL.fx.filter((f) => !f.tg), ax, Tg, w, h);
       // pista de cámara: acercar, alejar, golpe de zoom y paneos
@@ -13375,6 +13382,7 @@ body.phone #ed #edAnim { display: none !important; }
       add: '<rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M12 8v8M8 12h8"/>',
       beat: '<path d="M12 21V11"/><path class="fl" d="M6 3.5h12L12 11z"/>',
       beatauto: '<path d="M9 21V11"/><path class="fl" d="M3.5 4h11L9 11z"/><path d="M19 2.5v5M16.5 5h5"/><path d="M19 14v5M16.5 16.5h5"/>',
+      range: '<path d="M4.5 4v16M19.5 4v16"/><rect x="8" y="8" width="8" height="8" rx="1.5" stroke-dasharray="2 2"/>',
       multi: '<rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M8 12.5l3 3 5-6"/>',
       comp: '<rect x="3" y="3" width="11" height="11" rx="2"/><rect x="10" y="10" width="11" height="11" rx="2"/>',
       uncomp: '<rect x="3" y="3" width="10" height="10" rx="2" stroke-dasharray="2 2"/><rect x="11" y="11" width="10" height="10" rx="2"/>',
@@ -13387,14 +13395,14 @@ body.phone #ed #edAnim { display: none !important; }
       snap: '<path d="M5 3v8a7 7 0 0014 0V3"/><path d="M5 7h4M15 7h4"/>'
     };
     const TBN = {
-      es: { proj: 'Proyectos', undo: 'Deshacer', redo: 'Rehacer', split: 'Dividir', frz: 'Congelar', mir: 'Espejo', lay: 'Capas', speed: 'Velocidad', imp: 'Importar', txt: 'Texto', add: 'Escena', beat: 'Beat', beatauto: 'Beats automáticos', multi: 'Elegir varias', comp: 'Juntar en un clip', compOpen: 'Abrir clip compuesto', uncomp: 'Separar clip', bg: 'Quitar fondo', fx: 'Efecto', snd: 'Sonido', voice: 'Grabar voz', edit: 'Animar esta escena', del: 'Borrar', snapOn: 'Imán: activado', snapOff: 'Imán: desactivado' },
-      en: { proj: 'Projects', undo: 'Undo', redo: 'Redo', split: 'Split', frz: 'Freeze', mir: 'Mirror', lay: 'Layers', speed: 'Speed', imp: 'Import', txt: 'Text', add: 'Scene', beat: 'Beat', beatauto: 'Auto beats', multi: 'Select several', comp: 'Group into one clip', compOpen: 'Open compound clip', uncomp: 'Ungroup clip', bg: 'Remove background', fx: 'Effect', snd: 'Sound', voice: 'Record voice', edit: 'Animate this scene', del: 'Delete', snapOn: 'Magnet: on', snapOff: 'Magnet: off' },
-      fr: { proj: 'Projets', undo: 'Annuler', redo: 'Rétablir', split: 'Diviser', frz: 'Figer', mir: 'Miroir', lay: 'Calques', speed: 'Vitesse', imp: 'Importer', txt: 'Texte', add: 'Scène', beat: 'Beat', beatauto: 'Beats auto', multi: 'Choisir plusieurs', comp: 'Grouper en un clip', compOpen: 'Ouvrir le clip groupé', uncomp: 'Dégrouper', bg: 'Retirer le fond', fx: 'Effet', snd: 'Son', voice: 'Enregistrer la voix', edit: 'Animer cette scène', del: 'Supprimer', snapOn: 'Aimant : activé', snapOff: 'Aimant : désactivé' },
-      ja: { proj: 'プロジェクト', undo: '元に戻す', redo: 'やり直す', split: '分割', frz: 'フリーズ', mir: 'ミラー', lay: 'レイヤー', speed: '速度', imp: '読み込み', txt: 'テキスト', add: 'シーン', beat: 'ビート', beatauto: '自動ビート', multi: '複数選択', comp: 'まとめる', compOpen: 'まとめたクリップを開く', uncomp: 'まとめを解除', bg: '背景を消す', fx: 'エフェクト', snd: 'サウンド', voice: '録音', edit: 'このシーンをアニメ化', del: '削除', snapOn: '磁石：オン', snapOff: '磁石：オフ' }
+      es: { proj: 'Proyectos', undo: 'Deshacer', redo: 'Rehacer', split: 'Dividir', frz: 'Congelar', mir: 'Espejo', lay: 'Capas', speed: 'Velocidad', imp: 'Importar', txt: 'Texto', add: 'Escena', beat: 'Beat', beatauto: 'Beats automáticos', multi: 'Elegir varias', range: 'Seleccionar rango', comp: 'Juntar en un clip', compOpen: 'Abrir clip compuesto', uncomp: 'Separar clip', bg: 'Quitar fondo', fx: 'Efecto', snd: 'Sonido', voice: 'Grabar voz', edit: 'Animar esta escena', del: 'Borrar', snapOn: 'Imán: activado', snapOff: 'Imán: desactivado' },
+      en: { proj: 'Projects', undo: 'Undo', redo: 'Redo', split: 'Split', frz: 'Freeze', mir: 'Mirror', lay: 'Layers', speed: 'Speed', imp: 'Import', txt: 'Text', add: 'Scene', beat: 'Beat', beatauto: 'Auto beats', multi: 'Select several', range: 'Select range', comp: 'Group into one clip', compOpen: 'Open compound clip', uncomp: 'Ungroup clip', bg: 'Remove background', fx: 'Effect', snd: 'Sound', voice: 'Record voice', edit: 'Animate this scene', del: 'Delete', snapOn: 'Magnet: on', snapOff: 'Magnet: off' },
+      fr: { proj: 'Projets', undo: 'Annuler', redo: 'Rétablir', split: 'Diviser', frz: 'Figer', mir: 'Miroir', lay: 'Calques', speed: 'Vitesse', imp: 'Importer', txt: 'Texte', add: 'Scène', beat: 'Beat', beatauto: 'Beats auto', multi: 'Choisir plusieurs', range: 'Sélectionner une plage', comp: 'Grouper en un clip', compOpen: 'Ouvrir le clip groupé', uncomp: 'Dégrouper', bg: 'Retirer le fond', fx: 'Effet', snd: 'Son', voice: 'Enregistrer la voix', edit: 'Animer cette scène', del: 'Supprimer', snapOn: 'Aimant : activé', snapOff: 'Aimant : désactivé' },
+      ja: { proj: 'プロジェクト', undo: '元に戻す', redo: 'やり直す', split: '分割', frz: 'フリーズ', mir: 'ミラー', lay: 'レイヤー', speed: '速度', imp: '読み込み', txt: 'テキスト', add: 'シーン', beat: 'ビート', beatauto: '自動ビート', multi: '複数選択', range: '範囲を選択', comp: 'まとめる', compOpen: 'まとめたクリップを開く', uncomp: 'まとめを解除', bg: '背景を消す', fx: 'エフェクト', snd: 'サウンド', voice: '録音', edit: 'このシーンをアニメ化', del: '削除', snapOn: '磁石：オン', snapOff: '磁石：オフ' }
     };
-    const TBK = { edProj: 'proj', edUndo: 'undo', edRedo: 'redo', edSplit: 'split', edFrz: 'frz', edMir: 'mir', edLay: 'lay', edSpeed: 'speed', edImport: 'imp', edTxt: 'txt', edAdd: 'add', edBeat: 'beat', edBeatAuto: 'beatauto', edMulti: 'multi', edComp: 'comp', edUncomp: 'uncomp', edBg: 'bg', edFx: 'fx', edSnd: 'snd', edVoice: 'voice', edEdit: 'edit', edDel: 'del', edSnap: 'snap' };
+    const TBK = { edProj: 'proj', edUndo: 'undo', edRedo: 'redo', edSplit: 'split', edFrz: 'frz', edMir: 'mir', edLay: 'lay', edSpeed: 'speed', edImport: 'imp', edTxt: 'txt', edAdd: 'add', edBeat: 'beat', edBeatAuto: 'beatauto', edMulti: 'multi', edRange: 'range', edComp: 'comp', edUncomp: 'uncomp', edBg: 'bg', edFx: 'fx', edSnd: 'snd', edVoice: 'voice', edEdit: 'edit', edDel: 'del', edSnap: 'snap' };
     const TBS = { undo: 'Ctrl+Z', redo: 'Ctrl+Y', split: 'S', beat: 'B', del: 'Supr' };
-    const TBGROUPS = [['edProj'], ['edUndo', 'edRedo'], ['edSplit', 'edFrz', 'edMir', 'edLay', 'edSpeed'], ['edImport', 'edTxt', 'edAdd'], ['edBeat', 'edBeatAuto'], ['edMulti', 'edComp', 'edUncomp', 'edBg'], ['edFx', 'edSnd', 'edVoice'], ['edEdit', 'edDel']];
+    const TBGROUPS = [['edProj'], ['edUndo', 'edRedo'], ['edSplit', 'edFrz', 'edMir', 'edLay', 'edSpeed'], ['edImport', 'edTxt', 'edAdd'], ['edBeat', 'edBeatAuto'], ['edMulti', 'edRange', 'edComp', 'edUncomp', 'edBg'], ['edFx', 'edSnd', 'edVoice'], ['edEdit', 'edDel']];
     let snapOn = true; try { snapOn = localStorage.getItem('tp-snap') !== '0'; } catch (_) {}
     let tbDone = false, tbTip = null;
     function tbIcons() {
@@ -13451,6 +13459,7 @@ body.phone #ed #edAnim { display: none !important; }
       if (bu) bu.hidden = !isCmp;
       if (bb) { bb.hidden = !path.length; if (path.length) bb.textContent = e4('cmpBack') + ' · ' + e4('cmpIn').replace('{n}', (ROOT.comp[path[path.length - 1]] || {}).name || ''); }
       if (bm) bm.classList.toggle('on', multiMode);
+      { const br = $('#edRange'); if (br) br.classList.toggle('on', rngMode); }
     }
     /* --- golpes de la canción (beats) marcados en la regla --- */
     const beatCache = new Map(); // id del sonido → { times, strong }
@@ -13592,10 +13601,12 @@ body.phone #ed #edAnim { display: none !important; }
       for (const a of TL.audio) t = Math.max(t, a.start + (a.out - a.in));
       for (const f of TL.fx) t = Math.max(t, f.start + f.dur);
       for (const f of TL.cam) t = Math.max(t, f.start + f.dur);
+      for (const f of (TL.ov || [])) t = Math.max(t, f.start + f.dur);
       return t;
     }
     function viewOf(src) {
-      const v = { clips: src.clips, fx: src.fx, cam: src.cam, audio: src.audio };
+      if (!src.ov) src.ov = [];
+      const v = { clips: src.clips, fx: src.fx, cam: src.cam, audio: src.audio, ov: src.ov };
       Object.defineProperties(v, {
         ratio: { get: () => ROOT.ratio, set: (x) => { ROOT.ratio = x; }, enumerable: true },
         media: { get: () => ROOT.media, set: (x) => { ROOT.media = x; }, enumerable: true },
@@ -13606,7 +13617,7 @@ body.phone #ed #edAnim { display: none !important; }
     function syncBack() {
       if (!path.length || !ROOT) return;
       const sub = ROOT.comp[path[path.length - 1]];
-      if (sub) { sub.clips = E.clips; sub.fx = E.fx; sub.cam = E.cam; sub.audio = E.audio; }
+      if (sub) { sub.clips = E.clips; sub.fx = E.fx; sub.cam = E.cam; sub.audio = E.audio; sub.ov = E.ov || []; }
     }
     function gcComps() {
       const R = ROOT || E; if (!R.comp) return;
@@ -13644,6 +13655,140 @@ body.phone #ed #edAnim { display: none !important; }
       if (multi.has(c.id)) multi.delete(c.id); else multi.add(c.id);
       sel = { kind: 'clip', id: c.id }; render();
     }
+
+    /* v121: compuesto por rango */
+    let rngMode = false, rng = null, rngEl = null;
+    function rngBuild() {
+      if (rngEl) return rngEl;
+      rngEl = document.createElement('div'); rngEl.className = 'e4rng';
+      const bd = document.createElement('div'); bd.className = 'bd';
+      const hl = document.createElement('div'); hl.className = 'hh l';
+      const hr = document.createElement('div'); hr.className = 'hh r';
+      const go = document.createElement('button'); go.type = 'button'; go.className = 'go'; go.textContent = e4('rngDo');
+      go.addEventListener('pointerdown', (e) => e.stopPropagation());
+      go.addEventListener('click', (e) => { e.stopPropagation(); makeCompRange(); });
+      hl.addEventListener('pointerdown', (e) => rngDrag(e, 'a'));
+      hr.addEventListener('pointerdown', (e) => rngDrag(e, 'b'));
+      rngEl.append(bd, hl, hr, go); rngEl._p = { hl, hr, go };
+      inner.appendChild(rngEl);
+      return rngEl;
+    }
+    function rngPlace() {
+      if (!rngEl && !rngMode) return;
+      const el = rngBuild(); el.classList.toggle('on', !!(rngMode && rng));
+      if (!rngMode || !rng) return;
+      el.style.left = (rng.a * pps) + 'px'; el.style.width = Math.max(2, (rng.b - rng.a) * pps) + 'px';
+      el._p.hl.style.left = '0px'; el._p.hr.style.left = '100%';
+      el._p.go.textContent = e4('rngDo');
+      const right = inner.clientWidth - rng.b * pps;
+      if (right > 150) { el._p.go.style.left = 'calc(100% + 16px)'; el._p.go.style.right = 'auto'; } else { el._p.go.style.right = 'calc(100% + 16px)'; el._p.go.style.left = 'auto'; }
+    }
+    function rngSet(a, b) {
+      const mx = Math.max(totalE(), 1) + 4;
+      a = clampV(a, 0, mx); b = clampV(b, 0, mx);
+      if (b - a < 0.2) { if (b < mx - 0.2) b = a + 0.2; else a = b - 0.2; }
+      rng = { a, b }; rngPlace();
+    }
+    function rngToggle() {
+      rngMode = !rngMode;
+      if (rngMode) {
+        multiMode = false; multi.clear();
+        const ve = videoEnd(); let a = T, b = T + 2;
+        if (ve > 0 && b > ve) { b = ve; a = Math.max(0, Math.min(a, b - 0.5)); }
+        rng = { a, b };
+      } else rng = null;
+      render(); syncBtns();
+    }
+    function rngDrag(e, which, fresh) {
+      if (e.button != null && e.button !== 0) return;
+      e.preventDefault(); e.stopPropagation(); stop();
+      let cx = e.clientX, raf = 0, alive = true;
+      const spts = snapPts(null, { head: false });
+      const apply = () => {
+        let t = (cx - inner.getBoundingClientRect().left) / pps;
+        const sn = e.altKey ? null : snapNear(t, spts); if (sn != null) t = sn;
+        if (fresh) { rngSet(Math.min(fresh.t0, t), Math.max(fresh.t0, t)); }
+        else if (which === 'a') rngSet(Math.min(t, rng.b - 0.2), rng.b);
+        else rngSet(rng.a, Math.max(t, rng.a + 0.2));
+      };
+      const loop = () => {
+        if (!alive) return;
+        const r = scroll.getBoundingClientRect(), z = 56; let v = 0;
+        if (cx < r.left + z) v = -Math.ceil((r.left + z - cx) / 4); else if (cx > r.right - z) v = Math.ceil((cx - (r.right - z)) / 4);
+        if (v) { scroll.scrollLeft += v; apply(); }
+        raf = requestAnimationFrame(loop);
+      };
+      const mv = (ev) => { cx = ev.clientX; apply(); };
+      const up = () => { alive = false; cancelAnimationFrame(raf); window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); };
+      window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+      if (fresh) apply();
+      raf = requestAnimationFrame(loop);
+    }
+    scroll.addEventListener('pointerdown', (e) => {
+      if (!rngMode || e.pointerType !== 'mouse' || e.button !== 0) return;
+      if (e.target.closest && e.target.closest('.ed-clip,.ed-bar2,.ed-hd,.ed-join,.e4rng,.ed-ruler,.ed-head,#edHead')) return;
+      const t0 = (e.clientX - inner.getBoundingClientRect().left) / pps;
+      rngDrag(e, 'b', { t0 });
+    }, true);
+    function splitAtT(t) {
+      const o = layout().find((q) => t > q.s + 0.02 && t < q.e - 0.02); if (!o) return;
+      const c = o.c, cut = c.rev ? c.out - (t - o.s) * c.spd : c.in + (t - o.s) * c.spd;
+      const b = { id: newId(), proj: c.proj, in: cut, out: c.out, spd: c.spd, tr: null, full: c.full, kf: c.kf ? JSON.parse(JSON.stringify(c.kf)) : undefined, tf: c.tf ? Object.assign({}, c.tf) : undefined, mk: c.mk, mki: c.mki, mkt: c.mkt, vol: c.vol };
+      if (c.fh) b.fh = 1; if (c.fv) b.fv = 1; if (c.frz) b.frz = 1; if (c.cr) b.cr = c.cr.slice(); if (c.afo != null) { b.afo = c.afo; delete c.afo; }
+      if (c.rev) { b.rev = 1; b.in = c.in; b.out = cut; c.in = cut; } else { c.out = cut; }
+      c.full = false;
+      E.clips.splice(E.clips.indexOf(c) + 1, 0, b);
+    }
+    function makeCompRange() {
+      if (!rng) return;
+      if (path.length >= 2) { toast(e4('rngDeep')); return; }
+      const A = rng.a, B = rng.b;
+      const L0 = layout();
+      if (!L0.some((o) => o.e > A + 0.02 && o.s < B - 0.02)) { toast(e4('rngNone')); return; }
+      splitAtT(B); splitAtT(A);
+      const L = layout();
+      const idx = L.map((o, i) => (o.s >= A - 0.03 && o.e <= B + 0.03 ? i : -1)).filter((i) => i >= 0);
+      if (!idx.length) { toast(e4('rngNone')); return; }
+      const i0 = idx[0], i1 = idx[idx.length - 1];
+      const part = L.slice(i0, i1 + 1), ts = part[0].s, te = part[part.length - 1].e;
+      const clips = part.map((o) => o.c), firstTr = clips[0].tr; clips[0].tr = null;
+      const cl = (x) => JSON.parse(JSON.stringify(x));
+      const movedIds = new Set(clips.map((c) => c.id));
+      const take = { ov: [], fx: [], cam: [], au: [] };
+      const EPS = 1e-4;
+      // lo que cae dentro del rango se mueve; lo que cruza un borde se parte en dos; lo que lo abarca por completo se queda afuera
+      const piece = (q, kind, from, to) => {
+        const n = cl(q); n.id = newId(); if (kind === 'au') n.src = q.src || q.id;
+        const sh = from - q.start, len = to - from;
+        n.start = from;
+        if (kind === 'au') { n.in = q.in + sh; n.out = n.in + len; }
+        else { n.dur = len; if (kind === 'ov') { if (q.rev) { n.out = q.out - sh; n.in = n.out - len; } else { n.in = q.in + sh; n.out = n.in + len; } } }
+        return n;
+      };
+      const cut = (list, kind) => {
+        const keep = [];
+        for (const q of list) {
+          const s = q.start, d = lenB(q, kind), e = s + d;
+          if (e <= ts + EPS || s >= te - EPS) { keep.push(q); continue; }
+          if (s >= ts - EPS && e <= te + EPS) { q.start = Math.max(0, s - ts); take[kind].push(q); continue; }
+          const mid = piece(q, kind, Math.max(s, ts), Math.min(e, te)); mid.start -= ts; take[kind].push(mid);
+          let first = true;
+          if (s < ts - EPS) { const l = piece(q, kind, s, ts); l.id = q.id; if (kind === 'au') l.src = q.src || q.id; keep.push(l); first = false; }
+          if (e > te + EPS) { const r = piece(q, kind, te, e); if (first) { r.id = q.id; } keep.push(r); }
+        }
+        return keep;
+      };
+      E.ov = cut(E.ov || [], 'ov'); for (const o of take.ov) movedIds.add(o.id);
+      E.fx = cut(E.fx, 'fx'); E.cam = cut(E.cam, 'cam'); E.audio = cut(E.audio, 'au');
+      // efectos pegados a algo que ya se fue al compuesto, aunque estén sueltos en el tiempo
+      for (const f of E.fx.slice()) if (f.tg && movedIds.has(f.tg)) { f.start = Math.max(0, f.start - ts); take.fx.push(f); E.fx.splice(E.fx.indexOf(f), 1); }
+      const id = newId();
+      E.comp[id] = { id, name: e4('cmpName'), clips, fx: take.fx, cam: take.cam, audio: take.au, ov: take.ov };
+      const nc = { id: newId(), proj: 'c:' + id, in: 0, out: Math.max(MIN, totalTL(E.comp[id])), spd: 1, tr: firstTr || null, full: true };
+      E.clips.splice(i0, i1 - i0 + 1, nc);
+      rngMode = false; rng = null; multi.clear(); multiMode = false; sel = { kind: 'clip', id: nc.id };
+      changed(); toast(e4('cmpMade'));
+    }
     function makeComp() {
       if (path.length >= 2) { toast(e4('cmpDeep')); return; }
       const ids = multi.size ? [...multi] : (sel && sel.kind === 'clip' ? [sel.id] : []);
@@ -13655,10 +13800,10 @@ body.phone #ed #edAnim { display: none !important; }
       const inside = (s, d) => s >= ts - 1e-6 && s + d <= te + 1e-6;
       const clips = part.map((o) => o.c), firstTr = clips[0].tr; clips[0].tr = null;
       const mv = (list, kind) => { const keepL = [], take = []; for (const q of list) (inside(q.start, lenB(q, kind)) ? take : keepL).push(q); for (const q of take) q.start = Math.max(0, q.start - ts); return [keepL, take]; };
-      const [fxK, fxT] = mv(E.fx, 'fx'), [camK, camT] = mv(E.cam, 'cam'), [auK, auT] = mv(E.audio, 'au');
-      E.fx = fxK; E.cam = camK; E.audio = auK;
+      const [fxK, fxT] = mv(E.fx, 'fx'), [camK, camT] = mv(E.cam, 'cam'), [auK, auT] = mv(E.audio, 'au'), [ovK, ovT] = mv(E.ov || [], 'ov');
+      E.fx = fxK; E.cam = camK; E.audio = auK; E.ov = ovK;
       const id = newId();
-      E.comp[id] = { id, name: e4('cmpName'), clips, fx: fxT, cam: camT, audio: auT };
+      E.comp[id] = { id, name: e4('cmpName'), clips, fx: fxT, cam: camT, audio: auT, ov: ovT };
       const nc = { id: newId(), proj: 'c:' + id, in: 0, out: Math.max(MIN, totalTL(E.comp[id])), spd: 1, tr: firstTr || null, full: true };
       E.clips.splice(i0, i1 - i0 + 1, nc);
       multi.clear(); multiMode = false; sel = { kind: 'clip', id: nc.id };
@@ -13676,6 +13821,7 @@ body.phone #ed #edAnim { display: none !important; }
       E.clips.splice(E.clips.indexOf(c), 1, ...clips);
       for (const x of sub.fx) E.fx.push(Object.assign(cl(x), { id: newId(), start: x.start + o.s }));
       for (const x of sub.cam) E.cam.push(Object.assign(cl(x), { id: newId(), start: x.start + o.s }));
+      if (!E.ov) E.ov = []; for (const x of (sub.ov || [])) E.ov.push(Object.assign(cl(x), { id: newId(), start: x.start + o.s }));
       for (const x of sub.audio) E.audio.push(Object.assign(cl(x), { id: newId(), src: x.src || x.id, start: x.start + o.s }));
       multi.clear(); sel = clips.length ? { kind: 'clip', id: clips[0].id } : null;
       changed();
@@ -13799,6 +13945,7 @@ body.phone #ed #edAnim { display: none !important; }
       beatMarks();
       sizeRows();
       placeHead(false);
+      rngPlace();
       syncBtns();
       edInsp();
       if (libTab === 'lay') renderLayers();
@@ -14785,7 +14932,7 @@ body.phone #ed #edAnim { display: none !important; }
     const E4D = {
       es: { medTab: 'Archivos', medTip: 'Tus fotos y videos. Arrástralos a la pista de escenas o tócalos para ponerlos al final. Para ponerlos ENCIMA de otra escena, suéltalos en la fila «Encima» (se ilumina en amarillo) o toca el botón 🔼.', imp: 'Importar fotos o videos…', impSub: 'JPG, PNG, GIF, MP4, WEBM, MOV', impBtn: '📁 Importar', photo: 'Foto', video: 'Video', scene: 'Escena', placed: '«{n}» en la línea de tiempo.', badFile: '«{n}» no es una foto, video ni sonido.', noFit: 'No cupo «{n}» en la memoria del navegador.', badVid: 'No pude abrir «{n}». Prueba con MP4 o JPG.', inUse: 'Ese archivo está en la línea de tiempo. Quítalo de ahí primero.', delMed: 'Quitar de Archivos', insp: 'Propiedades', none: 'Elige un clip o un sonido en la línea de tiempo para editarlo.', noneSub: 'Aquí cambias zoom, posición, giro, opacidad y volumen. Con ◆ los animas: pon un ◆, mueve la línea roja, cambia el valor y la app hace el movimiento sola.', tf: 'Transformar', z: 'Zoom', x: 'Posición X', y: 'Posición Y', r: 'Giro', o: 'Opacidad', vol: 'Volumen', fi: 'Aparece', fo: 'Desaparece', dur: 'Duración', fades: 'Entrada y salida', outHint: 'Pon la línea roja encima de este clip para usar ◆.', kfAdd: 'Poner ◆ aquí', kfDel: 'Quitar este ◆', prev: 'Ir al ◆ anterior', next: 'Ir al ◆ siguiente', curve: 'Curva desde este ◆', reset: '↺ Restablecer', cutHere: '✂️ Cortar en la línea roja', cutOut: 'Pon la línea roja encima del sonido para cortarlo.', cutAu: '✂️ Sonido cortado en {t}.', clipAudio: 'Sonido del video', spdMute: 'Con otra velocidad, el sonido cambia de tono (como un disco).', noAnim: 'Este clip es una foto o un video: no se dibuja en el animador.', drop: 'Suelta aquí tus fotos, videos o sonidos', stretch: 'Estíralo o muévelo en la línea de tiempo.', fx: 'Efecto', cam: 'Cámara', snd: 'Sonido' },
       en: { medTab: 'Files', medTip: 'Your photos and videos. Drag them to the scenes track or tap to add them at the end. To put them ON TOP of another scene, drop them on the “Overlay” row (it glows yellow) or tap the 🔼 button.', imp: 'Import photos or videos…', impSub: 'JPG, PNG, GIF, MP4, WEBM, MOV', impBtn: '📁 Import', photo: 'Photo', video: 'Video', scene: 'Scene', placed: '“{n}” is on the timeline.', badFile: '“{n}” isn’t a photo, video or sound.', noFit: '“{n}” didn’t fit in the browser storage.', badVid: 'I couldn’t open “{n}”. Try MP4 or JPG.', inUse: 'That file is on the timeline. Remove it from there first.', delMed: 'Remove from Files', insp: 'Properties', none: 'Pick a clip or a sound on the timeline to edit it.', noneSub: 'Change zoom, position, rotation, opacity and volume here. Use ◆ to animate: set a ◆, move the red line, change the value and the app makes the motion.', tf: 'Transform', z: 'Zoom', x: 'Position X', y: 'Position Y', r: 'Rotation', o: 'Opacity', vol: 'Volume', fi: 'Fade in', fo: 'Fade out', dur: 'Duration', fades: 'Fades', outHint: 'Put the red line over this clip to use ◆.', kfAdd: 'Add ◆ here', kfDel: 'Remove this ◆', prev: 'Previous ◆', next: 'Next ◆', curve: 'Curve from this ◆', reset: '↺ Reset', cutHere: '✂️ Cut at the red line', cutOut: 'Put the red line over the sound to cut it.', cutAu: '✂️ Sound cut at {t}.', clipAudio: 'Video sound', spdMute: 'At other speeds the sound changes pitch (like a record).', noAnim: 'This clip is a photo or a video: it isn’t drawn in the animator.', drop: 'Drop your photos, videos or sounds here', stretch: 'Stretch or move it on the timeline.', fx: 'Effect', cam: 'Camera', snd: 'Sound' },
-      fr: { sx: 'Échelle X', sy: 'Échelle Y', fs: '↔ Échelle libre (largeur et hauteur)', bgHere: 'Retirer le fond de cette photo', mB: 'Bordure', mBc: 'Couleur de la bordure', lay: 'Calques', layTip: 'Ce que tu as mis par-dessus la vidéo, de haut en bas. 👁 le cache, ▲▼ le monte ou le descend, 🗑 le supprime.', layMain: 'Vidéo principale', layNone: 'Rien par-dessus pour l’instant. Utilise le bouton 🔼 dans Fichiers.', layUp: 'Monter le calque', layDn: 'Descendre le calque', layHide: 'Afficher ou cacher', bgTip: 'Retirer l’arrière-plan de cette photo', bgTitle: '✂️ Retirer l’arrière-plan', bgCk: '🎨 Par couleur', bgAi: '🤖 Avec l’IA 👑', bgPick: 'Touche la photo pour choisir la couleur de l’arrière-plan.', bgTol: 'Quantité de couleur à retirer', bgSoft: 'Bord doux', bgAiHint: 'L’IA sépare la personne ou l’objet de l’arrière-plan. Un petit modèle (environ 19 Mo) est téléchargé seulement la première fois, ensuite ça marche hors ligne.', bgGo: 'Retirer l’arrière-plan avec l’IA', bgSave: 'Enregistrer comme nouvelle photo', bgCancel: 'Annuler', bgDl: 'Téléchargement du modèle (première fois seulement)…', bgRun: 'Retrait de l’arrière-plan…', bgErr: 'Je n’ai pas pu retirer l’arrière-plan avec l’IA. Vérifie ta connexion et réessaie.', bgDone: '✂️ Photo sans arrière-plan enregistrée dans « Fichiers »', bgNeed: 'Touche d’abord « Retirer l’arrière-plan avec l’IA ».', bgBg: 'Fond de l’aperçu', flow: 'Flux', flowT: 'Flux jusqu’au ◆ suivant', flowLast: 'C’est le dernier ◆ : il n’a pas de flux.', fl_lin: 'Linéaire', fl_ease: 'Doux (cubique entrée-sortie)', fl_in: 'Départ lent', fl_out: 'Freinage final', fl_expo: 'Départ brusque', fl_expi: 'Explosion finale', fl_bounce: 'Dépassement (dépasse et revient)', fl_back: 'Anticipation (recule d’abord)', fl_ball: 'Rebond (balle)', fl_elas: 'Élastique (ressort)', fl_sine: 'Sinus (très doux)', fl_flow2: 'Flow 2', fl_adv: 'ADV Flow 2', fl_bnc1: 'Bounce 1', mask: 'Masque', mkNone: 'Aucun', mkInv: 'Inverser', mkTxt: 'Texte du masque', mS: 'Taille du masque', mF: 'Bord doux', mX: 'Masque X', mY: 'Masque Y', circ: '⚪ Cercle', rect: '⬜ Rectangle', star: '⭐ Étoile', heart: '❤️ Cœur', hor: '➖ Horizontal', two: '🟰 Deux lignes', vert: '❙ Vertical', diag: '◢ Diagonal', text: '🔤 Texte', cmpBtn: '📦 Composé', cmpTip: 'Réunit les scènes choisies, avec les effets et sons au-dessus, en un seul clip. Choisis-en plusieurs avec Maj ou avec ☑ Plusieurs.', multiBtn: '☑ Plusieurs', multiTip: 'Active pour choisir plusieurs scènes en les touchant (utile sur tablette).', cmpOpen: '📂 Ouvrir', cmpOpenTip: 'Entre dans le clip composé pour le modifier', cmpUn: '↩ Séparer', cmpUnTip: 'Défait le clip composé et remet les scènes sur la ligne de temps', cmpBack: '← Quitter le composé', cmpIn: 'Dans «{n}»', cmpName: 'Composé', cmpMade: '📦 Clip composé prêt. Double-clique pour entrer et le modifier.', cmpNeed: 'Choisis d’abord une ou plusieurs scènes (Maj + clic, ou ☑ Plusieurs).', cmpDeep: 'Un composé ne peut pas avoir plus de 3 niveaux.', cmpTrim: 'Enlève le découpage et la vitesse avant de le séparer.', medTab: 'Fichiers', medTip: 'Tes photos et vidéos. Glisse-les sur la piste des scènes ou touche-les pour les mettre à la fin. Pour les mettre PAR-DESSUS une autre scène, dépose-les sur la ligne « Dessus » (elle devient jaune) ou touche le bouton 🔼.', imp: 'Importer photos ou vidéos…', impSub: 'JPG, PNG, GIF, MP4, WEBM, MOV', impBtn: '📁 Importer', photo: 'Photo', video: 'Vidéo', scene: 'Scène', placed: '« {n} » est sur la timeline.', badFile: '« {n} » n’est ni une photo, ni une vidéo, ni un son.', noFit: '« {n} » ne tient pas dans la mémoire du navigateur.', badVid: 'Impossible d’ouvrir « {n} ». Essaie MP4 ou JPG.', inUse: 'Ce fichier est sur la timeline. Retire-le d’abord.', delMed: 'Retirer des Fichiers', insp: 'Propriétés', none: 'Choisis un clip ou un son sur la timeline pour le modifier.', noneSub: 'Ici tu changes zoom, position, rotation, opacité et volume. Avec ◆ tu les animes : pose un ◆, déplace la ligne rouge, change la valeur et l’appli fait le mouvement.', tf: 'Transformer', z: 'Échelle', x: 'Position X', y: 'Position Y', r: 'Rotation', o: 'Opacité', vol: 'Volume', fi: 'Apparition', fo: 'Disparition', dur: 'Durée', fades: 'Entrée et sortie', outHint: 'Mets la ligne rouge sur ce clip pour utiliser ◆.', kfAdd: 'Poser un ◆ ici', kfDel: 'Retirer ce ◆', prev: '◆ précédent', next: '◆ suivant', curve: 'Courbe depuis ce ◆', reset: '↺ Réinitialiser', cutHere: '✂️ Couper à la ligne rouge', cutOut: 'Mets la ligne rouge sur le son pour le couper.', cutAu: '✂️ Son coupé à {t}.', clipAudio: 'Son de la vidéo', spdMute: 'À une autre vitesse, le son change de hauteur (comme un disque).', noAnim: 'Ce clip est une photo ou une vidéo : il ne se dessine pas dans l’animateur.', drop: 'Dépose ici tes photos, vidéos ou sons', stretch: 'Étire-le ou déplace-le sur la timeline.', fx: 'Effet', cam: 'Caméra', snd: 'Son' },
+      fr: { sx: 'Échelle X', sy: 'Échelle Y', fs: '↔ Échelle libre (largeur et hauteur)', bgHere: 'Retirer le fond de cette photo', mB: 'Bordure', mBc: 'Couleur de la bordure', lay: 'Calques', layTip: 'Ce que tu as mis par-dessus la vidéo, de haut en bas. 👁 le cache, ▲▼ le monte ou le descend, 🗑 le supprime.', layMain: 'Vidéo principale', layNone: 'Rien par-dessus pour l’instant. Utilise le bouton 🔼 dans Fichiers.', layUp: 'Monter le calque', layDn: 'Descendre le calque', layHide: 'Afficher ou cacher', bgTip: 'Retirer l’arrière-plan de cette photo', bgTitle: '✂️ Retirer l’arrière-plan', bgCk: '🎨 Par couleur', bgAi: '🤖 Avec l’IA 👑', bgPick: 'Touche la photo pour choisir la couleur de l’arrière-plan.', bgTol: 'Quantité de couleur à retirer', bgSoft: 'Bord doux', bgAiHint: 'L’IA sépare la personne ou l’objet de l’arrière-plan. Un petit modèle (environ 19 Mo) est téléchargé seulement la première fois, ensuite ça marche hors ligne.', bgGo: 'Retirer l’arrière-plan avec l’IA', bgSave: 'Enregistrer comme nouvelle photo', bgCancel: 'Annuler', bgDl: 'Téléchargement du modèle (première fois seulement)…', bgRun: 'Retrait de l’arrière-plan…', bgErr: 'Je n’ai pas pu retirer l’arrière-plan avec l’IA. Vérifie ta connexion et réessaie.', bgDone: '✂️ Photo sans arrière-plan enregistrée dans « Fichiers »', bgNeed: 'Touche d’abord « Retirer l’arrière-plan avec l’IA ».', bgBg: 'Fond de l’aperçu', flow: 'Flux', flowT: 'Flux jusqu’au ◆ suivant', flowLast: 'C’est le dernier ◆ : il n’a pas de flux.', fl_lin: 'Linéaire', fl_ease: 'Doux (cubique entrée-sortie)', fl_in: 'Départ lent', fl_out: 'Freinage final', fl_expo: 'Départ brusque', fl_expi: 'Explosion finale', fl_bounce: 'Dépassement (dépasse et revient)', fl_back: 'Anticipation (recule d’abord)', fl_ball: 'Rebond (balle)', fl_elas: 'Élastique (ressort)', fl_sine: 'Sinus (très doux)', fl_flow2: 'Flow 2', fl_adv: 'ADV Flow 2', fl_bnc1: 'Bounce 1', mask: 'Masque', mkNone: 'Aucun', mkInv: 'Inverser', mkTxt: 'Texte du masque', mS: 'Taille du masque', mF: 'Bord doux', mX: 'Masque X', mY: 'Masque Y', circ: '⚪ Cercle', rect: '⬜ Rectangle', star: '⭐ Étoile', heart: '❤️ Cœur', hor: '➖ Horizontal', two: '🟰 Deux lignes', vert: '❙ Vertical', diag: '◢ Diagonal', text: '🔤 Texte', cmpBtn: '📦 Composé', cmpTip: 'Réunit les scènes choisies, avec les effets et sons au-dessus, en un seul clip. Choisis-en plusieurs avec Maj ou avec ☑ Plusieurs.', multiBtn: '☑ Plusieurs', multiTip: 'Active pour choisir plusieurs scènes en les touchant (utile sur tablette).', cmpOpen: '📂 Ouvrir', cmpOpenTip: 'Entre dans le clip composé pour le modifier', cmpUn: '↩ Séparer', cmpUnTip: 'Défait le clip composé et remet les scènes sur la ligne de temps', cmpBack: '← Quitter le composé', cmpIn: 'Dans «{n}»', cmpName: 'Composé', rng: 'Plage', rngTip: 'Choisis un tronçon de la timeline (glisse les poignées) puis appuie sur Composer pour tout regrouper dans un clip composé', rngDo: '📦 Composer la plage', rngNone: 'Cette plage ne contient aucune scène. Déplace les poignées pour en couvrir au moins une.', rngDeep: 'Trop de clips composés imbriqués.', cmpMade: '📦 Clip composé prêt. Double-clique pour entrer et le modifier.', cmpNeed: 'Choisis d’abord une ou plusieurs scènes (Maj + clic, ou ☑ Plusieurs).', cmpDeep: 'Un composé ne peut pas avoir plus de 3 niveaux.', cmpTrim: 'Enlève le découpage et la vitesse avant de le séparer.', medTab: 'Fichiers', medTip: 'Tes photos et vidéos. Glisse-les sur la piste des scènes ou touche-les pour les mettre à la fin. Pour les mettre PAR-DESSUS une autre scène, dépose-les sur la ligne « Dessus » (elle devient jaune) ou touche le bouton 🔼.', imp: 'Importer photos ou vidéos…', impSub: 'JPG, PNG, GIF, MP4, WEBM, MOV', impBtn: '📁 Importer', photo: 'Photo', video: 'Vidéo', scene: 'Scène', placed: '« {n} » est sur la timeline.', badFile: '« {n} » n’est ni une photo, ni une vidéo, ni un son.', noFit: '« {n} » ne tient pas dans la mémoire du navigateur.', badVid: 'Impossible d’ouvrir « {n} ». Essaie MP4 ou JPG.', inUse: 'Ce fichier est sur la timeline. Retire-le d’abord.', delMed: 'Retirer des Fichiers', insp: 'Propriétés', none: 'Choisis un clip ou un son sur la timeline pour le modifier.', noneSub: 'Ici tu changes zoom, position, rotation, opacité et volume. Avec ◆ tu les animes : pose un ◆, déplace la ligne rouge, change la valeur et l’appli fait le mouvement.', tf: 'Transformer', z: 'Échelle', x: 'Position X', y: 'Position Y', r: 'Rotation', o: 'Opacité', vol: 'Volume', fi: 'Apparition', fo: 'Disparition', dur: 'Durée', fades: 'Entrée et sortie', outHint: 'Mets la ligne rouge sur ce clip pour utiliser ◆.', kfAdd: 'Poser un ◆ ici', kfDel: 'Retirer ce ◆', prev: '◆ précédent', next: '◆ suivant', curve: 'Courbe depuis ce ◆', reset: '↺ Réinitialiser', cutHere: '✂️ Couper à la ligne rouge', cutOut: 'Mets la ligne rouge sur le son pour le couper.', cutAu: '✂️ Son coupé à {t}.', clipAudio: 'Son de la vidéo', spdMute: 'À une autre vitesse, le son change de hauteur (comme un disque).', noAnim: 'Ce clip est une photo ou une vidéo : il ne se dessine pas dans l’animateur.', drop: 'Dépose ici tes photos, vidéos ou sons', stretch: 'Étire-le ou déplace-le sur la timeline.', fx: 'Effet', cam: 'Caméra', snd: 'Son' },
       ja: { medTab: 'ファイル', medTip: '写真と動画。シーンのトラックにドラッグするか、タップして最後に追加。別のシーンの上に重ねるには「重ねる」行（黄色く光ります）にドロップするか、🔼ボタンをタップ。', imp: '写真・動画を読み込む…', impSub: 'JPG, PNG, GIF, MP4, WEBM, MOV', impBtn: '📁 読み込む', photo: '写真', video: '動画', scene: 'シーン', placed: '「{n}」をタイムラインに追加しました。', badFile: '「{n}」は写真・動画・音ではありません。', noFit: '「{n}」はブラウザーの保存領域に入りませんでした。', badVid: '「{n}」を開けません。MP4 か JPG を試してください。', inUse: 'このファイルはタイムラインで使われています。先にそこから外してください。', delMed: 'ファイルから削除', insp: 'プロパティ', none: 'タイムラインのクリップか音を選ぶと編集できます。', noneSub: 'ズーム・位置・回転・不透明度・音量を変えられます。◆ でアニメーション：◆ を置き、赤い線を動かし、値を変えると自動で動きます。', tf: '変形', z: 'ズーム', x: '位置 X', y: '位置 Y', r: '回転', o: '不透明度', vol: '音量', fi: 'フェードイン', fo: 'フェードアウト', dur: '長さ', fades: 'フェード', outHint: '◆ を使うには赤い線をこのクリップの上に置いてください。', kfAdd: 'ここに ◆', kfDel: 'この ◆ を削除', prev: '前の ◆', next: '次の ◆', curve: 'この ◆ からのカーブ', reset: '↺ リセット', cutHere: '✂️ 赤い線で分割', cutOut: '分割するには赤い線を音の上に置いてください。', cutAu: '✂️ {t} で音を分割しました。', clipAudio: '動画の音', spdMute: '速度を変えると音の高さも変わります（レコードのように）。', noAnim: 'このクリップは写真か動画なので、アニメーターでは描けません。', drop: '写真・動画・音をここにドロップ', stretch: 'タイムラインで伸ばしたり動かしたりできます。', fx: 'エフェクト', cam: 'カメラ', snd: '音' }
     };
     Object.assign(E4D.fr, {"secColor": "Couleur", "cb": "Luminosité", "cc": "Contraste", "cs": "Saturation", "cn": "Netteté", "ct": "Température", "ci": "Teinte", "ch": "Nuance", "cw": "Blanc (mélange)", "ck": "Noir (mélange)", "byColor": "Par couleur", "cReset": "Retirer toute la couleur", "pWhite": "Tout blanc", "pBlack": "Tout noir", "pBw": "Noir et blanc", "hs": "Saturation", "hl": "Luminosité", "hh": "Nuance", "names": ["Rouge", "Orange", "Jaune", "Vert", "Cyan", "Bleu", "Violet", "Rose"], "hint": "Touche ◆ sur un réglage pour l’animer avec des keyframes."});
@@ -15083,6 +15230,11 @@ body.phone #ed #edAnim { display: none !important; }
     function prewarmSoon() { clearTimeout(pwT); pwT = setTimeout(() => { if (isOpen && !edExp) prewarmTr().then(() => { if (isOpen && !playing && !edExp) paint(); }).catch(() => {}); }, 350); }
     const isVid = (c) => isM(c.proj) && medOf(c.proj) && medOf(c.proj).kind === 'vid';
     async function prepTL(TL, t, w, h, d) {
+      for (const o of (TL.ov || [])) {
+        if (t < o.start || t >= o.start + o.dur || o.tx || !o.proj) continue;
+        const e = await medReady(o.proj.slice(2));
+        if (e && e.kind === 'vid') await seekV(ovVid(e), Math.min(o.rev ? Math.max(o.in, o.out - 1e-3 - (t - o.start)) : o.in + (t - o.start), Math.max(0, (e.dur || 1) - 0.05)));
+      }
       const L = layout(TL);
       let k = L.findIndex((o) => t < o.e - 1e-9);
       if (k < 0) k = L.length - 1;
@@ -15100,11 +15252,6 @@ body.phone #ed #edAnim { display: none !important; }
     }
     async function edPrep(t, L, w, h) {
       await prepTL(E, t, w, h, 0);
-      for (const o of (E.ov || [])) {
-        if (t < o.start || t >= o.start + o.dur) continue;
-        const e = await medReady(o.proj.slice(2));
-        if (e && e.kind === 'vid') await seekV(ovVid(e), Math.min(o.rev ? Math.max(o.in, o.out - 1e-3 - (t - o.start)) : o.in + (t - o.start), Math.max(0, (e.dur || 1) - 0.05)));
-      }
     }
     // Para dejar de reproducir también los videos.
     { const st0 = stop; stop = function () { st0(); for (const e of medEls.values()) if (e.kind === 'vid') { if (!e.el.paused) e.el.pause(); if (e.ov && !e.ov.paused) e.ov.pause(); } if (isOpen) edInsp(); }; }
@@ -15231,7 +15378,7 @@ body.phone #ed #edAnim { display: none !important; }
       if (libTab === 'med') renderLib();
     }
     function delMedia(m) {
-      if ((E.ov || []).some((c) => c.proj === 'm:' + m.id) || E.clips.some((c) => c.proj === 'm:' + m.id) || Object.values(E.comp || {}).some((sb) => sb.clips.some((c) => c.proj === 'm:' + m.id))) { toast(e4('inUse')); return; }
+      if ((E.ov || []).some((c) => c.proj === 'm:' + m.id) || E.clips.some((c) => c.proj === 'm:' + m.id) || Object.values(E.comp || {}).some((sb) => sb.clips.some((c) => c.proj === 'm:' + m.id) || (sb.ov || []).some((c) => c.proj === 'm:' + m.id))) { toast(e4('inUse')); return; }
       if (mlUsedElsewhere(m.id)) { toast(e4('inUse')); return; }
       mlForget(m.id);
       E.media = E.media.filter((x) => x !== m);
@@ -16371,10 +16518,11 @@ body.phone #ed #edAnim { display: none !important; }
     {
       const mk = (id, txt, tip, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn small'; b.id = id; b.textContent = txt; b.title = tip; b.addEventListener('click', fn); return b; };
       const bm = mk('edMulti', e4('multiBtn'), e4('multiTip'), () => { multiMode = !multiMode; if (!multiMode) multi.clear(); syncBtns(); render(); });
-      const bc = mk('edComp', e4('cmpBtn'), e4('cmpTip'), () => { const c = sel && sel.kind === 'clip' ? E.clips.find((x) => x.id === sel.id) : null; if (c && isC(c.proj) && !multi.size) enterComp(c.proj.slice(2)); else makeComp(); });
+      const bc = mk('edComp', e4('cmpBtn'), e4('cmpTip'), () => { const c = sel && sel.kind === 'clip' ? E.clips.find((x) => x.id === sel.id) : null; if (rngMode && rng) makeCompRange(); else if (c && isC(c.proj) && !multi.size) enterComp(c.proj.slice(2)); else makeComp(); });
       const bu = mk('edUncomp', e4('cmpUn'), e4('cmpUnTip'), unComp); bu.hidden = true;
       const bb = mk('edBack', '', '', () => exitComp()); bb.hidden = true; bb.classList.add('e4back');
-      $('#edSpeed').after(bm, bc, bu);
+      const brg = mk('edRange', e4('rng'), e4('rngTip'), () => rngToggle());
+      $('#edSpeed').after(bm, brg, bc, bu);
       const bar = $('#edSplit').parentNode; bar.insertBefore(bb, bar.firstChild);
     }
     const CPS = {frz: '🧊 Figer', frzTip: 'Fige la scène à la ligne rouge (reste fixe 1 s ; tu peux l’étirer)', frzPhoto: 'C’est une photo : elle est déjà fixe.', frzNone: 'Place la ligne rouge sur une scène.', frzDone: 'Figé. Étire la barre pour qu’il dure plus longtemps.', mir: '🪞 Miroir', mirTip: 'Retourne l’image choisie (gauche ↔ droite)', mirV: '↕ Miroir vertical', mirH: '↔ Miroir', mirNone: 'Choisis d’abord une scène ou une photo.', cap: '🧩 Calques', capTip: 'Monte ou descend les calques sous la ligne rouge (2 objets ou plus)', capTitle: 'Calques : celui du haut cache ceux du bas', capBase: 'Scène (fond)', copied: '📋 Copié', pasted: '📋 Collé', nocopy: 'Choisis d’abord quelque chose à copier.', up: 'Monter', dn: 'Descendre'};
