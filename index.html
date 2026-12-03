@@ -8971,14 +8971,10 @@ body.phone #ed #edAnim { display: none !important; }
         break;
       }
       case 'girar': {
-        /* v131: giro de 360° (como el video de referencia): sale girando, a los 180° cambia al otro clip, que sigue girando hasta frenar; desenfoque de giro en el medio */
-        const s = Math.max(0, Math.min(1, e)), N = 14, blr = Math.sin(Math.PI * s) * 0.5, pulse = 1 + 0.1 * Math.sin(Math.PI * s);
+        /* v133: giro limpio de 360°: sale girando y a los 180° cambia al otro clip, que sigue hasta frenar */
+        const s = Math.max(0, Math.min(1, e)), th = s * Math.PI * 2, first = th < Math.PI, img = first ? out : inc;
         wash('#000000', 1);
-        for (let i = 0; i < N; i++) {
-          const th = s * Math.PI * 2 + (i / (N - 1) - 0.5) * blr, first = th < Math.PI, img = first ? out : inc; if (!img) continue;
-          const a = first ? th : th - Math.PI * 2, ca = Math.abs(Math.cos(a)), sa = Math.abs(Math.sin(a)), k = Math.max(ca + (h / w) * sa, ca + (w / h) * sa, 1) * pulse;
-          x.save(); x.globalAlpha = 1 / (i + 1); x.translate(w / 2, h / 2); x.rotate(a); x.scale(k, k); x.drawImage(img, -w / 2, -h / 2, w, h); x.restore();
-        }
+        if (img) { x.save(); x.translate(w / 2, h / 2); x.rotate(first ? th : th - Math.PI * 2); x.drawImage(img, -w / 2, -h / 2, w, h); x.restore(); }
         break;
       }
       case 'rebote': put(out); put(inc, (1 - trxBounce(e)) * w, 0); break;
