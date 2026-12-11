@@ -10,18 +10,18 @@ if(L&&L!==ME&&F[L]){location.replace(F[L]+location.search);return;}
 if(!L){document.addEventListener('DOMContentLoaded',function(){
 var o=document.createElement('div');o.id='langPick';
 o.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#16161d;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;font:600 18px system-ui,sans-serif;padding:20px';
-o.innerHTML='<img src="icons/icon-192.png" width="110" height="110" alt=""><div style="font-size:30px;font-weight:900">Stickman Workshop</div><div style="opacity:.75;text-align:center">Choose your language · Elige tu idioma · 言語を選択 · 选择语言 · Choisis ta langue</div><div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;max-width:720px"><button data-l="en">English</button><button data-l="es">Español</button><button data-l="ja">日本語</button><button data-l="zh">中文</button><button data-l="fr">Français</button></div>';
+o.innerHTML='<img src="icons/icon-192.png" width="110" height="110" alt=""><div style="font-size:30px;font-weight:900">Game Resources Creator</div><div style="opacity:.75;text-align:center">Choose your language · Elige tu idioma · 言語を選択 · 选择语言 · Choisis ta langue</div><div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;max-width:720px"><button data-l="en">English</button><button data-l="es">Español</button><button data-l="ja">日本語</button><button data-l="zh">中文</button><button data-l="fr">Français</button></div>';
 o.querySelectorAll('button').forEach(function(b){b.style.cssText='font:800 20px system-ui,sans-serif;padding:16px 28px;border-radius:14px;border:2px solid #ffc93c;background:#24232f;color:#fff;cursor:pointer;min-width:170px';
 b.onclick=function(){var l=b.getAttribute('data-l');try{localStorage.setItem('tp-lang',l);}catch(e){}if(l!==ME)location.replace(F[l]+location.search);else o.remove();};});
 document.body.appendChild(o);});}
 window.TP_LANG=ME;})();
 </script>
-<title>Stickman Workshop</title>
+<title>Game Resources Creator</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#16161d">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<meta name="description" content="Stickman Workshop：用骨骼、图层和视频编辑器，一帧一帧做火柴人动画。">
+<meta name="description" content="Game Resources Creator：用骨骼、图层和视频编辑器，一帧一帧做火柴人动画。">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -883,7 +883,7 @@ body.clean .work { grid-template-columns: minmax(0, 1fr) !important; }
 <body>
 <div class="app">
   <header class="top">
-    <h1 class="brand"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#ffcf33"/><circle cx="16" cy="9.5" r="3.6" fill="none" stroke="#171a24" stroke-width="2"/><path d="M16 13.5v7M10 17l6-1.5 6 1.5M16 20.5l-4 6M16 20.5l4 6" fill="none" stroke="#171a24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Stickman Workshop</span></h1>
+    <h1 class="brand"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#ffcf33"/><circle cx="16" cy="9.5" r="3.6" fill="none" stroke="#171a24" stroke-width="2"/><path d="M16 13.5v7M10 17l6-1.5 6 1.5M16 20.5l-4 6M16 20.5l4 6" fill="none" stroke="#171a24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Game Resources Creator</span></h1>
     <div class="name-field">
       <input id="projName" type="text" maxlength="60" aria-label="项目名字" autocomplete="off" spellcheck="false">
       <span class="sizetag" id="sizeTag"></span>
@@ -8534,7 +8534,7 @@ body.clean .work { grid-template-columns: minmax(0, 1fr) !important; }
     }
     // 3) Crear perfil: nombre, color y clave opcional
     function createScreen(welcome) {
-      show(welcome ? '欢迎来到 Stickman Workshop！' : '新档案');
+      show(welcome ? '欢迎来到 Game Resources Creator！' : '新档案');
       if (welcome) body.appendChild(el('p', '', '创建你的档案，让应用记住你。只要一个名字，不需要邮箱或其他东西。')).className = 'hint';
       const lab = el('label'); lab.className = 'field'; lab.textContent = '名字';
       const name = el('input'); name.type = 'text'; name.maxLength = 24; name.autocomplete = 'off'; name.spellcheck = false; lab.appendChild(name);
@@ -8629,7 +8629,7 @@ body.clean .work { grid-template-columns: minmax(0, 1fr) !important; }
     const root = $('#tut'), hole = $('#tutHole'), card = $('#tutCard');
     let steps = [], i = 0, active = false, opened = { l: false, r: false };
     const STEPS = [
-      { t: '欢迎来到 Stickman Workshop！', x: '你在这里画画和做动画。我教你基础，只要点几下。可以用「跳过」退出，之后随时在档案里重看。' },
+      { t: '欢迎来到 Game Resources Creator！', x: '你在这里画画和做动画。我教你基础，只要点几下。可以用「跳过」退出，之后随时在档案里重看。' },
       { sel: ['#stage'], t: '你的画布', x: '在这里用手指、鼠标或数位笔画画。两指轻点可以撤销上一笔。' },
       { sel: ['#brushes'], t: '画笔', x: '每支画笔画出来都不一样。点一个试试。铅笔是普通的。右键（或长按）画笔可以加入 ⭐ 收藏。' },
       { sel: ['#fxGroup'], t: '特效', x: '烟、雨、树叶、草、云、水、岩浆、闪电、火花、气场、故障、泡泡、水晶、炭笔、速度线和光芒。很多会用你的颜色（闪电、气场、水晶、炭笔、光芒）。一笔就能画出火焰或闪电，不用一帧一帧画。' },
@@ -9638,7 +9638,7 @@ body.clean .work { grid-template-columns: minmax(0, 1fr) !important; }
       await save();
       toast('项目已打开。');
     } catch (_) {
-      toast('打不开那个文件。必须是 Stickman Workshop 的项目或模板。');
+      toast('打不开那个文件。必须是 Game Resources Creator 的项目或模板。');
     }
   }
 
