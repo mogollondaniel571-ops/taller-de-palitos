@@ -1076,6 +1076,7 @@ html body .work, html body:not(.focus) .work {
 .rail .rb.mode.anim { background: var(--c-anim); }
 .rail .rb.mode.skel { background: var(--c-skel); }
 .rail .rb.mode.video { background: var(--c-video); }
+.rail .rb.mode.typo { background: var(--c-fx); }
 .rail .rb.mode.on { box-shadow: 0 0 0 2px var(--line), 0 0 0 4px #f2effa; }
 .rail .rb svg { width: 1.3rem; height: 1.3rem; fill: none; stroke: #111; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 #railTip {
@@ -17149,6 +17150,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && locat
     text: '<path d="M5 7V5h14v2M9 19h6M12 5v14"/>',
     sel: '<rect x="4" y="4" width="16" height="16" rx="2" stroke-dasharray="3 3"/>',
     quick: '<path d="M5 7h14M5 12h14M5 17h14"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="17" r="2"/>',
+    typo: '<path d="M5 19l7-15 7 15"/><path d="M8 13.5h8"/>',
     pick: '<path d="M15 4l5 5-2 2-5-5z"/><path d="M13 8l-8 8v3h3l8-8"/>',
     cam: '<rect x="3" y="7" width="13" height="11" rx="2"/><path d="M16 11l5-3v9l-5-3"/>',
     img: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-9 8"/>',
@@ -17164,6 +17166,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && locat
     { id: 'anim', mode: 1, tip: t.anim, act: () => { if (pressed('#toolSkel')) $('#toolSkel').click(); }, on: () => !pressed('#toolSkel') },
     { id: 'skel', mode: 1, tip: t.skel, k: 'K', act: () => { if (!pressed('#toolSkel')) $('#toolSkel').click(); setTab('tool'); }, on: () => pressed('#toolSkel') },
     { id: 'video', mode: 1, tip: t.video, act: () => $('#btnEditor').click(), on: () => false },
+    { id: 'typo', mode: 1, tip: 'フォント作成', act: () => { window.open('modulos/fuentes.html', '_blank'); }, on: () => false },
     { sep: 1 }, { cap: t.draw },
     { id: 'pen', tip: t.pen, k: 'B', act: () => key('b'), on: () => anyPressed('.tools .brushes') && !pressed('#toolSkel') },
     { id: 'eraser', tip: t.eraser, k: 'E', act: () => $('#toolEraser').click(), on: () => pressed('#toolEraser') },
