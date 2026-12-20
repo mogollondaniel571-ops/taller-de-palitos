@@ -1,93 +1,115 @@
 <!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Game Resources Creator · Creador de fuentes</title>
 <style>
-:root{--bg:#070d1c;--p:#0c1730;--p2:#10203f;--bd:#1d3a63;--ac:#7fe0ff;--or:#ffb347;--tx:#e8f4ff;--mu:#8aa5c8}
-*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font-family:system-ui,Segoe UI,sans-serif;font-size:13px;overflow:hidden;user-select:none}
-button{font:600 12px system-ui;color:var(--tx);background:var(--p2);border:1px solid var(--bd);border-radius:7px;padding:7px 9px;cursor:pointer}
-a.mod:hover{color:#fff;background:#10203f}button:hover:not(:disabled){background:#17335f;border-color:#2f6aa8}button.on{background:#1b6fc4;border-color:var(--ac)}button:disabled{opacity:.4;cursor:default}
-#app{display:grid;grid-template-columns:232px 1fr 250px;grid-template-rows:44px 1fr;height:100%}
+:root{--bg:#1a181f;--p:#24212b;--p2:#2f2b38;--p3:#3a3546;--bd:#0b0a0e;--ac:#b9a6f2;--ac2:#8fdcc2;--pk:#f2a9c9;--or:#f7b98b;--tx:#ece9f4;--mu:#a49fb4;--stage:#131117;--tile:#a39cb8;--tile-on:#d9ccff}
+*{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#b9a6f2 #0b0a0e}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-track{background:#0b0a0e;border-radius:10px}::-webkit-scrollbar-thumb{background:#b9a6f2;border-radius:10px;border:2px solid #0b0a0e;background-clip:padding-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font-family:Inter,system-ui,Segoe UI,sans-serif;font-size:13px;overflow:hidden;user-select:none}
+button{font:600 12px Inter,system-ui,sans-serif;color:var(--tx);background:var(--p2);border:1px solid var(--bd);border-radius:8px;padding:7px 9px;cursor:pointer}
+button:hover:not(:disabled){background:var(--p3)}button:disabled{opacity:.4;cursor:default}
+#app{display:grid;grid-template-columns:62px 1fr 296px;grid-template-rows:46px 1fr;height:100%}
 #top{grid-column:1/4;display:flex;align-items:center;gap:6px;padding:0 12px;background:var(--p);border-bottom:1px solid var(--bd)}
 #top b{color:var(--ac);letter-spacing:.05em;margin-right:12px;white-space:nowrap}
-.mod{text-decoration:none;padding:6px 11px;border-radius:7px;color:var(--mu);white-space:nowrap}.mod.act{background:#143a6b;color:#fff;border:1px solid var(--ac)}
+.mod{text-decoration:none;padding:6px 11px;border-radius:8px;color:var(--mu);white-space:nowrap}a.mod:hover{color:#fff;background:var(--p2)}.mod.act{background:var(--ac);color:#111;font-weight:700}
 #top .sp{flex:1}
-.side{background:var(--p);padding:10px;overflow:auto;display:flex;flex-direction:column;gap:6px}
-#Lp{border-right:1px solid var(--bd)}#Rp{border-left:1px solid var(--bd)}
-h4{margin:8px 0 2px;font-size:11px;color:var(--ac);letter-spacing:.09em;text-transform:uppercase}
-.row{display:flex;gap:5px;flex-wrap:wrap}.row button{flex:1;min-width:0}
-.tool{display:flex;align-items:center;gap:8px;text-align:left;padding:8px 10px;width:100%}.tool i{font-style:normal;width:20px;text-align:center;font-size:15px}
-.hint{color:var(--mu);font-size:11.5px;line-height:1.35;background:#081226;border:1px solid var(--bd);border-radius:7px;padding:7px 8px;min-height:62px}
-.f{display:grid;grid-template-columns:72px 1fr 38px;align-items:center;gap:6px}.f label{color:var(--mu)}.f output{text-align:right;font-size:12px}
-input[type=range]{width:100%;accent-color:var(--ac);height:18px}input[type=color]{width:100%;height:26px;border:1px solid var(--bd);background:var(--p2);border-radius:6px;padding:1px}
-input[type=text]{width:100%;background:var(--p2);color:var(--tx);border:1px solid var(--bd);border-radius:7px;padding:8px;font-size:15px;user-select:text}
-select{background:var(--p2);color:var(--tx);border:1px solid var(--bd);border-radius:6px;padding:6px;flex:1;min-width:0}
-label.ck{display:flex;align-items:center;gap:6px;color:var(--tx);cursor:pointer}label.ck input{accent-color:var(--ac)}
-#Cp{display:flex;flex-direction:column;min-width:0;min-height:0}
+.rail{display:flex;flex-direction:column;align-items:center;gap:7px;padding:10px 0;background:var(--p);border-right:1px solid var(--bd);overflow-y:auto;overflow-x:hidden;min-height:0}
+.rcap{font-size:9.5px;font-weight:700;letter-spacing:.08em;color:var(--mu);text-transform:uppercase}.rsep{width:38px;height:1px;background:var(--bd);margin:3px 0;flex:none}
+.rb{width:44px;height:44px;flex:none;padding:0;display:grid;place-items:center;background:var(--tile);border:1px solid var(--bd);border-radius:10px}
+.rb svg{width:21px;height:21px;fill:none;stroke:#111;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rb:hover:not(:disabled){background:#b4adc8;filter:none}.rb:active{transform:scale(.95)}
+.rb.on{background:var(--tile-on);border:2px solid var(--bd);box-shadow:0 0 0 2px var(--tile-on)}
+.rb.pk{background:var(--pk)}.rb.gr{background:var(--ac2)}
+#tip{position:fixed;z-index:50;background:#0b0a0e;color:#fff;padding:6px 10px;border-radius:8px;font-size:12px;pointer-events:none;opacity:0;transform:translateX(-4px);transition:.12s;white-space:nowrap}
+#tip.show{opacity:1;transform:none}#tip small{color:var(--ac);margin-left:8px;font-weight:700}
+#Rp{background:var(--p);border-left:1px solid var(--bd);display:flex;flex-direction:column;min-height:0}
+#rtabs{display:flex;border-bottom:1px solid var(--bd)}#rtabs button{flex:1;border:0;border-radius:0;background:transparent;color:var(--mu);padding:11px 6px;display:flex;align-items:center;justify-content:center;gap:7px}
+#rtabs button i{width:10px;height:10px;border-radius:50%;display:inline-block}#rtabs button[aria-selected=true]{color:#fff;background:var(--p2);box-shadow:inset 0 -2px 0 var(--ac)}
+.pane{display:none;padding:10px;overflow:auto;flex:1;min-height:0;flex-direction:column;gap:7px}
+body[data-rtab=letra] #pLetra,body[data-rtab=estilo] #pEstilo{display:flex}
+h4{margin:9px 0 1px;font-size:11px;color:var(--ac);letter-spacing:.09em;text-transform:uppercase}h4:first-child{margin-top:0}
+.row{display:flex;gap:6px;flex-wrap:wrap}.row>button,.row>select{flex:1;min-width:0}
+.hint{color:var(--mu);font-size:11.5px;line-height:1.35;background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:7px 8px}
+.f{display:grid;grid-template-columns:72px 1fr 40px;align-items:center;gap:6px}.f label{color:var(--mu)}.f output{text-align:right;font-size:12px}
+input[type=range]{width:100%;accent-color:var(--ac);height:18px}input[type=color]{width:100%;height:28px;border:1px solid var(--bd);background:var(--p2);border-radius:7px;padding:1px}
+input[type=text]{width:100%;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:8px;font-size:15px;user-select:text}
+select{background:var(--p2);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:7px;min-width:0}
+label.ck{display:flex;align-items:center;gap:7px;color:var(--tx);cursor:pointer}label.ck input{accent-color:var(--ac)}
+#Cp{display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--stage)}
 #cw{flex:1;position:relative;min-height:0}#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
-#lbl{position:absolute;left:12px;top:8px;font-size:30px;font-weight:800;color:#fff3;pointer-events:none}#info{position:absolute;right:12px;top:10px;color:var(--mu);font-size:11px;pointer-events:none}
+#lbl{position:absolute;left:14px;top:8px;font-size:30px;font-weight:800;color:#fff3;pointer-events:none}#info{position:absolute;right:14px;top:12px;color:var(--mu);font-size:11px;pointer-events:none}
+#hint{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);max-width:min(620px,88%);text-align:center;background:#0b0a0eE6;pointer-events:none;border-color:#2f2b38}
 #pv{height:170px;background:var(--p);border-top:1px solid var(--bd);padding:8px 12px;display:flex;flex-direction:column;gap:6px}
-#pv .r{display:flex;gap:10px;align-items:center}#pv .r span{color:var(--mu)}#pvc{width:100%;flex:1;min-height:0;background:#081226;border:1px solid var(--bd);border-radius:8px}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
-.tile{position:relative;background:var(--p2);border:1px solid var(--bd);border-radius:7px;cursor:pointer;height:60px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:2px}
-.tile:hover{border-color:#2f6aa8}.tile.sel{border-color:var(--ac);background:#173a6a}.tile canvas{width:40px;height:44px}.tile small{font-size:10px;color:var(--mu);line-height:10px}.tile.dr small{color:var(--ac)}
-@media(max-width:900px){html,body{overflow:auto}#app{grid-template-columns:1fr;grid-template-rows:44px 62vh auto auto;height:auto}#Cp{grid-row:2}#Lp{grid-row:3;border:0}#Rp{grid-row:4;border:0}.mod:nth-child(n+4){display:none}}
+#pv .r{display:flex;gap:10px;align-items:center}#pv .r span{color:var(--mu)}#pvc{width:100%;flex:1;min-height:0;background:var(--stage);border:1px solid var(--bd);border-radius:10px}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.tile{position:relative;background:var(--p2);border:1px solid var(--bd);border-radius:9px;cursor:pointer;height:60px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:2px}
+.tile:hover{background:var(--p3)}.tile.sel{border:2px solid var(--ac);background:#3d3558}.tile canvas{width:40px;height:44px}.tile small{font-size:10px;color:var(--mu);line-height:10px}.tile.dr small{color:var(--ac)}
+@media(max-width:900px){html,body{overflow:auto}#app{grid-template-columns:1fr;grid-template-rows:46px 62px 62vh auto;height:auto}.rail{flex-direction:row;overflow-x:auto;overflow-y:hidden;padding:0 8px;border-right:0;border-bottom:1px solid var(--bd);grid-row:2;justify-content:flex-start}.rcap,.rsep{display:none}#Cp{grid-row:3}#Rp{grid-row:4;border:0;min-height:60vh}.mod:nth-child(n+4){display:none}}
 </style></head><body>
 <div id="app">
 <div id="top"><b>GAME RESOURCES CREATOR</b><a class="mod" href="../index.html">Animador</a><a class="mod" href="modelador-3d.html">Modelador 3D</a><span class="mod" title="Próximamente">Sprites</span><a class="mod" href="particulas.html">Partículas</a><span class="mod act">Fuentes</span><span class="mod" title="Próximamente">Logotipos</span><span class="sp"></span><button id="bUndo">↶ Deshacer</button><button id="bRedo">↷ Rehacer</button></div>
 
-<div class="side" id="Lp">
- <h4>Fuentes</h4>
- <div class="row"><button id="bSave">Guardar</button><button id="bOpen">Abrir</button></div>
- <div class="row"><button id="bAtlas">Atlas PNG</button><button id="bTtf">Exportar .ttf</button></div>
- <input type="file" id="fOpen" accept=".json" style="display:none">
- <h4>Edición</h4>
- <button class="tool on" data-t="pen"><i>✏️</i>Lápiz <small style="margin-left:auto;color:var(--mu)">1</small></button>
- <button class="tool" data-t="move"><i>✥</i>Mover <small style="margin-left:auto;color:var(--mu)">2</small></button>
- <button class="tool" data-t="curve"><i>⌒</i>Curva <small style="margin-left:auto;color:var(--mu)">3</small></button>
- <button class="tool" data-t="erase"><i>⌫</i>Eliminar <small style="margin-left:auto;color:var(--mu)">4</small></button>
- <button class="tool" data-t="liq"><i>💧</i>Licuar <small style="margin-left:auto;color:var(--mu)">5</small></button>
- <div class="hint" id="hint"></div>
- <div class="row"><button id="bEnd">Terminar trazo</button><button id="bLiqAll">Licuar todo</button></div>
- <div class="row"><button id="bMir">Espejo ↔</button><button id="bClr">Limpiar letra</button></div>
- <div class="row"><button id="bRest" title="Vuelve a poner la letra original">Restaurar letra original</button></div>
- <div class="row"><select id="sCopy"></select><button id="bCopy">Copiar aquí</button></div>
- <h4>Trazo</h4>
- <div class="f"><label>Grosor</label><input type="range" id="rG" min="16" max="160" step="2"><output id="oG"></output></div>
- <div class="f"><label>Licuado</label><input type="range" id="rL" min="0.1" max="1" step=".05"><output id="oL"></output></div>
- <div class="row"><button id="bCap">Puntas redondas</button></div>
- <label class="ck"><input type="checkbox" id="cSnap" checked>Imán a la cuadrícula y guías</label>
- <label class="ck"><input type="checkbox" id="cGhost" checked>Letra de guía de fondo</label>
- <h4>Estilo</h4>
- <div class="row"><select id="sTpl"><option value="">Plantilla…</option><option value="grueso">Grueso</option><option value="fino">Fino</option><option value="pixel">Pixel</option><option value="comic">Cómic</option></select></div>
- <div class="f"><label>Inclinar</label><input type="range" id="rK" min="0" max="25" step="1"><output id="oK"></output></div>
- <label class="ck"><input type="checkbox" id="cBor">Borde</label>
- <div class="f" style="grid-template-columns:72px 1fr 1fr"><label>Grosor/color</label><input type="range" id="rBw" min="4" max="40"><input type="color" id="kBor"></div>
- <label class="ck"><input type="checkbox" id="cSom">Sombra</label>
- <div class="f" style="grid-template-columns:72px 1fr 1fr"><label>Dist./color</label><input type="range" id="rSd" min="4" max="50"><input type="color" id="kSom"></div>
- <div class="hint" style="min-height:0">La inclinación se ve en la vista previa y en el .ttf. Borde y sombra solo salen en la vista y en el atlas PNG.</div>
- <h4>Color</h4>
- <div class="f" style="grid-template-columns:72px 1fr 1fr"><label>Colores</label><input type="color" id="k1"><input type="color" id="k2"></div>
- <label class="ck"><input type="checkbox" id="cGrad">Degradado vertical</label>
-</div>
+<nav class="rail" aria-label="Herramientas">
+ <span class="rcap">Dibujo</span>
+ <button class="rb tool on" data-t="pen" data-tip="Lápiz" data-k="1"><svg viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></svg></button>
+ <button class="rb tool" data-t="move" data-tip="Mover" data-k="2"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg></button>
+ <button class="rb tool" data-t="curve" data-tip="Curva" data-k="3"><svg viewBox="0 0 24 24"><path d="M4 18C4 8 12 4 20 8"/><circle cx="4" cy="18" r="1.6"/><circle cx="20" cy="8" r="1.6"/></svg></button>
+ <button class="rb tool" data-t="erase" data-tip="Eliminar" data-k="4"><svg viewBox="0 0 24 24"><path d="M7 21h13"/><path d="M5 13l8-8a2 2 0 012.8 0l3.2 3.2a2 2 0 010 2.8L11 19H8l-3-3a2 2 0 010-3z"/></svg></button>
+ <button class="rb tool" data-t="liq" data-tip="Licuar" data-k="5"><svg viewBox="0 0 24 24"><path d="M12 3s6 6.5 6 11a6 6 0 01-12 0c0-4.5 6-11 6-11z"/></svg></button>
+ <span class="rsep"></span><span class="rcap">Letra</span>
+ <button class="rb gr" id="bEnd" data-tip="Terminar trazo" data-k="Enter"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg></button>
+ <button class="rb" id="bLiqAll" data-tip="Licuar todo"><svg viewBox="0 0 24 24"><path d="M9 4s4 4.4 4 7.5a4 4 0 01-8 0C5 8.400 9 4 9 4z"/><path d="M17 11s3 3.300 3 5.600a3 3 0 01-6 0c0-2.300 3-5.600 3-5.600z"/></svg></button>
+ <button class="rb" id="bMir" data-tip="Espejo ↔"><svg viewBox="0 0 24 24"><path d="M12 3v18" stroke-dasharray="2 3"/><path d="M9 7L4 17h5zM15 7l5 10h-5z"/></svg></button>
+ <button class="rb" id="bRest" data-tip="Restaurar letra original"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 108-8 8 8 0 00-6 2.700"/><path d="M4 4v4h4"/></svg></button>
+ <button class="rb pk" id="bClr" data-tip="Limpiar letra"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+</nav>
 
-<div id="Cp"><div id="cw"><canvas id="cv"></canvas><div id="lbl"></div><div id="info"></div></div>
+<div id="Cp"><div id="cw"><canvas id="cv"></canvas><div id="lbl"></div><div id="info"></div><div class="hint" id="hint"></div></div>
  <div id="pv"><div class="r"><input type="text" id="tx" value="HOLA MUNDO" placeholder="Escribe para probar tu fuente"><span>Tamaño</span><input type="range" id="rS" min="30" max="110" value="64" style="width:110px"><span>Espacio</span><input type="range" id="rE" min="-20" max="160" value="30" style="width:110px"></div><canvas id="pvc"></canvas></div></div>
 
-<div class="side" id="Rp">
- <h4>Letra</h4>
- <div class="grid" id="grid"></div>
- <label class="ck"><input type="checkbox" id="cNum">Habilitar números</label>
- <label class="ck"><input type="checkbox" id="cLow">Minúsculas</label>
- <label class="ck"><input type="checkbox" id="cExt">Ñ, tildes y signos</label>
- <h4>Ancho de esta letra</h4>
- <div class="f" style="grid-template-columns:1fr 38px"><input type="range" id="rW" min="200" max="1000" step="10"><output id="oW"></output></div>
- <h4>Margen izquierdo</h4>
- <div class="f" style="grid-template-columns:1fr 38px"><input type="range" id="rM" min="-100" max="200" step="5"><output id="oM"></output></div>
- <h4>Espaciado entre dos letras</h4>
- <div class="row"><input type="text" id="kPair" maxlength="2" placeholder="Ej: AV" style="flex:1;font-size:13px"><button id="bKern">Quitar</button></div>
- <div class="f" style="grid-template-columns:1fr 38px"><input type="range" id="rKn" min="-200" max="120" step="5" value="0"><output id="oKn">0</output></div>
- <h4>Formas lineales</h4>
- <div class="row" id="shapes"><button data-s="line" title="Línea">╱</button><button data-s="curve" title="Curva">⌒</button><button data-s="peak" title="Pico">Λ</button><button data-s="vert" title="Vertical">│</button><button data-s="circ" title="Círculo">◯</button></div>
- <div class="hint" style="min-height:0">Las formas se ponen en el centro de la letra. Después las mueves, curvas o licuas.</div>
-</div>
+<aside id="Rp">
+ <div id="rtabs" role="tablist"><button data-tab="letra" role="tab"><i style="background:var(--ac)"></i>Letra</button><button data-tab="estilo" role="tab"><i style="background:var(--or)"></i>Estilo</button></div>
+ <div class="pane" id="pLetra">
+  <h4>Letras</h4>
+  <div class="grid" id="grid"></div>
+  <label class="ck"><input type="checkbox" id="cNum">Habilitar números</label>
+  <label class="ck"><input type="checkbox" id="cLow">Minúsculas</label>
+  <label class="ck"><input type="checkbox" id="cExt">Ñ, tildes y signos</label>
+  <h4>Ancho de esta letra</h4>
+  <div class="f" style="grid-template-columns:1fr 40px"><input type="range" id="rW" min="200" max="1000" step="10"><output id="oW"></output></div>
+  <h4>Margen izquierdo</h4>
+  <div class="f" style="grid-template-columns:1fr 40px"><input type="range" id="rM" min="-100" max="200" step="5"><output id="oM"></output></div>
+  <h4>Espaciado entre dos letras</h4>
+  <div class="row"><input type="text" id="kPair" maxlength="2" placeholder="Ej: AV" style="flex:1;font-size:13px"><button id="bKern">Quitar</button></div>
+  <div class="f" style="grid-template-columns:1fr 40px"><input type="range" id="rKn" min="-200" max="120" step="5" value="0"><output id="oKn">0</output></div>
+  <h4>Formas lineales</h4>
+  <div class="row" id="shapes"><button data-s="line" title="Línea">╱</button><button data-s="curve" title="Curva">⌒</button><button data-s="peak" title="Pico">Λ</button><button data-s="vert" title="Vertical">│</button><button data-s="circ" title="Círculo">◯</button></div>
+  <div class="hint">Las formas se ponen en el centro de la letra. Después las mueves, curvas o licuas.</div>
+  <h4>Copiar de otra letra</h4>
+  <div class="row"><select id="sCopy"></select><button id="bCopy">Copiar aquí</button></div>
+ </div>
+ <div class="pane" id="pEstilo">
+  <h4>Archivo</h4>
+  <div class="row"><button id="bSave">Guardar</button><button id="bOpen">Abrir</button></div>
+  <div class="row"><button id="bAtlas">Atlas PNG</button><button id="bTtf" style="background:var(--ac);color:#111">Exportar .ttf</button></div>
+  <input type="file" id="fOpen" accept=".json" style="display:none">
+  <h4>Trazo</h4>
+  <div class="f"><label>Grosor</label><input type="range" id="rG" min="16" max="160" step="2"><output id="oG"></output></div>
+  <div class="f"><label>Licuado</label><input type="range" id="rL" min="0.1" max="1" step=".05"><output id="oL"></output></div>
+  <div class="row"><button id="bCap">Puntas redondas</button></div>
+  <label class="ck"><input type="checkbox" id="cSnap" checked>Imán a la cuadrícula y guías</label>
+  <label class="ck"><input type="checkbox" id="cGhost" checked>Letra de guía de fondo</label>
+  <h4>Estilo</h4>
+  <div class="row"><select id="sTpl"><option value="">Plantilla…</option><option value="grueso">Grueso</option><option value="fino">Fino</option><option value="pixel">Pixel</option><option value="comic">Cómic</option></select></div>
+  <div class="f"><label>Inclinar</label><input type="range" id="rK" min="0" max="25" step="1"><output id="oK"></output></div>
+  <label class="ck"><input type="checkbox" id="cBor">Borde</label>
+  <div class="f" style="grid-template-columns:72px 1fr 1fr"><label>Grosor/color</label><input type="range" id="rBw" min="4" max="40"><input type="color" id="kBor"></div>
+  <label class="ck"><input type="checkbox" id="cSom">Sombra</label>
+  <div class="f" style="grid-template-columns:72px 1fr 1fr"><label>Dist./color</label><input type="range" id="rSd" min="4" max="50"><input type="color" id="kSom"></div>
+  <div class="hint">La inclinación se ve en la vista previa y en el .ttf. Borde y sombra solo salen en la vista y en el atlas PNG.</div>
+  <h4>Color</h4>
+  <div class="f" style="grid-template-columns:72px 1fr 1fr"><label>Colores</label><input type="color" id="k1"><input type="color" id="k2"></div>
+  <label class="ck"><input type="checkbox" id="cGrad">Degradado vertical</label>
+ </div>
+</aside>
 </div>
 <script>/* opentype.js 2.0.2 (MIT) */
 var opentype=(()=>{var vn=Object.defineProperty;var vo=Object.getOwnPropertyDescriptor;var To=Object.getOwnPropertyNames;var ko=Object.prototype.hasOwnProperty;var Oo=(e,t)=>{for(var n in t)vn(e,n,{get:t[n],enumerable:!0})},Co=(e,t,n,s)=>{if(t&&typeof t=="object"||typeof t=="function")for(let r of To(t))!ko.call(e,r)&&r!==n&&vn(e,r,{get:()=>t[r],enumerable:!(s=vo(t,r))||s.enumerable});return e};var Fo=e=>Co(vn({},"__esModule",{value:!0}),e);var Hu={};Oo(Hu,{BoundingBox:()=>nt,Font:()=>os,Glyph:()=>Ue,Path:()=>le,_parse:()=>S,load:()=>Bu,loadSync:()=>Gu,parse:()=>Nu});var On=0,ps=-3;function tt(){this.table=new Uint16Array(16),this.trans=new Uint16Array(288)}function Uo(e,t){this.source=e,this.sourceIndex=0,this.tag=0,this.bitcount=0,this.dest=t,this.destLen=0,this.ltree=new tt,this.dtree=new tt}var hs=new tt,ds=new tt,Cn=new Uint8Array(30),Fn=new Uint16Array(30),ms=new Uint8Array(30),gs=new Uint16Array(30),Eo=new Uint8Array([16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15]),cs=new tt,Se=new Uint8Array(320);function ys(e,t,n,s){var r,o;for(r=0;r<n;++r)e[r]=0;for(r=0;r<30-n;++r)e[r+n]=r/n|0;for(o=s,r=0;r<30;++r)t[r]=o,o+=1<<e[r]}function Io(e,t){var n;for(n=0;n<7;++n)e.table[n]=0;for(e.table[7]=24,e.table[8]=152,e.table[9]=112,n=0;n<24;++n)e.trans[n]=256+n;for(n=0;n<144;++n)e.trans[24+n]=n;for(n=0;n<8;++n)e.trans[168+n]=280+n;for(n=0;n<112;++n)e.trans[176+n]=144+n;for(n=0;n<5;++n)t.table[n]=0;for(t.table[5]=32,n=0;n<32;++n)t.trans[n]=n}var us=new Uint16Array(16);function Tn(e,t,n,s){var r,o;for(r=0;r<16;++r)e.table[r]=0;for(r=0;r<s;++r)e.table[t[n+r]]++;for(e.table[0]=0,o=0,r=0;r<16;++r)us[r]=o,o+=e.table[r];for(r=0;r<s;++r)t[n+r]&&(e.trans[us[t[n+r]]++]=r)}function Ro(e){e.bitcount--||(e.tag=e.source[e.sourceIndex++],e.bitcount=7);var t=e.tag&1;return e.tag>>>=1,t}function ve(e,t,n){if(!t)return n;for(;e.bitcount<24;)e.tag|=e.source[e.sourceIndex++]<<e.bitcount,e.bitcount+=8;var s=e.tag&65535>>>16-t;return e.tag>>>=t,e.bitcount-=t,s+n}function kn(e,t){for(;e.bitcount<24;)e.tag|=e.source[e.sourceIndex++]<<e.bitcount,e.bitcount+=8;var n=0,s=0,r=0,o=e.tag;do s=2*s+(o&1),o>>>=1,++r,n+=t.table[r],s-=t.table[r];while(s>=0);return e.tag=o,e.bitcount-=r,t.trans[n+s]}function Lo(e,t,n){var s,r,o,a,i,l;for(s=ve(e,5,257),r=ve(e,5,1),o=ve(e,4,4),a=0;a<19;++a)Se[a]=0;for(a=0;a<o;++a){var u=ve(e,3,0);Se[Eo[a]]=u}for(Tn(cs,Se,0,19),i=0;i<s+r;){var c=kn(e,cs);switch(c){case 16:var p=Se[i-1];for(l=ve(e,2,3);l;--l)Se[i++]=p;break;case 17:for(l=ve(e,3,3);l;--l)Se[i++]=0;break;case 18:for(l=ve(e,7,11);l;--l)Se[i++]=0;break;default:Se[i++]=c;break}}Tn(t,Se,0,s),Tn(n,Se,s,r)}function fs(e,t,n){for(;;){var s=kn(e,t);if(s===256)return On;if(s<256)e.dest[e.destLen++]=s;else{var r,o,a,i;for(s-=257,r=ve(e,Cn[s],Fn[s]),o=kn(e,n),a=e.destLen-ve(e,ms[o],gs[o]),i=a;i<a+r;++i)e.dest[e.destLen++]=e.dest[i]}}}function wo(e){for(var t,n,s;e.bitcount>8;)e.sourceIndex--,e.bitcount-=8;if(t=e.source[e.sourceIndex+1],t=256*t+e.source[e.sourceIndex],n=e.source[e.sourceIndex+3],n=256*n+e.source[e.sourceIndex+2],t!==(~n&65535))return ps;for(e.sourceIndex+=4,s=t;s;--s)e.dest[e.destLen++]=e.source[e.sourceIndex++];return e.bitcount=0,On}function Ct(e,t){var n=new Uo(e,t),s,r,o;do{switch(s=Ro(n),r=ve(n,2,0),r){case 0:o=wo(n);break;case 1:o=fs(n,hs,ds);break;case 2:Lo(n,n.ltree,n.dtree),o=fs(n,n.ltree,n.dtree);break;default:o=ps}if(o!==On)throw new Error("Data error")}while(!s);return n.destLen<n.dest.length?typeof n.dest.slice=="function"?n.dest.slice(0,n.destLen):n.dest.subarray(0,n.destLen):n.dest}Io(hs,ds);ys(Cn,Fn,4,3);ys(ms,gs,2,1);Cn[28]=0;Fn[28]=258;function je(e,t,n,s,r){return Math.pow(1-r,3)*e+3*Math.pow(1-r,2)*r*t+3*(1-r)*Math.pow(r,2)*n+Math.pow(r,3)*s}function He(){this.x1=Number.NaN,this.y1=Number.NaN,this.x2=Number.NaN,this.y2=Number.NaN}He.prototype.isEmpty=function(){return isNaN(this.x1)||isNaN(this.y1)||isNaN(this.x2)||isNaN(this.y2)};He.prototype.addPoint=function(e,t){typeof e=="number"&&((isNaN(this.x1)||isNaN(this.x2))&&(this.x1=e,this.x2=e),e<this.x1&&(this.x1=e),e>this.x2&&(this.x2=e)),typeof t=="number"&&((isNaN(this.y1)||isNaN(this.y2))&&(this.y1=t,this.y2=t),t<this.y1&&(this.y1=t),t>this.y2&&(this.y2=t))};He.prototype.addX=function(e){this.addPoint(e,null)};He.prototype.addY=function(e){this.addPoint(null,e)};He.prototype.addBezier=function(e,t,n,s,r,o,a,i){let l=[e,t],u=[n,s],c=[r,o],p=[a,i];this.addPoint(e,t),this.addPoint(a,i);for(let f=0;f<=1;f++){let d=6*l[f]-12*u[f]+6*c[f],m=-3*l[f]+9*u[f]-9*c[f]+3*p[f],h=3*u[f]-3*l[f];if(m===0){if(d===0)continue;let E=-h/d;0<E&&E<1&&(f===0&&this.addX(je(l[f],u[f],c[f],p[f],E)),f===1&&this.addY(je(l[f],u[f],c[f],p[f],E)));continue}let y=Math.pow(d,2)-4*h*m;if(y<0)continue;let x=(-d+Math.sqrt(y))/(2*m);0<x&&x<1&&(f===0&&this.addX(je(l[f],u[f],c[f],p[f],x)),f===1&&this.addY(je(l[f],u[f],c[f],p[f],x)));let T=(-d-Math.sqrt(y))/(2*m);0<T&&T<1&&(f===0&&this.addX(je(l[f],u[f],c[f],p[f],T)),f===1&&this.addY(je(l[f],u[f],c[f],p[f],T)))}};He.prototype.addQuad=function(e,t,n,s,r,o){let a=e+.6666666666666666*(n-e),i=t+2/3*(s-t),l=a+1/3*(r-e),u=i+1/3*(o-t);this.addBezier(e,t,a,i,l,u,r,o)};var nt=He;function z(){this.commands=[],this.fill="black",this.stroke=null,this.strokeWidth=1}var st={};function xs(e,t){let[n,s=0]=String(e).split(/e/i);return+(n+"e"+(+s+t))}function bs(e,t){let n=Math.floor(e),s=e-n;if(st[t]||(st[t]={}),st[t][s]!==void 0){let o=st[t][s];return n+o}let r=xs(Math.round(xs(s,t)),-t);return st[t][s]=r,n+r}function Ss(e){let t=[[]],n=0,s=0;for(let r=0;r<e.length;r+=1){let o=t[t.length-1],a=e[r],i=o[0],l=o[1],u=o[o.length-1],c=e[r+1];o.push(a),a.type==="M"?(n=a.x,s=a.y):a.type==="L"&&(!c||c.type==="Z")?Math.abs(a.x-n)>1||Math.abs(a.y-s)>1||o.pop():a.type==="L"&&u&&u.x===a.x&&u.y===a.y?o.pop():a.type==="Z"&&(i&&l&&u&&i.type==="M"&&l.type==="L"&&u.type==="L"&&u.x===i.x&&u.y===i.y&&(o.shift(),o[0].type="M"),r+1<e.length&&t.push([]))}return e=[].concat.apply([],t),e}function Do(e){return Object.assign({},{decimalPlaces:2,optimize:!0,flipY:!0,flipYBase:void 0,scale:1,x:0,y:0},e)}function Ao(e){return parseInt(e)===e&&(e={decimalPlaces:e,flipY:!1}),Object.assign({},{decimalPlaces:2,optimize:!0,flipY:!0,flipYBase:void 0},e)}z.prototype.fromSVG=function(e,t={}){typeof SVGPathElement!="undefined"&&e instanceof SVGPathElement&&(e=e.getAttribute("d")),t=Do(t),this.commands=[];let n="0123456789",s="MmLlQqCcZzHhVv",r="SsTtAa",o="-+",a={},i=[""],l=!1;function u(m){return m.filter(h=>h.length).map(h=>{let y=parseFloat(h);return(t.decimalPlaces||t.decimalPlaces===0)&&(y=bs(y,t.decimalPlaces)),y})}function c(m){if(!this.commands.length)return m;let h=this.commands[this.commands.length-1];for(let y=0;y<m.length;y++)m[y]+=h[y&1?"y":"x"];return m}function p(){if(a.type===void 0)return;let m=a.type.toUpperCase(),h=m!=="Z"&&a.type.toUpperCase()!==a.type,y=u(i);if(i=[""],!y.length&&m!=="Z")return;h&&m!=="H"&&m!=="V"&&(y=c.apply(this,[y]));let x=this.commands.length&&this.commands[this.commands.length-1].x||0,T=this.commands.length&&this.commands[this.commands.length-1].y||0;switch(m){case"M":this.moveTo(...y);break;case"L":this.lineTo(...y);break;case"V":for(let E=0;E<y.length;E++){let R=0;h&&(R=this.commands.length&&this.commands[this.commands.length-1].y||0),this.lineTo(x,y[E]+R)}break;case"H":for(let E=0;E<y.length;E++){let R=0;h&&(R=this.commands.length&&this.commands[this.commands.length-1].x||0),this.lineTo(y[E]+R,T)}break;case"C":this.bezierCurveTo(...y);break;case"Q":this.quadraticCurveTo(...y);break;case"Z":(this.commands.length<1||this.commands[this.commands.length-1].type!=="Z")&&this.close();break}if(this.commands.length)for(let E in this.commands[this.commands.length-1])this.commands[this.commands.length-1][E]===void 0&&(this.commands[this.commands.length-1][E]=0)}for(let m=0;m<e.length;m++){let h=e.charAt(m),y=i[i.length-1];if(n.indexOf(h)>-1)i[i.length-1]+=h;else if(o.indexOf(h)>-1)if(!a.type&&!this.commands.length&&(a.type="L"),h==="-")!a.type||y.indexOf("-")>0?l=!0:y.length?i.push("-"):i[i.length-1]=h;else if(!a.type||y.length>0)l=!0;else continue;else if(s.indexOf(h)>-1)a.type?(p.apply(this),a={type:h}):a.type=h;else{if(r.indexOf(h)>-1)throw new Error("Unsupported path command: "+h+". Currently supported commands are "+s.split("").join(", ")+".");` ,	
@@ -101,7 +123,7 @@ const $=id=>document.getElementById(id);
 const CAP=150,XH=330,BASE=750,DESC=950;
 const UP='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split(''),NUM='0123456789'.split(''),LOW='abcdefghijklmnopqrstuvwxyz'.split(''),EXT='ÑñÁÉÍÓÚáéíóú¿¡?!.,:;-'.split('');
 const HINTS={pen:'Haz clic para poner puntos. Clic sobre el último punto (o Enter) termina el trazo. Clic en el primer punto cierra la forma.',move:'Arrastra un punto, o agarra la línea para mover todo el trazo.',curve:'Agarra una línea y arrástrala para curvarla. Doble clic sobre ella la vuelve recta.',erase:'Clic en un punto lo borra. Clic en la línea borra todo el trazo.',liq:'Arrastra a la derecha sobre un trazo para volverlo curvo y suave (a la izquierda para enderezarlo). Un clic lo activa o desactiva.'};
-let F={skew:0,borde:{on:false,w:14,c:'#000000'},sombra:{on:false,x:18,y:18,c:'#000000'},kern:{},grosor:70,caps:'round',licuado:.8,c1:'#7fe0ff',c2:'#ff6aa8',grad:false,glyphs:{}};
+let F={skew:0,borde:{on:false,w:14,c:'#000000'},sombra:{on:false,x:18,y:18,c:'#000000'},kern:{},grosor:70,caps:'round',licuado:.8,c1:'#b9a6f2',c2:'#f2a9c9',grad:false,glyphs:{}};
 let cur='A',tool='pen',ps=null,hist=[],redo=[],drag=null,mouse=null,sets={num:false,low:false,ext:false};
 function defaultGlyphs(){
  const S=(pts,o)=>({n:pts.map(q=>({x:q[0],y:q[1]})),c:pts.map(()=>null),closed:!!(o&&o.closed),s:(o&&o.s)||0}),G=(w,...st)=>({w,strokes:st});
@@ -167,23 +189,23 @@ function view(){const g=G(cur),s0=Math.min((H-26)/900,(W-50)/g.w),s=s0*Z;return{
 const toG=(e)=>{const r=cv.getBoundingClientRect(),v=view();return{x:(e.clientX-r.left-v.ox)/v.s,y:(e.clientY-r.top-v.oy)/v.s}};
 const toS=(p,v)=>({x:p.x*v.s+v.ox,y:p.y*v.s+v.oy});
 function snap(p){if(!$('cSnap').checked)return p;let x=Math.round(p.x/10)*10,y=Math.round(p.y/10)*10;const g=G(cur);for(const gy of[CAP,XH,BASE,DESC])if(Math.abs(y-gy)<14)y=gy;for(const gx of[0,g.w/2,g.w])if(Math.abs(x-gx)<14)x=gx;return{x,y}}
-function draw(){const g=G(cur),v=view();cx.setTransform(DPR,0,0,DPR,0,0);cx.fillStyle='#060c1a';cx.fillRect(0,0,W,H);
+function draw(){const g=G(cur),v=view();cx.setTransform(DPR,0,0,DPR,0,0);cx.fillStyle='#131117';cx.fillRect(0,0,W,H);
  cx.save();cx.translate(v.ox,v.oy);cx.scale(v.s,v.s);const px=1/v.s;
- cx.fillStyle='#0d1c38';cx.fillRect(0,100,g.w,900);
- cx.strokeStyle='rgba(127,224,255,.07)';cx.lineWidth=px;cx.beginPath();for(let x=50;x<g.w;x+=50){cx.moveTo(x,100);cx.lineTo(x,1000)}for(let y=150;y<1000;y+=50){cx.moveTo(0,y);cx.lineTo(g.w,y)}cx.stroke();
- const gl=[[CAP,'#ffb347','Mayúsculas'],[XH,'#7fe0ff','Minúsculas'],[BASE,'#ff6aa8','Base'],[DESC,'#8aa5c8','Cola']];cx.font=(11*px)+'px system-ui';
+ cx.fillStyle='#1f1c27';cx.fillRect(0,100,g.w,900);
+ cx.strokeStyle='rgba(185,166,242,.10)';cx.lineWidth=px;cx.beginPath();for(let x=50;x<g.w;x+=50){cx.moveTo(x,100);cx.lineTo(x,1000)}for(let y=150;y<1000;y+=50){cx.moveTo(0,y);cx.lineTo(g.w,y)}cx.stroke();
+ const gl=[[CAP,'#f7b98b','Mayúsculas'],[XH,'#8fdcc2','Minúsculas'],[BASE,'#f2a9c9','Base'],[DESC,'#a49fb4','Cola']];cx.font=(11*px)+'px system-ui';
  for(const[y,c,t] of gl){cx.strokeStyle=c;cx.globalAlpha=.55;cx.lineWidth=1.3*px;cx.beginPath();cx.moveTo(-18*px,y);cx.lineTo(g.w+18*px,y);cx.stroke();cx.globalAlpha=.9;cx.fillStyle=c;cx.textAlign='left';if(v.ox>70)cx.fillText(t,-v.ox+8,y-4*px)}
  cx.globalAlpha=1;cx.strokeStyle='rgba(255,255,255,.18)';cx.lineWidth=px;cx.setLineDash([5*px,5*px]);cx.beginPath();cx.moveTo(g.w/2,100);cx.lineTo(g.w/2,1000);cx.stroke();cx.setLineDash([]);
- cx.strokeStyle='rgba(127,224,255,.55)';cx.lineWidth=1.5*px;cx.strokeRect(0,100,g.w,900);
+ cx.strokeStyle='rgba(185,166,242,.6)';cx.lineWidth=1.5*px;cx.strokeRect(0,100,g.w,900);
  if($('cGhost').checked){cx.fillStyle='rgba(255,255,255,.07)';cx.font='830px Arial,sans-serif';cx.textAlign='center';cx.textBaseline='alphabetic';cx.fillText(cur,g.w/2,BASE)}
  cx.globalAlpha=.92;strokeGlyph(cx,g,0,true);cx.globalAlpha=1;cx.restore();
  // puntos y manijas (en pantalla)
  const dot=(p,r,fill,stroke)=>{const s=toS(p,v);cx.beginPath();cx.arc(s.x,s.y,r,0,6.283);cx.fillStyle=fill;cx.fill();if(stroke){cx.strokeStyle=stroke;cx.lineWidth=1.5;cx.stroke()}};
  const sq=(p,r,fill,stroke)=>{const s=toS(p,v);cx.fillStyle=fill;cx.fillRect(s.x-r,s.y-r,r*2,r*2);cx.strokeStyle=stroke;cx.lineWidth=1.5;cx.strokeRect(s.x-r,s.y-r,r*2,r*2)};
  for(const st of g.strokes){const isB=st===ps;
-  for(let i=0;i<st.n.length;i++){const n=st.n[i];if(tool==='erase')sq(n,5,'#ff5a5a','#fff');else if(tool==='liq')dot(n,3,'#fff8','');else sq(n,isB&&i===0&&st.n.length>=3?7:5,i===0?'#ffb347':'#0b1830','#7fe0ff')}
-  if(tool==='curve')for(let i=0;i<segCount(st);i++)dot(segMid(st,i),6,st.c[i]?'#ffb347':'#0b1830','#ffb347')}
- if(tool==='pen'&&ps&&mouse){const l=ps.n[ps.n.length-1],a=toS(l,v),b=toS(snap(mouse),v);cx.strokeStyle='#ffb347';cx.setLineDash([5,5]);cx.lineWidth=1.5;cx.beginPath();cx.moveTo(a.x,a.y);cx.lineTo(b.x,b.y);cx.stroke();cx.setLineDash([])}
+  for(let i=0;i<st.n.length;i++){const n=st.n[i];if(tool==='erase')sq(n,5,'#ff5a5a','#fff');else if(tool==='liq')dot(n,3,'#fff8','');else sq(n,isB&&i===0&&st.n.length>=3?7:5,i===0?'#f7b98b':'#24212b','#b9a6f2')}
+  if(tool==='curve')for(let i=0;i<segCount(st);i++)dot(segMid(st,i),6,st.c[i]?'#f7b98b':'#24212b','#f7b98b')}
+ if(tool==='pen'&&ps&&mouse){const l=ps.n[ps.n.length-1],a=toS(l,v),b=toS(snap(mouse),v);cx.strokeStyle='#f7b98b';cx.setLineDash([5,5]);cx.lineWidth=1.5;cx.beginPath();cx.moveTo(a.x,a.y);cx.lineTo(b.x,b.y);cx.stroke();cx.setLineDash([])}
  $('lbl').textContent=cur;$('info').textContent=g.strokes.length+' trazos · ancho '+g.w}
 // ---------- vista previa
 function drawPreview(){const c=$('pvc'),x=c.getContext('2d'),w=c.width/DPR,h=c.height/DPR;if(!w||!h)return;x.setTransform(DPR,0,0,DPR,0,0);x.clearRect(0,0,w,h);
@@ -316,6 +338,13 @@ document.addEventListener('keydown',e=>{const t=e.target.tagName;if(t==='INPUT'&
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();redoF();return}
  if(e.key==='Enter'||e.key==='Escape'){endPen();return}
  if(e.key==='0'){Z=1;PX=0;PY=0;draw();return}const m={'1':'pen','2':'move','3':'curve','4':'erase','5':'liq'}[e.key];if(m)setTool(m)});
+// ---------- pestañas y nombres de herramientas
+function setTab(t){document.body.dataset.rtab=t;document.querySelectorAll('#rtabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===t)));try{localStorage.setItem('gr-fuentes-tab',t)}catch(_){}}
+document.querySelectorAll('#rtabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+{let t0='letra';try{t0=localStorage.getItem('gr-fuentes-tab')||'letra'}catch(_){}setTab(t0==='estilo'?'estilo':'letra')}
+{const tip=document.createElement('div');tip.id='tip';document.body.appendChild(tip);
+ document.querySelectorAll('.rb').forEach(b=>{b.addEventListener('pointerenter',e=>{if(e.pointerType==='touch')return;const r=b.getBoundingClientRect(),row=getComputedStyle(b.parentElement).flexDirection==='row';tip.innerHTML=b.dataset.tip+(b.dataset.k?'<small>'+b.dataset.k+'</small>':'');tip.style.left=(row?r.left:r.right+10)+'px';tip.style.top=(row?r.bottom+8:r.top+r.height/2-14)+'px';tip.classList.add('show')});
+  b.addEventListener('pointerleave',()=>tip.classList.remove('show'));b.addEventListener('click',()=>setTimeout(()=>tip.classList.remove('show'),700));b.setAttribute('aria-label',b.dataset.tip)})}
 syncUI();renderList();setTool('pen');resize();
 window.__f={get F(){return F},setTool,get cur(){return cur}};
 </script></body></html>
