@@ -9,7 +9,7 @@ button:hover:not(:disabled){background:var(--p3)}button:disabled{opacity:.4;curs
 #app{display:grid;grid-template-columns:62px 1fr 296px;grid-template-rows:46px 1fr;height:100%}
 #top{grid-column:1/4;display:flex;align-items:center;gap:6px;padding:0 12px;background:var(--p);border-bottom:1px solid var(--bd)}
 #top b{color:var(--ac);letter-spacing:.05em;margin-right:12px;white-space:nowrap}
-.mod{text-decoration:none;padding:6px 11px;border-radius:8px;color:var(--mu);white-space:nowrap}a.mod:hover{color:#fff;background:var(--p2)}.mod.act{background:var(--ac);color:#111;font-weight:700}
+.mod{text-decoration:none;padding:6px 11px;border-radius:8px;color:var(--mu);white-space:nowrap}a.mod:hover{color:#fff;background:var(--p2)}.mod.dis{opacity:.45;cursor:default}.mod.act{background:var(--ac);color:#111;font-weight:700}
 #top .sp{flex:1}
 .rail{display:flex;flex-direction:column;align-items:center;gap:7px;padding:10px 0;background:var(--p);border-right:1px solid var(--bd);overflow-y:auto;overflow-x:hidden;min-height:0}
 .rcap{font-size:9.5px;font-weight:700;letter-spacing:.08em;color:var(--mu);text-transform:uppercase}.rsep{width:38px;height:1px;background:var(--bd);margin:3px 0;flex:none}
@@ -45,7 +45,7 @@ label.ck{display:flex;align-items:center;gap:7px;color:var(--tx);cursor:pointer}
 @media(max-width:900px){html,body{overflow:auto}#app{grid-template-columns:1fr;grid-template-rows:46px 62px 62vh auto;height:auto}.rail{flex-direction:row;overflow-x:auto;overflow-y:hidden;padding:0 8px;border-right:0;border-bottom:1px solid var(--bd);grid-row:2;justify-content:flex-start}.rcap,.rsep{display:none}#Cp{grid-row:3}#Rp{grid-row:4;border:0;min-height:60vh}.mod:nth-child(n+4){display:none}}
 </style></head><body>
 <div id="app">
-<div id="top"><b>GAME RESOURCES CREATOR</b><a class="mod" href="../index.html">Animador</a><a class="mod" href="modelador-3d.html">Modelador 3D</a><span class="mod" title="Próximamente">Sprites</span><a class="mod" href="particulas.html">Partículas</a><span class="mod act">Fuentes</span><span class="mod" title="Próximamente">Logotipos</span><span class="sp"></span><button id="bUndo">↶ Deshacer</button><button id="bRedo">↷ Rehacer</button></div>
+<div id="top"><b>GAME RESOURCES CREATOR</b><a class="mod" href="../index.html">Animador</a><a class="mod" href="../index.html#editor-video">Editor de video</a><a class="mod" href="modelador-3d.html">Modelador 3D</a><span class="mod dis" title="Próximamente">Sprites</span><a class="mod" href="particulas.html">Partículas</a><span class="mod act">Fuentes</span><span class="mod dis" title="Próximamente">Logotipos</span><span class="sp"></span><button id="bUndo">↶ Deshacer</button><button id="bRedo">↷ Rehacer</button></div>
 
 <nav class="rail" aria-label="Herramientas">
  <span class="rcap">Dibujo</span>
