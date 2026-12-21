@@ -21,9 +21,18 @@ input[type=color]{width:100%;height:34px;border:1px solid #2a5a96;background:#0d
 #pad svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #pk{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:rgba(127,224,255,.65);border:2px solid #7fe0ff;touch-action:none}
 #cp .row{width:120px}#cp button{padding:6px 0}
-</style></head><body>
+</style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style id="gr-nav">
+body,button,input,select{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+.gr-brand{display:flex;align-items:center;gap:8px;margin-right:8px;white-space:nowrap;flex:none}.gr-brand svg{width:28px;height:28px}.gr-brand span{color:#ece9f4;font-weight:700;font-size:16px}
+a.mod,span.mod{display:inline-flex;align-items:center;gap:6px;flex:none;height:35px;padding:0 10px;border:1px solid #0b0a0e;border-radius:10px;background:#2f2b38;color:#ece9f4;font:700 13px Inter,system-ui,"Segoe UI",sans-serif;text-decoration:none;white-space:nowrap}
+a.mod:hover{background:#3a3546;color:#fff}.mod.act{background:#b9a6f2;color:#111}.mod.dis{opacity:.4;cursor:default;font-size:13px}.mod.dis b{display:none}.mod b{color:inherit!important;margin:0!important;letter-spacing:0!important;font:inherit}
+@media(max-width:1380px){.gr-brand span{display:none}}
+@media(max-width:1000px){a.mod b{display:none}a.mod{display:inline-flex!important}}
+</style>
+</head><body>
 <canvas id="gl"></canvas>
-<div class="bar"><b>GAME RESOURCES CREATOR</b><a class="mod" href="../index.html">Animador</a><a class="mod" href="../index.html#editor-video">Editor de video</a><span class="mod act">Modelador 3D</span><span class="mod dis" title="Próximamente">Sprites</span><a class="mod" href="particulas.html">Partículas</a><a class="mod" href="fuentes.html">Fuentes</a><span class="mod dis" title="Próximamente">Logotipos</span><span id="info"></span></div>
+<div class="bar" style="overflow-x:auto"><div class="gr-brand"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#ffcf33"/><circle cx="16" cy="9.5" r="3.6" fill="none" stroke="#171a24" stroke-width="2"/><path d="M16 13.5v7M10 17l6-1.5 6 1.5M16 20.5l-4 6M16 20.5l4 6" fill="none" stroke="#171a24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Game Resources Creator</span></div><a class="mod" href="../index.html" title="Animador">✏️ <b>Animador</b></a><a class="mod" href="../index.html#editor-video" title="Editor de video">🎬 <b>Editor de video</b></a><span class="mod act">🧊 <b>Modelador 3D</b></span><span class="mod dis" title="Sprites: próximamente">👾 <b>Sprites</b></span><a class="mod" href="particulas.html" title="Partículas">✨ <b>Partículas</b></a><a class="mod" href="fuentes.html" title="Fuentes">🔤 <b>Fuentes</b></a><span class="mod dis" title="Logotipos: próximamente">🏷️ <b>Logotipos</b></span><span id="info"></span></div>
 <div class="pn" id="L">
 <h4>Formas 3D</h4>
 <button data-add="cube">Cubo +</button><button data-add="sphere">Esfera +</button><button data-add="cyl">Cilindro +</button><button data-add="pyr">Pirámide +</button>
