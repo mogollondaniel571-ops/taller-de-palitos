@@ -1077,6 +1077,7 @@ html body .work, html body:not(.focus) .work {
 .rail .rb.mode.skel { background: var(--c-skel); }
 .rail .rb.mode.video { background: var(--c-video); }
 .rail .rb.mode.typo { background: var(--c-fx); }
+.rail .rb.mode.spr { background: #f7b98b; }
 .rail .rb.mode.part { background: #f2e08b; }
 .rail .rb.mode.m3d { background: #9fd4f2; }
 .rail .rb.mode.on { box-shadow: 0 0 0 2px var(--line), 0 0 0 4px #f2effa; }
@@ -17154,6 +17155,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && locat
     text: '<path d="M5 7V5h14v2M9 19h6M12 5v14"/>',
     sel: '<rect x="4" y="4" width="16" height="16" rx="2" stroke-dasharray="3 3"/>',
     quick: '<path d="M5 7h14M5 12h14M5 17h14"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="17" r="2"/>',
+    spr: '<path d="M5 5h4v4H5zM15 5h4v4h-4zM9 9h6v6H9zM5 15h4v4H5zM15 15h4v4h-4z"/>',
     typo: '<path d="M5 19l7-15 7 15"/><path d="M8 13.5h8"/>',
     part: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/>',
     m3d: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/>',
@@ -17175,6 +17177,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && locat
     { id: 'typo', mode: 1, tip: 'フォント作成', act: () => { location.href = 'modulos/fuentes.html'; }, on: () => false },
     { id: 'part', mode: 1, tip: 'パーティクル編集', act: () => { location.href = 'modulos/particulas.html'; }, on: () => false },
     { id: 'm3d', mode: 1, tip: '3Dモデラー', act: () => { location.href = 'modulos/modelador-3d.html'; }, on: () => false },
+    { id: 'spr', mode: 1, tip: 'ドット絵（スプライト）', act: () => { location.href = 'modulos/sprites.html'; }, on: () => false },
     { sep: 1 }, { cap: t.draw },
     { id: 'pen', tip: t.pen, k: 'B', act: () => key('b'), on: () => anyPressed('.tools .brushes') && !pressed('#toolSkel') },
     { id: 'eraser', tip: t.eraser, k: 'E', act: () => $('#toolEraser').click(), on: () => pressed('#toolEraser') },
