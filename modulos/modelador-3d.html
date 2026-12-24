@@ -3777,6 +3777,7 @@ three/build/three.module.js:
 <script src="proyectos.js"></script>
 <script src="mochila.js"></script>
 <script src="pixel3d.js"></script>
+<script src="ia.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const rend=new THREE.WebGLRenderer({canvas:$('gl'),antialias:true,alpha:true,preserveDrawingBuffer:true});rend.setPixelRatio(Math.min(devicePixelRatio||1,2));rend.outputColorSpace=THREE.SRGBColorSpace;
@@ -3996,6 +3997,24 @@ GRMochila.init({useText:'Pasar a 3D',save:shot,use:c=>{addPixel(GRPixel3D.fromCa
 buildGizmo();updBtns();refresh();camUpd();requestAnimationFrame(loop);
 GRProj.init({tool:'modelador',get:snap,blank:()=>'{"objs":[],"sel":-1,"uid":1}',set:async t=>{load(t);hist.length=0;redo.length=0;hist.push(t);updBtns();save()}}).then(async()=>{
  /* llegó un dibujo desde Sprites con el botón «Pasar a 3D» */
- let u=null;try{u=localStorage.getItem('gr-a3d');localStorage.removeItem('gr-a3d')}catch(_){}if(u)try{addPixel(GRPixel3D.fromCanvas(await imgCanvas(u),64,false))}catch(_){$('hint').textContent='No pude traer el dibujo'}});
+ let u=null;try{u=localStorage.getItem('gr-a3d');localStorage.removeItem('gr-a3d')}catch(_){}let k={};try{k=JSON.parse(localStorage.getItem('gr-a3d-op'))||{};localStorage.removeItem('gr-a3d-op')}catch(_){}if(u)try{if(addPixel(GRPixel3D.fromCanvas(await imgCanvas(u),64,false))&&k.capas){$('rPx').value=k.capas;$('sPx').value=k.estilo==='inflado'?'puff':'flat';pxChange(true)}}catch(_){$('hint').textContent='No pude traer el dibujo'}});
+// ---------- órdenes de la IA
+const V3ok=(v,d)=>Array.isArray(v)&&v.length===3&&v.every(Number.isFinite)?v:d,hexOk=h=>/^#[0-9a-f]{6}$/i.test(h)?h:null;
+const resumen=()=>({herramienta:'Modelador 3D',objetos:objs.map(o=>({id:o.id,forma:o.type,posicion:o.pos.map(n=>+n.toFixed(3)),tamano:[0,1,2].map(k=>+(Math.max(...o.verts.map(v=>v[k]))-Math.min(...o.verts.map(v=>v[k]))).toFixed(3)),color:o.faces.length?c2hex(o.faces[0].c):null}))});
+const done=()=>{selFace=-1;buildGizmo();refresh();commit();return{data:resumen()}};
+GRIA.init({tool:'modelador',snap,restore:async s=>{load(s);commit()},run:{
+ estado:async()=>({data:resumen()}),
+ modelo_agregar:async a=>{const L=(a.objetos||[]).slice(0,60);for(const d of L){if(!['cube','sphere','cyl','pyr'].includes(d.forma))throw new Error('Forma desconocida: '+d.forma);
+   const p=prim(d.forma),s=V3ok(d.tamano,[1,1,1]),r=V3ok(d.rotacion,[0,0,0]).map(g=>g*Math.PI/180),e=new THREE.Euler(...r),c=hex2c(hexOk(d.color)||'#4fc3ff');
+   p.faces.forEach(f=>f.c=c.slice());const verts=p.verts.map(v=>new THREE.Vector3(v[0]*s[0],v[1]*s[1],v[2]*s[2]).applyEuler(e).toArray().map(n=>+n.toFixed(5)));
+   addObj({type:d.forma,verts,faces:p.faces,pos:V3ok(d.posicion,[0,s[1]/2,0]),round:Math.max(0,Math.min(1,+d.redondeado||0))})}sel=-1;return done()},
+ modelo_editar:async a=>{const i=objs.findIndex(o=>o.id===a.id);if(i<0)throw new Error('No hay un objeto con id '+a.id);const o=objs[i];
+   if(a.borrar){dropMeshes(o);objs.splice(i,1);sel=-1;return done()}o.pos=V3ok(a.posicion,o.pos).slice();if(hexOk(a.color)){const c=hex2c(a.color);o.faces.forEach(f=>f.c=c.slice())}rebuild(o);return done()},
+ modelo_vaciar:async()=>{clearAll();sel=-1;return done()},
+ modelo_foto:async a=>{const V={'3d':[.7,1.15],frente:[0,1.5708],lado:[1.5708,1.5708],atras:[3.14159,1.5708],arriba:[0,.08]}[a.vista||'3d'];
+   const box=new THREE.Box3();objs.forEach(o=>!o.hidden&&box.expandByObject(o.mesh));if(!box.isEmpty()){box.getCenter(orb.t);orb.r=Math.max(2,Math.min(60,box.getSize(new THREE.Vector3()).length()*1.6))}
+   [orb.th,orb.ph]=V;camUpd();gz.visible=false;rend.render(sc,cam);const g=$('gl'),c=document.createElement('canvas');c.width=640;c.height=Math.round(640*g.height/g.width);c.getContext('2d').drawImage(g,0,0,c.width,c.height);refresh();
+   return{data:'Vista '+(a.vista||'3d'),image:c.toDataURL('image/png')}},
+ deshacer:async()=>{undo();return{data:resumen()}}}});
 window.__m={objs:()=>objs,addPrim,setTool,quick,mirror,split2,glb,cam,orb,commit,undo,scr,center,get sel(){return sel},get selFace(){return selFace},set selFace(v){selFace=v;refresh()}};
 </script></body></html>

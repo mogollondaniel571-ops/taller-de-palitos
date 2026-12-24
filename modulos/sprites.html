@@ -70,6 +70,7 @@ a.mod:hover{background:#3a3546;color:#fff}.mod.act{background:#b9a6f2;color:#111
 <script src="proyectos.js"></script>
 <script src="dibujos.js"></script>
 <script src="mochila.js"></script>
+<script src="ia.js"></script>
 <script>
 function lzw(minCode,px){
   const clear=1<<minCode,eoi=clear+1;
@@ -245,6 +246,18 @@ GRMochila.init({useText:'Pegar en el lienzo',save:()=>drawn(frames[cur])?{canvas
  use:src=>{if(playing)stop();if(drawn(frames[cur])&&!confirm('Se reemplaza el frame actual (puedes volver con Atrás). ¿Seguir?'))return;push();
   const k=(N-2)/Math.max(src.width,src.height),w=Math.max(1,Math.round(src.width*k)),h=Math.max(1,Math.round(src.height*k)),c=g();c.clearRect(0,0,N,N);c.imageSmoothingEnabled=k<1;c.imageSmoothingQuality='high';c.drawImage(src,(N-w)>>1,(N-h)>>1,w,h);c.imageSmoothingEnabled=true;
   const im=c.getImageData(0,0,N,N),d=im.data;for(let p=3;p<d.length;p+=4)d[p]=d[p]<50?0:255;c.putImageData(im,0,0);all()}});
+// ---------- órdenes de la IA
+const resumen=()=>({herramienta:'Sprites',lienzo:N+'x'+N,frames:frames.length,frameActual:cur+1,vacio:!drawn(frames[cur])});
+GRIA.init({tool:'sprites',snap:()=>JSON.stringify(data()),restore:async s=>{push();await loadData(JSON.parse(s))},run:{
+ estado:async()=>({data:resumen()}),
+ sprite_dibujar:async a=>{const R=a.filas,P=a.paleta||{};if(!Array.isArray(R)||!R.length)throw new Error('Faltan las filas');
+   const need=Math.max(R.length,...R.map(r=>String(r).length));if(need>128)throw new Error('Máximo 128 x 128');const n=[8,16,32,64,128].find(v=>v>=need);
+   if(playing)stop();drag=null;push();if(n!==N){const off=Math.floor((n-N)/2);frames=frames.map(f=>{const c=mk(n);g(c).drawImage(f,off,off);return c});N=n;$('size').value=n}
+   if(a.frame_nuevo&&drawn(frames[cur]))frames.splice(++cur,0,mk());const c=g();c.clearRect(0,0,N,N);const ox=(N-Math.max(...R.map(r=>String(r).length)))>>1,oy=(N-R.length)>>1;
+   R.forEach((row,y)=>[...String(row)].forEach((ch,x)=>{if(/^#[0-9a-f]{6}$/i.test(P[ch])){c.fillStyle=P[ch];c.fillRect(ox+x,oy+y,1,1)}}));fit();all();return{data:resumen()}},
+ sprite_ver:async()=>({data:resumen(),image:scaled(frames[cur],Math.max(1,Math.floor(512/N))).toDataURL('image/png')}),
+ sprite_a_3d:async a=>{if(!drawn(frames[cur]))throw new Error('El frame está vacío');localStorage.setItem('gr-a3d',frames[cur].toDataURL());localStorage.setItem('gr-a3d-op',JSON.stringify({capas:Math.max(1,Math.min(16,a.capas||4)),estilo:a.estilo||'plano'}));return{data:'ok'}},
+ deshacer:async()=>{undo();return{data:resumen()}}}});
 // ---------- inicio y proyectos
 (async()=>{frames=[mk()];setTool('pen');btns();let ok=false;try{const s=localStorage.getItem('gr-pixel');if(s){await loadData(JSON.parse(s));ok=true}}catch(_){}if(!ok){fit();all()}
  GRProj.init({tool:'sprites',get:()=>JSON.stringify(data()),

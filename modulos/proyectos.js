@@ -92,5 +92,5 @@ async function init(o){
   setInterval(flush,1200);
   window.GRProj.ready=true;
 }
-window.GRProj={init,flush,ready:false};
+window.GRProj={init,flush,ready:false,id:()=>active};
 })();
