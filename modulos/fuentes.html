@@ -100,6 +100,7 @@ a.mod:hover{background:#3a3546;color:#fff}.mod.act{background:#b9a6f2;color:#111
   <div class="row"><button id="bSave">Guardar</button><button id="bOpen">Abrir</button></div>
   <div class="row"><button id="bAtlas">Atlas PNG</button><button id="bTtf" style="background:var(--ac);color:#111">Exportar .ttf</button></div>
   <input type="file" id="fOpen" accept=".json" style="display:none">
+  <button id="bCalco" hidden>✕ Quitar calco</button>
   <h4>Trazo</h4>
   <div class="f"><label>Grosor</label><input type="range" id="rG" min="16" max="160" step="2"><output id="oG"></output></div>
   <div class="f"><label>Licuado</label><input type="range" id="rL" min="0.1" max="1" step=".05"><output id="oL"></output></div>
@@ -128,6 +129,7 @@ var opentype=(()=>{var vn=Object.defineProperty;var vo=Object.getOwnPropertyDesc
 
 </script>
 <script src="proyectos.js"></script>
+<script src="mochila.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const CAP=150,XH=330,BASE=750,DESC=950;
@@ -192,6 +194,7 @@ function strokeGlyph(ctx,g,minW,noSkew){const w=Math.max(F.grosor,minW||0),t=noS
  if(F.borde&&F.borde.on)pass(ctx,g,w+F.borde.w*2,F.borde.c);
  pass(ctx,g,w,paint(ctx));ctx.restore()}
 // ---------- vista del editor
+let calco=null;
 const cv=$('cv'),cx=cv.getContext('2d');let W=0,H=0,DPR=1;
 function resize(){const r=cv.parentElement.getBoundingClientRect();DPR=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*DPR;cv.height=H*DPR;const p=$('pvc'),q=p.getBoundingClientRect();p.width=q.width*DPR;p.height=q.height*DPR;draw();drawPreview()}
 new ResizeObserver(resize).observe(cv.parentElement);new ResizeObserver(()=>{const p=$('pvc'),q=p.getBoundingClientRect();p.width=q.width*DPR;p.height=q.height*DPR;drawPreview()}).observe($('pvc'));
@@ -208,6 +211,7 @@ function draw(){const g=G(cur),v=view();cx.setTransform(DPR,0,0,DPR,0,0);cx.fill
  cx.globalAlpha=1;cx.strokeStyle='rgba(255,255,255,.18)';cx.lineWidth=px;cx.setLineDash([5*px,5*px]);cx.beginPath();cx.moveTo(g.w/2,100);cx.lineTo(g.w/2,1000);cx.stroke();cx.setLineDash([]);
  cx.strokeStyle='rgba(185,166,242,.6)';cx.lineWidth=1.5*px;cx.strokeRect(0,100,g.w,900);
  if($('cGhost').checked){cx.fillStyle='rgba(255,255,255,.07)';cx.font='830px Arial,sans-serif';cx.textAlign='center';cx.textBaseline='alphabetic';cx.fillText(cur,g.w/2,BASE)}
+ if(calco){const k=Math.min(g.w/calco.width,(BASE-CAP)/calco.height),w=calco.width*k,h=calco.height*k;cx.globalAlpha=.4;cx.drawImage(calco,(g.w-w)/2,BASE-h,w,h)}
  cx.globalAlpha=.92;strokeGlyph(cx,g,0,true);cx.globalAlpha=1;cx.restore();
  // puntos y manijas (en pantalla)
  const dot=(p,r,fill,stroke)=>{const s=toS(p,v);cx.beginPath();cx.arc(s.x,s.y,r,0,6.283);cx.fillStyle=fill;cx.fill();if(stroke){cx.strokeStyle=stroke;cx.lineWidth=1.5;cx.stroke()}};
@@ -361,5 +365,9 @@ document.querySelectorAll('#rtabs button').forEach(b=>b.onclick=()=>setTab(b.dat
 syncUI();renderList();setTool('pen');resize();
 const fontBlank=JSON.stringify(F);
 GRProj.init({tool:'fuentes',get:()=>JSON.stringify(F),blank:()=>fontBlank,set:async t=>{F=JSON.parse(t);ps=null;drag=null;sel=null;hist=[];redo=[];cur='A';syncUI();renderList();draw();drawPreview()}});
+/* un dibujo de la Mochila sirve de calco para trazar la letra encima */
+GRMochila.init({useText:'Calcar encima',use:c=>{calco=c;$('bCalco').hidden=false;draw()},
+ save:()=>{const p=$('pvc');return F.glyphs&&$('tx').value.trim()?{canvas:p,name:$('tx').value.trim().slice(0,30)}:null}});
+$('bCalco').onclick=()=>{calco=null;$('bCalco').hidden=true;draw()};
 window.__f={get F(){return F},setTool,get cur(){return cur}};
 </script></body></html>

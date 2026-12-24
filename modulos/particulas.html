@@ -126,6 +126,7 @@ a.mod:hover{background:#3a3546;color:#fff}.mod.act{background:#b9a6f2;color:#111
  <div class="hint" id="xInfo">El GIF con fondo transparente no tiene bordes suaves (así funcionan los GIF). Para bordes suaves usa PNG o la hoja de sprites. El .json guarda todas las capas y se abre desde «Abrir».</div>
 </div></div>
 <script src="proyectos.js"></script>
+<script src="mochila.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d');let W=0,H=0,DPR=1;
@@ -542,6 +543,9 @@ function cutBg(c){const x=c.getContext('2d'),W0=c.width,H0=c.height,im=x.getImag
  x.putImageData(im,0,0)}
 let cutOn=true,texNew=false;
 $('rImg').onclick=()=>{texNew=true;$('fTex').click()};
+/* un dibujo de la Mochila se vuelve partícula */
+GRMochila.init({useText:'Usar como partícula',use:(src,name)=>{const k=Math.min(1,128/Math.max(src.width,src.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(src.width*k));c.height=Math.max(1,Math.round(src.height*k));c.getContext('2d').drawImage(src,0,0,c.width,c.height);
+ pushUndo();const l=L(Math.max(0,...layers.map(q=>q.id))+1,{name:name.slice(0,20),count:30,life:1.6,speed:260,gravity:300,s0:24,s1:18,spin:120});layers.push(l);selId=l.id;setTex(l,c.toDataURL(),false);tab=3;fire(true)}});
 $('fTex').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const u=URL.createObjectURL(f),i=new Image();
  i.onload=()=>{const k=Math.min(1,128/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(i.width*k));c.height=Math.max(1,Math.round(i.height*k));c.getContext('2d').drawImage(i,0,0,c.width,c.height);if(cutOn)cutBg(c);URL.revokeObjectURL(u);
   pushUndo();let l=layers.find(x=>x.id===selId);if(texNew){l=L(Math.max(...layers.map(q=>q.id))+1,{name:'Mi imagen',count:30,life:1.6,speed:260,gravity:300,s0:24,s1:18,spin:120});layers.push(l);selId=l.id}

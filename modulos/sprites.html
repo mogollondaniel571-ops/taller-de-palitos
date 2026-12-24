@@ -57,6 +57,8 @@ a.mod:hover{background:#3a3546;color:#fff}.mod.act{background:#b9a6f2;color:#111
  <h4>Vista previa</h4><canvas id="prev"></canvas>
  <div class="row"><button id="bPlay">▶ Animar</button><select id="fps"><option>2</option><option>4</option><option selected>8</option><option>12</option><option>24</option></select></div>
  <label class="ck"><input type="checkbox" id="cOnion" checked>Papel cebolla</label>
+ <h4>Pasar a otra herramienta</h4>
+ <button id="bTo3d" title="Convertir este frame en un modelo 3D">🧊 Pasar a 3D</button>
  <h4>Archivo</h4>
  <div class="row"><button id="bImp">🖼 Importar imagen</button></div>
  <div class="row"><button id="bSave">💾 Guardar</button><button id="bOpen">📂 Abrir</button></div>
@@ -67,6 +69,7 @@ a.mod:hover{background:#3a3546;color:#fff}.mod.act{background:#b9a6f2;color:#111
 <div id="menu"><button id="xPng">🖼 PNG<small>El frame actual, sin fondo</small></button><button id="xGif">🎞 GIF<small>La animación</small></button><button id="xSheet">🧩 Hoja de sprites<small>Todos los frames en una imagen</small></button><label>Tamaño al exportar<select id="scale"><option value="1">1× (original)</option><option value="4">4×</option><option value="8" selected>8×</option><option value="16">16×</option></select></label></div>
 <script src="proyectos.js"></script>
 <script src="dibujos.js"></script>
+<script src="mochila.js"></script>
 <script>
 function lzw(minCode,px){
   const clear=1<<minCode,eoi=clear+1;
@@ -236,6 +239,12 @@ $('gGo').onclick=()=>gen($('gTxt').value);$('gTxt').onkeydown=e=>{if(e.key==='En
 $('gRe').onclick=()=>{gSeed++;gDraw()};$('gAnim').onchange=()=>{if(gSpec)gDraw()};
 for(const cat of new Set(GRDraw.items.map(i=>i.cat))){const h=document.createElement('b');h.textContent=cat;const d=document.createElement('div');
  for(const it of GRDraw.items.filter(i=>i.cat===cat)){const b=document.createElement('button');b.textContent=it.name;b.onclick=()=>{$('gTxt').value=it.name.toLowerCase();gSpec={item:it,color:null,face:false};gSeed=1;gDraw();$('R').scrollTop=0};d.appendChild(b)}$('gList').append(h,d)}
+// ---------- mochila y 3D
+$('bTo3d').onclick=async()=>{if(!drawn(frames[cur])){$('info').textContent='Dibuja algo primero';return}try{localStorage.setItem('gr-a3d',frames[cur].toDataURL())}catch(_){$('info').textContent='No se pudo pasar el dibujo';return}await GRProj.flush();location.href='modelador-3d.html'};
+GRMochila.init({useText:'Pegar en el lienzo',save:()=>drawn(frames[cur])?{canvas:frames[cur],name:'Mi sprite'}:null,
+ use:src=>{if(playing)stop();if(drawn(frames[cur])&&!confirm('Se reemplaza el frame actual (puedes volver con Atrás). ¿Seguir?'))return;push();
+  const k=(N-2)/Math.max(src.width,src.height),w=Math.max(1,Math.round(src.width*k)),h=Math.max(1,Math.round(src.height*k)),c=g();c.clearRect(0,0,N,N);c.imageSmoothingEnabled=k<1;c.imageSmoothingQuality='high';c.drawImage(src,(N-w)>>1,(N-h)>>1,w,h);c.imageSmoothingEnabled=true;
+  const im=c.getImageData(0,0,N,N),d=im.data;for(let p=3;p<d.length;p+=4)d[p]=d[p]<50?0:255;c.putImageData(im,0,0);all()}});
 // ---------- inicio y proyectos
 (async()=>{frames=[mk()];setTool('pen');btns();let ok=false;try{const s=localStorage.getItem('gr-pixel');if(s){await loadData(JSON.parse(s));ok=true}}catch(_){}if(!ok){fit();all()}
  GRProj.init({tool:'sprites',get:()=>JSON.stringify(data()),
