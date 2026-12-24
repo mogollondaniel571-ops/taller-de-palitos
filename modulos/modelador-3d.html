@@ -3769,6 +3769,7 @@ three/build/three.module.js:
    *)
 */
 </script>
+<script src="proyectos.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const rend=new THREE.WebGLRenderer({canvas:$('gl'),antialias:true,preserveDrawingBuffer:true});rend.setPixelRatio(Math.min(devicePixelRatio||1,2));rend.outputColorSpace=THREE.SRGBColorSpace;
@@ -3964,5 +3965,6 @@ let wire=true;$('cWire').onchange=e=>{wire=e.target.checked;objs.forEach(o=>o.li
 $('bExp').onclick=e=>{e.stopPropagation();$('menu').classList.toggle('show')};addEventListener('pointerdown',e=>{if(!e.target.closest('#menu,#bExp'))$('menu').classList.remove('show')},true);$('menu').addEventListener('click',()=>setTimeout(()=>$('menu').classList.remove('show'),100));
 $('bHelp').onclick=()=>$('help').classList.add('show');$('bOk').onclick=$('help').onclick=e=>{if(e.target.id==='help'||e.target.id==='bOk')$('help').classList.remove('show')};
 buildGizmo();updBtns();refresh();camUpd();requestAnimationFrame(loop);
+GRProj.init({tool:'modelador',get:snap,blank:()=>'{"objs":[],"sel":-1,"uid":1}',set:async t=>{load(t);hist.length=0;redo.length=0;hist.push(t);updBtns();save()}});
 window.__m={objs:()=>objs,addPrim,setTool,quick,mirror,split2,glb,cam,orb,commit,undo,scr,center,get sel(){return sel},get selFace(){return selFace},set selFace(v){selFace=v;refresh()}};
 </script></body></html>

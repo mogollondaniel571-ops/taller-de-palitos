@@ -24,6 +24,9 @@ input[type=range]{width:100%;accent-color:#b9a6f2}.ck{display:flex;gap:7px;align
 #frames{display:flex;gap:6px;overflow-x:auto;flex:1;min-height:0}.fr{position:relative;flex:none;width:68px;height:68px;padding:3px;background:#131117;border:2px solid #0b0a0e}.fr.on{border-color:#b9a6f2;background:#131117}.fr canvas{width:100%;height:100%;image-rendering:pixelated;display:block}.fr span{position:absolute;left:3px;bottom:2px;font-size:10px;background:#0b0a0ecc;padding:0 4px;border-radius:4px;color:#fff}
 .fb{display:flex;gap:6px}.fb button{padding:5px 10px}
 #menu{position:fixed;right:8px;top:54px;z-index:8;width:240px;background:#24212b;border:1px solid #3a3546;border-radius:12px;padding:8px;display:none;flex-direction:column;gap:6px;box-shadow:0 10px 30px #0008}#menu.show{display:flex}#menu button{text-align:left}#menu small{display:block;color:#a49fb4;font-weight:500}#menu select{width:100%;margin-top:4px}
+#gTxt{width:100%;min-width:0;background:#131117;color:#ece9f4;border:1px solid #0b0a0e;border-radius:8px;padding:8px;font-size:12px;user-select:text}
+#gOpts{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}#gOpts button{padding:2px;background:#131117;aspect-ratio:1;min-width:0}#gOpts button:hover{background:#2f2b38}#gOpts canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
+#gMsg{font-size:11px;color:#a49fb4;line-height:1.4}#gList summary{cursor:pointer;font-weight:700;font-size:12px}#gList b{display:block;font-size:10px;color:#8fdcc2;margin:7px 0 3px;text-transform:uppercase}#gList div{display:flex;flex-wrap:wrap;gap:3px}#gList button{padding:3px 6px;font-size:11px;font-weight:500}
 @media(max-height:900px){body{grid-template-columns:136px 1fr 240px}#tools{display:grid;grid-template-columns:repeat(2,58px);justify-content:center;align-content:start;gap:5px}.rb{width:58px}#tools hr{grid-column:1/3;width:100%}}
 @media(max-width:800px){body{grid-template-columns:136px 1fr 170px}#prev{width:96px;height:96px}}
 </style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -40,6 +43,13 @@ a.mod:hover{background:#3a3546;color:#fff}.mod.act{background:#b9a6f2;color:#111
 <div id="stage"><div id="wrap"><canvas id="cv"></canvas></div><div id="info"></div></div>
 <nav class="rail" id="tools" aria-label="Herramientas"></nav>
 <aside id="R">
+ <h4>✨ Generador</h4>
+ <div class="row"><input type="text" id="gTxt" maxlength="60" placeholder="Ej: espada de fuego"><button id="gGo" class="on" style="flex:none">Crear</button></div>
+ <label class="ck"><input type="checkbox" id="gAnim">Animado</label>
+ <div id="gOpts"></div>
+ <button id="gRe" hidden>↻ Reiniciar (otras 3)</button>
+ <div id="gMsg">Escribe qué quieres, o toca uno de la lista.</div>
+ <details id="gList"><summary>📜 Todo lo que sé dibujar</summary></details>
  <h4>Color</h4><div class="row"><input type="color" id="col" value="#ffcf33"><button id="bTrans" title="Fondo del lienzo">▦ Fondo</button></div><div id="pal"></div>
  <h4>Pincel <output id="oSz">1</output></h4><input type="range" id="bsz" min="1" max="4" value="1">
  <h4>Lienzo</h4><select id="size"><option value="8">8 × 8</option><option value="16">16 × 16</option><option value="32" selected>32 × 32</option><option value="64">64 × 64</option><option value="128">128 × 128</option></select>
@@ -55,6 +65,8 @@ a.mod:hover{background:#3a3546;color:#fff}.mod.act{background:#b9a6f2;color:#111
 </aside>
 <footer id="B"><div id="frames"></div><div class="fb"><button id="fAdd">＋ Frame</button><button id="fDup">⧉ Duplicar</button><button id="fLeft">◀</button><button id="fRight">▶</button><button id="fDel">🗑</button></div></footer>
 <div id="menu"><button id="xPng">🖼 PNG<small>El frame actual, sin fondo</small></button><button id="xGif">🎞 GIF<small>La animación</small></button><button id="xSheet">🧩 Hoja de sprites<small>Todos los frames en una imagen</small></button><label>Tamaño al exportar<select id="scale"><option value="1">1× (original)</option><option value="4">4×</option><option value="8" selected>8×</option><option value="16">16×</option></select></label></div>
+<script src="proyectos.js"></script>
+<script src="dibujos.js"></script>
 <script>
 function lzw(minCode,px){
   const clear=1<<minCode,eoi=clear+1;
@@ -198,11 +210,37 @@ $('bSave').onclick=()=>dl(new Blob([JSON.stringify(data())],{type:'application/j
 $('bOpen').onclick=()=>$('fPrj').click();
 $('fPrj').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const before=snap();try{await loadData(JSON.parse(await f.text()));undoS.push(before);redoS.length=0;btns()}catch(_){$('info').textContent='Ese archivo no es un proyecto válido'}};
 $('bNew').onclick=()=>{if(!confirm('¿Empezar de cero? Puedes volver con Atrás.'))return;push();frames=[mk()];cur=0;all()};
-addEventListener('keydown',e=>{if(e.target.tagName==='SELECT'||e.target.type==='color')return;const k=e.key.toLowerCase();
+addEventListener('keydown',e=>{if(e.target.tagName==='SELECT'||e.target.type==='color'||e.target.type==='text')return;const k=e.key.toLowerCase();
  if(e.ctrlKey||e.metaKey){if(k==='z'){e.preventDefault();undo()}if(k==='y'){e.preventDefault();redo()}return}
  if(k==='h')$('bMx').click();else if(k==='v')$('bMy').click();else if(k===' '){e.preventDefault();$('bPlay').click()}else{const t=TOOLS.find(t=>t[3].toLowerCase()===k);if(t)setTool(t[0])}});
 addEventListener('resize',fit);
-(async()=>{frames=[mk()];setTool('pen');btns();try{const s=localStorage.getItem('gr-pixel');if(s){await loadData(JSON.parse(s));return}}catch(_){}fit();all()})();
+// ---------- generador
+let gSpec=null,gRes=[],gSeed=1,gTick=0;
+const gSize=()=>Math.max(16,Math.min(64,N));
+function gDraw(){$('gOpts').innerHTML='';const S=gSize();
+ gRes=[0,1,2].map(i=>GRDraw.render({...gSpec,ci:gSeed+i-1},gSeed*31+i*7+1,$('gAnim').checked,S));
+ gRes.forEach((r,i)=>{const b=document.createElement('button');b.title='Poner la opción '+(i+1);const c=document.createElement('canvas');c.width=c.height=S;c.getContext('2d').drawImage(r.frames[0],0,0);b.appendChild(c);b.onclick=()=>gPut(r);$('gOpts').appendChild(b)});
+ $('gRe').hidden=false;$('gMsg').textContent=gSpec.item.name+': toca la que te guste.'}
+setInterval(()=>{gTick++;[...$('gOpts').children].forEach((b,i)=>{const r=gRes[i];if(!r||r.frames.length<2)return;const c=b.firstChild,x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);x.drawImage(r.frames[gTick%r.frames.length],0,0)})},130);
+function gen(text){const sp=GRDraw.parse(text);
+ if(!sp){gSpec=null;gRes=[];$('gOpts').innerHTML='';$('gRe').hidden=true;$('gMsg').textContent=text.trim()?'Todavía no sé dibujar eso. Mira la lista de abajo.':'Escribe qué quieres, o toca uno de la lista.';return}
+ gSpec=sp;gSeed=1;if(sp.anim)$('gAnim').checked=true;gDraw()}
+const drawn=f=>g(f).getImageData(0,0,N,N).data.some((v,i)=>i%4===3&&v);
+function gPut(r){if(playing)stop();const anim=r.frames.length>1;
+ if(anim&&frames.some(drawn)&&!confirm('La animación reemplaza los frames de este proyecto (puedes volver con Atrás). ¿Seguir?'))return;
+ push();if(N<16){N=16;$('size').value=N;frames=frames.map(f=>{const c=mk();g(c).drawImage(f,4,4);return c})}
+ const put=src=>{const c=mk(),x=g(c);x.imageSmoothingEnabled=false;x.drawImage(src,0,0,N,N);x.imageSmoothingEnabled=true;return c};
+ if(anim){frames=r.frames.map(put);cur=0;$('fps').value=r.fps<=6?4:r.fps<=8?8:12}else frames[cur]=put(r.frames[0]);
+ fit();all();$('gMsg').textContent=anim?'Puesta. Dale a ▶ Animar.':'Puesto en el lienzo. «Atrás» lo quita.'}
+$('gGo').onclick=()=>gen($('gTxt').value);$('gTxt').onkeydown=e=>{if(e.key==='Enter')gen($('gTxt').value)};
+$('gRe').onclick=()=>{gSeed++;gDraw()};$('gAnim').onchange=()=>{if(gSpec)gDraw()};
+for(const cat of new Set(GRDraw.items.map(i=>i.cat))){const h=document.createElement('b');h.textContent=cat;const d=document.createElement('div');
+ for(const it of GRDraw.items.filter(i=>i.cat===cat)){const b=document.createElement('button');b.textContent=it.name;b.onclick=()=>{$('gTxt').value=it.name.toLowerCase();gSpec={item:it,color:null,face:false};gSeed=1;gDraw();$('R').scrollTop=0};d.appendChild(b)}$('gList').append(h,d)}
+// ---------- inicio y proyectos
+(async()=>{frames=[mk()];setTool('pen');btns();let ok=false;try{const s=localStorage.getItem('gr-pixel');if(s){await loadData(JSON.parse(s));ok=true}}catch(_){}if(!ok){fit();all()}
+ GRProj.init({tool:'sprites',get:()=>JSON.stringify(data()),
+  set:async t=>{if(playing)stop();drag=null;await loadData(JSON.parse(t));undoS.length=redoS.length=0;btns()},
+  blank:()=>{const c=mk(32);return JSON.stringify({n:32,cur:0,fps:8,frames:[c.toDataURL()]})}})})();
 window.__x={get frames(){return frames},get cur(){return cur},get N(){return N}};
 </script>
 </body></html>

@@ -127,6 +127,7 @@ var opentype=(()=>{var vn=Object.defineProperty;var vo=Object.getOwnPropertyDesc
 //# sourceMappingURL=opentype.min.js.map
 
 </script>
+<script src="proyectos.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const CAP=150,XH=330,BASE=750,DESC=950;
@@ -358,5 +359,7 @@ document.querySelectorAll('#rtabs button').forEach(b=>b.onclick=()=>setTab(b.dat
  document.querySelectorAll('.rb').forEach(b=>{b.addEventListener('pointerenter',e=>{if(e.pointerType==='touch')return;const r=b.getBoundingClientRect(),row=getComputedStyle(b.parentElement).flexDirection==='row';tip.innerHTML=b.dataset.tip+(b.dataset.k?'<small>'+b.dataset.k+'</small>':'');tip.style.left=(row?r.left:r.right+10)+'px';tip.style.top=(row?r.bottom+8:r.top+r.height/2-14)+'px';tip.classList.add('show')});
   b.addEventListener('pointerleave',()=>tip.classList.remove('show'));b.addEventListener('click',()=>setTimeout(()=>tip.classList.remove('show'),700));b.setAttribute('aria-label',b.dataset.tip)})}
 syncUI();renderList();setTool('pen');resize();
+const fontBlank=JSON.stringify(F);
+GRProj.init({tool:'fuentes',get:()=>JSON.stringify(F),blank:()=>fontBlank,set:async t=>{F=JSON.parse(t);ps=null;drag=null;sel=null;hist=[];redo=[];cur='A';syncUI();renderList();draw();drawPreview()}});
 window.__f={get F(){return F},setTool,get cur(){return cur}};
 </script></body></html>
