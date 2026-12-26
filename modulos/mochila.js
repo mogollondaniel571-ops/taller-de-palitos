@@ -33,7 +33,8 @@ async function save(src,name){const t=trim(src);if(!t)throw new Error('vacío');
   const th=canvas(144,81),y=th.getContext('2d');y.fillStyle='#fff';y.fillRect(0,0,144,81);y.drawImage(big,0,0,144,81);
   await put('library',{id:'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name,kind:'obj',updated:Date.now(),thumb:th.toDataURL('image/jpeg',.8),png:big.toDataURL('image/png')})}
 
-let O=null,box=null,tab='library';
+let O=null,box=null,tab='library',once=null;
+const use=()=>once||O;
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e};
 const hide=()=>box&&box.classList.remove('show');
 function style(){if(document.getElementById('gm-css'))return;const s=el('style');s.id='gm-css';s.textContent=
@@ -52,11 +53,11 @@ async function render(){
   let recs=[];try{recs=await all(tab)}catch(_){msg.textContent='No pude leer tu Mochila en este navegador.'}
   if(!recs.length){grid.appendChild(el('p',tab==='library'?'Todavía no hay objetos. En el Animador usa «Guardar esta capa…» de la Biblioteca y aparecerá aquí.':'Todavía no hay personajes. En el Animador guarda una plantilla y aparecerá aquí.'));return}
   recs.sort((a,b)=>(b.updated||0)-(a.updated||0));
-  for(const r of recs){const b=el('button');b.title=O.useText+': '+r.name;const i=el('img');i.src=r.thumb||'';i.alt='';
-    b.append(i,el('strong',r.name||'Sin nombre'),el('small','＋ '+O.useText));
-    b.onclick=async()=>{try{const c=await toCanvas(r,tab);if(!c){msg.textContent='Ese dibujo está vacío.';return}hide();await O.use(c,r.name||'Dibujo')}catch(_){msg.textContent='No pude abrir ese dibujo.'}};
+  for(const r of recs){const b=el('button');b.title=use().useText+': '+r.name;const i=el('img');i.src=r.thumb||'';i.alt='';
+    b.append(i,el('strong',r.name||'Sin nombre'),el('small','＋ '+use().useText));
+    b.onclick=async()=>{try{const c=await toCanvas(r,tab);if(!c){msg.textContent='Ese dibujo está vacío.';return}hide();await use().use(c,r.name||'Dibujo')}catch(_){msg.textContent='No pude abrir ese dibujo.'}};
     grid.appendChild(b)}}
-function show(){if(!box){box=el('div');box.id='gm';const card=el('div','','gm-card'),head=el('div','','gm-head');
+function show(t){once=t&&t.use?t:null;if(!box){box=el('div');box.id='gm';const card=el('div','','gm-card'),head=el('div','','gm-head');
     head.appendChild(el('b','🎒 Mi Mochila'));
     for(const[k,t]of[['library','🖼 Objetos y fondos'],['templates','🧍 Personajes']]){const b=el('button',t);b.dataset.tab=k;b.onclick=()=>{tab=k;box.querySelector('.gm-msg').textContent='';render()};head.appendChild(b)}
     head.appendChild(el('span'));const x=el('button','✕ Cerrar');x.onclick=hide;head.appendChild(x);
