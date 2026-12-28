@@ -24,14 +24,16 @@ B('tUn','📂 Separar','Deshacer el grupo (Ctrl+Shift+G)',()=>ungroupSel());
 B('tPiv','📍 Punto de giro','Elegir desde dónde gira',()=>open==='pivot'?(close(),refresh(),buildGizmo(),refresh()):pivotPanel());
 B('tMag','🧲 Imán','Pegar piezas entre sí y a la cuadrícula al moverlas',()=>{magnet=!magnet;refresh();$('hint').textContent=magnet?'🧲 Imán activado: las piezas se pegan al moverlas y giran de 15° en 15°':'Imán apagado'});
 B('tRep','🔁 Repetir','Copias en fila o en círculo',()=>open==='rep'?(close(),refresh()):repeatPanel());
-B('tCov','📸 Portada','Foto del modelo para el icono de tu juego',()=>open==='cov'?(close(),refresh()):coverPanel());
+B('tCov','📸 Portada','Icono y miniatura de tu juego',()=>{close();refresh();GRCover.open()});
+B('tLock','🔒 Bloquear','Bloquear lo elegido para no moverlo sin querer (L)',()=>lockSel());
 
 /* ---------- punto de giro ---------- */
 function pivotPanel(){if(!need())return;if(faceTool()||tool==='move')setTool('rot');
-  show('pivot','<b>📍 Punto de giro</b><small>Elige un lugar, toca el modelo, o arrastra las flechas.</small><div class="g3">'+
+  show('pivot','<b>📍 Punto de giro</b><small>Es el punto que se queda quieto al girar. Toca una pieza, elige un lugar o arrastra las flechas.</small><small>Al tocar, ponerlo en:</small><div class="g"><button data-tm="center">Centro de la pieza</button><button data-tm="point">Justo donde toco</button></div><div class="g3">'+
   [['0,0,0','Centro'],['0,-1,0','Base'],['0,1,0','Arriba'],['-1,0,0','Izquierda'],['1,0,0','Derecha'],['0,0,1','Frente'],['0,0,-1','Atrás']].map(p=>'<button data-p="'+p[0]+'">'+p[1]+'</button>').join('')+
   '</div><button data-rb>📋 Copiar script para Roblox</button><button class="ok" data-ok>✓ Listo</button>');
   pivotMode=true;buildGizmo();refresh();
+  const tm=()=>pan.querySelectorAll('[data-tm]').forEach(b=>b.classList.toggle('on',b.dataset.tm===pivotTap));tm();pan.querySelectorAll('[data-tm]').forEach(b=>b.onclick=()=>{pivotTap=b.dataset.tm;tm()});
   pan.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const q=b.dataset.p.split(',').map(Number),x=boxOf(selected());setPivot(q.some(v=>v)?x.c.map((c,k)=>c+q[k]*x.s[k]/2):null);refresh();commit()});
   pan.querySelector('[data-ok]').onclick=()=>{close();buildGizmo();refresh()};
   pan.querySelector('[data-rb]').onclick=async()=>{const x=boxOf(selected()),p=pivot(),f=p.map((v,k)=>x.s[k]?+((v-x.c[k])/x.s[k]).toFixed(3):0).join(',');
@@ -65,33 +67,14 @@ function repeatPanel(){if(!need())return;if(faceTool())setTool('move');
     marks=new Set([...L,...N].map(o=>o.id));sel=objs.indexOf(L[L.length-1]);selFace=-1;refresh();commit();$('hint').textContent='Listo: '+R.n+' en total · pulsa «Agrupar» si quieres que sean una sola'};
   paint()}
 
-/* ---------- portada ---------- */
-let C={size:'icon',style:'normal',bg:'#6a5acd'},snap0=null;
-function cover(){const W=C.size==='icon'?512:1920,H=C.size==='icon'?512:1080,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
-  if(C.bg){const g=x.createRadialGradient(W/2,H*.42,0,W/2,H/2,Math.max(W,H)*.75);g.addColorStop(0,C.bg);g.addColorStop(1,'#14121a');x.fillStyle=g;x.fillRect(0,0,W,H)}
-  let s=snap0;if(!s)return c;const k=Math.min(W*.82/s.width,H*.82/s.height),w=Math.max(1,Math.round(s.width*k)),h=Math.max(1,Math.round(s.height*k));
-  if(C.style==='pixel'){const n=C.size==='icon'?64:160,p=n/Math.max(w,h),t=document.createElement('canvas');t.width=Math.max(1,Math.round(w*p));t.height=Math.max(1,Math.round(h*p));const y=t.getContext('2d');y.drawImage(s,0,0,t.width,t.height);
-    const im=y.getImageData(0,0,t.width,t.height),d=im.data;for(let i=0;i<d.length;i+=4){d[i+3]=d[i+3]>100?255:0;for(let j=0;j<3;j++)d[i+j]=Math.round(d[i+j]/24)*24}y.putImageData(im,0,0);s=t;x.imageSmoothingEnabled=false}
-  x.drawImage(s,(W-w)>>1,(H-h)>>1,w,h);return c}
-function coverPanel(){const pr=rend.getPixelRatio();rend.setPixelRatio(Math.max(2,pr));fit();const f=shot();rend.setPixelRatio(pr);fit();
-  if(!f){$('hint').textContent='Primero crea un objeto';return}snap0=GRMochila.trim(f.canvas);
-  show('cov','<b>📸 Portada</b><small>Toma el modelo como lo estás viendo.</small><canvas id="cvPrev"></canvas><div class="g"><button data-s="icon">Icono</button><button data-s="wide">Miniatura</button><button data-y="normal">Normal</button><button data-y="pixel">👾 Pixel art</button></div>'+
-   '<div class="g3">'+['#6a5acd','#1e88e5','#e53935','#43a047','#fb8c00',''].map(c=>'<button data-bg="'+c+'" style="background:'+(c||'repeating-conic-gradient(#888 0 25%,#ccc 0 50%) 0/10px 10px')+';height:22px" title="'+(c?'Fondo':'Sin fondo')+'"></button>').join('')+'</div>'+
-   '<button class="ok" data-dl>⬇ Bajar PNG</button><button data-bag>🎒 Guardar en la Mochila</button>');
-  const paint=()=>{pan.querySelectorAll('[data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s===C.size));pan.querySelectorAll('[data-y]').forEach(b=>b.classList.toggle('on',b.dataset.y===C.style));
-    const p=$('cvPrev'),c=cover();p.width=C.size==='icon'?256:320;p.height=C.size==='icon'?256:180;const y=p.getContext('2d');y.imageSmoothingEnabled=C.style!=='pixel';y.drawImage(c,0,0,p.width,p.height)};
-  pan.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{C.size=b.dataset.s;paint()});pan.querySelectorAll('[data-y]').forEach(b=>b.onclick=()=>{C.style=b.dataset.y;paint()});pan.querySelectorAll('[data-bg]').forEach(b=>b.onclick=()=>{C.bg=b.dataset.bg;paint()});
-  pan.querySelector('[data-dl]').onclick=()=>cover().toBlob(b=>dlf((C.size==='icon'?'icono':'miniatura')+'.png',b));
-  pan.querySelector('[data-bag]').onclick=async()=>{try{await GRMochila.save(cover(),'Portada');$('hint').textContent='Portada guardada en la Mochila'}catch(_){$('hint').textContent='No se pudo guardar en este navegador'}};
-  paint()}
-
 /* la barra se actualiza con cada cambio; los paneles se cierran si cambias de selección */
 window.GR3Dui=function(){const n=selected().length,face=faceTool();bar.hidden=face;
-  $('tMany').classList.toggle('on',many);$('tMag').classList.toggle('on',magnet);$('tPiv').classList.toggle('on',open==='pivot');$('tRep').classList.toggle('on',open==='rep');$('tCov').classList.toggle('on',open==='cov');
-  $('tGrp').hidden=n<2;$('tUn').hidden=!selected().some(o=>o.g);
-  if(open&&open!=='cov'&&(forIds!==ids()||face)){const p=open==='pivot';close();if(p)buildGizmo()}};
+  $('tMany').classList.toggle('on',many);$('tMag').classList.toggle('on',magnet);$('tPiv').classList.toggle('on',open==='pivot');$('tRep').classList.toggle('on',open==='rep');
+  const L=selected(),allLocked=n&&L.every(o=>o.lock),any=objs.some(o=>o.lock);$('tLock').hidden=!n&&!any;$('tLock').textContent=!n?'🔓 Desbloquear todo':allLocked?'🔓 Desbloquear':'🔒 Bloquear';$('tGrp').hidden=n<2;$('tUn').hidden=!selected().some(o=>o.g);
+  if(open&&(forIds!==ids()||face)){const p=open==='pivot';close();if(p)buildGizmo()}};
 addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)&&e.target.type!=='range')return;const k=e.key.toLowerCase();
   if((e.ctrlKey||e.metaKey)&&k==='g'){e.preventDefault();e.shiftKey?ungroupSel():groupSel()}
   else if((e.ctrlKey||e.metaKey)&&k==='a'){e.preventDefault();selectAll()}
+  else if(k==='l'&&!e.ctrlKey&&!e.metaKey)lockSel();
   else if(k==='escape'&&open){close();buildGizmo();refresh()}});
 })();
