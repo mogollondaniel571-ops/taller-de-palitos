@@ -3864,17 +3864,27 @@ function triData(o,m){let V=o.verts,F=o.faces.map((f,i)=>({v:f.v,c:f.c,t:f.t,src
 const mat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.7,metalness:.02,side:THREE.DoubleSide});
 // ---------- texturas
 let custom={},brush=null;const TEX={},MATS={};
-const PROPS={metal:{roughness:.35,metalness:.3},oro:{roughness:.3,metalness:.35},vidrio:{roughness:.05,metalness:.1,glass:.38},agua:{roughness:.12},lava:{emissive:true}};
+const PROPS={metal:{roughness:.35,metalness:.3},oro:{roughness:.3,metalness:.35},vidrio:{roughness:.05,metalness:.1,glass:.38},agua:{roughness:.12},lava:{emissive:true},
+ brillante:{tint:1,roughness:.1,metalness:.25,gm:.2,env:1.1},metalico:{tint:1,roughness:.3,metalness:.85,gm:.9,env:1.5},rocoso:{roughness:.95},plastico:{tint:1,roughness:.28,env:.45},
+ granito:{roughness:.22,env:.5},suave:{tint:1,roughness:1},gelatina:{tint:1,roughness:.06,metalness:.15,glass:.66,env:1.2},neon:{tint:1,glow:true}};
+/* cómo se llama el material parecido en Roblox */
+const RBX={madera:'Wood',piedra:'Cobblestone',ladrillo:'Brick',metal:'Metal',oro:'Metal',pasto:'Grass',tierra:'Ground',arena:'Sand',agua:'Glass',vidrio:'Glass',lava:'CrackedLava',tela:'Fabric',cuero:'Leather',camo:'Fabric',
+ brillante:'SmoothPlastic y Reflectance 0.2',metalico:'Metal',rocoso:'Rock',plastico:'Plastic',granito:'Granite',suave:'Fabric',gelatina:'Glass y Transparency 0.35',neon:'Neon (y borra el TextureID)'};
+/* reflejo de estudio para lo que brilla */
+let ENV=null;function envTex(){if(ENV)return ENV;const c=document.createElement('canvas');c.width=256;c.height=128;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,128);g.addColorStop(0,'#e8ecf6');g.addColorStop(.5,'#8a8798');g.addColorStop(.55,'#4a4652');g.addColorStop(1,'#2a2830');x.fillStyle=g;x.fillRect(0,0,256,128);
+ x.fillStyle='#fff';for(const[a,b,w,h]of[[20,22,34,30],[110,12,60,16],[200,34,20,34]])x.fillRect(a,b,w,h);ENV=new THREE.Texture(c);ENV.mapping=THREE.EquirectangularReflectionMapping;ENV.colorSpace=THREE.SRGBColorSpace;ENV.needsUpdate=true;return ENV}
 function texOf(id){if(TEX[id])return TEX[id];let img=GRTex.canvas(id),px=false;if(!img){const u=custom[id];if(!u)return null;img=new Image();px=u.px;img.onload=()=>{TEX[id].needsUpdate=true};img.src=u.url}
  const t=new THREE.Texture(img);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;if(px){t.magFilter=t.minFilter=THREE.NearestFilter;t.generateMipmaps=false}else t.anisotropy=4;t.needsUpdate=true;return TEX[id]=t}
 /* relieve: mapa de normales sacado de las luces y sombras de la textura */
 const NORM={};
-function normOf(id){if(!GRTex.canvas(id)||PROPS[id]&&PROPS[id].glass)return null;if(NORM[id])return NORM[id];const t=new THREE.Texture(GRTex.normal(id));t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;t.needsUpdate=true;return NORM[id]=t}
-function matOf(t){if(!t||!texOf(t))return mat;if(!MATS[t]){const p=PROPS[t]||{};MATS[t]=new THREE.MeshStandardMaterial({map:texOf(t),vertexColors:true,roughness:p.roughness??.75,metalness:p.metalness??.02,side:THREE.DoubleSide});
+function normOf(id){if(!GRTex.canvas(id)||PROPS[id]&&PROPS[id].glow||PROPS[id]&&PROPS[id].glass)return null;if(NORM[id])return NORM[id];const t=new THREE.Texture(GRTex.normal(id));t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;t.needsUpdate=true;return NORM[id]=t}
+function matOf(t){if(!t||!texOf(t))return mat;if(!MATS[t]){const p=PROPS[t]||{};if(p.glow)return MATS[t]=new THREE.MeshBasicMaterial({map:texOf(t),vertexColors:true,side:THREE.DoubleSide,toneMapped:false});MATS[t]=new THREE.MeshStandardMaterial({map:texOf(t),vertexColors:true,roughness:p.roughness??.75,metalness:p.metalness??.02,side:THREE.DoubleSide});
   const nm=normOf(t);if(nm)MATS[t].normalMap=nm;if(p.glass)Object.assign(MATS[t],{transparent:true,opacity:p.glass,depthWrite:false});
+  if(p.env){MATS[t].envMap=envTex();MATS[t].envMapIntensity=p.env}
   if(p.emissive){MATS[t].emissive.set(0xffffff);MATS[t].emissiveMap=texOf(t);MATS[t].emissiveIntensity=.55}}return MATS[t]}
 function usedTex(){const u={};for(const o of objs)for(const f of o.faces)if(f.t&&custom[f.t])u[f.t]=custom[f.t];return u}
-function putTex(f,id){if(id){if(!f.t){f.c0=f.c.slice();f.c=[1,1,1]}f.t=id}else if(f.t){f.c=f.c0||f.c;delete f.t;delete f.c0}}
+/* las texturas claras (tint) conservan el color del objeto; las demás salen como son */
+function putTex(f,id){const T=t=>!!(t&&PROPS[t]&&PROPS[t].tint);if(id){if(!f.t)f.c0=f.c.slice();if(T(id)){if(f.t&&!T(f.t))f.c=(f.c0||f.c).slice()}else if(!f.t||T(f.t)){if(f.t)f.c0=f.c.slice();f.c=[1,1,1]}f.t=id}else if(f.t){if(!T(f.t))f.c=f.c0||f.c;delete f.t;delete f.c0}}
 function mk(o){const m=new THREE.Mesh(new THREE.BufferGeometry(),mat);m.userData.o=o;sc.add(m);return m}
 function setGeo(mesh,d){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(d.P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(d.C,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(d.N,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(d.U,2));d.G.forEach((q,i)=>g.addGroup(q.start,q.count,i));mesh.material=d.G.map(q=>matOf(q.t));g.computeBoundingSphere();mesh.geometry.dispose();mesh.geometry=g;mesh.userData.T=d.T}
 function addObj(d){const o={id:d.id||uid++,type:d.type,pos:clone(d.pos||[0,.5,0]),verts:clone(d.verts),faces:clone(d.faces),round:d.round||0,det:d.det||2,mirror:!!d.mirror,hidden:!!d.hidden};if(d.px)o.px=clone(d.px);if(d.tx)o.tx=clone(d.tx);
@@ -4006,7 +4016,8 @@ function glb(){const bufs=[],views=[],acc=[],meshes=[],nodes=[],materials=[{pbrM
  const material=(t,c)=>{const key=t+'|'+c.join();if(mats.has(key))return mats.get(key);const img=(src,name)=>{images.push({bufferView:push(Uint8Array.from(atob(src.toDataURL('image/png').split(',')[1]),ch=>ch.charCodeAt(0))),mimeType:'image/png',name});textures.push({source:images.length-1,sampler:0});return textures.length-1};
   const src=texOf(t).image,k=document.createElement('canvas');k.width=src.width;k.height=src.height;const x=k.getContext('2d');x.drawImage(src,0,0);
   if(c.some(v=>v<.999)){x.globalCompositeOperation='multiply';x.fillStyle=c2hex(c);x.fillRect(0,0,k.width,k.height)}
-  const p=PROPS[t]||{},m={name:GRTex.name(t),pbrMetallicRoughness:{baseColorTexture:{index:img(k,GRTex.name(t))},metallicFactor:0,roughnessFactor:p.roughness??.75}};
+  const p=PROPS[t]||{},m={name:GRTex.name(t),pbrMetallicRoughness:{baseColorTexture:{index:img(k,GRTex.name(t))},metallicFactor:p.gm||0,roughnessFactor:p.roughness??.75}};
+  if(p.glow||p.emissive){m.emissiveTexture={index:m.pbrMetallicRoughness.baseColorTexture.index};m.emissiveFactor=p.glow?[1,1,1]:[.55,.55,.55]}
   if(normOf(t))m.normalTexture={index:img(GRTex.normal(t),GRTex.name(t)+' relieve')};
   if(p.glass){m.pbrMetallicRoughness.baseColorFactor=[1,1,1,p.glass];m.alphaMode='BLEND';m.doubleSided=true}
   materials.push(m);mats.set(key,materials.length-1);return materials.length-1};
@@ -4050,7 +4061,7 @@ function texUI(){if(!$('tg'))return;const id=curTex(),o=objs[sel];$('oTex').text
  const tx=(o&&o.tx)||{s:1,r:0};$('rTs').value=tx.s*100;$('oTs').textContent=Math.round(tx.s*100)+'%';$('rTr').value=tx.r;$('oTr').textContent=tx.r+'°';$('rTs').disabled=$('rTr').disabled=!o;$('bTexDl').disabled=!id}
 function applyTex(id){if(tool==='paint'){brush=id;texUI();$('hint').textContent=id?'Toca las caras para ponerles '+GRTex.name(id):'Toca las caras para pintarlas';if(id)return;}
  const o=objs[sel];if(!o){$('hint').textContent='Toca primero un objeto';return}
- (selFace>=0?[o.faces[selFace]]:o.faces).forEach(f=>putTex(f,id));rebuild(o);refresh();commit();if(id)$('hint').textContent='El color tiñe la textura (blanco = como es)'}
+ (selFace>=0?[o.faces[selFace]]:o.faces).forEach(f=>putTex(f,id));rebuild(o);refresh();commit();if(id)$('hint').textContent=RBX[id]?GRTex.name(id)+' · en Roblox usa Material = '+RBX[id]:'El color tiñe la textura (blanco = como es)'}
 /* imagen propia: cuadrada y de 128 px como mucho */
 function ownTex(src){const big=Math.max(src.width,src.height),px=big<=64,S=px?Math.max(8,big):128,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,S,S);x.imageSmoothingEnabled=!px;
  const k=px?1:S/Math.min(src.width,src.height),w=src.width*k,h=src.height*k;x.drawImage(src,Math.round((S-w)/2),Math.round((S-h)/2),w,h);

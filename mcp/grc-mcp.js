@@ -57,7 +57,7 @@ const NOPAGE = 'La app no está conectada. Pide a la persona que abra Game Resou
 const vec = (d) => ({ type: 'array', items: { type: 'number' }, minItems: 3, maxItems: 3, description: d });
 const obj = (properties, required) => ({ type: 'object', properties, required: required || [] });
 const color = { type: 'string', description: 'Color #rrggbb' };
-const textura = { type: 'string', enum: ['madera', 'piedra', 'ladrillo', 'metal', 'oro', 'pasto', 'tierra', 'arena', 'agua', 'vidrio', 'lava', 'tela', 'cuero', 'camo', 'ninguna'], description: 'Textura del objeto' };
+const textura = { type: 'string', enum: ['madera', 'piedra', 'ladrillo', 'metal', 'oro', 'pasto', 'tierra', 'arena', 'agua', 'vidrio', 'lava', 'tela', 'cuero', 'camo', 'brillante', 'metalico', 'rocoso', 'plastico', 'granito', 'suave', 'gelatina', 'neon', 'ninguna'], description: 'Textura del objeto' };
 const TOOLS = [
   { name: 'estado', description: 'Qué herramienta está abierta y qué hay en ella (objetos del modelo o sprite con sus ids). Úsalo primero.', inputSchema: obj({}) },
   { name: 'ir_a', description: 'Cambia la app a otra herramienta.', inputSchema: obj({ herramienta: { type: 'string', enum: ['modelador', 'sprites'] } }, ['herramienta']) },
