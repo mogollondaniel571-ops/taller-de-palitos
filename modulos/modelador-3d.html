@@ -3785,6 +3785,7 @@ three/build/three.module.js:
 <script src="mochila.js"></script>
 <script src="pixel3d.js"></script>
 <script src="texturas.js"></script>
+<script src="mascara.js"></script>
 <script src="ia.js"></script>
 <script>
 const $=id=>document.getElementById(id);
@@ -3894,7 +3895,8 @@ function buildGizmo(){while(gz.children.length)gz.remove(gz.children[0]);hitm=[]
   else{add(g,new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.8,8),bm(c))).position.y=.4;add(g,new THREE.Mesh(tool==='scale'?new THREE.BoxGeometry(.18,.18,.18):new THREE.ConeGeometry(.09,.25,12),bm(c))).position.y=.92;hit=new THREE.Mesh(new THREE.CylinderGeometry(.15,.15,.9,6),inv());hit.position.y=.65}
   hit.userData={axis:n,dir:V3(d)};hitm.push(hit);g.add(hit);g.quaternion.setFromUnitVectors(V3([0,1,0]),V3(d));gz.add(g)}
  if(tool==='scale'){const b=add(gz,new THREE.Mesh(new THREE.BoxGeometry(.24,.24,.24),bm(0xf7b98b)));b.userData={axis:'all'};hitm.unshift(b)}}
-function refresh(){while(hl.children.length){const c=hl.children.pop();c.geometry.dispose();c.material.dispose()}
+function refresh(){refreshUI();if(MASK)MASK.sync()}
+function refreshUI(){while(hl.children.length){const c=hl.children.pop();c.geometry.dispose();c.material.dispose()}
  const o=objs[sel];if(!o||selFace>=o.faces.length)selFace=-1;texUI();
  objs.forEach((q,i)=>{q.lines.material.color.set(i===sel?0xf7b98b:0x0b0a0e);q.lines.material.opacity=i===sel?.95:.5});
  if(o&&selFace>=0&&tool!=='paint'){const pts=o.faces[selFace].v.map(i=>V3(o.verts[i]).add(V3(o.pos))),P=[];for(let k=1;k<pts.length-1;k++)P.push(pts[0],pts[k],pts[k+1]);
@@ -3929,16 +3931,18 @@ function split2(){const o=objs[sel];if(!o||!o.mirror)return;const V=o.verts.map(
 const ray=new THREE.Raycaster(),nd=new THREE.Vector2();
 function ndc(e){const r=$('gl').getBoundingClientRect();nd.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);ray.setFromCamera(nd,cam)}
 function scr(v){const p=v.clone().project(cam);return new THREE.Vector2((p.x+1)/2*innerWidth,(1-p.y)/2*innerHeight)}
+let MASK=null;
 function hitObj(){const h=ray.intersectObjects(objs.filter(o=>!o.hidden).flatMap(o=>o.twin?[o.mesh,o.twin]:[o.mesh]),false);if(!h.length)return null;const m=h[0].object,o=m.userData.o;return{o,i:objs.indexOf(o),f:m.userData.T[h[0].faceIndex],twin:m===o.twin}}
 const ptrs=new Map();let drag=null,pinch0=0,moved=0,downAt=null,lastTap=0;
 function gizScale(){gz.scale.setScalar(cam.position.distanceTo(gz.position)*.15)}
 function paint(h){const c=hex2c($('col').value),f=h.o.faces[h.f];if(brush){if(f.t===brush)return;putTex(f,brush)}else{if(f.c.join()===c.join())return;f.c=c}sel=h.i;rebuild(h.o);refresh()}
 $('gl').addEventListener('pointerdown',e=>{$('gl').setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=0;
- if(ptrs.size===2){const p=[...ptrs.values()];pinch0=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);if(drag){if(drag.kind!=='paint')load(hist[hist.length-1]);drag=null}return}
+ if(ptrs.size===2){const p=[...ptrs.values()];pinch0=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);if(drag){if(drag.kind!=='paint'&&drag.kind!=='mask')load(hist[hist.length-1]);drag=null}return}
  ndc(e);downAt={x:e.clientX,y:e.clientY};if(e.button===2||e.shiftKey)return;
  if(gz.visible){gizScale();gz.updateMatrixWorld(true);const h=ray.intersectObjects(hitm,false);if(h.length){const o=objs[sel],{axis,dir}=h[0].object.userData,c=center(o),a=scr(c);
    const v=dir?scr(c.clone().add(dir)).sub(a):null;const ids=selIds(o);
    drag={kind:tool,o,axis,dir,i:{x:0,y:1,z:2}[axis],v,a,l2:v?Math.max(400,v.lengthSq()):1,sx:e.clientX,sy:e.clientY,last:Math.atan2(e.clientY-a.y,e.clientX-a.x),ang:0,c:[c.x-o.pos[0],c.y-o.pos[1],c.z-o.pos[2]],pos:o.pos.slice(),ids,start:ids.map(i=>o.verts[i].slice())};return}}
+ if(MASK&&MASK.on()){if(MASK.down(e))drag={kind:'mask'};return}
  if(!faceTool())return;const h=hitObj();if(!h)return;sel=h.i;
  if(tool==='paint'){drag={kind:'paint'};paint(h);return}
  selFace=h.f;const o=h.o,n=normalOf(o.verts,o.faces[h.f].v),c=V3(cent(o.verts,o.faces[h.f].v)).add(V3(o.pos));if(h.twin)c.x=-c.x;
@@ -3948,6 +3952,7 @@ $('gl').addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)r
  if(ptrs.size===2){const q=[...ptrs.values()],d=Math.hypot(q[0].x-q[1].x,q[0].y-q[1].y);orb.r=Math.max(1.2,Math.min(60,orb.r*pinch0/(d||1)));pinch0=d;return}
  moved+=Math.abs(dx)+Math.abs(dy);
  if(drag){const g=drag,o=g.o,X=e.clientX-g.sx,Y=e.clientY-g.sy;
+  if(g.kind==='mask'){MASK.move(e);return}
   if(g.kind==='paint'){ndc(e);const h=hitObj();if(h)paint(h);return}
   if(moved<4)return;
   if(g.kind==='ext'){const l2=g.v.lengthSq(),d=Math.round((l2>900?(X*g.v.x+Y*g.v.y)/l2:-Y*orb.r*.0016)/.05)*.05;if(!g.s){if(!d)return;g.s=split(o,selFace)}setExt(o,g.s,g.n,d);g.d=d}
@@ -3962,12 +3967,14 @@ $('gl').addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)r
  else{orb.th-=dx*.008;orb.ph=Math.max(.08,Math.min(Math.PI-.08,orb.ph-dy*.008))}});
 function up(e){if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);
  if(drag){const g=drag;drag=null;
+  if(g.kind==='mask'){ndc(e);MASK.up(hitObj());return}
   /* un toque sin arrastrar sobre un control sigue contando como toque en el objeto */
   if(moved<6&&['move','rot','scale'].includes(g.kind)&&e.type==='pointerup'){ndc(e);if(hitObj())pick();return}
   if(g.kind==='ext'&&g.s&&!g.d)load(hist[hist.length-1]);else commit();return}
  if(moved<6&&downAt&&!ptrs.size&&e.button!==2){ndc(e);pick()}downAt=null}
 $('gl').addEventListener('pointerup',up);$('gl').addEventListener('pointercancel',up);
 function pick(){const h=hitObj(),dbl=performance.now()-lastTap<450;lastTap=performance.now();
+ if(MASK&&MASK.on()){if(h)MASK.tap({o:h.o,i:h.i,x:downAt.x,y:downAt.y});return}
  if(!h){if(selFace>=0)selFace=-1;else sel=-1}else if(faceTool()){sel=h.i;selFace=h.f}else if(h.i===sel&&(dbl||selFace>=0))selFace=h.f;else{sel=h.i;selFace=-1}refresh()}
 $('gl').addEventListener('wheel',e=>{orb.r=Math.max(1.2,Math.min(60,orb.r*(1+Math.sign(e.deltaY)*.1)));e.preventDefault()},{passive:false});
 $('gl').addEventListener('contextmenu',e=>e.preventDefault());
@@ -4033,6 +4040,9 @@ $('cGrid').onchange=e=>sc.children.find(c=>c.type==='GridHelper').visible=e.targ
 let wire=true;$('cWire').onchange=e=>{wire=e.target.checked;objs.forEach(o=>o.lines.visible=wire)};
 $('bExp').onclick=e=>{e.stopPropagation();$('menu').classList.toggle('show')};addEventListener('pointerdown',e=>{if(!e.target.closest('#menu,#bExp'))$('menu').classList.remove('show')},true);$('menu').addEventListener('click',()=>setTimeout(()=>$('menu').classList.remove('show'),100));
 $('bHelp').onclick=()=>$('help').classList.add('show');$('bOk').onclick=$('help').onclick=e=>{if(e.target.id==='help'||e.target.id==='bOk')$('help').classList.remove('show')};
+// ---------- extruir con máscara
+GRMask.init({cam,objs:()=>objs,sel:()=>sel,tool:()=>tool,triData,setGeo,rebuild,refresh,commit,select:i=>{sel=i;selFace=-1;refresh()},
+ bake:o=>{let V=o.verts,F=o.faces;for(let l=0;l<(o.det||2);l++)({V,F}=subdiv(V,F,o.round));return{verts:V,faces:F}}});MASK=GRMask;
 // ---------- texturas: botones
 function curTex(){if(tool==='paint')return brush;const o=objs[sel];if(!o)return null;return(selFace>=0?o.faces[selFace]:o.faces.find(f=>f.t)||{}).t||null}
 function texUI(){if(!$('tg'))return;const id=curTex(),o=objs[sel];$('oTex').textContent=id?GRTex.name(id):'';
