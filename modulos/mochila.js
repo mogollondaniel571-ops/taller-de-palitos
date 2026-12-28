@@ -27,11 +27,11 @@ async function toCanvas(rec,type){
   const imgs=await Promise.all(urls.filter(u=>typeof u==='string'&&u.startsWith('data:image/')).map(loadImg));
   if(!imgs.length)return null;const c=canvas(imgs[0].width,imgs[0].height),x=c.getContext('2d');for(const i of imgs)x.drawImage(i,0,0,c.width,c.height);return trim(c)}
 /* guarda como objeto del animador: lienzo 16:9 con el dibujo al centro */
-async function save(src,name){const t=trim(src);if(!t)throw new Error('vacío');
+async function save(src,name,extra){const t=trim(src);if(!t)throw new Error('vacío');
   const big=canvas(1280,720),x=big.getContext('2d'),k=Math.min(360/t.height,640/t.width),w=Math.round(t.width*k),h=Math.round(t.height*k);
   x.imageSmoothingEnabled=k<1;x.drawImage(t,(1280-w)>>1,(720-h)>>1,w,h);
   const th=canvas(144,81),y=th.getContext('2d');y.fillStyle='#fff';y.fillRect(0,0,144,81);y.drawImage(big,0,0,144,81);
-  await put('library',{id:'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name,kind:'obj',updated:Date.now(),thumb:th.toDataURL('image/jpeg',.8),png:big.toDataURL('image/png')})}
+  await put('library',{...extra,id:'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name,kind:'obj',updated:Date.now(),thumb:th.toDataURL('image/jpeg',.8),png:big.toDataURL('image/png')})}
 
 let O=null,box=null,tab='library',once=null;
 const use=()=>once||O;
@@ -54,8 +54,8 @@ async function render(){
   if(!recs.length){grid.appendChild(el('p',tab==='library'?'Todavía no hay objetos. En el Animador usa «Guardar esta capa…» de la Biblioteca y aparecerá aquí.':'Todavía no hay personajes. En el Animador guarda una plantilla y aparecerá aquí.'));return}
   recs.sort((a,b)=>(b.updated||0)-(a.updated||0));
   for(const r of recs){const b=el('button');b.title=use().useText+': '+r.name;const i=el('img');i.src=r.thumb||'';i.alt='';
-    b.append(i,el('strong',r.name||'Sin nombre'),el('small','＋ '+use().useText));
-    b.onclick=async()=>{try{const c=await toCanvas(r,tab);if(!c){msg.textContent='Ese dibujo está vacío.';return}hide();await use().use(c,r.name||'Dibujo')}catch(_){msg.textContent='No pude abrir ese dibujo.'}};
+    b.append(i,el('strong',r.name||'Sin nombre'),el('small',r.m3d&&use().model3d?'🧊 Traer el modelo 3D':'＋ '+use().useText));
+    b.onclick=async()=>{try{const c=await toCanvas(r,tab);if(!c){msg.textContent='Ese dibujo está vacío.';return}hide();await use().use(c,r.name||'Dibujo',r)}catch(_){msg.textContent='No pude abrir ese dibujo.'}};
     grid.appendChild(b)}}
 function show(t){once=t&&t.use?t:null;if(!box){box=el('div');box.id='gm';const card=el('div','','gm-card'),head=el('div','','gm-head');
     head.appendChild(el('b','🎒 Mi Mochila'));
@@ -64,7 +64,7 @@ function show(t){once=t&&t.use?t:null;if(!box){box=el('div');box.id='gm';const c
     card.append(head,el('div','','gm-grid'));
     const foot=el('div','','gm-head');
     if(O.save){const s=el('button','⬆ Guardar lo que tengo aquí','gm-save');s.onclick=async()=>{const m=box.querySelector('.gm-msg');try{const v=O.save();if(!v){m.textContent='Todavía no hay nada que guardar.';return}
-        const name=(prompt('Nombre para tu Mochila',v.name)||'').trim().slice(0,40);if(!name)return;await save(v.canvas,name);tab='library';await render();m.textContent='Guardado. También aparece en la Biblioteca del Animador.'}
+        const name=(prompt('Nombre para tu Mochila',v.name)||'').trim().slice(0,40);if(!name)return;await save(v.canvas,name,v.extra);tab='library';await render();m.textContent='Guardado. También aparece en la Biblioteca del Animador.'}
       catch(e){m.textContent=e&&e.message==='vacío'?'Todavía no hay nada que guardar.':'No se pudo guardar en este navegador.'}};foot.appendChild(s)}
     foot.appendChild(el('div','','gm-msg'));card.appendChild(foot);box.appendChild(card);document.body.appendChild(box);
     box.addEventListener('pointerdown',e=>{if(e.target===box)hide()});
