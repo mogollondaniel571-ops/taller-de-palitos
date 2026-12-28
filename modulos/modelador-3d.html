@@ -3961,10 +3961,13 @@ $('gl').addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)r
  if(e.buttons&2||e.shiftKey){const k=orb.r*.0016;orb.t.addScaledVector(new THREE.Vector3().setFromMatrixColumn(cam.matrix,0),-dx*k).addScaledVector(new THREE.Vector3().setFromMatrixColumn(cam.matrix,1),dy*k)}
  else{orb.th-=dx*.008;orb.ph=Math.max(.08,Math.min(Math.PI-.08,orb.ph-dy*.008))}});
 function up(e){if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);
- if(drag){const g=drag;drag=null;if(g.kind==='ext'&&g.s&&!g.d)load(hist[hist.length-1]);else commit();return}
+ if(drag){const g=drag;drag=null;
+  /* un toque sin arrastrar sobre un control sigue contando como toque en el objeto */
+  if(moved<6&&['move','rot','scale'].includes(g.kind)&&e.type==='pointerup'){ndc(e);if(hitObj())pick();return}
+  if(g.kind==='ext'&&g.s&&!g.d)load(hist[hist.length-1]);else commit();return}
  if(moved<6&&downAt&&!ptrs.size&&e.button!==2){ndc(e);pick()}downAt=null}
 $('gl').addEventListener('pointerup',up);$('gl').addEventListener('pointercancel',up);
-function pick(){const h=hitObj(),dbl=performance.now()-lastTap<350;lastTap=performance.now();
+function pick(){const h=hitObj(),dbl=performance.now()-lastTap<450;lastTap=performance.now();
  if(!h){if(selFace>=0)selFace=-1;else sel=-1}else if(faceTool()){sel=h.i;selFace=h.f}else if(h.i===sel&&(dbl||selFace>=0))selFace=h.f;else{sel=h.i;selFace=-1}refresh()}
 $('gl').addEventListener('wheel',e=>{orb.r=Math.max(1.2,Math.min(60,orb.r*(1+Math.sign(e.deltaY)*.1)));e.preventDefault()},{passive:false});
 $('gl').addEventListener('contextmenu',e=>e.preventDefault());
