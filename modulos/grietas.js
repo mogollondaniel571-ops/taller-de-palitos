@@ -113,8 +113,8 @@ const INNER={dark:c=>c.map(v=>v*.45),same:c=>c.slice(),pick:()=>hex2c($('col').v
 function apply(){if(!S)return;const o=S.o,src=baked(o);$('hint').textContent='Cortando…';
   setTimeout(()=>{if(!S||S.o!==o)return;const res=crack(src.verts,src.faces,S,{mode,closed,smooth,twigs,pts:S.pts.map(local),depth:+$g('grDepth').value/100,width:+$g('grWidth').value/1000,inner:INNER[inside]});
     if(res.error){$('hint').textContent=res.error;return}
-    cancel();o.verts=res.rest.verts;o.faces=res.rest.faces;o.round=0;delete o.px;delete o.g;rebuild(o);
-    if(res.piece){const p=addObj({type:o.type,verts:res.piece.verts,faces:res.piece.faces,pos:o.pos.slice(),det:o.det,tx:o.tx});off();sel=objs.indexOf(p);marks=new Set([p.id]);setTool('move');commit();$('hint').textContent='✂ Listo: la pieza nueva está elegida. Arrástrala con las flechas para separarla'}
+    cancel();o.verts=res.rest.verts;o.faces=res.rest.faces;o.round=0;delete o.px;rebuild(o);
+    if(res.piece){const p=addObj({type:o.type,verts:res.piece.verts,faces:res.piece.faces,pos:o.pos.slice(),det:o.det,tx:o.tx,g:o.g});off();sel=objs.indexOf(p);solo=p.id;marks=new Set([p.id]);setTool('move');commit();$('hint').textContent='✂ Listo: la pieza nueva está elegida. Arrástrala con las flechas para separarla'}
     else{refresh();commit();$('hint').textContent='⚡ Grieta hecha. Toca otra parte para hacer otra'}},30)}
 function label(){const d=+$g('grDepth').value;$g('grD').textContent=mode==='mark'?d+'%':d>=100?'Atraviesa':d+'%';$g('grW').textContent=$g('grWidth').value}
 function ui(){if(!pan)return;pan.hidden=!on;bar.classList.toggle('on',on);$g('tbar').classList.toggle('gr',on);if(!on)return;
