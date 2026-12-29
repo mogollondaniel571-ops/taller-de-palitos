@@ -3,13 +3,13 @@
 'use strict';
 const css=document.createElement('style');css.textContent=
 '#tbar,#tpan{position:fixed;z-index:5;background:#24212b;border:1px solid #3a3546;border-radius:12px;padding:6px;font:12px Inter,system-ui,sans-serif;color:#ece9f4}'+
-'#tbar{top:104px;left:calc((100% - 240px)/2);transform:translateX(-50%);display:flex;gap:5px;flex-wrap:wrap;justify-content:center;width:max-content;max-width:calc(100% - 340px)}'+
+'#tbar{top:104px;left:calc(50% - 81px);transform:translateX(-50%);display:flex;gap:5px;flex-wrap:wrap;justify-content:center;width:max-content;max-width:calc(100% - 340px)}'+
 '#tpan{left:78px;top:150px;width:236px;max-height:calc(100% - 210px);overflow:auto;display:flex;flex-direction:column;gap:7px;padding:10px}#tbar[hidden],#tpan[hidden]{display:none}'+
 '#tbar button,#tpan button{font:700 12px Inter,system-ui,sans-serif;color:#ece9f4;background:#2f2b38;border:1px solid #0b0a0e;border-radius:8px;padding:6px 9px;cursor:pointer;margin:0;width:auto;height:auto;white-space:nowrap}'+
 '#tbar button.on,#tpan button.on{background:#b9a6f2;color:#111}#tpan .ok{background:#8fdcc2;color:#111}#tpan .g{display:grid;grid-template-columns:1fr 1fr;gap:5px}#tpan .g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px}'+
 '#tpan label{display:grid;grid-template-columns:1fr auto;gap:2px 6px}#tpan label input{grid-column:1/-1;width:100%;margin:0}#tpan b{font-size:13px}#tpan small{color:#a49fb4;line-height:1.5}#tpan canvas{width:100%;border-radius:8px;background:#1b1922}'+
 '#selRect{position:fixed;z-index:6;border:1.5px dashed #ffe14d;background:#ffe14d22;pointer-events:none}.it.in{margin-left:18px}.it.grp i{background:none!important;border:0!important;width:auto!important;font-style:normal;white-space:nowrap}'+
-'@media(max-width:820px){#tbar{left:50%;top:100px;max-width:96%}#tpan{left:50%;transform:translateX(-50%);top:auto;bottom:52px;width:min(94%,420px);max-height:40%}}';
+'@media(max-width:820px){#tbar{left:84px;right:6px;top:100px;transform:none;width:auto;max-width:none;flex-wrap:nowrap;justify-content:safe center;overflow-x:auto}#tpan{left:50%;transform:translateX(-50%);top:auto;bottom:52px;width:min(94%,420px);max-height:40%}}';
 document.head.appendChild(css);
 const bar=document.createElement('div');bar.id='tbar';const pan=document.createElement('div');pan.id='tpan';pan.hidden=true;document.body.append(bar,pan);
 const B=(id,txt,title,fn)=>{const b=document.createElement('button');b.id=id;b.textContent=txt;b.title=title;b.onclick=fn;bar.appendChild(b);return b};

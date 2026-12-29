@@ -89,7 +89,7 @@ function crack(verts,faces,M,O){const A=toPolys(verts,faces);let back=0,front=0;
 /* ---------- pantalla ---------- */
 const PRESETS={closed:[['trozo','🪨 Trozo',[[-.9,.2],[-.35,.85],[.3,.6],[.95,.75],[.7,-.05],[.9,-.7],[.05,-.6],[-.55,-.9]],false],['tri','🔺 Astilla',[[-.55,-.6],[.15,1],[.65,-.45]],false],['circ','⚪ Círculo',Array.from({length:8},(_,i)=>[Math.cos(i/8*6.2832),Math.sin(i/8*6.2832)]),true]],
   open:[['rayo','⚡ Rayo',[[-.1,1],[.22,.55],[-.2,.2],[.18,-.2],[-.15,-.55],[.1,-1]],false],['curva','〰 Curva',[[-.1,1],[.4,.45],[-.4,-.45],[.1,-1]],true],['recta','➖ Recta',[[0,1],[0,0],[0,-1]],false]]};
-let on=false,S=null,mode='split',closed=true,shape='trozo',smooth=false,twigs=true,inside='dark',mine=null,drawing=false,stroke=[],drag=null,raf=0,last='',bar,pan,svg;
+let on=false,S=null,chosen=false,more=false,mode='split',closed=true,shape='trozo',smooth=false,twigs=true,inside='dark',mine=null,drawing=false,stroke=[],drag=null,raf=0,last='',bar,pan,svg;
 const $g=id=>document.getElementById(id),V=a=>new THREE.Vector3(...a),rc=new THREE.Raycaster();
 function setRay(x,y){const r=$('gl').getBoundingClientRect();rc.setFromCamera(new THREE.Vector2((x-r.left)/r.width*2-1,-((y-r.top)/r.height)*2+1),cam)}
 function screen(p){const q=V(add(p,S.o.pos)).project(cam),r=$('gl').getBoundingClientRect();return[(q.x+1)/2*r.width+r.left,(1-q.y)/2*r.height+r.top]}
@@ -115,17 +115,22 @@ function apply(){if(!S)return;const o=S.o,src=baked(o);$('hint').textContent='Co
     if(res.error){$('hint').textContent=res.error;return}
     cancel();o.verts=res.rest.verts;o.faces=res.rest.faces;o.round=0;delete o.px;rebuild(o);
     if(res.piece){const p=addObj({type:o.type,verts:res.piece.verts,faces:res.piece.faces,pos:o.pos.slice(),det:o.det,tx:o.tx,g:o.g});off();sel=objs.indexOf(p);solo=p.id;marks=new Set([p.id]);setTool('move');commit();$('hint').textContent='✂ Listo: la pieza nueva está elegida. Arrástrala con las flechas para separarla'}
-    else{refresh();commit();$('hint').textContent='⚡ Grieta hecha. Toca otra parte para hacer otra'}},30)}
+    else{if(shape==='free')drawing=true;refresh();commit();$('hint').textContent='⚡ Grieta hecha. Dibuja otra o pulsa ✕ Salir'}},30)}
 function label(){const d=+$g('grDepth').value;$g('grD').textContent=mode==='mark'?d+'%':d>=100?'Atraviesa':d+'%';$g('grW').textContent=$g('grWidth').value}
 function ui(){if(!pan)return;pan.hidden=!on;bar.classList.toggle('on',on);$g('tbar').classList.toggle('gr',on);if(!on)return;
+  const step=!chosen?1:!S?2:3;
+  $g('grSteps').innerHTML=['1. Elige','2. Dibuja','3. Listo'].map((t,i)=>'<i class="'+(i+1===step?'on':'')+'">'+t+'</i>').join('');
   const list=PRESETS[closed?'closed':'open'];$g('grShapes').innerHTML=list.map(s=>'<button data-s="'+s[0]+'">'+s[1]+'</button>').join('')+'<button data-s="free">✏ Dibujar</button>';
-  pan.querySelectorAll('[data-s]').forEach(b=>{b.classList.toggle('on',b.dataset.s===shape);b.onclick=()=>{shape=b.dataset.s;drawing=shape==='free';if(S&&!drawing){preset();last=''}ui()}});
-  for(const[k,v]of[['md',mode],['cl',closed?'1':'0'],['sm',smooth?'1':'0'],['in',inside]])pan.querySelectorAll('[data-'+k+']').forEach(b=>b.classList.toggle('on',b.dataset[k]===v));
+  pan.querySelectorAll('[data-s]').forEach(b=>{b.classList.toggle('on',b.dataset.s===shape);b.onclick=()=>{shape=b.dataset.s;drawing=shape==='free';if(drawing)cancel();else if(S){preset();last=''}ui()}});
+  pan.querySelectorAll('[data-md]').forEach(b=>b.classList.toggle('on',chosen&&b.dataset.md===mode));
+  for(const[k,v]of[['cl',closed?'1':'0'],['sm',smooth?'1':'0'],['in',inside]])pan.querySelectorAll('[data-'+k+']').forEach(b=>b.classList.toggle('on',b.dataset[k]===v));
   pan.querySelectorAll('[data-mark]').forEach(e=>e.style.display=mode==='mark'?'':'none');$g('grTw').checked=twigs;label();
-  $g('grOk').disabled=!S;$g('grOk').textContent=mode==='split'?'✂ Partir':'⚡ Agrietar';
-  $('hint').textContent=drawing?'Dibuja la línea sobre el modelo sin soltar · si terminas donde empezaste, encierra':!S?'Toca el modelo donde va la grieta':'Arrastra los puntos para darle forma · el punto verde la mueve'}
+  pan.querySelectorAll('[data-chosen]').forEach(e=>e.hidden=!chosen);$g('grAdv').hidden=!chosen||!more;$g('grMore').classList.toggle('on',more);
+  $g('grOk').hidden=$g('grAgain').hidden=!S;
+  $('hint').textContent=!chosen?'¿Quieres partirlo en pedazos o solo agrietarlo?':S?'Revisa la línea (puedes arrastrar los puntos) y pulsa ✓ Listo':drawing?'Dibuja la línea sobre el modelo sin soltar · cerrada saca un pedazo, cruzada lo parte en dos':'Toca el modelo donde va la grieta'}
 function setDefaults(){$g('grDepth').value=mode==='mark'?30:closed?35:100}
-function off(){on=false;drawing=false;cancel();ui()}
+function off(){on=false;drawing=false;chosen=false;cancel();ui()}
+function choose(v){mode=v;chosen=true;cancel();$g('grSize').value=40;$g('grRot').value=0;shape='free';drawing=true;setDefaults();ui()}
 function toggle(){if(on){off();refresh();return}if(!objs.some(o=>!o.hidden&&!o.lock)){$('hint').textContent='Primero crea un objeto';return}on=true;pivotMode=false;if(faceTool()||tool!=='move')setTool('move');else refresh()}
 /* dibujar a mano */
 function finish(o){const st=stroke;stroke=[];svg.innerHTML='';last='';if(st.length<4)return ui();
@@ -136,6 +141,7 @@ function finish(o){const st=stroke;stroke=[];svg.innerHTML='';last='';if(st.leng
   const r=Math.max(.05,Math.min(1.5,Math.max(...Q.map(q=>Math.hypot(...q)))));$g('grSize').value=Math.round(r*100);$g('grRot').value=0;S.pts=Q.map(unlocal);mine=S.pts.map(p=>p.slice());smooth=true;drawing=false;setDefaults();last='';ui()}
 function init(){
   const st=document.createElement('style');st.textContent=
+  '#grSteps{display:flex;gap:4px;justify-content:space-between}#grSteps i{font-style:normal;font-weight:700;color:#8d889d;padding:3px 6px;border-radius:6px}#grSteps i.on{background:#ffe14d;color:#111}#grPan .big{display:grid;grid-template-columns:1fr 1fr;gap:6px}#grPan .big button{font-size:15px;padding:12px 4px;line-height:1.5}#grAdv{display:flex;flex-direction:column;gap:6px}#grAdv[hidden],#grPan button[hidden]{display:none}'+
   '#grPan{position:fixed;z-index:5;left:78px;top:64px;width:236px;max-height:calc(100% - 130px);overflow:auto;background:#24212b;border:1px solid #3a3546;border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:6px;font:12px Inter,system-ui,sans-serif;color:#ece9f4}#grPan[hidden]{display:none}'+
   '#grPan button{font:700 12px Inter,system-ui,sans-serif;color:#ece9f4;background:#2f2b38;border:1px solid #0b0a0e;border-radius:8px;padding:6px 8px;cursor:pointer;margin:0;width:auto;height:auto}#grPan button.on{background:#b9a6f2;color:#111}#grPan button:disabled{opacity:.4}#grPan #grOk{background:#8fdcc2;color:#111}'+
   '#grPan .g{display:grid;grid-template-columns:1fr 1fr;gap:5px}#grPan .g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px}#grPan label{display:grid;grid-template-columns:1fr auto;gap:2px 6px}#grPan label input{grid-column:1/-1;width:100%;margin:0}#grPan label.ck{display:flex;align-items:center}#grPan label.ck input{width:auto}'+
@@ -143,16 +149,18 @@ function init(){
   '@media(max-width:820px){#grPan{left:50%;transform:translateX(-50%);top:auto;bottom:52px;width:min(94%,420px);max-height:38%}}';
   document.head.appendChild(st);
   bar=document.createElement('button');bar.id='tCrack';bar.textContent='⚡ Grietas';bar.title='Agrietar o partir el modelo';bar.onclick=toggle;$g('tbar').appendChild(bar);
-  pan=document.createElement('div');pan.id='grPan';pan.hidden=true;pan.innerHTML='<div class="g"><button data-md="split">✂ Partir</button><button data-md="mark">⚡ Solo grieta</button></div>'+
-   '<div class="g"><button data-cl="1">⭕ Encerrar</button><button data-cl="0">〰 Cruzar</button></div><div class="g" id="grShapes"></div><div class="g"><button data-sm="0">△ Picos</button><button data-sm="1">◠ Curvas</button></div>'+
+  pan=document.createElement('div');pan.id='grPan';pan.hidden=true;pan.innerHTML='<div id="grSteps"></div><div class="big"><button data-md="split">✂<br>Partir</button><button data-md="mark">⚡<br>Agrietar</button></div>'+
+   '<button id="grOk" hidden>✓ Listo</button><button id="grAgain" hidden>↺ Dibujar otra vez</button><button id="grMore" data-chosen>⚙ Más ajustes</button>'+
+   '<div id="grAdv"><div class="g"><button data-cl="1">⭕ Encerrar</button><button data-cl="0">〰 Cruzar</button></div><div class="g" id="grShapes"></div><div class="g"><button data-sm="0">△ Picos</button><button data-sm="1">◠ Curvas</button></div>'+
    '<label>Profundidad<span id="grD"></span><input type="range" id="grDepth" min="5" max="100" step="5" value="35"></label>'+
    '<label data-mark>Grosor<span id="grW"></span><input type="range" id="grWidth" min="10" max="150" value="45"></label><label class="ck" data-mark><input type="checkbox" id="grTw">Ramitas</label>'+
    '<label>Tamaño<input type="range" id="grSize" min="8" max="150" value="40"></label><label>Giro<input type="range" id="grRot" min="-180" max="180" step="5" value="0"></label>'+
-   '<span>Color por dentro</span><div class="g3"><button data-in="dark">Oscuro</button><button data-in="same">Igual</button><button data-in="pick">Elegido</button></div>'+
-   '<div class="g"><button id="grOk">✂ Partir</button><button id="grNo">✕ Salir</button></div>';
+   '<span>Color por dentro</span><div class="g3"><button data-in="dark">Oscuro</button><button data-in="same">Igual</button><button data-in="pick">Elegido</button></div></div>'+
+   '<button id="grNo">✕ Salir</button>';
   svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.id='grSvg';document.body.append(pan,svg);
   const set=(k,fn)=>pan.querySelectorAll('[data-'+k+']').forEach(b=>b.onclick=()=>{fn(b.dataset[k]);last='';ui()});
-  set('md',v=>{mode=v;if(v==='mark'&&closed){closed=false;shape='rayo';if(S)preset()}setDefaults()});set('cl',v=>{closed=v==='1';shape=closed?'trozo':'rayo';drawing=false;if(S)preset();setDefaults()});set('sm',v=>smooth=v==='1');set('in',v=>inside=v);
+  set('md',v=>choose(v));
+  $g('grAgain').onclick=()=>{cancel();shape='free';drawing=true;ui()};$g('grMore').onclick=()=>{more=!more;ui()};set('cl',v=>{closed=v==='1';if(!drawing){shape=closed?'trozo':'rayo';if(S)preset()}setDefaults()});set('sm',v=>smooth=v==='1');set('in',v=>inside=v);
   $g('grTw').onchange=e=>twigs=e.target.checked;for(const id of['grDepth','grWidth'])$g(id).oninput=label;for(const id of['grSize','grRot'])$g(id).oninput=()=>last='';
   $g('grOk').onclick=apply;$g('grNo').onclick=()=>{off();refresh()};
   svg.addEventListener('pointerdown',e=>{const t=e.target.dataset;if(!S)return;e.preventDefault();
