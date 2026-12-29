@@ -36,7 +36,7 @@ function snapMove(g,u){if(!magnet)return u;const i=g.i,b=g.box,T=.12,mine=[b.mn[
   return u+Math.round(mine[0]/.25)*.25-mine[0]}
 
 /* ---------- mover, girar y escalar todo lo elegido alrededor del punto de giro ---------- */
-function startDrag(axis,dir,e){const L=pivotMode?selected():free(),P=V3(pivot()),a=scr(P.clone()),v=dir?scr(P.clone().add(dir)).sub(a):null;
+function startDrag(axis,dir,e){if(window.GRRig&&GRRig.isOn())return GRRig.startDrag(axis,dir,e);const L=pivotMode?selected():free(),P=V3(pivot()),a=scr(P.clone()),v=dir?scr(P.clone().add(dir)).sub(a):null;
   return{kind:pivotMode?'move':tool,pvOnly:pivotMode,group:1,o:objs[sel],axis,dir,i:{x:0,y:1,z:2}[axis],v,a,l2:v?Math.max(400,v.lengthSq()):1,sx:e.clientX,sy:e.clientY,
     last:Math.atan2(e.clientY-a.y,e.clientX-a.x),ang:0,P:P.toArray(),box:boxOf(L),
     items:L.map(o=>({o,pos:o.pos.slice(),verts:o.verts.map(v=>v.slice()),pv:o.pv&&o.pv.slice(),rig:o.rig&&clone(o.rig)}))}}
