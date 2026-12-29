@@ -39,16 +39,16 @@ function snapMove(g,u){if(!magnet)return u;const i=g.i,b=g.box,T=.12,mine=[b.mn[
 function startDrag(axis,dir,e){const L=pivotMode?selected():free(),P=V3(pivot()),a=scr(P.clone()),v=dir?scr(P.clone().add(dir)).sub(a):null;
   return{kind:pivotMode?'move':tool,pvOnly:pivotMode,group:1,o:objs[sel],axis,dir,i:{x:0,y:1,z:2}[axis],v,a,l2:v?Math.max(400,v.lengthSq()):1,sx:e.clientX,sy:e.clientY,
     last:Math.atan2(e.clientY-a.y,e.clientX-a.x),ang:0,P:P.toArray(),box:boxOf(L),
-    items:L.map(o=>({o,pos:o.pos.slice(),verts:o.verts.map(v=>v.slice()),pv:o.pv&&o.pv.slice()}))}}
+    items:L.map(o=>({o,pos:o.pos.slice(),verts:o.verts.map(v=>v.slice()),pv:o.pv&&o.pv.slice(),rig:o.rig&&clone(o.rig)}))}}
 function dragMove(g,e){const X=e.clientX-g.sx,Y=e.clientY-g.sy,P=g.P;
   if(g.kind==='move'){let u=(X*g.v.x+Y*g.v.y)/g.l2;u=Math.round(u/.05)*.05;
     if(g.pvOnly){setPivot(P.map((v,k)=>k===g.i?v+u:v))}
     else{u=snapMove(g,u);for(const it of g.items)it.o.pos[g.i]=r5(it.pos[g.i]+u)}}
   else if(g.kind==='rot'){const a=Math.atan2(e.clientY-g.a.y,e.clientX-g.a.x);let da=a-g.last;if(da>Math.PI)da-=2*Math.PI;if(da<-Math.PI)da+=2*Math.PI;g.last=a;g.ang+=da;
     const toCam=cam.position.clone().sub(V3(P)).dot(g.dir)>0?-1:1,step=Math.PI/(magnet?12:36),q=Math.round(g.ang*toCam/step)*step,m=new THREE.Quaternion().setFromAxisAngle(g.dir,q),C=V3(P);
-    for(const it of g.items){it.o.pos=V3(it.pos).sub(C).applyQuaternion(m).add(C).toArray().map(r5);it.o.verts=it.verts.map(v=>V3(v).applyQuaternion(m).toArray().map(r5));if(it.pv)it.o.pv=V3(it.pv).applyQuaternion(m).toArray().map(r5)}}
+    for(const it of g.items){it.o.pos=V3(it.pos).sub(C).applyQuaternion(m).add(C).toArray().map(r5);it.o.verts=it.verts.map(v=>V3(v).applyQuaternion(m).toArray().map(r5));if(it.pv)it.o.pv=V3(it.pv).applyQuaternion(m).toArray().map(r5);if(it.rig)it.o.rig=GRRig.xform(clone(it.rig),m)}}
   else{const t=g.axis==='all'?(X-Y)/120:(X*g.v.x+Y*g.v.y)/g.l2,k=Math.max(.05,1+Math.round(t/.05)*.05),f=[0,1,2].map(a=>g.axis==='all'||a===g.i?k:1);
-    for(const it of g.items){it.o.pos=it.pos.map((v,a)=>r5(P[a]+(v-P[a])*f[a]));it.o.verts=it.verts.map(v=>v.map((n,a)=>r5(n*f[a])));if(it.pv)it.o.pv=it.pv.map((n,a)=>r5(n*f[a]))}}
+    for(const it of g.items){it.o.pos=it.pos.map((v,a)=>r5(P[a]+(v-P[a])*f[a]));it.o.verts=it.verts.map(v=>v.map((n,a)=>r5(n*f[a])));if(it.pv)it.o.pv=it.pv.map((n,a)=>r5(n*f[a]));if(it.rig)it.o.rig=GRRig.xform(clone(it.rig),null,f)}}
   if(!g.pvOnly)for(const it of g.items){if(g.kind==='move'){it.o.mesh.position.set(...it.o.pos);if(it.o.twin)it.o.twin.position.set(-it.o.pos[0],it.o.pos[1],it.o.pos[2])}else rebuild(it.o)}}
 
 /* ---------- elegir con un recuadro (Shift + arrastrar) ---------- */
@@ -69,8 +69,9 @@ function ungroupSel(){const L=selected().filter(o=>o.g);if(!L.length){$('hint').
   for(const o of L){delete o.g;o.pv=undefined}solo=null;cleanGroups();refresh();commit();$('hint').textContent='Grupo separado'}
 function cleanGroups(){for(const g in groups)if(!objs.some(o=>o.g===+g))delete groups[g]}
 /* copia objetos; cada grupo copiado queda como grupo nuevo */
-function copyObjs(L,change){const G={};return L.map(o=>{const d={type:o.type,pos:o.pos.slice(),verts:o.verts.map(v=>v.slice()),faces:o.faces,round:o.round,det:o.det,mirror:o.mirror,hidden:o.hidden,px:o.px,tx:o.tx,pv:o.pv&&o.pv.slice()};
+function copyObjs(L,change){const G={},K={};return L.map(o=>{const d={type:o.type,pos:o.pos.slice(),verts:o.verts.map(v=>v.slice()),faces:o.faces,round:o.round,det:o.det,mirror:o.mirror,hidden:o.hidden,px:o.px,tx:o.tx,pv:o.pv&&o.pv.slice()};
   if(o.g){if(!G[o.g]){G[o.g]=uid++;let n=1;while(Object.values(groups).includes('Grupo '+n))n++;groups[G[o.g]]=groups[o.g]&&!/^Grupo \d+$/.test(groups[o.g])?groups[o.g]+' (copia)':'Grupo '+n}d.g=G[o.g]}
+  if(o.rig)d.rig=Object.assign(clone(o.rig),{k:K[o.rig.k]=K[o.rig.k]||uid++});
   if(change)change(d);return addObj(d)})}
 function duplicate(){const L=selected();if(!L.length)return;const was=solo;const N=copyObjs(L,d=>{d.pos[0]=r5(d.pos[0]+.3);d.pos[2]=r5(d.pos[2]+.3);if(was)delete d.g});
   solo=null;marks=new Set(N.map(o=>o.id));sel=objs.indexOf(N[N.length-1]);selFace=-1;refresh();commit()}

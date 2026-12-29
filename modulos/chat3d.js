@@ -188,6 +188,7 @@ function thumb(sets){const W=240,H=180;if(!tr){tr=new THREE.WebGLRenderer({antia
 function insert(parts,name,count){const b=boxOf(parts),old=objs.filter(o=>!o.hidden),O=old.length?boxOf(old):null;let x=O?O.mx[0]+.5-b.mn[0]:-b.c[0]-(count-1)*(b.s[0]+.3)/2;
   const all=[];for(let k=0;k<count;k++){const g=uid++;let nm=name,i=2;while(Object.values(groups).includes(nm))nm=name+' '+i++;groups[g]=nm;
     for(const p of parts){const d={type:p.type,verts:p.verts,faces:p.faces,pos:[p.pos[0]+x,p.pos[1]-b.mn[1],p.pos[2]-b.c[2]],g};
+      if(p.rig)d.rig=p.rig;
       if(p.hinge)d.pv=[p.hinge[0]+x-d.pos[0],p.hinge[1]-b.mn[1]-d.pos[1],p.hinge[2]-b.c[2]-d.pos[2]];all.push(addObj(d))}x+=b.s[0]+.3}
   if(faceTool())setTool('move');solo=null;marks=new Set(all.filter(o=>o.g===all[all.length-1].g).map(o=>o.id));sel=objs.indexOf(all[all.length-1]);selFace=-1;
   const A=boxOf(all);orb.t.fromArray(A.c);orb.r=Math.max(3,Math.hypot(...A.s)*1.35);refresh();commit();return all}

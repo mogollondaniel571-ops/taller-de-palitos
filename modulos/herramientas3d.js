@@ -47,7 +47,7 @@ function dropGhost(){if(ghost){sc.remove(ghost);ghost=null}}
 function placer(k){const L=selected(),x=boxOf(L);
   if(R.mode==='row'){const step=x.s[R.axis]+R.gap;return d=>{d.pos[R.axis]=r5(d.pos[R.axis]+step*k)}}
   const o=objs[sel],C=V3(o.pv?pivot():[x.c[0]-R.rad,x.c[1],x.c[2]]),m=new THREE.Quaternion().setFromAxisAngle(V3([0,1,0]),k/R.n*Math.PI*2);
-  return d=>{d.pos=V3(d.pos).sub(C).applyQuaternion(m).add(C).toArray().map(r5);d.verts=d.verts.map(v=>V3(v).applyQuaternion(m).toArray().map(r5));if(d.pv)d.pv=V3(d.pv).applyQuaternion(m).toArray().map(r5)}}
+  return d=>{d.pos=V3(d.pos).sub(C).applyQuaternion(m).add(C).toArray().map(r5);d.verts=d.verts.map(v=>V3(v).applyQuaternion(m).toArray().map(r5));if(d.pv)d.pv=V3(d.pv).applyQuaternion(m).toArray().map(r5);if(d.rig)d.rig=GRRig.xform(clone(d.rig),m)}}
 function preview(){dropGhost();ghost=new THREE.Group();for(let k=1;k<R.n;k++){const f=placer(k);for(const o of selected()){const d={pos:o.pos.slice(),verts:o.verts.map(v=>v.slice()),pv:o.pv&&o.pv.slice()};f(d);
       const m=new THREE.Mesh(new THREE.BufferGeometry(),mat);setGeo(m,triData(Object.assign({},o,{verts:d.verts})));m.position.set(...d.pos);m.visible=!o.hidden;ghost.add(m)}}sc.add(ghost)}
 function repeatPanel(){if(!need())return;if(faceTool())setTool('move');
