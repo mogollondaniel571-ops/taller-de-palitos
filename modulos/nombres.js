@@ -30,36 +30,42 @@ function name(o){const n=base(o);if(o.nm||o.rig&&ES[o.rig.n])return n;const same
 function rename(o){const n=prompt('Nombre de la pieza (déjalo vacío para que lo adivine)',name(o));if(n===null)return;if(n.trim())o.nm=n.trim().slice(0,30);else delete o.nm;refresh();commit()}
 
 /* ---------- pantalla despejada: una sola fila y el resto en menús ---------- */
-function init(){const $g=id=>document.getElementById(id),bar=$g('tbar'),views=$g('views');
+function init(){const $g=id=>document.getElementById(id),bar=$g('tbar'),views=$g('views'),rail=document.querySelector('.rail');
   const st=document.createElement('style');st.textContent=
-  '#tbar{top:62px!important;flex-wrap:nowrap!important;max-width:calc(100% - 250px)}#tbar.gr{display:none}#tbar.bn #tView,#tbar.bn #tMore{display:none}#tbar button[hidden]{display:none!important}#tbar button{white-space:nowrap}.it .rn{display:none!important}.it.sel .rn,.it:hover .rn{display:inline-block!important}.it span{white-space:normal!important;line-height:1.2;min-width:0;overflow-wrap:anywhere}'+
-  '#views,#tmore{display:none!important}#views.show,#tmore.show{display:grid!important}'+
-  '#views.show,#tmore{position:fixed;z-index:57;top:108px;left:calc(50% - 81px);transform:translateX(-50%);grid-template-columns:1fr 1fr;gap:5px;background:#24212b;border:1px solid #3a3546;border-radius:12px;padding:8px;width:260px;right:auto}'+
-  '#tmore button{font:700 12px Inter,system-ui,sans-serif;color:#ece9f4;background:#2f2b38;border:1px solid #0b0a0e;border-radius:8px;padding:8px;cursor:pointer;margin:0;width:auto;height:auto;text-align:left}#tmore button.on{background:#b9a6f2;color:#111}#tmore button[hidden]{display:none}'+
-  '#tbar #tMore.has{background:#b9a6f2;color:#111}#tpan{top:110px}'+
-  '@media(max-width:820px){#tbar{left:82px!important;right:auto;transform:none!important;flex-wrap:wrap!important;max-width:calc(100% - 262px)}#tbar button{padding:6px 8px}.it{flex-wrap:wrap;justify-content:flex-end}.it span{flex:1 1 calc(100% - 30px)!important;overflow-wrap:normal!important}.it.in{margin-left:6px}#views.show,#tmore{left:50%;top:106px}}';
+  /* arriba no queda nada flotando: todo vive en la barra de colores de la izquierda */
+  '#tbar{display:none!important}#views,#tmore{display:none!important}#views.show,#tmore.show{display:grid!important}'+
+  '#views.show,#tmore{position:fixed;z-index:57;left:150px;top:62px;right:auto;transform:none;grid-template-columns:1fr 1fr;gap:5px;background:#24212b;border:1px solid #3a3546;border-radius:12px;padding:8px;width:220px;overflow:visible}'+
+  '.rail [hidden]{display:none!important}.rb i{font-style:normal;font-size:15px;line-height:1.1;color:#111}.rb small{white-space:nowrap}#tpan{top:64px}'+
+  '#tmore .rb{width:100%}.rail .rb.more.on{background:#d9ccff!important}'+
+  /* mientras se hacen grietas o huesos, lo que no toca queda apagado */
+  'body.mgr .rail .rb.top:not(#tCrack):not(#tView),body.mbn .rail .rb.top:not(#tBones):not(#tView){opacity:.35;pointer-events:none}'+
+  '@media(min-width:821px){.rail{width:144px;display:grid;grid-template-columns:66px 66px;grid-auto-flow:row dense;grid-auto-rows:max-content;justify-content:center;align-content:start;gap:3px}.rail .rcap,.rail .rsep{display:none}'+
+  '.rail .rb{grid-column:1;height:clamp(32px,calc((100vh - 62px)/13 - 3px),48px);gap:1px}.rail .rb.top{grid-column:2}'+
+  '#tlBar,#grPan,#hsPan,#rbPan,#mkPanel,#tpan{left:150px!important}}'+
+  '@media(max-width:820px){.it{flex-wrap:wrap;justify-content:flex-end}.it span{flex:1 1 calc(100% - 30px)!important;overflow-wrap:normal!important}.it.in{margin-left:6px}#views.show,#tmore{left:84px}}'+
+  '.it .rn{display:none!important}.it.sel .rn,.it:hover .rn{display:inline-block!important}.it span{white-space:normal!important;line-height:1.2;min-width:0;overflow-wrap:anywhere}';
   document.head.appendChild(st);
   const pop=document.createElement('div');pop.id='tmore';document.body.appendChild(pop);
   const mk=(id,t,title)=>{const b=document.createElement('button');b.id=id;b.textContent=t;b.title=title;return b};
-  const vb=mk('tView','👁 Vista ▾','Cambiar la vista de la cámara'),mb=mk('tMore','🧰 Más ▾','Varios, agrupar, punto de giro, imán, repetir, portada, bloquear y grietas');
-  const stay=['tChat','tRigs','tBones'];for(const b of[...bar.children])if(!stay.includes(b.id))pop.appendChild(b);
-  bar.prepend(vb);bar.appendChild(mb);
-  /* en el celular todo va dentro de «Más» para no tapar el dibujo ni las pestañas */
-  const narrow=matchMedia('(max-width:820px)'),place=()=>{if(narrow.matches)stay.slice().reverse().forEach(id=>pop.prepend($g(id)));else stay.forEach(id=>bar.insertBefore($g(id),mb))};
+  const vb=mk('tView','👁 Vista','Cambiar la vista de la cámara'),mb=mk('tMore','🧰 Más','Crear, rigs, huesos, grietas y más herramientas');mb.classList.add('rb','more');
+  const color={tChat:'gr',tRigs:'or',tBones:'or',tPiv:'pk',tCrack:'pk',tMag:'gr',tRep:'gr'},short={'Punto de giro':'Punto giro','Desbloquear todo':'Desbloq.'};
+  const first=['tChat','tRigs','tBones','tPiv','tCrack'],have=[...bar.children].map(b=>b.id);
+  const ids=['tView',...first.filter(id=>have.includes(id)),...have.filter(id=>!first.includes(id))],el={tView:vb};for(const id of have)el[id]=$g(id);
+  /* «📍 Punto de giro» → icono arriba y nombre abajo, como los demás botones */
+  const dress=b=>{if(b.querySelector('small'))return;const t=b.textContent.replace('▾','').trim(),n=t.indexOf(' '),name=t.slice(n+1);
+    const i=document.createElement('i'),sm=document.createElement('small');i.textContent=t.slice(0,n);sm.textContent=short[name]||name;b.textContent='';b.append(i,sm);b.setAttribute('aria-label',name)};
+  dress(mb);
+  for(const id of ids){const b=el[id];b.classList.add('rb','top');if(color[id])b.classList.add(color[id]);b.style.cssText='';dress(b);new MutationObserver(()=>dress(b)).observe(b,{childList:true})}
+  /* en el celular la barra es de una sola columna: Vista a la vista y lo demás en «Más» */
+  const narrow=matchMedia('(max-width:820px)'),place=()=>{closeAll();if(narrow.matches){rail.prepend(vb,mb);for(const id of ids)if(id!=='tView')pop.appendChild(el[id])}else{mb.remove();for(const id of ids)rail.appendChild(el[id])}};
+  const closeAll=()=>{pop.classList.remove('show');views.classList.remove('show');vb.classList.remove('on');mb.classList.remove('on')};
+  const flip=(box,b)=>{const v=!box.classList.contains('show');closeAll();if(!v)return;box.classList.add('show');b.classList.add('on');
+    box.style.top=Math.max(56,Math.min(b.getBoundingClientRect().top,innerHeight-box.offsetHeight-8))+'px'};
+  vb.onclick=()=>flip(views,vb);mb.onclick=()=>flip(pop,mb);
   narrow.addEventListener('change',place);place();
-  const extras=[...pop.children].map(b=>b.id).filter(id=>!stay.includes(id)),order=['tPiv','tCrack',...extras.filter(id=>id!=='tPiv'&&id!=='tCrack')].filter(id=>$g(id));
-  let pend=0;const fit=()=>{pend=0;for(const id of extras)pop.appendChild($g(id));mb.hidden=false;if(narrow.matches||bar.classList.contains('bn')||bar.classList.contains('gr'))return;
-    const room=innerWidth-78-248-24;for(const id of order){const b=$g(id);bar.insertBefore(b,mb);if(bar.scrollWidth>room){pop.appendChild(b);break}}
-    mb.hidden=![...pop.children].some(b=>!b.hidden)};
-  const later=()=>{if(!pend)pend=requestAnimationFrame(fit)};
-  addEventListener('resize',later);narrow.addEventListener('change',later);
-  const ob=new MutationObserver(later);for(const id of extras)ob.observe($g(id),{attributes:true,attributeFilter:['hidden'],childList:true,characterData:true,subtree:true});
-  ob.observe(bar,{attributes:true,attributeFilter:['class']});later();
-  const closeAll=()=>{pop.classList.remove('show');views.classList.remove('show')};
-  const flip=el=>{const v=!el.classList.contains('show');closeAll();el.classList.toggle('show',v)};
-  vb.onclick=()=>flip(views);mb.onclick=()=>flip(pop);
-  addEventListener('click',e=>{if(e.target===vb||e.target===mb)return;if(e.target.closest('#tmore button,#views button')||!e.target.closest('#tmore,#views'))closeAll();
-    setTimeout(()=>mb.classList.toggle('has',!!pop.querySelector('button.on')),0)});
+  const mode=()=>{document.body.classList.toggle('mgr',bar.classList.contains('gr'));document.body.classList.toggle('mbn',bar.classList.contains('bn'))};
+  new MutationObserver(mode).observe(bar,{attributes:true,attributeFilter:['class']});
+  addEventListener('click',e=>{const b=e.target.closest('button');if(b===vb||b===mb)return;if(e.target.closest('#tmore button,#views button')||!e.target.closest('#tmore,#views'))closeAll()});
   addEventListener('pointerdown',e=>{if(!e.target.closest('#tmore,#views,#tView,#tMore'))closeAll()},true);
 }
 window.GRName={name,rename,init};
