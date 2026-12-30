@@ -3996,7 +3996,8 @@ function up(e){if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);
  if(moved<6&&downAt&&!ptrs.size&&e.button!==2){ndc(e);pick(e.shiftKey)}downAt=null}
 $('gl').addEventListener('pointerup',up);$('gl').addEventListener('pointercancel',up);
 function pick(add){const h=hitObj(),dbl=performance.now()-lastTap<450;lastTap=performance.now();
- if(MASK&&MASK.on()){if(h)MASK.tap({o:h.o,i:h.i,x:downAt.x,y:downAt.y});return}
+ if(MASK&&MASK.on()){if(h)MASK.tap({o:h.o,i:h.i,x:downAt.x,y:downAt.y});else if(MASK.miss)MASK.miss();return}
+ if(h&&h.o.rig&&!add&&!many&&!pivotMode&&(tool==='move'||tool==='rot')&&window.GRRig&&GRRig.enter(h))return;
  if(pivotMode){if(h){const q=ray.intersectObject(h.twin?h.o.twin:h.o.mesh,false)[0];if(q){let p=q.point.toArray();if(pivotTap==='center'){p=boxOf([h.o]).c;if(h.twin)p[0]=-p[0]}setPivot(p);refresh();commit()}}return}
  if(add||many){if(h){solo=null;toggle(h.o)}}
  else if(!h){if(selFace>=0)selFace=-1;else{sel=-1;solo=null}}
@@ -4157,5 +4158,5 @@ window.__m={marks:()=>[...marks],groups:()=>groups,pivot,addModel,bagSave,objs:(
 <script src="rigs-roblox.js"></script>
 <script src="huesos.js"></script>
 <script src="animar.js"></script>
-<script src="nombres.js"></script>
+<script src="referencia.js"></script><script src="nombres.js"></script>
 <script>GRCrack.init();GRRig.init();GRAnim.init();GRName.init();refresh()</script></body></html>

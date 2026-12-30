@@ -32,7 +32,7 @@ function rename(o){const n=prompt('Nombre de la pieza (déjalo vacío para que l
 /* ---------- pantalla despejada: una sola fila y el resto en menús ---------- */
 function init(){const $g=id=>document.getElementById(id),bar=$g('tbar'),views=$g('views');
   const st=document.createElement('style');st.textContent=
-  '#tbar{top:62px!important;flex-wrap:nowrap!important;max-width:calc(100% - 250px)}#tbar.gr{display:none}#tbar.bn #tView,#tbar.bn #tMore{display:none}.it .rn{display:none!important}.it.sel .rn,.it:hover .rn{display:inline-block!important}.it span{white-space:normal!important;line-height:1.2;min-width:0;overflow-wrap:anywhere}'+
+  '#tbar{top:62px!important;flex-wrap:nowrap!important;max-width:calc(100% - 250px)}#tbar.gr{display:none}#tbar.bn #tView,#tbar.bn #tMore{display:none}#tbar button[hidden]{display:none!important}#tbar button{white-space:nowrap}.it .rn{display:none!important}.it.sel .rn,.it:hover .rn{display:inline-block!important}.it span{white-space:normal!important;line-height:1.2;min-width:0;overflow-wrap:anywhere}'+
   '#views,#tmore{display:none!important}#views.show,#tmore.show{display:grid!important}'+
   '#views.show,#tmore{position:fixed;z-index:57;top:108px;left:calc(50% - 81px);transform:translateX(-50%);grid-template-columns:1fr 1fr;gap:5px;background:#24212b;border:1px solid #3a3546;border-radius:12px;padding:8px;width:260px;right:auto}'+
   '#tmore button{font:700 12px Inter,system-ui,sans-serif;color:#ece9f4;background:#2f2b38;border:1px solid #0b0a0e;border-radius:8px;padding:8px;cursor:pointer;margin:0;width:auto;height:auto;text-align:left}#tmore button.on{background:#b9a6f2;color:#111}#tmore button[hidden]{display:none}'+
@@ -47,6 +47,14 @@ function init(){const $g=id=>document.getElementById(id),bar=$g('tbar'),views=$g
   /* en el celular todo va dentro de «Más» para no tapar el dibujo ni las pestañas */
   const narrow=matchMedia('(max-width:820px)'),place=()=>{if(narrow.matches)stay.slice().reverse().forEach(id=>pop.prepend($g(id)));else stay.forEach(id=>bar.insertBefore($g(id),mb))};
   narrow.addEventListener('change',place);place();
+  const extras=[...pop.children].map(b=>b.id).filter(id=>!stay.includes(id)),order=['tPiv','tCrack',...extras.filter(id=>id!=='tPiv'&&id!=='tCrack')].filter(id=>$g(id));
+  let pend=0;const fit=()=>{pend=0;for(const id of extras)pop.appendChild($g(id));mb.hidden=false;if(narrow.matches||bar.classList.contains('bn')||bar.classList.contains('gr'))return;
+    const room=innerWidth-78-248-24;for(const id of order){const b=$g(id);bar.insertBefore(b,mb);if(bar.scrollWidth>room){pop.appendChild(b);break}}
+    mb.hidden=![...pop.children].some(b=>!b.hidden)};
+  const later=()=>{if(!pend)pend=requestAnimationFrame(fit)};
+  addEventListener('resize',later);narrow.addEventListener('change',later);
+  const ob=new MutationObserver(later);for(const id of extras)ob.observe($g(id),{attributes:true,attributeFilter:['hidden'],childList:true,characterData:true,subtree:true});
+  ob.observe(bar,{attributes:true,attributeFilter:['class']});later();
   const closeAll=()=>{pop.classList.remove('show');views.classList.remove('show')};
   const flip=el=>{const v=!el.classList.contains('show');closeAll();el.classList.toggle('show',v)};
   vb.onclick=()=>flip(views);mb.onclick=()=>flip(pop);
