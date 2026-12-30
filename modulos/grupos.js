@@ -69,7 +69,7 @@ function ungroupSel(){const L=selected().filter(o=>o.g);if(!L.length){$('hint').
   for(const o of L){delete o.g;o.pv=undefined}solo=null;cleanGroups();refresh();commit();$('hint').textContent='Grupo separado'}
 function cleanGroups(){for(const g in groups)if(!objs.some(o=>o.g===+g))delete groups[g]}
 /* copia objetos; cada grupo copiado queda como grupo nuevo */
-function copyObjs(L,change){const G={},K={};return L.map(o=>{const d={type:o.type,pos:o.pos.slice(),verts:o.verts.map(v=>v.slice()),faces:o.faces,round:o.round,det:o.det,mirror:o.mirror,hidden:o.hidden,px:o.px,tx:o.tx,pv:o.pv&&o.pv.slice()};
+function copyObjs(L,change){const G={},K={};return L.map(o=>{const d={type:o.type,nm:o.nm,pos:o.pos.slice(),verts:o.verts.map(v=>v.slice()),faces:o.faces,round:o.round,det:o.det,mirror:o.mirror,hidden:o.hidden,px:o.px,tx:o.tx,pv:o.pv&&o.pv.slice()};
   if(o.g){if(!G[o.g]){G[o.g]=uid++;let n=1;while(Object.values(groups).includes('Grupo '+n))n++;groups[G[o.g]]=groups[o.g]&&!/^Grupo \d+$/.test(groups[o.g])?groups[o.g]+' (copia)':'Grupo '+n}d.g=G[o.g]}
   if(o.rig)d.rig=Object.assign(clone(o.rig),{k:K[o.rig.k]=K[o.rig.k]||uid++});
   if(change)change(d);return addObj(d)})}
@@ -82,10 +82,11 @@ const eachSel=fn=>free().forEach(o=>{fn(o);rebuild(o)});
 /* ---------- lista de la pestaña Escena ---------- */
 const closed=new Set();
 function listInto(L){const done=new Set();
-  const item=(o,i,inner)=>{const d=document.createElement('div');d.className='it'+(marks.has(o.id)?' sel':'')+(inner?' in':'');d.innerHTML='<i></i><span></span><button title="Mostrar u ocultar">'+(o.hidden?'—':'👁')+'</button><button title="Bloquear o desbloquear">'+(o.lock?'🔒':'🔓')+'</button>';
-    const t0=o.faces[0].t,im=t0&&texOf(t0);d.children[0].style.background=im?'url('+(custom[t0]?custom[t0].url:GRTex.canvas(t0).toDataURL())+') center/cover':c2hex(o.faces[0].c);d.children[1].textContent=NAMES[o.type]+' '+COUNT(o);
+  const item=(o,i,inner)=>{const d=document.createElement('div');d.className='it'+(marks.has(o.id)?' sel':'')+(inner?' in':'');d.innerHTML='<i></i><span></span><button class="rn" title="Cambiar nombre">✏</button><button title="Mostrar u ocultar">'+(o.hidden?'—':'👁')+'</button><button title="Bloquear o desbloquear">'+(o.lock?'🔒':'🔓')+'</button>';
+    const t0=o.faces[0].t,im=t0&&texOf(t0);d.children[0].style.background=im?'url('+(custom[t0]?custom[t0].url:GRTex.canvas(t0).toDataURL())+') center/cover':c2hex(o.faces[0].c);d.children[1].textContent=window.GRName?GRName.name(o):NAMES[o.type]+' '+COUNT(o);
     d.onclick=e=>{if(e.shiftKey||e.ctrlKey||many){solo=inner?o.id:solo;toggle(o)}else{solo=inner?o.id:null;only(i)}refresh()};
-    d.children[2].onclick=e=>{e.stopPropagation();o.hidden=!o.hidden;rebuild(o);refresh();commit()};d.children[3].onclick=e=>{e.stopPropagation();if(o.lock)delete o.lock;else o.lock=true;buildGizmo();refresh();commit()};L.appendChild(d)};
+    d.children[2].onclick=e=>{e.stopPropagation();GRName.rename(o)};
+    d.children[3].onclick=e=>{e.stopPropagation();o.hidden=!o.hidden;rebuild(o);refresh();commit()};d.children[4].onclick=e=>{e.stopPropagation();if(o.lock)delete o.lock;else o.lock=true;buildGizmo();refresh();commit()};L.appendChild(d)};
   objs.forEach((o,i)=>{if(!o.g)return item(o,i);if(done.has(o.g))return;done.add(o.g);const g=o.g,M=objs.filter(q=>q.g===g),d=document.createElement('div');
     d.className='it grp'+(M.every(q=>marks.has(q.id))?' sel':'');d.innerHTML='<i></i><span></span><button title="Cambiar nombre">✏</button><button title="Mostrar u ocultar">'+(M.every(q=>q.hidden)?'—':'👁')+'</button>';
     d.children[0].textContent=closed.has(g)?'▸📁':'▾📁';d.children[1].textContent=(groups[g]||'Grupo')+' ('+M.length+')';

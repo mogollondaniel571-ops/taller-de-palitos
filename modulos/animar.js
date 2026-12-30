@@ -10,9 +10,39 @@ const EMPTY={len:2,loop:true,keys:[]};
 const info=()=>data(skel())||EMPTY;
 const keyAt=(A,t)=>A.keys.find(x=>Math.abs(x.t-t)<.026);
 function setKey(A,t,p,smooth){let key=keyAt(A,t);if(key){key.p=p}else{A.keys.push(key={t:snapT(t),p,s:smooth!==false});A.keys.sort((a,b)=>a.t-b.t)}return key}
+/* ---------- flujos: cómo se sale de una clave y cómo se llega a la siguiente ---------- */
+const OUT={lin:[1/3,1/3],slow:[.6,0],fast:[.15,.6]},IN={lin:[2/3,2/3],slow:[.4,1],fast:[.85,.4]};
+const outOf=a=>a.o||(a.s===false?'lin':'slow'),inOf=(a,b)=>b.i||(a.s===false?'lin':'slow');
+const bounce=u=>{const n=7.5625,d=2.75;if(u<1/d)return n*u*u;if(u<2/d)return n*(u-=1.5/d)*u+.75;if(u<2.5/d)return n*(u-=2.25/d)*u+.9375;return n*(u-=2.625/d)*u+.984375};
+const SPECIAL={bounce,elastic:u=>u<=0?0:u>=1?1:Math.pow(2,-10*u)*Math.sin((u*10-.75)*Math.PI*2/3)+1,back:u=>1+2.70158*Math.pow(u-1,3)+1.70158*Math.pow(u-1,2),step:u=>u>=1?1:0};
+function curve(o,i,u){if(u<=0)return 0;if(u>=1)return 1;if(SPECIAL[i])return SPECIAL[i](u);const[x1,y1]=OUT[o],[x2,y2]=IN[i],bz=(t,p,q)=>3*(1-t)*(1-t)*t*p+3*(1-t)*t*t*q+t*t*t;
+  let lo=0,hi=1;for(let k=0;k<24;k++){const m=(lo+hi)/2;if(bz(m,x1,x2)<u)lo=m;else hi=m}return bz((lo+hi)/2,y1,y2)}
+const ease=(a,b,u)=>curve(outOf(a),inOf(a,b),u);
+const straight=(a,b)=>outOf(a)==='lin'&&inOf(a,b)==='lin';
+/* dibuja la velocidad de un tramo dentro de un rectángulo */
+function speed(x,o,i,X,W,H,color){const N=48,v=[];for(let k=0;k<N;k++)v.push((curve(o,i,(k+1)/N)-curve(o,i,k/N))*N);const top=Math.max(2.2,...v.map(Math.abs));
+  x.strokeStyle=color;x.lineWidth=2;x.beginPath();v.forEach((s,k)=>{const px=X+W*(k+.5)/N,py=H-4-Math.abs(s)/top*(H-9);k?x.lineTo(px,py):x.moveTo(px,py)});x.stroke()}
+let menu=null,mKey=null;
+function closeMenu(){if(menu)menu.hidden=true;mKey=null}
+function openMenu(key){const A=data(skel());if(!A||!key)return hint('Toca primero un ◆');mKey=key;menu.hidden=false;drawMenu()}
+function drawMenu(){const A=data(skel());if(!A||!mKey)return closeMenu();const n=A.keys.indexOf(mKey);if(n<0)return closeMenu();const prev=A.keys[n-1],next=A.keys[n+1],
+    o=outOf(mKey),i=prev?inOf(prev,mKey):mKey.i||(mKey.s===false?'lin':'slow');
+  const btn=(what,v,label,co,ci)=>'<button data-w="'+what+'" data-v="'+v+'" class="'+((what==='o'?o:what==='i'?i:'')===v?'on':'')+'"><canvas width="44" height="24" data-co="'+co+'" data-ci="'+ci+'"></canvas>'+label+'</button>';
+  menu.innerHTML='<div class="h"><b>Flujo del ◆ '+mKey.t.toFixed(2)+' s</b><button data-x>✕</button></div><canvas id="tlGraph" width="260" height="78"></canvas><small>Velocidad: <span style="color:#57e6ff">llegando</span> · <span style="color:#ffe14d">saliendo</span></small>'+
+    '<div class="g">'+btn('both','slow','Suave','slow','slow')+btn('both','lin','Parejo','lin','lin')+'</div>'+
+    '<span>Salida (hacia el siguiente)</span><div class="g">'+btn('o','slow','Lenta','slow','lin')+btn('o','fast','Rápida','fast','lin')+btn('o','lin','Pareja','lin','lin')+'</div>'+
+    '<span>Entrada (al llegar aquí)</span><div class="g">'+btn('i','slow','Lenta','lin','slow')+btn('i','fast','Rápida','lin','fast')+btn('i','lin','Pareja','lin','lin')+btn('i','bounce','Rebote','lin','bounce')+btn('i','elastic','Elástico','lin','elastic')+btn('i','back','Se pasa','lin','back')+btn('i','step','De golpe','lin','step')+'</div>'+
+    '<button data-all>Usar este flujo en todos los ◆</button>';
+  const g=menu.querySelector('#tlGraph').getContext('2d');g.fillStyle='#4a4458';g.fillRect(129,0,2,78);
+  if(prev)speed(g,outOf(prev),i,0,128,78,'#57e6ff');if(next)speed(g,o,inOf(mKey,next),132,128,78,'#ffe14d');
+  menu.querySelectorAll('canvas[data-co]').forEach(c=>speed(c.getContext('2d'),c.dataset.co,c.dataset.ci,0,44,24,'#8fdcc2'));
+  menu.querySelector('[data-x]').onclick=closeMenu;
+  menu.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{stop();const w=b.dataset.w,v=b.dataset.v,oo=o,ii=i;if(next&&!next.i)next.i=inOf(mKey,next);mKey.o=w==='i'?oo:v;mKey.i=w==='o'?ii:v;mKey.s=!(mKey.o==='lin'&&mKey.i==='lin');pose();commit();draw();drawMenu();
+    hint(!prev&&w==='i'?'La entrada se nota cuando hay un ◆ antes de este':!next&&w==='o'?'La salida se nota cuando hay un ◆ después de este':'Flujo cambiado · pulsa ▶ para verlo')});
+  menu.querySelector('[data-all]').onclick=()=>{stop();for(const k of A.keys){k.o=o;k.i=i;k.s=mKey.s}commit();draw();drawMenu();hint('Mismo flujo en los '+A.keys.length+' ◆')}}
 /* pose intermedia entre las dos claves que rodean el instante t */
 function sample(A,t){const K=A.keys;let i=0;while(i<K.length&&K[i].t<=t)i++;const a=K[Math.max(0,i-1)],b=K[Math.min(K.length-1,i)];if(a===b||t<=a.t)return a.p;if(t>=b.t)return b.p;
-  let u=(t-a.t)/(b.t-a.t);if(a.s)u=u*u*(3-2*u);const out={};
+  const u=ease(a,b,(t-a.t)/(b.t-a.t)),out={};
   for(const n of new Set([...Object.keys(a.p),...Object.keys(b.p)])){const x=GRRig.norm(a.p[n]),y=GRRig.norm(b.p[n]);out[n]={q:Q(x.q).slerp(Q(y.q),u).toArray(),t:x.t.map((v,c)=>f5(v+(y.t[c]-v)*u))}}
   return out}
 function pose(){const k=skel(),A=data(k);if(!A||!A.keys.length)return;if(!src||srcK!==k||src.some(s=>!objs.includes(s.o))){src=GRRig.source(k);srcK=k}GRRig.apply(src,sample(A,time));
@@ -31,16 +61,17 @@ function edit(fn){stop();const k=skel();if(k===null)return hint('Primero pon hue
 /* ---------- barra ---------- */
 function draw(){if(!bar||bar.hidden)return;const A=info(),pct=t=>(t/A.len*100).toFixed(2)+'%';
   $g('tlPlay').textContent=playing?'⏸':'▶';$g('tlTime').textContent=time.toFixed(2)+' s';if(document.activeElement!==$g('tlLen'))$g('tlLen').value=A.len;$g('tlLoop').classList.toggle('on',!!A.loop);
-  const key=keyAt(A,time);$g('tlSmooth').classList.toggle('on',!key||!!key.s);
+  const key=keyAt(A,time);
   const marks_=[];for(let t=0;t<=A.len+1e-6;t+=A.len>6?1:.5)marks_.push('<i style="left:'+pct(t)+'">'+(+t.toFixed(1))+'</i>');
-  track.innerHTML=marks_.join('')+A.keys.map((x,i)=>'<b data-i="'+i+'" class="'+(x===key?'on':'')+(x.s?' s':'')+'" style="left:'+pct(x.t)+'"></b>').join('')+'<u style="left:'+pct(time)+'"></u>'}
+  track.innerHTML=marks_.join('')+A.keys.map((x,i)=>'<b data-i="'+i+'" class="'+(x===key?'on':'')+(x.s!==false?' s':'')+'" style="left:'+pct(x.t)+'"></b>').join('')+'<u style="left:'+pct(time)+'"></u>'}
 const tAt=x=>{const r=track.getBoundingClientRect();return snapT(Math.max(0,Math.min(1,(x-r.left)/r.width))*info().len)};
-function show(v){if(!bar)return;bar.hidden=!v;if(v)draw();else stop()}
+function show(v){if(!bar)return;bar.hidden=!v;if(v)draw();else{stop();closeMenu()}}
 
 /* ---------- script para Roblox Studio ---------- */
 function script(){const k=skel(),A=data(k);if(!A||!A.keys.length)return null;const n=v=>+v.toFixed(5);
   /* la app mira al frente de su cámara; en Roblox el personaje mira al revés (media vuelta en Y) */
-  const keys=A.keys.map(x=>'  {t='+n(x.t)+', s='+(x.s?'true':'false')+', p={'+Object.entries(x.p).map(([name,e])=>{e=GRRig.norm(e);return'["'+name.replace(/["\\]/g,'')+'"]={'+[-e.q[0],e.q[1],-e.q[2],e.q[3],-e.t[0],e.t[1],-e.t[2]].map(n).join(',')+'}'}).join(', ')+'}},').join('\n');
+  const frames=[];A.keys.forEach((x,i)=>{frames.push({t:x.t,p:x.p});const y=A.keys[i+1];if(y&&!straight(x,y))for(let t=x.t+1/30;t<y.t-.01;t+=1/30)frames.push({t,p:sample(A,t)})});
+  const keys=frames.map(x=>'  {t='+n(x.t)+', p={'+Object.entries(x.p).map(([name,e])=>{e=GRRig.norm(e);const q=Q(e.q).normalize().toArray();return'["'+name.replace(/["\\]/g,'')+'"]={'+[-q[0],q[1],-q[2],q[3],-e.t[0],e.t[1],-e.t[2]].map(n).join(',')+'}'}).join(', ')+'}},').join('\n');
   return `-- Animación de Game Resources Creator. Selecciona tu Rig en el Explorer y pega esto en la Command Bar.
 local K = {
 ${keys}
@@ -73,10 +104,6 @@ local function build(part, parentPose, key)
 				local r = l.c.Rotation
 				pose.CFrame = r:Inverse() * (CFrame.new(v[5], v[6], v[7]) * CFrame.new(0, 0, 0, v[1], v[2], v[3], v[4])) * r
 			end
-			if key.s then
-				pose.EasingStyle = Enum.PoseEasingStyle.Cubic
-				pose.EasingDirection = Enum.PoseEasingDirection.InOut
-			end
 			parentPose:AddSubPose(pose)
 			build(l.b, pose, key)
 		end
@@ -108,24 +135,29 @@ function init(){const st=document.createElement('style');st.textContent=
   '#tlTime{min-width:52px;font-weight:700}#tlLen{width:48px;background:#1b1922;border:1px solid #3a3546;border-radius:6px;color:#fff;padding:5px;font:12px Inter,system-ui,sans-serif}'+
   '#tlTrack{position:relative;height:44px;margin:0 10px;border-top:2px solid #4a4458;touch-action:none;cursor:pointer}#tlTrack i{position:absolute;top:2px;transform:translateX(-50%);font-style:normal;font-size:10px;color:#8d889d;pointer-events:none}'+
   '#tlTrack b{position:absolute;top:21px;width:14px;height:14px;margin-left:-7px;background:#57e6ff;border:2px solid #111;transform:rotate(45deg);box-sizing:border-box;cursor:grab}#tlTrack b.s{border-radius:5px}#tlTrack b.on{background:#ffe14d}#tlTrack u{position:absolute;top:-6px;bottom:0;width:2px;margin-left:-1px;background:#fff;pointer-events:none}'+
+  '#tlMenu{position:fixed;z-index:58;left:50%;top:50%;transform:translate(-50%,-50%);width:min(420px,96vw);box-sizing:border-box;max-height:calc(100% - 12px);overflow:auto;background:#24212b;border:1px solid #3a3546;border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:6px;font:12px Inter,system-ui,sans-serif;color:#ece9f4}#tlMenu[hidden]{display:none}#tlMenu .h{display:flex;justify-content:space-between;align-items:center}#tlMenu .g{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}'+
+  '#tlMenu button{font:700 11px Inter,system-ui,sans-serif;color:#ece9f4;background:#2f2b38;border:1px solid #0b0a0e;border-radius:8px;padding:4px;cursor:pointer;margin:0;width:auto;height:auto;display:flex;flex-direction:column;align-items:center;gap:2px}#tlMenu button.on{background:#b9a6f2;color:#111}#tlGraph{background:#1b1922;border-radius:8px;width:100%;height:78px;flex:none}'+
   'body.tl #hint{bottom:136px}body.tl #cp{bottom:142px}body.tl #chat3{bottom:0}'+
   '@media(max-width:820px){#tlBar{left:4px;right:4px;bottom:4px}body.tl #hint{display:none}#tlBar button{padding:6px}}';
   document.head.appendChild(st);bar=document.createElement('div');bar.id='tlBar';bar.hidden=true;
-  bar.innerHTML='<div class="r"><button id="tlStart" title="Ir al inicio">⏮</button><button id="tlPlay" title="Reproducir">▶</button><span id="tlTime"></span><button id="tlAdd" title="Guardar la pose en este instante">◆ Clave</button><button id="tlDel" title="Borrar la clave elegida">🗑</button><button id="tlCopy" title="Copiar la pose de este instante">📋 Copiar</button><button id="tlPaste" title="Pegar la pose aquí">📌 Pegar</button><button id="tlSmooth" title="Movimiento suave o parejo">〰 Suave</button><button id="tlLoop" title="Repetir sin parar">🔁 Bucle</button><label>Dura <input id="tlLen" type="number" min="0.5" max="30" step="0.5"> s</label><button id="tlRbx" title="Script para crear la animación en Roblox Studio">🟨 Para Roblox</button></div><div id="tlTrack"></div>';
+  bar.innerHTML='<div class="r"><button id="tlStart" title="Ir al inicio">⏮</button><button id="tlPlay" title="Reproducir">▶</button><span id="tlTime"></span><button id="tlAdd" title="Guardar la pose en este instante">◆ Clave</button><button id="tlDel" title="Borrar la clave elegida">🗑</button><button id="tlCopy" title="Copiar la pose de este instante">📋 Copiar</button><button id="tlPaste" title="Pegar la pose aquí">📌 Pegar</button><button id="tlSmooth" title="Flujo del movimiento (también con clic derecho en un ◆)">〰 Flujo</button><button id="tlLoop" title="Repetir sin parar">🔁 Bucle</button><label>Dura <input id="tlLen" type="number" min="0.5" max="30" step="0.5"> s</label><button id="tlRbx" title="Script para crear la animación en Roblox Studio">🟨 Para Roblox</button></div><div id="tlTrack"></div>';
   document.body.appendChild(bar);track=$g('tlTrack');
   $g('tlStart').onclick=()=>{stop();go(0);refresh()};$g('tlPlay').onclick=play;
   $g('tlAdd').onclick=()=>edit((A,k)=>{setKey(A,time,GRRig.localPose(k));hint('◆ Clave guardada en '+time.toFixed(2)+' s')});
   $g('tlDel').onclick=()=>edit(A=>{const x=keyAt(A,time);if(!x)return hint('Toca primero un ◆');A.keys.splice(A.keys.indexOf(x),1);hint('Clave borrada')});
   $g('tlCopy').onclick=()=>{const k=skel();if(k===null)return;clip=GRRig.localPose(k);hint('📋 Pose copiada: ve a otro segundo y pulsa 📌 Pegar')};
   $g('tlPaste').onclick=()=>{if(!clip)return hint('Primero copia una pose');edit((A,k)=>{GRRig.apply(GRRig.source(k),clip);setKey(A,time,GRRig.localPose(k));hint('📌 Pegada en '+time.toFixed(2)+' s')})};
-  $g('tlSmooth').onclick=()=>edit(A=>{const x=keyAt(A,time);if(!x)return hint('Toca primero un ◆');x.s=!x.s;hint(x.s?'〰 Suave: arranca y frena despacio':'Parejo: misma velocidad')});
+  $g('tlSmooth').onclick=()=>{const A=data(skel());openMenu(A&&(keyAt(A,time)||[...A.keys].reverse().find(k=>k.t<=time)||A.keys[0]))};
+  menu=document.createElement('div');menu.id='tlMenu';menu.hidden=true;document.body.appendChild(menu);
+  let hold=0;const unhold=()=>clearTimeout(hold);
+  track.addEventListener('contextmenu',e=>{e.preventDefault();const i=e.target.dataset.i,A=data(skel());if(i!==undefined&&A){stop();go(A.keys[+i].t);openMenu(A.keys[+i])}});
   $g('tlLoop').onclick=()=>edit(A=>{A.loop=!A.loop});
   $g('tlLen').onchange=e=>{const v=Math.max(.5,Math.min(30,+e.target.value||2));edit(A=>{const f=v/A.len;for(const x of A.keys)x.t=snapT(x.t*f);A.len=v;time=Math.min(time,v);hint('Ahora dura '+v+' s (las claves se acomodaron)')})};
   $g('tlRbx').onclick=copyScript;
-  track.addEventListener('pointerdown',e=>{track.setPointerCapture(e.pointerId);stop();const i=e.target.dataset.i;
-    if(i!==undefined&&data(skel())){dragKey={x:data(skel()).keys[+i],sx:e.clientX,moved:false};go(dragKey.x.t)}else{scrub=true;go(tAt(e.clientX))}});
-  track.addEventListener('pointermove',e=>{if(dragKey){if(!dragKey.moved&&Math.abs(e.clientX-dragKey.sx)<6)return;dragKey.moved=true;const A=data(skel()),t=tAt(e.clientX),other=keyAt(A,t);if(!other||other===dragKey.x){dragKey.x.t=t;A.keys.sort((a,b)=>a.t-b.t);time=t;draw()}}else if(scrub)go(tAt(e.clientX))});
-  const up=()=>{if(!dragKey&&!scrub)return;const moved=dragKey&&dragKey.moved;dragKey=null;scrub=false;src=null;if(moved)pose();commit();refresh()};track.addEventListener('pointerup',up);track.addEventListener('pointercancel',up);
+  track.addEventListener('pointerdown',e=>{if(e.button)return;track.setPointerCapture(e.pointerId);closeMenu();stop();const i=e.target.dataset.i;
+    if(i!==undefined&&data(skel())){dragKey={x:data(skel()).keys[+i],sx:e.clientX,moved:false};go(dragKey.x.t);const k=dragKey.x;unhold();hold=setTimeout(()=>{if(dragKey&&!dragKey.moved){dragKey=null;openMenu(k)}},550)}else{scrub=true;go(tAt(e.clientX))}});
+  track.addEventListener('pointermove',e=>{if(dragKey){if(!dragKey.moved&&Math.abs(e.clientX-dragKey.sx)<6)return;dragKey.moved=true;unhold();const A=data(skel()),t=tAt(e.clientX),other=keyAt(A,t);if(!other||other===dragKey.x){dragKey.x.t=t;A.keys.sort((a,b)=>a.t-b.t);time=t;draw()}}else if(scrub)go(tAt(e.clientX))});
+  const up=()=>{unhold();if(!dragKey&&!scrub)return;const moved=dragKey&&dragKey.moved;dragKey=null;scrub=false;src=null;if(moved)pose();commit();refresh()};track.addEventListener('pointerup',up);track.addEventListener('pointercancel',up);
 }
-window.GRAnim={init,show,stop,posed,play,go,script,time:()=>time,playing:()=>playing};
+window.GRAnim={init,show,stop,posed,play,go,script,curve,time:()=>time,playing:()=>playing};
 })();

@@ -78,21 +78,21 @@ function move(e){const g=drag;if(!g)return;const o=g.o;let val;
     const toCam=cam.position.clone().sub(g.J).dot(g.dir)>0?-1:1,step=Math.PI/36;val=Math.round(g.ang*toCam/step)*step}
   else val=Math.round(((e.clientX-g.sx)*g.v.x+(e.clientY-g.sy)*g.v.y)/g.l2/.05)*.05;
   if(Math.abs(val-g.done)<1e-6)return;g.done=val;const d=g.dir.clone().multiplyScalar(val);
-  if(tab==='join'){o.rig.j=V3(g.j0).add(d).toArray().map(f5);gz.position.copy(joint(o));hint('📍 Moviendo la articulación de '+o.rig.n);return}
+  if(tab==='join'){o.rig.j=V3(g.j0).add(d).toArray().map(f5);gz.position.copy(joint(o));hint('📍 Moviendo la articulación de '+GRName.name(o));return}
   const s=g.src.find(x=>x.o===o),inv=(s.p?Q(g.src.find(x=>x.o===s.p).q):Q(s.base)).invert(),L=Object.assign({},g.L),e0=norm(g.L[o.rig.n]);
-  if(g.rot){const R=new THREE.Quaternion().setFromAxisAngle(g.dir,val);L[o.rig.n]={q:qa(inv.clone().multiply(R).multiply(Q(s.q))),t:e0.t};hint(o.rig.n+': '+Math.round(val*180/Math.PI)+'°')}
-  else{L[o.rig.n]={q:e0.q,t:V3(s.t).add(d).applyQuaternion(inv).toArray().map(f5)};hint(o.rig.n+': '+val.toFixed(2))}
+  if(g.rot){const R=new THREE.Quaternion().setFromAxisAngle(g.dir,val);L[o.rig.n]={q:qa(inv.clone().multiply(R).multiply(Q(s.q))),t:e0.t};hint(GRName.name(o)+': '+Math.round(val*180/Math.PI)+'°')}
+  else{L[o.rig.n]={q:e0.q,t:V3(s.t).add(d).applyQuaternion(inv).toArray().map(f5)};hint(GRName.name(o)+': '+val.toFixed(2))}
   apply(g.src,L);gz.position.copy(joint(o))}
 function end(h){const g=drag;drag=null;if(!g)return;sel=objs.indexOf(g.o);marks=new Set([g.o.id]);if(!g.done)return h?tap(h):refresh();/* un toque encima de un aro sigue eligiendo la pieza */
   if(tab==='pose')posed('🕺 Guardado en la línea de tiempo');else{commit();refresh();hint('📍 Articulación movida')}}
-function tap(h){const o=h.o;if(manual){if(!first||!byId(first)){first=o.id;cur=o.id;hint('Ahora toca la pieza que va a colgar de esa')}else{link(byId(first),o);first=null}}else{cur=o.id;hint(o.rig?'🦴 '+o.rig.n+(o.rig.p?' (cuelga de '+o.rig.p+')':' (centro)'):'Esta pieza no tiene hueso todavía')}
+function tap(h){const o=h.o;if(manual){if(!first||!byId(first)){first=o.id;cur=o.id;hint('Ahora toca la pieza que va a colgar de esa')}else{link(byId(first),o);first=null}}else{cur=o.id;hint(o.rig?'🦴 '+GRName.name(o)+(o.rig.p?' (cuelga de '+GRName.name(parentOf(o))+')':' (centro)'):'Esta pieza no tiene hueso todavía')}
   sel=objs.indexOf(o);marks=new Set([o.id]);const msg=$g('hint').textContent;refresh();hint(msg)}
 
 /* ---------- menú ---------- */
 function ui(){if(!pan)return;pan.hidden=!on;btn.classList.toggle('on',on);$g('tbar').classList.toggle('bn',on);document.body.classList.toggle('tl',on&&tab==='pose');if(window.GRAnim)GRAnim.show(on&&tab==='pose');if(!on)return;
   pan.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));pan.querySelectorAll('[data-of]').forEach(e=>e.hidden=e.dataset.of!==tab);
   pan.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('on',b.dataset.tool===tool));$g('hsManual').classList.toggle('on',manual);
-  const o=byId(cur);$g('hsName').textContent=o?(o.rig?'🦴 '+o.rig.n:'Pieza sin hueso'):'Toca una pieza';
+  const o=byId(cur);$g('hsName').textContent=o?(o.rig?'🦴 '+GRName.name(o):'Pieza sin hueso'):'Toca una pieza';
   const k=curSkel(),poses=k===null?[]:rootOf(k).rig.poses||[];$g('hsPoses').innerHTML=poses.map((p,i)=>'<button data-pose="'+i+'">Pose '+(i+1)+'</button>').join('');
   $g('hsPoses').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(window.GRAnim)GRAnim.stop();applyPose(k,poses[+b.dataset.pose]);posed('Pose '+(+b.dataset.pose+1))})}
 function setTab(t){tab=t;manual=false;first=null;const want=t==='join'?'move':'rot';if(tool!==want)setTool(want);else refresh();
