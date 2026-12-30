@@ -36,7 +36,7 @@ function snapMove(g,u){if(!magnet)return u;const i=g.i,b=g.box,T=.12,mine=[b.mn[
   return u+Math.round(mine[0]/.25)*.25-mine[0]}
 
 /* ---------- mover, girar y escalar todo lo elegido alrededor del punto de giro ---------- */
-function startDrag(axis,dir,e){if(window.GRRig&&GRRig.isOn())return GRRig.startDrag(axis,dir,e);const L=pivotMode?selected():free(),P=V3(pivot()),a=scr(P.clone()),v=dir?scr(P.clone().add(dir)).sub(a):null;
+function startDrag(axis,dir,e){if(window.GRRig&&GRRig.isOn())return GRRig.startDrag(axis,dir,e);let L=pivotMode?selected():free();if(!pivotMode&&window.GREquip)L=L.concat(GREquip.worn(L));const P=V3(pivot()),a=scr(P.clone()),v=dir?scr(P.clone().add(dir)).sub(a):null;
   return{kind:pivotMode?'move':tool,pvOnly:pivotMode,group:1,o:objs[sel],axis,dir,i:{x:0,y:1,z:2}[axis],v,a,l2:v?Math.max(400,v.lengthSq()):1,sx:e.clientX,sy:e.clientY,
     last:Math.atan2(e.clientY-a.y,e.clientX-a.x),ang:0,P:P.toArray(),box:boxOf(L),
     items:L.map(o=>({o,pos:o.pos.slice(),verts:o.verts.map(v=>v.slice()),pv:o.pv&&o.pv.slice(),rig:o.rig&&clone(o.rig)}))}}
@@ -69,13 +69,13 @@ function ungroupSel(){const L=selected().filter(o=>o.g);if(!L.length){$('hint').
   for(const o of L){delete o.g;o.pv=undefined}solo=null;cleanGroups();refresh();commit();$('hint').textContent='Grupo separado'}
 function cleanGroups(){for(const g in groups)if(!objs.some(o=>o.g===+g))delete groups[g]}
 /* copia objetos; cada grupo copiado queda como grupo nuevo */
-function copyObjs(L,change){const G={},K={};return L.map(o=>{const d={type:o.type,nm:o.nm,pos:o.pos.slice(),verts:o.verts.map(v=>v.slice()),faces:o.faces,round:o.round,det:o.det,mirror:o.mirror,hidden:o.hidden,px:o.px,tx:o.tx,pv:o.pv&&o.pv.slice()};
+function copyObjs(L,change){const G={},K={};return L.map(o=>{const d={type:o.type,nm:o.nm,kind:o.kind,pos:o.pos.slice(),verts:o.verts.map(v=>v.slice()),faces:o.faces,round:o.round,det:o.det,mirror:o.mirror,hidden:o.hidden,px:o.px,tx:o.tx,pv:o.pv&&o.pv.slice()};
   if(o.g){if(!G[o.g]){G[o.g]=uid++;let n=1;while(Object.values(groups).includes('Grupo '+n))n++;groups[G[o.g]]=groups[o.g]&&!/^Grupo \d+$/.test(groups[o.g])?groups[o.g]+' (copia)':'Grupo '+n}d.g=G[o.g]}
-  if(o.rig)d.rig=Object.assign(clone(o.rig),{k:K[o.rig.k]=K[o.rig.k]||uid++});
+  if(o.rig&&!(o.rig.acc&&!L.some(b=>b.rig&&!b.rig.acc&&b.rig.k===o.rig.k&&b.rig.n===o.rig.p)))d.rig=Object.assign(clone(o.rig),{k:K[o.rig.k]=K[o.rig.k]||uid++});
   if(change)change(d);return addObj(d)})}
-function duplicate(){const L=selected();if(!L.length)return;const was=solo;const N=copyObjs(L,d=>{d.pos[0]=r5(d.pos[0]+.3);d.pos[2]=r5(d.pos[2]+.3);if(was)delete d.g});
+function duplicate(){let L=selected();if(window.GREquip)L=L.concat(GREquip.worn(L));if(!L.length)return;const was=solo;const N=copyObjs(L,d=>{d.pos[0]=r5(d.pos[0]+.3);d.pos[2]=r5(d.pos[2]+.3);if(was)delete d.g});
   solo=null;marks=new Set(N.map(o=>o.id));sel=objs.indexOf(N[N.length-1]);selFace=-1;refresh();commit()}
-function removeSel(){const L=free();if(!L.length){if(selected().length)$('hint').textContent='Está bloqueado: desbloquéalo para borrarlo';return}for(const o of L){dropMeshes(o);objs.splice(objs.indexOf(o),1)}sel=selFace=-1;cleanGroups();refresh();commit()}
+function removeSel(){const L=free();if(!L.length){if(selected().length)$('hint').textContent='Está bloqueado: desbloquéalo para borrarlo';return}for(const o of L){dropMeshes(o);objs.splice(objs.indexOf(o),1)}if(window.GREquip)GREquip.clean();sel=selFace=-1;cleanGroups();refresh();commit()}
 /* acciones de color, textura, etc. sobre todo lo elegido */
 const eachSel=fn=>free().forEach(o=>{fn(o);rebuild(o)});
 

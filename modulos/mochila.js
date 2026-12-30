@@ -54,7 +54,7 @@ async function render(){
   if(!recs.length){grid.appendChild(el('p',tab==='library'?'Todavía no hay objetos. En el Animador usa «Guardar esta capa…» de la Biblioteca y aparecerá aquí.':'Todavía no hay personajes. En el Animador guarda una plantilla y aparecerá aquí.'));return}
   recs.sort((a,b)=>(b.updated||0)-(a.updated||0));
   for(const r of recs){const b=el('button');b.title=use().useText+': '+r.name;const i=el('img');i.src=r.thumb||'';i.alt='';
-    b.append(i,el('strong',r.name||'Sin nombre'),el('small',r.m3d&&use().model3d?'🧊 Traer el modelo 3D':'＋ '+use().useText));
+    b.append(i,el('strong',r.name||'Sin nombre'),el('small',r.m3d&&use().model3d?(r.tipo==='char'?'🧍 Traer personaje 3D':r.tipo==='obj'?'🎒 Traer objeto 3D':'🧊 Traer el modelo 3D'):'＋ '+use().useText));
     b.onclick=async()=>{try{const c=await toCanvas(r,tab);if(!c){msg.textContent='Ese dibujo está vacío.';return}hide();await use().use(c,r.name||'Dibujo',r)}catch(_){msg.textContent='No pude abrir ese dibujo.'}};
     grid.appendChild(b)}}
 function show(t){once=t&&t.use?t:null;if(!box){box=el('div');box.id='gm';const card=el('div','','gm-card'),head=el('div','','gm-head');

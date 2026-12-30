@@ -33,7 +33,7 @@ function autoRig(L){if(L.length<2)return false;const k=uid++,B=new Map(L.map(o=>
   while(left.length){let best=null;for(const c of left)for(const p of done){const cost=Math.round(gap(B.get(p),B.get(c))*50)*10+dep.get(p)+1/(1+vol(B.get(p)));if(!best||cost<best.cost)best={c,p,cost}}
     const{c,p}=best;solo_(c,k,'Hueso '+n++);c.rig.p=p.rig.n;setJoint(c,contact(p,c));dep.set(c,dep.get(p)+1);done.push(c);left.splice(left.indexOf(c),1)}
   return true}
-function chosen(){const o=objs[sel],free=q=>!q.hidden&&!q.lock;
+function chosen(){const o=objs[sel],free=q=>!q.hidden&&!q.lock&&!(q.rig&&q.rig.acc);
   if(marks.size>1)return objs.filter(q=>marks.has(q.id)&&free(q));
   if(o&&o.g)return objs.filter(q=>q.g===o.g&&free(q));
   return objs.filter(free)}
@@ -55,12 +55,15 @@ function unlink(){const o=byId(cur);if(!o||!o.rig)return hint('Toca primero la p
 function source(k){return skeleton(k).map(o=>({o,p:parentOf(o),pos:o.pos.slice(),verts:o.verts.map(v=>v.slice()),pv:o.pv&&o.pv.slice(),j:o.rig.j.slice(),q:o.rig.q.slice(),t:(o.rig.t||[0,0,0]).slice(),base:o.rig.base}))}
 const norm=e=>Array.isArray(e)?{q:e,t:[0,0,0]}:e||{q:[0,0,0,1],t:[0,0,0]};
 function apply(src,L){const done=new Map();
-  for(const s of src){const o=s.o,up=s.p&&done.get(s.p),pq=up?up.q:Q(s.base),e=norm(L[o.rig.n]),q=pq.clone().multiply(Q(e.q)).normalize(),dq=q.clone().multiply(Q(s.q).invert()).normalize(),
+  for(const s of src){const o=s.o,up=s.p&&done.get(s.p),pq=up?up.q:Q(s.base);let e=norm(L[o.rig.n]);
+    /* un objeto equipado no se posa: se queda igual respecto a su hueso */
+    if(o.rig.acc){const ps=s.p&&src.find(x=>x.o===s.p),inv=Q(ps?ps.q:s.base).invert();e={q:qa(inv.clone().multiply(Q(s.q))),t:V3(s.t).applyQuaternion(inv).toArray()}}
+    const q=pq.clone().multiply(Q(e.q)).normalize(),dq=q.clone().multiply(Q(s.q).invert()).normalize(),
       J0=V3(s.pos).add(V3(s.j)),t=V3(e.t).applyQuaternion(pq),J=J0.clone().sub(V3(s.t));
     if(up)J.sub(up.J0).applyQuaternion(up.dq).add(up.J);J.add(t);
     o.pos=V3(s.pos).sub(J0).applyQuaternion(dq).add(J).toArray().map(f5);o.verts=s.verts.map(v=>V3(v).applyQuaternion(dq).toArray().map(f5));if(s.pv)o.pv=V3(s.pv).applyQuaternion(dq).toArray().map(f5);
     o.rig.j=V3(s.j).applyQuaternion(dq).toArray().map(f5);o.rig.q=qa(q.clone());o.rig.t=t.toArray().map(f5);done.set(o,{q,dq,J,J0});rebuild(o)}}
-function localPose(k){const L={};for(const o of skeleton(k)){const p=parentOf(o),inv=(p?Q(p.rig.q):Q(o.rig.base)).invert();L[o.rig.n]={q:qa(inv.clone().multiply(Q(o.rig.q))),t:V3(o.rig.t||[0,0,0]).applyQuaternion(inv).toArray().map(f5)}}return L}
+function localPose(k){const L={};for(const o of skeleton(k)){if(o.rig.acc)continue;const p=parentOf(o),inv=(p?Q(p.rig.q):Q(o.rig.base)).invert();L[o.rig.n]={q:qa(inv.clone().multiply(Q(o.rig.q))),t:V3(o.rig.t||[0,0,0]).applyQuaternion(inv).toArray().map(f5)}}return L}
 const applyPose=(k,L)=>apply(source(k),L);
 const curSkel=()=>{const o=byId(cur);if(o&&o.rig)return o.rig.k;const r=objs.find(q=>q.rig);return r?r.rig.k:null};
 const rootOf=k=>skeleton(k)[0];
@@ -85,7 +88,7 @@ function move(e){const g=drag;if(!g)return;const o=g.o;let val;
   apply(g.src,L);gz.position.copy(joint(o))}
 function end(h){const g=drag;drag=null;if(!g)return;sel=objs.indexOf(g.o);marks=new Set([g.o.id]);if(!g.done)return h?tap(h):refresh();/* un toque encima de un aro sigue eligiendo la pieza */
   if(tab==='pose')posed('🕺 Guardado en la línea de tiempo');else{commit();refresh();hint('📍 Articulación movida')}}
-function tap(h){const o=h.o;if(tab==='pose'&&!o.rig){off();solo=null;only(h.i);buildGizmo();return refresh()}if(manual){if(!first||!byId(first)){first=o.id;cur=o.id;hint('Ahora toca la pieza que va a colgar de esa')}else{link(byId(first),o);first=null}}else{cur=o.id;hint(o.rig?'🦴 '+GRName.name(o)+(o.rig.p?' (cuelga de '+GRName.name(parentOf(o))+')':' (centro)'):'Esta pieza no tiene hueso todavía')}
+function tap(h){const o=h.o;if(tab==='pose'&&(!o.rig||o.rig.acc)){off();solo=null;only(h.i);buildGizmo();return refresh()}if(manual){if(!first||!byId(first)){first=o.id;cur=o.id;hint('Ahora toca la pieza que va a colgar de esa')}else{link(byId(first),o);first=null}}else{cur=o.id;hint(o.rig?'🦴 '+GRName.name(o)+(o.rig.p?' (cuelga de '+GRName.name(parentOf(o))+')':' (centro)'):'Esta pieza no tiene hueso todavía')}
   sel=objs.indexOf(o);marks=new Set([o.id]);const msg=$g('hint').textContent;refresh();hint(msg)}
 
 /* ---------- menú ---------- */
@@ -96,7 +99,7 @@ function setTab(t){tab=t;manual=false;first=null;const want=t==='join'?'move':'r
   hint(t==='join'?'✨ Auto-rig pone los huesos · toca una pieza y mueve su articulación con las flechas':'Toca una pieza y gírala con los aros · arrastra el fondo para mirar alrededor')}
 function off(){if(!on)return;on=false;drag=null;manual=false;first=null;if(window.GRAnim)GRAnim.stop();ui()}
 /* tocar un muñeco abre la animación; tocar el fondo la cierra */
-function enter(h){const o=h.o;if(!o.rig||(window.GRCrack&&GRCrack.isOn()))return false;on=true;tab='pose';manual=false;first=null;selFace=-1;cur=o.id;sel=objs.indexOf(o);marks=new Set([o.id]);refresh();
+function enter(h){const o=h.o;if(!o.rig||o.rig.acc||(window.GRCrack&&GRCrack.isOn()))return false;on=true;tab='pose';manual=false;first=null;selFace=-1;cur=o.id;sel=objs.indexOf(o);marks=new Set([o.id]);refresh();
   hint('🕺 '+GRName.name(o)+' · usa Mover o Girar de la izquierda · toca el fondo para salir');return true}
 function leave(){if(!on)return;off();sel=-1;solo=null;marks=new Set();buildGizmo();refresh();hint('Toca el muñeco para volver a animar')}
 const posesOf=()=>{const k=curSkel();return k===null?[]:rootOf(k).rig.poses||[]};

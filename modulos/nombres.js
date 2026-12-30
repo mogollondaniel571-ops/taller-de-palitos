@@ -25,8 +25,8 @@ function guess(o,L){const B=new Map(L.map(q=>[q,boxOf([q])])),main=L.reduce((a,q
   const what=NAMES[o.type]||'Pieza';if(o===main)return what+' principal';
   const where=[y>.3?'arriba':y<-.3?'abajo':'',x<-.3?'izquierda':x>.3?'derecha':'',z>.3?'al frente':z<-.3?'atrás':''].filter(Boolean).join(' ');
   return what+(where?' '+where:' del medio')}
-function base(o){if(o.nm)return o.nm;const r=o.rig&&ES[o.rig.n];if(r)return r;const L=peers(o);if(L.length<2)return (NAMES[o.type]||'Pieza')+' '+COUNT(o);return guess(o,L)}
-function name(o){const n=base(o);if(o.nm||o.rig&&ES[o.rig.n])return n;const same=peers(o).filter(q=>!q.nm&&base(q)===n);return same.length>1?n+' '+(same.indexOf(o)+1):n}
+function base(o){if(o.nm)return o.nm;if(o.rig&&o.rig.acc)return o.rig.acc.name;const r=o.rig&&ES[o.rig.n];if(r)return r;const L=peers(o);if(L.length<2)return (NAMES[o.type]||'Pieza')+' '+COUNT(o);return guess(o,L)}
+function name(o){const n=base(o);if(o.nm||o.rig&&(o.rig.acc||ES[o.rig.n]))return n;const same=peers(o).filter(q=>!q.nm&&base(q)===n);return same.length>1?n+' '+(same.indexOf(o)+1):n}
 function rename(o){const n=prompt('Nombre de la pieza (déjalo vacío para que lo adivine)',name(o));if(n===null)return;if(n.trim())o.nm=n.trim().slice(0,30);else delete o.nm;refresh();commit()}
 
 /* ---------- pantalla despejada: una sola fila y el resto en menús ---------- */
@@ -39,8 +39,8 @@ function init(){const $g=id=>document.getElementById(id),bar=$g('tbar'),views=$g
   '#tmore .rb{width:100%}.rail .rb.more.on{background:#d9ccff!important}'+
   /* mientras se hacen grietas o huesos, lo que no toca queda apagado */
   'body.mgr .rail .rb.top:not(#tCrack):not(#tView),body.mbn .rail .rb.top:not(#tBones):not(#tView){opacity:.35;pointer-events:none}'+
-  '@media(min-width:821px){.rail{width:144px;display:grid;grid-template-columns:66px 66px;grid-auto-flow:row dense;grid-auto-rows:max-content;justify-content:center;align-content:start;gap:3px}.rail .rcap,.rail .rsep{display:none}'+
-  '.rail .rb{grid-column:1;height:clamp(32px,calc((100vh - 62px)/13 - 3px),48px);gap:1px}.rail .rb.top{grid-column:2}'+
+  '@media(min-width:821px){.rail{width:144px;display:grid;grid-template-columns:66px 66px;grid-auto-flow:row dense;grid-auto-rows:max-content;justify-content:center;align-content:start;gap:2px}.rail .rcap,.rail .rsep{display:none}'+
+  '.rail .rb{grid-column:1;height:clamp(31px,calc((100vh - 62px)/14 - 2px),48px);gap:1px}.rail .rb.top{grid-column:2}'+
   '#tlBar,#grPan,#hsPan,#rbPan,#mkPanel,#tpan{left:150px!important}}'+
   '@media(max-width:820px){.it{flex-wrap:wrap;justify-content:flex-end}.it span{flex:1 1 calc(100% - 30px)!important;overflow-wrap:normal!important}.it.in{margin-left:6px}#views.show,#tmore{left:84px}}'+
   '.it .rn{display:none!important}.it.sel .rn,.it:hover .rn{display:inline-block!important}.it span{white-space:normal!important;line-height:1.2;min-width:0;overflow-wrap:anywhere}';
@@ -48,8 +48,8 @@ function init(){const $g=id=>document.getElementById(id),bar=$g('tbar'),views=$g
   const pop=document.createElement('div');pop.id='tmore';document.body.appendChild(pop);
   const mk=(id,t,title)=>{const b=document.createElement('button');b.id=id;b.textContent=t;b.title=title;return b};
   const vb=mk('tView','👁 Vista','Cambiar la vista de la cámara'),mb=mk('tMore','🧰 Más','Crear, rigs, huesos, grietas y más herramientas');mb.classList.add('rb','more');
-  const color={tChat:'gr',tRigs:'or',tBones:'or',tPiv:'pk',tCrack:'pk',tMag:'gr',tRep:'gr'},short={'Punto de giro':'Punto giro','Desbloquear todo':'Desbloq.'};
-  const first=['tChat','tRigs','tBones','tPiv','tCrack'],have=[...bar.children].map(b=>b.id);
+  const color={tChat:'gr',tRigs:'or',tBones:'or',tEquip:'or',tPiv:'pk',tCrack:'pk',tMag:'gr',tRep:'gr'},short={'Punto de giro':'Punto giro','Desbloquear todo':'Desbloq.'};
+  const first=['tChat','tRigs','tBones','tEquip','tPiv','tCrack'],have=[...bar.children].map(b=>b.id);
   const ids=['tView',...first.filter(id=>have.includes(id)),...have.filter(id=>!first.includes(id))],el={tView:vb};for(const id of have)el[id]=$g(id);
   /* «📍 Punto de giro» → icono arriba y nombre abajo, como los demás botones */
   const dress=b=>{if(b.querySelector('small'))return;const t=b.textContent.replace('▾','').trim(),n=t.indexOf(' '),name=t.slice(n+1);
