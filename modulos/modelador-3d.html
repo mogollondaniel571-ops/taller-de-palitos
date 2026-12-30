@@ -4049,7 +4049,7 @@ function glb(){const bufs=[],views=[],acc=[],meshes=[],nodes=[],materials=[{pbrM
  if(images.length)Object.assign(json,{images,textures,samplers:[{wrapS:10497,wrapT:10497}]});
  let js=new TextEncoder().encode(JSON.stringify(json));const jl=js.length+(4-js.length%4)%4,total=28+jl+off,out=new ArrayBuffer(total),dv=new DataView(out),u=new Uint8Array(out);
  [0x46546C67,2,total,jl,0x4E4F534A].forEach((v,i)=>dv.setUint32(i*4,v,true));u.fill(32,20,20+jl);u.set(js,20);const o2=20+jl;dv.setUint32(o2,off,true);dv.setUint32(o2+4,0x004E4942,true);let p=o2+8;for(const f of bufs){u.set(f,p);p+=f.length}return out}
-$('bGlb').onclick=()=>{if(!objs.length)return $('hint').textContent='No hay nada que exportar';dlf('modelo.glb',new Blob([glb()],{type:'model/gltf-binary'}))};
+$('bGlb').onclick=()=>{if(!objs.length)return $('hint').textContent='No hay nada que exportar';const n=prompt('Nombre del archivo','modelo');if(n===null)return;dlf((n.replace(/[\\/:*?"<>|]+/g,'').trim()||'modelo')+'.glb',new Blob([glb()],{type:'model/gltf-binary'}))};
 $('bObj').onclick=()=>{if(!objs.length)return $('hint').textContent='No hay nada que exportar';let s='# Game Resources Creator\n',n=1;for(const p of parts()){s+='o '+p.name+'\n';const P=p.d.P;for(let i=0;i<P.length;i+=3)s+='v '+[0,1,2].map(k=>+(P[i+k]+p.pos[k]).toFixed(5)).join(' ')+'\n';for(let i=0;i<P.length/3;i+=3)s+='f '+(n+i)+' '+(n+i+1)+' '+(n+i+2)+'\n';n+=P.length/3}dlf('modelo.obj',new Blob([s],{type:'text/plain'}))};
 $('bSave').onclick=()=>dlf('proyecto.json',new Blob([snap()],{type:'application/json'}));
 $('fOpen').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const prev=snap();try{load(r.result);commit()}catch(_){load(prev);$('hint').textContent='No pude abrir ese archivo'}};r.readAsText(f);e.target.value=''};
@@ -4060,7 +4060,7 @@ pad.addEventListener('pointerdown',e=>{pad.setPointerCapture(e.pointerId);pv=e.p
 function padUp(e){if(pv===e.pointerId){pv=null;CV.x=CV.y=0;pk.style.transform=''}}pad.addEventListener('pointerup',padUp);pad.addEventListener('pointercancel',padUp);
 $('zIn').onclick=()=>{orb.r=Math.max(1.2,orb.r*.85)};$('zOut').onclick=()=>{orb.r=Math.min(60,orb.r/.85)};$('zRst').onclick=()=>{orb.th=.7;orb.ph=1.15;orb.r=6;orb.t.set(0,.5,0)};
 let tl=performance.now();
-function loop(){const n=performance.now(),dt=Math.min(.05,(n-tl)/1000);tl=n;if(CV.x||CV.y){orb.th-=CV.x*1.4*dt;orb.ph=Math.max(.08,Math.min(Math.PI-.08,orb.ph-CV.y*1.1*dt))}camUpd();if(gz.visible)gizScale();rend.render(sc,cam);requestAnimationFrame(loop)}
+function loop(){const n=performance.now(),dt=Math.min(.05,(n-tl)/1000);tl=n;if(CV.x||CV.y){orb.th-=CV.x*1.4*dt;orb.ph=Math.max(.08,Math.min(Math.PI-.08,orb.ph-CV.y*1.1*dt))}camUpd();if(gz.visible)gizScale();if(!(window.GRSala&&GRSala.on))rend.render(sc,cam);requestAnimationFrame(loop)}
 {let s=null;try{s=localStorage.getItem('gr-m3d')}catch(_){}hist.push(snap());if(s)try{load(s);hist[0]=s}catch(_){clearAll()}}
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));$('pa').hidden=b.dataset.tab!=='a';$('pb').hidden=b.dataset.tab!=='b'});
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{[orb.th,orb.ph]=b.dataset.view.split(',').map(Number)});
@@ -4117,9 +4117,14 @@ function shot(){if(!objs.some(o=>!o.hidden))return null;const bg=sc.background,h
  const c=document.createElement('canvas');c.width=$('gl').width;c.height=$('gl').height;c.getContext('2d').drawImage($('gl'),0,0);
  pdot.visible=pd;sc.background=bg;hidden.forEach(x=>x.visible=true);objs.forEach(o=>o.lines.visible=wire);return{canvas:c,name:'Modelo 3D'}}
 /* lo que va a la Mochila: la foto y el modelo de verdad (si hay varios elegidos, solo esos) */
-function bagSave(){const part=marks.size>1,off=part?objs.filter(o=>!marks.has(o.id)&&!o.hidden):[];off.forEach(o=>{o.mesh.visible=false;if(o.twin)o.twin.visible=false});const pdv=pdot.visible;pdot.visible=false;
+function bagChoice(){if(!marks.size)return null;const L=objs.filter(o=>marks.has(o.id));if(!L.length)return null;const ids=new Set(L.map(o=>o.id));
+ for(const o of L)if(o.rig&&!o.rig.acc)for(const q of objs)if(q.rig&&q.rig.k===o.rig.k)ids.add(q.id);return ids}
+function bagSave(){const ids=bagChoice(),part=!!ids,off=part?objs.filter(o=>!ids.has(o.id)&&!o.hidden):[];off.forEach(o=>{o.mesh.visible=false;if(o.twin)o.twin.visible=false});const pdv=pdot.visible;pdot.visible=false;
  const f=shot();off.forEach(o=>{o.mesh.visible=true;if(o.twin)o.twin.visible=true});pdot.visible=pdv;if(!f)return null;
- const d=JSON.parse(snap());d.objs=d.objs.filter((q,i)=>part?marks.has(q.id):!objs[i].hidden);f.extra={m3d:JSON.stringify(d),tipo:d.objs.some(o=>o.rig&&!o.rig.acc&&o.kind!=='obj')||d.objs.some(o=>o.kind==='char')?'char':'obj'};return f}
+ const d=JSON.parse(snap());d.objs=d.objs.filter((q,i)=>part?ids.has(q.id):!objs[i].hidden);
+ const bones=d.objs.filter(o=>o.rig&&!o.rig.acc),gr=d.objs[0]&&d.objs[0].g,named=d.objs.map(o=>o.rig&&o.rig.acc&&o.rig.acc.name).find(Boolean);
+ f.name=bones.length?((d.grp||{})[bones[0].g]||'Personaje'):gr&&d.objs.every(o=>o.g===gr)?d.grp[gr]:d.objs.length===1?GRName.name(objs.find(o=>o.id===d.objs[0].id)):named||'Modelo 3D';
+ f.extra={m3d:JSON.stringify(d),anims:bones.reduce((n,o)=>n+[o.rig.anim,...(o.rig.lib||[])].filter(a=>a&&a.keys.length).length,0),tipo:d.objs.some(o=>o.rig&&!o.rig.acc&&o.kind!=='obj')||d.objs.some(o=>o.kind==='char')?'char':'obj'};return f}
 /* trae un modelo guardado y lo suma a la escena */
 function addModel(json){try{const d=JSON.parse(json),G={},N=[],K={};Object.assign(custom,d.tex||{});
   for(const q of d.objs){const o=Object.assign({},q,{id:0});if(o.g){if(!G[o.g]){G[o.g]=uid++;const base=(d.grp||{})[o.g]||'Grupo';let nm=base,k=2;while(Object.values(groups).includes(nm))nm=base+' ('+k+++')';groups[G[o.g]]=nm}o.g=G[o.g]}if(o.rig)o.rig=Object.assign({},o.rig,{k:K[o.rig.k]=K[o.rig.k]||uid++});N.push(addObj(o))}
@@ -4158,5 +4163,5 @@ window.__m={marks:()=>[...marks],groups:()=>groups,pivot,addModel,bagSave,objs:(
 <script src="rigs-roblox.js"></script>
 <script src="huesos.js"></script>
 <script src="animar.js"></script>
-<script src="equipar.js"></script><script src="referencia.js"></script><script src="nombres.js"></script>
-<script>GRCrack.init();GRRig.init();GRAnim.init();GREquip.init();GRName.init();refresh()</script></body></html>
+<script src="equipar.js"></script><script src="sala.js"></script><script src="referencia.js"></script><script src="nombres.js"></script>
+<script>GRCrack.init();GRRig.init();GRAnim.init();GREquip.init();GRSala.init();GRName.init();refresh()</script></body></html>

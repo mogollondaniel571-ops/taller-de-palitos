@@ -47,29 +47,32 @@ function link(p,c){if(p===c)return hint('Toca una pieza distinta');
     for(const[o,nm]of names){map[nm]=uniq(k,nm);o.rig.n=map[nm];o.rig.k=k}for(const[o,,pn]of names)if(o!==c)o.rig.p=map[pn]}
   c.rig.p=p.rig.n;c.rig.t=[0,0,0];setJoint(c,contact(p,c));cur=c.id;commit();hint('🔗 Unidas. Toca otra pieza principal para seguir')}
 function unlink(){const o=byId(cur);if(!o||!o.rig)return hint('Toca primero la pieza que quieres soltar');
-  if(!o.rig.p){for(const q of skeleton(o.rig.k))delete q.rig;hint('Quité todo el esqueleto')}else{const sub=tree(o),k=uid++;delete o.rig.poses;delete o.rig.anim;o.rig.t=[0,0,0];o.rig.p=null;o.rig.base=o.rig.q.slice();for(const q of sub)q.rig.k=k;if(sub.length<2)delete o.rig;hint('✂ Pieza suelta')}
+  if(!o.rig.p){for(const q of skeleton(o.rig.k))delete q.rig;hint('Quité todo el esqueleto')}else{const sub=tree(o),k=uid++;delete o.rig.poses;delete o.rig.pnames;delete o.rig.anim;delete o.rig.lib;delete o.rig.slots;o.rig.t=[0,0,0];o.rig.p=null;o.rig.base=o.rig.q.slice();for(const q of sub)q.rig.k=k;if(sub.length<2)delete o.rig;hint('✂ Pieza suelta')}
   commit();refresh()}
 
 /* ---------- poses: cada hueso guarda giro (q) y desplazamiento (t) respecto a su padre ---------- */
 /* copia del estado actual; las poses se calculan siempre desde una copia para no acumular errores */
 function source(k){return skeleton(k).map(o=>({o,p:parentOf(o),pos:o.pos.slice(),verts:o.verts.map(v=>v.slice()),pv:o.pv&&o.pv.slice(),j:o.rig.j.slice(),q:o.rig.q.slice(),t:(o.rig.t||[0,0,0]).slice(),base:o.rig.base}))}
 const norm=e=>Array.isArray(e)?{q:e,t:[0,0,0]}:e||{q:[0,0,0,1],t:[0,0,0]};
-function apply(src,L){const done=new Map();
+function solve(src,L){const done=new Map(),out=[];
   for(const s of src){const o=s.o,up=s.p&&done.get(s.p),pq=up?up.q:Q(s.base);let e=norm(L[o.rig.n]);
     /* un objeto equipado no se posa: se queda igual respecto a su hueso */
     if(o.rig.acc){const ps=s.p&&src.find(x=>x.o===s.p),inv=Q(ps?ps.q:s.base).invert();e={q:qa(inv.clone().multiply(Q(s.q))),t:V3(s.t).applyQuaternion(inv).toArray()}}
     const q=pq.clone().multiply(Q(e.q)).normalize(),dq=q.clone().multiply(Q(s.q).invert()).normalize(),
       J0=V3(s.pos).add(V3(s.j)),t=V3(e.t).applyQuaternion(pq),J=J0.clone().sub(V3(s.t));
     if(up)J.sub(up.J0).applyQuaternion(up.dq).add(up.J);J.add(t);
-    o.pos=V3(s.pos).sub(J0).applyQuaternion(dq).add(J).toArray().map(f5);o.verts=s.verts.map(v=>V3(v).applyQuaternion(dq).toArray().map(f5));if(s.pv)o.pv=V3(s.pv).applyQuaternion(dq).toArray().map(f5);
-    o.rig.j=V3(s.j).applyQuaternion(dq).toArray().map(f5);o.rig.q=qa(q.clone());o.rig.t=t.toArray().map(f5);done.set(o,{q,dq,J,J0});rebuild(o)}}
+    done.set(o,{q,dq,J,J0});out.push({s,o,q,dq,J,J0,t,pos:V3(s.pos).sub(J0).applyQuaternion(dq).add(J)})}return out}
+function apply(src,L){for(const{s,o,q,dq,t,pos}of solve(src,L)){
+    o.pos=pos.toArray().map(f5);o.verts=s.verts.map(v=>V3(v).applyQuaternion(dq).toArray().map(f5));if(s.pv)o.pv=V3(s.pv).applyQuaternion(dq).toArray().map(f5);
+    o.rig.j=V3(s.j).applyQuaternion(dq).toArray().map(f5);o.rig.q=qa(q.clone());o.rig.t=t.toArray().map(f5);rebuild(o)}}
 function localPose(k){const L={};for(const o of skeleton(k)){if(o.rig.acc)continue;const p=parentOf(o),inv=(p?Q(p.rig.q):Q(o.rig.base)).invert();L[o.rig.n]={q:qa(inv.clone().multiply(Q(o.rig.q))),t:V3(o.rig.t||[0,0,0]).applyQuaternion(inv).toArray().map(f5)}}return L}
 const applyPose=(k,L)=>apply(source(k),L);
 const curSkel=()=>{const o=byId(cur);if(o&&o.rig)return o.rig.k;const r=objs.find(q=>q.rig);return r?r.rig.k:null};
 const rootOf=k=>skeleton(k)[0];
 function posed(msg){const k=curSkel();if(window.GRAnim)GRAnim.posed(k);commit();refresh();hint(msg)}
 function resetPose(){const k=curSkel();if(k===null)return hint('Todavía no hay huesos');if(window.GRAnim)GRAnim.stop();applyPose(k,{});posed('↺ Pose inicial')}
-function savePose(){const k=curSkel();if(k===null)return hint('Todavía no hay huesos');const r=rootOf(k).rig;r.poses=r.poses||[];if(r.poses.length>=12)r.poses.shift();r.poses.push(localPose(k));commit();ui();hint('💾 Pose guardada')}
+function savePose(){const k=curSkel();if(k===null)return hint('Todavía no hay huesos');const r=rootOf(k).rig;r.poses=r.poses||[];
+  const nm=prompt('Nombre de la pose','Pose '+(r.poses.length+1));if(nm===null)return;r.pnames=r.poses.map((p,i)=>(r.pnames||[])[i]||'Pose '+(i+1));if(r.poses.length>=12){r.poses.shift();r.pnames.shift()}r.poses.push(localPose(k));r.pnames.push(nm.trim().slice(0,30)||'Pose '+r.poses.length);commit();ui();hint('💾 Pose guardada')}
 
 /* ---------- flechas y aros (los mismos del Modelador) puestos en la articulación ---------- */
 function startDrag(axis,dir,e){const o=byId(cur);if(!o||!o.rig||axis==='all'||!dir)return null;if(window.GRAnim)GRAnim.stop();
@@ -163,5 +166,5 @@ function init(){const st=document.createElement('style');st.textContent=
     miss:()=>{if(on&&tab==='pose')leave()},
     sync:()=>{m.sync();if(on&&(faceTool()||(tab==='pose'&&tool==='scale')))off();if(on){const s=objs[sel];if(tab==='pose'&&s&&s.rig&&marks.size===1&&marks.has(s.id))cur=s.id;const o=byId(cur);if(!o)cur=null;pdot.visible=false;gz.visible=!!(o&&o.rig)&&tool!=='scale';if(gz.visible){gz.position.copy(joint(o));gizScale()}ui()}else btn.classList.remove('on')}};
 }
-window.GRRig={init,enter,leave,resetPose,savePose,usePose,poseCount:()=>posesOf().length,xform,add,importObj,autoRig,chosen,isOn:()=>on,off,tree,joint,parentOf,startDrag,source,apply,localPose,curSkel,rootOf,skeleton,norm,cur:()=>cur};
+window.GRRig={init,solve,poseName:i=>{const k=curSkel();return k===null?'':(rootOf(k).rig.pnames||[])[i]||'Pose '+(i+1)},enter,leave,resetPose,savePose,usePose,poseCount:()=>posesOf().length,xform,add,importObj,autoRig,chosen,isOn:()=>on,off,tree,joint,parentOf,startDrag,source,apply,localPose,curSkel,rootOf,skeleton,norm,cur:()=>cur};
 })();

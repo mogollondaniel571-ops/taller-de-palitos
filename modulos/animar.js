@@ -5,8 +5,23 @@ const $g=id=>document.getElementById(id),Q=a=>new THREE.Quaternion(...a),f5=n=>+
 let bar,track,time=0,playing=false,raf=0,src=null,srcK=null,clip=null,dragKey=null,scrub=false;
 const hint=t=>{$g('hint').textContent=t};
 const skel=()=>GRRig.curSkel();
-const data=(k,make)=>{if(k===null)return null;const r=GRRig.rootOf(k).rig;if(!r.anim&&make)r.anim={len:2,loop:true,keys:[]};return r.anim||null};
+const data=(k,make)=>{if(k===null)return null;const r=GRRig.rootOf(k).rig;if(!r.anim&&make)r.anim={len:2,loop:true,keys:[],name:freeName(r,'Animación')};return r.anim||null};
 const EMPTY={len:2,loop:true,keys:[]};
+/* la que se edita está en rig.anim y las demás guardadas en rig.lib: todo viaja con el personaje */
+const everyAnim=r=>[r.anim,...(r.lib||[])].filter(Boolean);
+function freeName(r,base){const used=new Set(everyAnim(r).map(a=>a.name));let n=base==='Animación'?base+' 1':base,i=2;while(used.has(n))n=base+' '+i++;return n}
+const askName=(msg,def)=>{const n=prompt(msg,def);return n===null?null:n.trim().slice(0,30)||def};
+function showCurrent(){const k=skel();time=0;src=null;if(data(k)&&data(k).keys.length)pose();else GRRig.apply(GRRig.source(k),{});commit();refresh();draw();drawAnims()}
+function newAnim(copy){stop();const k=skel();if(k===null)return hint('Primero pon huesos al modelo');const r=GRRig.rootOf(k).rig;data(k,true);
+  const n=askName(copy?'Nombre de la copia':'Nombre de la animación nueva (ej. Caminar, Correr, Saltar, Atacar)',freeName(r,copy?r.anim.name+' copia':'Animación'));if(n===null)return;
+  const next=copy?Object.assign(JSON.parse(JSON.stringify(r.anim)),{name:freeName(r,n)}):{len:2,loop:true,keys:[],name:freeName(r,n)};r.lib=[...(r.lib||[]),r.anim];r.anim=next;showCurrent();hint('🎞 «'+next.name+'» guardada con este personaje')}
+function useAnim(name){stop();const r=GRRig.rootOf(skel()).rig,i=(r.lib||[]).findIndex(a=>a.name===name);if(i<0)return;const a=r.lib.splice(i,1)[0];if(r.anim)r.lib.push(r.anim);r.anim=a;showCurrent();hint('🎞 '+a.name)}
+function renameAnim(){const k=skel();if(k===null)return;const r=GRRig.rootOf(k).rig;data(k,true);const n=askName('Nombre de esta animación',r.anim.name||'Animación 1');if(n===null||n===r.anim.name)return;r.anim.name=freeName(r,n);commit();draw();drawAnims()}
+function deleteAnim(){stop();const k=skel(),r=k!==null&&GRRig.rootOf(k).rig;if(!r||!r.anim||!confirm('¿Borrar la animación «'+(r.anim.name||'')+'»? Puedes volver con Atrás.'))return;r.anim=(r.lib||[]).pop();if(!r.anim)delete r.anim;showCurrent()}
+function drawAnims(){const L=$g('tlAnimPop');if(!L||L.hidden)return;const k=skel(),r=k===null?{}:GRRig.rootOf(k).rig,all=everyAnim(r).sort((a,b)=>(a.name||'').localeCompare(b.name||''));
+  L.textContent='';const add=(t,fn,on)=>{const b=document.createElement('button');b.textContent=t;b.onclick=fn;if(on)b.className='on';L.appendChild(b)};
+  for(const a of all)add((a.name||'Animación 1')+' · '+a.len+' s',()=>{if(a!==r.anim)useAnim(a.name)},a===r.anim);
+  add('➕ Nueva',()=>newAnim(false));if(r.anim){add('⧉ Copiar animación',()=>newAnim(true));add('✏ Nombre',renameAnim);add('🗑 Borrar animación',deleteAnim)}}
 const info=()=>data(skel())||EMPTY;
 const keyAt=(A,t)=>A.keys.find(x=>Math.abs(x.t-t)<.026);
 function setKey(A,t,p,smooth){let key=keyAt(A,t);if(key){key.p=p}else{A.keys.push(key={t:snapT(t),p,s:smooth!==false});A.keys.sort((a,b)=>a.t-b.t)}return key}
@@ -60,7 +75,7 @@ function edit(fn){stop();const k=skel();if(k===null)return hint('Primero pon hue
 
 /* ---------- barra ---------- */
 function draw(){if(!bar||bar.hidden)return;const A=info(),pct=t=>(t/A.len*100).toFixed(2)+'%';
-  $g('tlPlay').textContent=playing?'⏸':'▶';$g('tlTime').textContent=time.toFixed(2)+' s';if(document.activeElement!==$g('tlLen'))$g('tlLen').value=A.len;$g('tlLoop').classList.toggle('on',!!A.loop);
+  $g('tlPlay').textContent=playing?'⏸':'▶';$g('tlTime').textContent=time.toFixed(2)+' s';$g('tlAnims').textContent='🎞 '+(A.name||'Animación 1')+' ▾';if(document.activeElement!==$g('tlLen'))$g('tlLen').value=A.len;$g('tlLoop').classList.toggle('on',!!A.loop);
   const key=keyAt(A,time);
   const marks_=[],gap=A.len>6?1:A.len>2.5?.5:A.len>1?.25:.1;for(let t=0;t<=A.len+1e-6;t+=gap)marks_.push('<i style="left:'+pct(t)+'">'+(+t.toFixed(2))+'</i>');
   track.innerHTML=marks_.join('')+A.keys.map((x,i)=>x.t>A.len+1e-6?'':'<b data-i="'+i+'" class="'+(x===key?'on':'')+(x.s!==false?' s':'')+'" style="left:'+pct(x.t)+'"></b>').join('')+'<u style="left:'+pct(time)+'"></u>';
@@ -75,9 +90,9 @@ function setLen(v){v=Math.max(.1,Math.min(30,+(+v).toFixed(2)||2));edit(A=>{A.le
   hint('Ahora dura '+v+' s'+(out?' · '+out+' ◆ quedan guardados fuera: alarga la duración y vuelven':''))})}
 function stretch(){edit(A=>{const last=A.keys.length?A.keys[A.keys.length-1].t:0;if(!last)return hint('Necesito al menos un ◆ después del segundo 0');const f=A.len/last,m=new Map();
   for(const x of A.keys){x.t=snapT(x.t*f);m.set(x.t,x)}A.keys=[...m.values()];hint('⤢ Los ◆ ahora llenan los '+A.len+' s')})}
-function drawPoses(){const L=$g('tlPosePop'),n=GRRig.poseCount();L.innerHTML='<button data-save>💾 Guardar esta pose</button>'+Array.from({length:n},(_,i)=>'<button data-p="'+i+'">Pose '+(i+1)+'</button>').join('');
+function drawPoses(){const L=$g('tlPosePop'),n=GRRig.poseCount();L.innerHTML='<button data-save>💾 Guardar esta pose</button>'+Array.from({length:n},(_,i)=>'<button data-p="'+i+'"></button>').join('');L.querySelectorAll('[data-p]').forEach(b=>b.textContent=GRRig.poseName(+b.dataset.p));
   L.querySelector('[data-save]').onclick=()=>{GRRig.savePose();drawPoses()};L.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{GRRig.usePose(+b.dataset.p);L.hidden=true})}
-function show(v){if(!bar)return;bar.hidden=!v;if(v)draw();else{stop();closeMenu();$g('tlPosePop').hidden=true}if(window.GRRef)GRRef.show(v)}
+function show(v){if(!bar)return;bar.hidden=!v;if(v)draw();else{stop();closeMenu();$g('tlPosePop').hidden=true;$g('tlAnimPop').hidden=true}if(window.GRRef)GRRef.show(v)}
 
 /* ---------- script para Roblox Studio ---------- */
 function script(){const k=skel(),A=data(k);if(!A||!A.keys.length)return null;const n=v=>+v.toFixed(5);
@@ -105,7 +120,7 @@ local root
 for _, l in links do if not child[l.a] then root = l.a end end
 assert(root, "Ese modelo no tiene articulaciones (Motor6D)")
 local ks = Instance.new("KeyframeSequence")
-ks.Name = "AnimacionGRC"
+ks.Name = "${String(A.name||'AnimacionGRC').replace(/["\\\n]/g,'')}"
 ks.Loop = LOOP
 ks.Priority = Enum.AnimationPriority.Action
 local function build(part, parentPose, key)
@@ -139,12 +154,12 @@ if not saves then
 end
 ks.Parent = saves
 game.Selection:Set({ks})
-print("Listo: AnimacionGRC creada dentro de " .. rig.Name .. " > AnimSaves")
+print("Listo: " .. ks.Name .. " creada dentro de " .. rig.Name .. " > AnimSaves")
 `}
 async function copyScript(){const s=script();if(!s)return hint('Todavía no hay claves ◆ que exportar');try{await navigator.clipboard.writeText(s);hint('📋 Copiado. En Studio: elige tu Rig y pégalo en la Command Bar')}catch(_){prompt('Copia este script',s)}}
 
 function init(){const st=document.createElement('style');st.textContent=
-  '#tlBar{position:fixed;z-index:7;left:78px;right:248px;bottom:8px;background:#24212bf5;border:1px solid #3a3546;border-radius:12px;padding:8px;font:12px Inter,system-ui,sans-serif;color:#ece9f4;display:flex;flex-direction:column;gap:6px}#tlBar[hidden],#tlPosePop[hidden]{display:none!important}'+
+  '#tlBar{position:fixed;z-index:7;left:78px;right:248px;bottom:8px;background:#24212bf5;border:1px solid #3a3546;border-radius:12px;padding:8px;font:12px Inter,system-ui,sans-serif;color:#ece9f4;display:flex;flex-direction:column;gap:6px}#tlBar[hidden],#tlPosePop[hidden],#tlAnimPop[hidden]{display:none!important}'+
   '#tlBar .r{display:flex;gap:4px;align-items:center;flex-wrap:wrap}#tlBar button{font:700 12px Inter,system-ui,sans-serif;color:#ece9f4;background:#2f2b38;border:1px solid #0b0a0e;border-radius:8px;padding:7px 8px;cursor:pointer;margin:0;width:auto;height:auto}#tlBar button.on{background:#b9a6f2;color:#111}#tlBar #tlPlay{background:#8fdcc2;color:#111;min-width:42px}#tlBar #tlRbx{background:#ffe14d;color:#111}'+
   '#tlTime{min-width:52px;font-weight:700}#tlLen{width:48px;background:#1b1922;border:1px solid #3a3546;border-radius:6px;color:#fff;padding:5px;font:12px Inter,system-ui,sans-serif}'+
   '#tlTrack{position:relative;height:44px;margin:0 10px;border-top:2px solid #4a4458;touch-action:none;cursor:pointer}#tlTrack i{position:absolute;top:2px;transform:translateX(-50%);font-style:normal;font-size:10px;color:#8d889d;pointer-events:none}'+
@@ -154,7 +169,7 @@ function init(){const st=document.createElement('style');st.textContent=
   'body.tl #hint{bottom:136px}body.tl #cp{bottom:142px}body.tl #chat3{bottom:0}'+
   '@media(max-width:820px){#tlBar{left:4px;right:4px;bottom:4px}body.tl #hint{display:none}#tlBar button{padding:6px}}';
   document.head.appendChild(st);bar=document.createElement('div');bar.id='tlBar';bar.hidden=true;
-  bar.innerHTML='<div class="r"><button id="tlStart" title="Ir al inicio">⏮</button><button id="tlPlay" title="Reproducir">▶</button><span id="tlTime"></span><button id="tlAdd" title="Guardar la pose en este instante">◆ Clave</button><button id="tlDel" title="Borrar la clave elegida">🗑</button><button id="tlCopy" title="Copiar la pose de este instante">📋 Copiar</button><button id="tlPaste" title="Pegar la pose aquí">📌 Pegar</button><button id="tlSmooth" title="Flujo del movimiento (también con clic derecho en un ◆)">〰 Flujo</button><button id="tlRest" title="Volver a la pose inicial">↺ Inicial</button><button id="tlPoses" title="Guardar poses y volver a usarlas">💾 Poses</button><button id="tlRef" title="Poner un video de referencia (MP4)">🎬 Video</button><button id="tlLoop" title="Repetir sin parar">🔁 Bucle</button><label>Dura <input id="tlLen" type="number" min="0.1" max="30" step="0.1"> s</label><button id="tlFit" title="Estirar o encoger los ◆ para que llenen la duración (cambia la velocidad)">⤢ Estirar</button><button id="tlRbx" title="Script para crear la animación en Roblox Studio">🟨 Para Roblox</button><button id="tlClose" title="Cerrar la línea de tiempo">✕</button></div><div id="tlPosePop" class="r" hidden></div><div id="tlTrack"></div>';
+  bar.innerHTML='<div class="r"><button id="tlStart" title="Ir al inicio">⏮</button><button id="tlPlay" title="Reproducir">▶</button><span id="tlTime"></span><button id="tlAdd" title="Guardar la pose en este instante">◆ Clave</button><button id="tlDel" title="Borrar la clave elegida">🗑</button><button id="tlCopy" title="Copiar la pose de este instante">📋 Copiar</button><button id="tlPaste" title="Pegar la pose aquí">📌 Pegar</button><button id="tlSmooth" title="Flujo del movimiento (también con clic derecho en un ◆)">〰 Flujo</button><button id="tlAnims" title="Animaciones guardadas en este personaje">🎞</button><button id="tlRest" title="Volver a la pose inicial">↺ Inicial</button><button id="tlPoses" title="Guardar poses y volver a usarlas">💾 Poses</button><button id="tlRef" title="Poner un video de referencia (MP4)">🎬 Video</button><button id="tlLoop" title="Repetir sin parar">🔁 Bucle</button><label>Dura <input id="tlLen" type="number" min="0.1" max="30" step="0.1"> s</label><button id="tlFit" title="Estirar o encoger los ◆ para que llenen la duración (cambia la velocidad)">⤢ Estirar</button><button id="tlRbx" title="Script para crear la animación en Roblox Studio">🟨 Para Roblox</button><button id="tlClose" title="Cerrar la línea de tiempo">✕</button></div><div id="tlPosePop" class="r" hidden></div><div id="tlAnimPop" class="r" hidden></div><div id="tlTrack"></div>';
   document.body.appendChild(bar);track=$g('tlTrack');
   $g('tlStart').onclick=()=>{stop();go(0);refresh()};$g('tlPlay').onclick=play;
   $g('tlAdd').onclick=()=>edit((A,k)=>{setKey(A,time,GRRig.localPose(k));hint('◆ Clave guardada en '+time.toFixed(2)+' s')});
@@ -168,12 +183,13 @@ function init(){const st=document.createElement('style');st.textContent=
   $g('tlLoop').onclick=()=>edit(A=>{A.loop=!A.loop});
   $g('tlLen').onchange=e=>setLen(e.target.value);$g('tlFit').onclick=stretch;
   $g('tlRef').onclick=()=>GRRef.pick();$g('tlRest').onclick=()=>GRRig.resetPose();$g('tlClose').onclick=()=>GRRig.leave();
-  $g('tlPoses').onclick=()=>{const L=$g('tlPosePop');L.hidden=!L.hidden;if(!L.hidden)drawPoses()};
+  $g('tlAnims').onclick=()=>{const L=$g('tlAnimPop');L.hidden=!L.hidden;$g('tlPosePop').hidden=true;drawAnims()};
+  $g('tlPoses').onclick=()=>{$g('tlAnimPop').hidden=true;const L=$g('tlPosePop');L.hidden=!L.hidden;if(!L.hidden)drawPoses()};
   $g('tlRbx').onclick=copyScript;
   track.addEventListener('pointerdown',e=>{if(e.button)return;track.setPointerCapture(e.pointerId);closeMenu();stop();const i=nearKey(e);
     if(i!==null){dragKey={x:data(skel()).keys[i],sx:e.clientX,moved:false};go(dragKey.x.t);const k=dragKey.x;unhold();if(e.pointerType==='touch')hold=setTimeout(()=>{if(dragKey&&!dragKey.moved){dragKey=null;openMenu(k)}},600)}else{scrub=true;go(tAt(e.clientX))}});
   track.addEventListener('pointermove',e=>{if(dragKey){if(!dragKey.moved&&Math.abs(e.clientX-dragKey.sx)<5)return;dragKey.moved=true;unhold();const A=data(skel()),t=tAt(e.clientX),other=keyAt(A,t);if(!other||other===dragKey.x){dragKey.x.t=t;A.keys.sort((a,b)=>a.t-b.t);time=t;draw();hint('◆ movido a '+t.toFixed(2)+' s')}}else if(scrub)go(tAt(e.clientX))});
   const up=()=>{unhold();if(!dragKey&&!scrub)return;const moved=dragKey&&dragKey.moved;dragKey=null;scrub=false;src=null;if(moved)pose();commit();refresh()};track.addEventListener('pointerup',up);track.addEventListener('pointercancel',up);
 }
-window.GRAnim={init,show,stop,setLen,posed,play,go,script,curve,time:()=>time,playing:()=>playing};
+window.GRAnim={init,sample,newAnim,useAnim,show,stop,setLen,posed,play,go,script,curve,time:()=>time,playing:()=>playing};
 })();

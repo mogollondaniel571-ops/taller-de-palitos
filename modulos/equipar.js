@@ -45,7 +45,7 @@ function setKind(k){const c=current();if(!c)return;for(const o of c.L)o.kind=k;c
 /* ---------- llevarlo a Roblox ---------- */
 function glbOf(L){const keep=objs.map(o=>o.hidden);objs.forEach(o=>{if(!L.includes(o))o.hidden=true});try{return glb()}finally{objs.forEach((o,i)=>o.hidden=keep[i])}}
 const file=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w ]+/g,'').trim().replace(/ +/g,'_')||'modelo';
-function download(){const c=current();if(!c||!c.L.length)return;const n=(c.type==='char'?'personaje_':'objeto_')+file(nameOf(c.L))+'.glb';dlf(n,new Blob([glbOf(c.L)],{type:'model/gltf-binary'}));hint('⬇ '+n+' · en Studio usa Import 3D')}
+function download(){const c=current();if(!c||!c.L.length)return;const ask=prompt('Nombre del archivo',(c.type==='char'?'personaje_':'objeto_')+file(nameOf(c.L)));if(ask===null)return;const n=file(ask)+'.glb';dlf(n,new Blob([glbOf(c.L)],{type:'model/gltf-binary'}));hint('⬇ '+n+' · en Studio usa Import 3D')}
 function script(){const c=current();if(!c||!c.worn)return null;const P=c.L,b=objs.find(o=>bone(o)&&o.rig.k===P[0].rig.k&&o.rig.n===P[0].rig.p);if(!b)return null;
   const inv=Q(b.rig.q).invert(),H=world(b,localBox(b).c),B=boxOf(P),off=V3(B.c).sub(H).applyQuaternion(inv),rot=new THREE.Quaternion(0,1,0,0).multiply(inv),n=v=>+v.toFixed(5),str=s=>String(s).replace(/["\\\n]/g,'');
   return `-- Game Resources Creator: poner "${str(c.worn.name)}" en tu personaje.
