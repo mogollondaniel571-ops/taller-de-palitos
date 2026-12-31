@@ -89,7 +89,7 @@ function rig(scene){const map=new Map();
         G.cone.material.uniforms.c.value.set(L.c);G.cone.material.uniforms.a.value=(night?.22:.08)*Math.min(1.5,L.p/1.6)}
       const sig=o.verts.length+'|'+(L.g||[]).length+'|'+o.pos.join()+'|'+(o.verts[L.e[0]]||[]).join()+(o.verts[L.e[L.e.length-1]]||[]).join();
       if(sig!==G.sig){G.sig=sig;const pts=[],C=[];for(const i of L.g||[]){const q=o.faces[i];if(!q)continue;for(let k=1;k<q.v.length-1;k++)for(const j of[q.v[0],q.v[k],q.v[k+1]]){const v=o.verts[j];if(!v)continue;pts.push(v[0]+o.pos[0],v[1]+o.pos[1],v[2]+o.pos[2]);C.push(...q.c)}}
-        G.glow.geometry.dispose();G.glow.geometry=new THREE.BufferGeometry();G.glow.geometry.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));G.tint=null}
+        G.glow.geometry.dispose();G.glow.geometry=new THREE.BufferGeometry();G.glow.geometry.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));G.glow.geometry.setAttribute('color',new THREE.Float32BufferAttribute(C,3));G.tint=null}
       G.glow.visible=on;/* la llama conserva sus dos colores mientras no le cambies el color */
       const own=L.k==='antorcha'&&L.c===K.c,M=G.glow.material;if(M.vertexColors!==own){M.vertexColors=own;M.needsUpdate=true}
       if(own)M.color.setRGB(1,1,1);else M.color.set(L.c).lerp(new THREE.Color(1,1,1),.45);M.color.multiplyScalar(Math.min(1,.85+.15*f));
