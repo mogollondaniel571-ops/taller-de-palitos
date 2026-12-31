@@ -15,6 +15,7 @@ const PRE={
  burbujas:{n:'Burbujas',i:'🫧',rate:10,life:2.4,speed:.6,spread:30,g:-.35,s:[.14,.3],c:['#bfeaff','#57e6ff'],a:.95,add:1,shape:'ring',r:.25,turb:.7},
  hojas:{n:'Hojas',i:'🍃',rate:9,life:3.5,speed:.5,spread:60,g:.5,s:[.18,.16],c:['#7ddc5a','#e8772e'],a:1,shape:'square',r:1.4,turb:1.6,down:1},
  fuente:{n:'Fuente',i:'⛲',rate:90,life:1.3,speed:3.6,spread:14,g:6,s:[.14,.1],c:['#dff6ff','#2a8be0'],a:.9,shape:'soft',r:.04},
+ luz:{n:'Lámpara',i:'💡',rate:0,life:1,speed:0,spread:0,g:0,s:[0,0],c:['#fff1c4','#ffd98a'],a:0,shape:'soft',r:0},
  escape:{n:'Escape',i:'💨',rate:22,life:.9,speed:1,spread:14,g:-.35,s:[.14,.55],c:['#c9d0dc','#6a707c'],a:.6,shape:'soft',r:.03,turb:.4,back:1,move:1}};
 const MAX=240;
 /* ---------- dibujos de cada partícula ---------- */
@@ -86,9 +87,12 @@ function add(kind){const D=PRE[kind],host=objs[sel]&&!objs[sel].fx?objs[sel]:nul
   solo=null;marks=new Set([o.id]);sel=objs.indexOf(o);selFace=-1;setTool('move');refresh();commit();draw();
   hint(D.i+' '+D.n+' puesto')}
 /* script para Roblox Studio con todos los emisores de la escena */
-function script(){const L=objs.filter(o=>o.fx&&!o.hidden);if(!L.length)return null;const n=x=>+x.toFixed(3),hex=h=>'Color3.fromHex("'+h+'")';
+function script(){const L=objs.filter(o=>o.fx&&!o.hidden);if(!L.length)return null;const lamp=o=>o.fx.k==='luz';const n=x=>+x.toFixed(3),hex=h=>'Color3.fromHex("'+h+'")';
   const out=['-- Partículas de Game Resources Creator','-- Pégalo en la Barra de comandos de Roblox Studio y pulsa Enter','local carpeta = Instance.new("Folder")','carpeta.Name = "ParticulasGRC"','carpeta.Parent = workspace'];
-  L.forEach((o,i)=>{const f=o.fx,D=PRE[f.k]||PRE.fuego,v=o.verts,base=[0,1,2].map(a=>o.pos[a]+(v[0][a]+v[1][a]+v[2][a]+v[3][a])/4),d=V(o.pos[0]+v[4][0]-base[0],o.pos[1]+v[4][1]-base[1],o.pos[2]+v[4][2]-base[2]),k=Math.max(.15,d.length()/.35);d.normalize();
+  L.forEach((o,i)=>{if(lamp(o)){const v=o.verts,p=[0,1,2].map(a=>o.pos[a]+(v[0][a]+v[1][a]+v[2][a]+v[3][a])/4);
+      out.push('','do -- Lámpara','\tlocal p = Instance.new("Part")','\tp.Name = "Lampara '+(i+1)+'"','\tp.Anchored, p.CanCollide, p.Transparency = true, false, 1','\tp.Size = Vector3.new(0.2, 0.2, 0.2)','\tp.Position = Vector3.new('+p.map(n).join(', ')+')',
+        '\tlocal l = Instance.new("PointLight")','\tl.Color = '+hex(o.fx.c0),'\tl.Brightness = '+n(2*o.fx.amount),'\tl.Range = '+n(Math.min(60,12*o.fx.size)),'\tl.Parent = p','\tp.Parent = carpeta','end');return}
+    const f=o.fx,D=PRE[f.k]||PRE.fuego,v=o.verts,base=[0,1,2].map(a=>o.pos[a]+(v[0][a]+v[1][a]+v[2][a]+v[3][a])/4),d=V(o.pos[0]+v[4][0]-base[0],o.pos[1]+v[4][1]-base[1],o.pos[2]+v[4][2]-base[2]),k=Math.max(.15,d.length()/.35);d.normalize();
     const W=Math.max(.05,D.r*2*k),dyn=D.shape==='soft'?(D.add?'fire_main':'smoke_main'):'sparkles_main';
     out.push('','do -- '+D.n,'\tlocal p = Instance.new("Part")','\tp.Name = "'+D.n+' '+(i+1)+'"','\tp.Anchored, p.CanCollide, p.Transparency = true, false, 1','\tp.Size = Vector3.new('+n(W)+', '+n(W)+', 0.05)',
       '\tlocal pos = Vector3.new('+base.map(n).join(', ')+')','\tp.CFrame = CFrame.lookAt(pos, pos + Vector3.new('+[d.x,d.y,d.z].map(n).join(', ')+'))',
@@ -112,7 +116,7 @@ function init(){const st=document.createElement('style');st.textContent=
   pan=document.createElement('div');pan.id='fxPan';pan.hidden=true;
   const rg=(id,t)=>'<label>'+t+'<input id="'+id+'" type="range" min="0.25" max="3" step="0.05"></label>';
   pan.innerHTML='<b>✨ Partículas 3D</b><div class="gr">'+Object.entries(PRE).map(([k,p])=>'<button data-fx="'+k+'"><i>'+p.i+'</i>'+p.n+'</button>').join('')+'</div>'+
-    '<div id="fxEdit" hidden><b id="fxName"></b>'+rg('fxAm','Cantidad')+rg('fxSz','Tamaño')+rg('fxSp','Velocidad')+'<label>Color al salir<input id="fxC0" type="color"></label><label>Color al final<input id="fxC1" type="color"></label><label>Solo cuando se mueve<input id="fxMv" type="checkbox"></label></div>'+
+    '<div id="fxEdit" hidden><b id="fxName"></b>'+rg('fxAm','Cantidad / brillo')+rg('fxSz','Tamaño')+rg('fxSp','Velocidad')+'<label>Color al salir<input id="fxC0" type="color"></label><label>Color al final<input id="fxC1" type="color"></label><label>Solo cuando se mueve<input id="fxMv" type="checkbox"></label></div>'+
     '<button id="fxPause">⏸ Pausar partículas</button><button id="fxLuaB">📜 Copiar script para Roblox</button><textarea id="fxLua" hidden readonly></textarea><button id="fxX">✕ Cerrar</button>';
   document.body.appendChild(pan);
   pan.querySelectorAll('[data-fx]').forEach(b=>b.onclick=()=>add(b.dataset.fx));

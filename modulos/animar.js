@@ -66,8 +66,8 @@ function pose(){const k=skel(),A=data(k);if(!A||!A.keys.length)return;if(!src||s
 function go(t){time=Math.max(0,Math.min(info().len,t));pose();draw()}
 function stop(){if(playing){playing=false;cancelAnimationFrame(raf);draw()}src=null}
 function play(){if(playing){stop();refresh();return}const A=data(skel());if(!A||A.keys.length<2&&!A.spin)return hint('Para reproducir necesitas al menos 2 claves ◆: mueve la línea blanca a otro segundo y cambia la pose');
-  playing=true;src=null;let t0=performance.now()-(time>=A.len-.01?0:time)*1000;
-  const step=now=>{if(!playing)return;let t=(now-t0)/1000;if(t>A.len){if(A.loop){t0=now;t=0}else{time=A.len;pose();stop();refresh();return}}time=t;pose();draw();raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step);draw()}
+  playing=true;src=null;let prev=-1,t0=performance.now()-(time>=A.len-.01?0:time)*1000;
+  const step=now=>{if(!playing)return;let t=(now-t0)/1000;if(t>A.len){if(A.loop){t0=now;t=0}else{if(window.GRSnd)GRSnd.fire(A,prev,A.len);time=A.len;pose();stop();refresh();return}}if(window.GRSnd){GRSnd.fire(A,prev,t);prev=t}time=t;pose();draw();raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step);draw()}
 /* se llama después de cambiar una pose a mano: la guarda en el instante actual */
 function posed(k){src=null;if(k===null)return;const A=data(k,true),now=GRRig.localPose(k);time=snapT(time);
   if(!A.keys.length&&time>0){const rest={};for(const n in now)rest[n]={q:[0,0,0,1],t:[0,0,0]};setKey(A,0,rest)}
@@ -79,7 +79,7 @@ function draw(){if(!bar||bar.hidden)return;const A=info(),pct=t=>(t/A.len*100).t
   $g('tlPlay').textContent=playing?'⏸':'▶';$g('tlTime').textContent=time.toFixed(2)+' s';$g('tlAnims').textContent='🎞 '+(A.name||'Animación 1')+' ▾';if(document.activeElement!==$g('tlLen'))$g('tlLen').value=A.len;$g('tlLoop').classList.toggle('on',!!A.loop);
   const key=keyAt(A,time);
   const marks_=[],gap=A.len>6?1:A.len>2.5?.5:A.len>1?.25:.1;for(let t=0;t<=A.len+1e-6;t+=gap)marks_.push('<i style="left:'+pct(t)+'">'+(+t.toFixed(2))+'</i>');
-  track.innerHTML=marks_.join('')+A.keys.map((x,i)=>x.t>A.len+1e-6?'':'<b data-i="'+i+'" class="'+(x===key?'on':'')+(x.s!==false?' s':'')+'" style="left:'+pct(x.t)+'"></b>').join('')+'<u style="left:'+pct(time)+'"></u>';
+  track.innerHTML=marks_.join('')+A.keys.map((x,i)=>x.t>A.len+1e-6?'':'<b data-i="'+i+'" class="'+(x===key?'on':'')+(x.s!==false?' s':'')+'" style="left:'+pct(x.t)+'"></b>').join('')+(A.snd||[]).map(q=>q.t>A.len+1e-6?'':'<s style="left:'+pct(q.t)+'">🔊</s>').join('')+'<u style="left:'+pct(time)+'"></u>';
   if(window.GRRef)GRRef.sync(time,playing)}
 const tAt=x=>{const r=track.getBoundingClientRect();return snapT(Math.max(0,Math.min(1,(x-r.left)/r.width))*info().len)};
 /* el ◆ más cercano al puntero (no hace falta atinarle justo) */
@@ -95,6 +95,13 @@ function drawPoses(){const L=$g('tlPosePop'),n=GRRig.poseCount();L.innerHTML='<b
   L.querySelector('[data-save]').onclick=()=>{GRRig.savePose();drawPoses()};L.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{GRRig.usePose(+b.dataset.p);L.hidden=true})}
 function show(v){if(!bar)return;bar.hidden=!v;if(v)draw();else{stop();closeMenu();if(window.GRSpin)GRSpin.close();$g('tlPosePop').hidden=true;$g('tlAnimPop').hidden=true}if(window.GRRef)GRRef.show(v)}
 
+/* ---------- sonidos ---------- */
+function drawSounds(){const L=$g('tlSndPop');if(!L||L.hidden)return;const A=info();L.textContent='';
+  const add=(t,fn,on)=>{const b=document.createElement('button');b.textContent=t;b.onclick=fn;if(on)b.className='on';L.appendChild(b);return b};
+  for(const id of GRSnd.list())add(GRSnd.name(id),()=>{GRSnd.play(id);edit(a=>{a.snd=[...(a.snd||[]).filter(q=>!(q.id===id&&Math.abs(q.t-time)<.026)),{t:snapT(time),id}].sort((x,y)=>x.t-y.t);hint('🔊 '+GRSnd.name(id)+' en '+time.toFixed(2)+' s')});drawSounds()});
+  add('📂 Mi sonido',()=>$g('tlSndF').click());
+  add('👣 Pasos solos',()=>{edit(a=>{const keep=(a.snd||[]).filter(q=>q.id!=='paso');a.snd=[...keep,{t:snapT(a.len*.25),id:'paso'},{t:snapT(a.len*.75),id:'paso'}].sort((x,y)=>x.t-y.t);hint('👣 Dos pasos puestos')});drawSounds()});
+  for(const q of A.snd||[])add('✕ '+GRSnd.name(q.id)+' · '+q.t.toFixed(2)+' s',()=>{edit(a=>{a.snd=a.snd.filter(x=>!(x.id===q.id&&x.t===q.t))});drawSounds()},true)}
 /* ---------- script para Roblox Studio ---------- */
 function script(){const k=skel(),A=data(k);if(!A||!A.keys.length)return null;const n=v=>+v.toFixed(5);
   /* la app mira al frente de su cámara; en Roblox el personaje mira al revés (media vuelta en Y) */
@@ -160,7 +167,7 @@ print("Listo: " .. ks.Name .. " creada dentro de " .. rig.Name .. " > AnimSaves"
 async function copyScript(){const s=script();if(!s)return hint('Todavía no hay claves ◆ que exportar');try{await navigator.clipboard.writeText(s);hint('📋 Script copiado')}catch(_){prompt('Copia este script',s)}}
 
 function init(){const st=document.createElement('style');st.textContent=
-  '#tlBar{position:fixed;z-index:7;left:78px;right:248px;bottom:8px;background:#24212bf5;border:1px solid #3a3546;border-radius:12px;padding:8px;font:12px Inter,system-ui,sans-serif;color:#ece9f4;display:flex;flex-direction:column;gap:6px}#tlBar[hidden],#tlPosePop[hidden],#tlAnimPop[hidden]{display:none!important}'+
+  '#tlBar{position:fixed;z-index:7;left:78px;right:248px;bottom:8px;background:#24212bf5;border:1px solid #3a3546;border-radius:12px;padding:8px;font:12px Inter,system-ui,sans-serif;color:#ece9f4;display:flex;flex-direction:column;gap:6px}#tlTrack s{position:absolute;top:30px;transform:translateX(-50%);text-decoration:none;font-size:11px;pointer-events:none}#tlSndPop{max-height:110px;overflow:auto}#tlBar[hidden],#tlSndPop[hidden],#tlPosePop[hidden],#tlAnimPop[hidden]{display:none!important}'+
   '#tlBar .r{display:flex;gap:4px;align-items:center;flex-wrap:wrap}#tlBar button{font:700 12px Inter,system-ui,sans-serif;color:#ece9f4;background:#2f2b38;border:1px solid #0b0a0e;border-radius:8px;padding:7px 8px;cursor:pointer;margin:0;width:auto;height:auto}#tlBar button.on{background:#b9a6f2;color:#111}#tlBar #tlPlay{background:#8fdcc2;color:#111;min-width:42px}#tlBar #tlRbx{background:#ffe14d;color:#111}'+
   '#tlTime{min-width:52px;font-weight:700}#tlLen{width:48px;background:#1b1922;border:1px solid #3a3546;border-radius:6px;color:#fff;padding:5px;font:12px Inter,system-ui,sans-serif}'+
   '#tlTrack{position:relative;height:44px;margin:0 10px;border-top:2px solid #4a4458;touch-action:none;cursor:pointer}#tlTrack i{position:absolute;top:2px;transform:translateX(-50%);font-style:normal;font-size:10px;color:#8d889d;pointer-events:none}'+
@@ -171,7 +178,7 @@ function init(){const st=document.createElement('style');st.textContent=
   'body.tl #hint{bottom:136px}body.tl #cp{bottom:142px}body.tl #chat3{bottom:0}'+
   '@media(max-width:820px){#tlBar{left:4px;right:4px;bottom:4px}body.tl #hint{display:none}#tlBar button{padding:6px}}';
   document.head.appendChild(st);bar=document.createElement('div');bar.id='tlBar';bar.hidden=true;
-  bar.innerHTML='<div class="r"><button id="tlStart" title="Ir al inicio">⏮</button><button id="tlPlay" title="Reproducir">▶</button><span id="tlTime"></span><button id="tlAdd">◆ Clave</button><button id="tlDel" title="Borrar la clave elegida">🗑</button><button id="tlCopy">📋 Copiar</button><button id="tlPaste" title="Pegar la pose aquí">📌 Pegar</button><button id="tlSmooth">〰 Flujo</button><button id="tlAnims">🎞</button><button id="tlRest">↺ Inicial</button><button id="tlPoses">💾 Poses</button><button id="tlRef">🎬 Video</button><button id="tlLoop" title="Repetir sin parar">🔁 Bucle</button><label>Dura <input id="tlLen" type="number" min="0.1" max="30" step="0.1"> s</label><button id="tlFit">⤢ Estirar</button><button id="tlGlb">⬇ Animación</button><button id="tlSpin">🔄 Girar sin parar</button><button id="tlId">🔢 Crear ID</button><button id="tlSala">🎮 Sala de pruebas</button><button id="tlRbx">🟨 Para Roblox</button><button id="tlClose">✕</button></div><div id="tlPosePop" class="r" hidden></div><div id="tlAnimPop" class="r" hidden></div><div id="tlTrack"></div>';
+  bar.innerHTML='<div class="r"><button id="tlStart" title="Ir al inicio">⏮</button><button id="tlPlay" title="Reproducir">▶</button><span id="tlTime"></span><button id="tlAdd">◆ Clave</button><button id="tlDel" title="Borrar la clave elegida">🗑</button><button id="tlCopy">📋 Copiar</button><button id="tlPaste" title="Pegar la pose aquí">📌 Pegar</button><button id="tlSmooth">〰 Flujo</button><button id="tlSnd">🔊 Sonido</button><button id="tlAnims">🎞</button><button id="tlRest">↺ Inicial</button><button id="tlPoses">💾 Poses</button><button id="tlRef">🎬 Video</button><button id="tlLoop" title="Repetir sin parar">🔁 Bucle</button><label>Dura <input id="tlLen" type="number" min="0.1" max="30" step="0.1"> s</label><button id="tlFit">⤢ Estirar</button><button id="tlGlb">⬇ Animación</button><button id="tlSpin">🔄 Girar sin parar</button><button id="tlId">🔢 Crear ID</button><button id="tlSala">🎮 Sala de pruebas</button><button id="tlRbx">🟨 Para Roblox</button><button id="tlClose">✕</button></div><div id="tlPosePop" class="r" hidden></div><div id="tlAnimPop" class="r" hidden></div><div id="tlTrack"></div>';
   document.body.appendChild(bar);track=$g('tlTrack');
   $g('tlStart').onclick=()=>{stop();go(0);refresh()};$g('tlPlay').onclick=play;
   $g('tlAdd').onclick=()=>edit((A,k)=>{setKey(A,time,GRRig.localPose(k));hint('◆ Clave guardada en '+time.toFixed(2)+' s')});
@@ -182,6 +189,10 @@ function init(){const st=document.createElement('style');st.textContent=
   menu=document.createElement('div');menu.id='tlMenu';menu.hidden=true;document.body.appendChild(menu);
   let hold=0;const unhold=()=>clearTimeout(hold);
   track.addEventListener('contextmenu',e=>{e.preventDefault();const i=nearKey(e),A=data(skel());if(i!==null){stop();go(A.keys[i].t);openMenu(A.keys[i])}});
+  const sp=document.createElement('div');sp.id='tlSndPop';sp.className='r';sp.hidden=true;bar.insertBefore(sp,bar.firstChild);
+  const sf=document.createElement('input');sf.type='file';sf.id='tlSndF';sf.accept='audio/*';sf.hidden=true;bar.appendChild(sf);
+  sf.onchange=async()=>{const f=sf.files[0];sf.value='';if(!f)return;try{await GRSnd.add(f);drawSounds();hint('🎵 Sonido agregado')}catch(e){hint(e.message)}};
+  $g('tlSnd').onclick=()=>{$g('tlAnimPop').hidden=$g('tlPosePop').hidden=true;sp.hidden=!sp.hidden;drawSounds()};
   $g('tlLoop').onclick=()=>edit(A=>{A.loop=!A.loop});
   $g('tlLen').onchange=e=>setLen(e.target.value);$g('tlFit').onclick=stretch;
   $g('tlRef').onclick=()=>GRRef.pick();$g('tlRest').onclick=()=>GRRig.resetPose();$g('tlClose').onclick=()=>GRRig.leave();

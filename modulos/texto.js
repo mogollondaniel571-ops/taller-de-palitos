@@ -15,15 +15,19 @@ const newTex=img=>{const id='txt'+Date.now().toString(36)+Math.random().toString
 const title=s=>'Texto: '+s.replace(/\s+/g,' ').slice(0,18);
 function read(){return{s:$g('txS').value.trim(),color:$g('txC').value,font:$g('txF').value,line:$g('txL').checked,lineColor:$g('txLC').value,back:$g('txB').checked,backColor:$g('txBC').value,size:+$g('txT').value}}
 const quad=(R,U,w,h)=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>R.clone().multiplyScalar(a*w/2).addScaledVector(U,b*h/2).toArray().map(f5));
+/* deja lo pegado unido al modelo: al grupo, o a la pieza del personaje */
+function stick(o,t,name){
+  if(o.rig){/* sigue a la pieza del personaje o vehículo en las animaciones */
+    const b=o.rig.acc?GRRig.skeleton(o.rig.k).find(q=>!q.rig.acc&&q.rig.n===o.rig.p):o;
+    if(b){const used=new Set(GRRig.skeleton(b.rig.k).map(q=>q.rig.n));let i=1,nm;do nm='Pegado '+i++;while(used.has(nm));
+      t.rig={k:b.rig.k,n:nm,p:b.rig.n,q:b.rig.q.slice(),base:[0,0,0,1],t:[0,0,0],j:[0,0,0],acc:{id:uid++,name:name,slot:'free'}};t.kind='obj'}}
+  else{if(!o.g){const g=uid++;groups[g]=window.GRName?GRName.name(o):'Objeto';o.g=g}t.g=o.g;cleanGroups()}
+}
 function place(o,face,point,normal){const s=read(),img=draw(s),n=normal.clone().normalize(),up=Math.abs(n.y)>.9?V3([0,0,-1]):V3([0,1,0]),R=up.clone().cross(n).normalize(),U=n.clone().cross(R).normalize();
   let h=s.size*img.lines,w=h*img.ratio;const span=Math.max(...[0,1,2].map(a=>{const v=o.verts.map(p=>p[a]);return Math.max(...v)-Math.min(...v)}));if(w>span*.95){h*=span*.95/w;w=span*.95}
   const id=newTex(img),c=point.clone().addScaledVector(n,.012);
   const t=addObj({type:'text',pos:c.toArray().map(f5),verts:quad(R,U,w,h),faces:[{v:[0,1,2,3],c:[1,1,1],t:id}],txt:s,nm:title(s.s).slice(0,30)});
-  if(o.rig){/* sigue a la pieza del personaje o vehículo en las animaciones */
-    const b=o.rig.acc?GRRig.skeleton(o.rig.k).find(q=>!q.rig.acc&&q.rig.n===o.rig.p):o;
-    if(b){const used=new Set(GRRig.skeleton(b.rig.k).map(q=>q.rig.n));let i=1,nm;do nm='Texto '+i++;while(used.has(nm));
-      t.rig={k:b.rig.k,n:nm,p:b.rig.n,q:b.rig.q.slice(),base:[0,0,0,1],t:[0,0,0],j:[0,0,0],acc:{id:uid++,name:title(s.s),slot:'free'}};t.kind='obj'}}
-  else{if(!o.g){const g=uid++;groups[g]=window.GRName?GRName.name(o):'Objeto';o.g=g}t.g=o.g;cleanGroups()}
+  stick(o,t,title(s.s));
   solo=null;marks=new Set([t.id]);sel=objs.indexOf(t);selFace=-1;setTool('move');refresh();commit();hint('🔤 Texto puesto');show(t)}
 function update(){const t=editing;if(!t||!objs.includes(t))return;const s=read();if(!s.s)return hint('Escribe algo primero');const img=draw(s);
   /* se conserva el centro y hacia dónde mira; cambia el ancho según las letras */
@@ -35,7 +39,7 @@ function down(e){if(!placing||e.target!==$g('gl'))return;e.preventDefault();e.st
   const r=$g('gl').getBoundingClientRect(),ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1),cam);
   const h=ray.intersectObjects(objs.filter(o=>!o.hidden&&!o.txt).map(o=>o.mesh),false)[0];if(!h)return hint('Toca sobre un modelo');
   const n=h.face.normal.clone().transformDirection(h.object.matrixWorld);if(n.dot(ray.ray.direction)>0)n.negate();waiting(false);place(h.object.userData.o,h.face,h.point,n)}
-function show(t){editing=t&&t.txt?t:null;const s=editing&&editing.txt;if(s){$g('txS').value=s.s;$g('txC').value=s.color;$g('txF').value=s.font;$g('txL').checked=s.line;$g('txLC').value=s.lineColor;$g('txB').checked=s.back;$g('txBC').value=s.backColor;$g('txT').value=s.size}
+function show(t){editing=t&&t.txt&&!t.txt.dec?t:null;const s=editing&&editing.txt;if(s){$g('txS').value=s.s;$g('txC').value=s.color;$g('txF').value=s.font;$g('txL').checked=s.line;$g('txLC').value=s.lineColor;$g('txB').checked=s.back;$g('txBC').value=s.backColor;$g('txT').value=s.size}
   $g('txUp').hidden=!editing}
 function toggle(v){pan.hidden=!v;btn.classList.toggle('on',v);if(v)show(objs[sel]);else waiting(false)}
 function init(){const st=document.createElement('style');st.textContent=
@@ -51,5 +55,5 @@ function init(){const st=document.createElement('style');st.textContent=
   /* al escribir no se activan los atajos del modelador */
   pan.addEventListener('keydown',e=>e.stopPropagation());
   btn=document.createElement('button');btn.id='tText';btn.textContent='🔤 Texto';btn.onclick=()=>toggle(pan.hidden);$g('tbar').appendChild(btn)}
-window.GRText={init,toggle};
+window.GRText={init,toggle,stick};
 })();

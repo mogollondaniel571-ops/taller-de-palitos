@@ -32,7 +32,7 @@ function init(){const st=el('style');st.textContent=
   '#Rp .pane.nada>.sec{display:none}#Rp .pane.nada.pinta>.pintar{display:flex}'+
   '#Rp #fxPan{position:static!important;width:auto;max-height:none;padding:0;border:0;background:none;overflow:visible}'+
   '.rail{width:78px!important;display:flex!important}.rail .rb{height:clamp(36px,calc((100vh - 62px)/9 - 4px),52px)!important}'+
-  '#views.show,#tmore,#tlBar,#grPan,#hsPan,#rbPan,#mkPanel,#tpan,#rdPan,#vhPan,#txPan,#eqPan{left:86px!important}'+
+  '#views.show,#tmore,#tlBar,#grPan,#hsPan,#rbPan,#mkPanel,#tpan,#rdPan,#cxPan,#vhPan,#txPan,#eqPan{left:86px!important}'+
   '#cp{right:296px!important}#hint,#empty{left:calc(50% - 103px)!important}';
   st.textContent+='@media(max-width:820px){#Rp{width:200px!important}#Rp .gb{grid-template-columns:1fr 1fr}#cp{right:208px!important}#hint,#empty{left:calc(50% - 61px)!important}#tabs button{font-size:8px!important}}';
   document.head.appendChild(st);
@@ -43,7 +43,7 @@ function init(){const st=el('style');st.textContent=
   const add=sec(P.her,'Formas','g2');[...pa.querySelectorAll('[data-add]')].forEach(b=>add.g.appendChild(b));
   const mas=sec(P.her,'Crear');put(mas,icon('tChat','💬','Modelo'),icon('bPxl','👾','Pixel art'),icon('tRigs','🤖','Roblox Rigs'));
   const mod=sec(P.her,'Modelar');
-  put(mod,icon('[data-t=ext]','⬆','Extruir'),icon('[data-t=inset]','▣','Insertar'),icon('[data-t=paint]','🖌','Pintar'),icon('tText'),icon('tCrack'),icon('tRed'),icon('tRev'));
+  put(mod,icon('[data-t=ext]','⬆','Extruir'),icon('[data-t=inset]','▣','Insertar'),icon('[data-t=paint]','🖌','Pintar'),icon('tText'),icon('tCalco'),icon('tCrack'),icon('tRed'),icon('tRev'));
   const obj=sec(P.her,'Objeto elegido');obj.classList.add('solo');put(obj,icon('bMir','🪞','Espejo'),icon('tPiv'),icon('tRep'),icon('bSep','✂','Soltar reflejo'));
   const per=sec(P.her,'Personajes y vehículos');put(per,icon('tBones'),icon('tEquip'),icon('tCar'));
   const org=sec(P.her,'Organizar');put(org,icon('tMany'),icon('tGrp'),icon('tUn'),icon('tLock'),icon('tMag'));

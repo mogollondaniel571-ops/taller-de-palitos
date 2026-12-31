@@ -36,11 +36,18 @@ function copyMesh(o){const m=new THREE.Mesh(o.mesh.geometry,o.mesh.material);m.u
 /* ---------- personaje y vehículos ---------- */
 /* luz: color del cielo, luz general, sol y su altura */
 const LIGHT={estudio:{n:'💡 Estudio',bg:0x17151d,sky:0xffffff,gr:0x55506a,h:1.7,sc:0xffffff,s:2,p:[3,6,4]},dia:{n:'☀ Día',bg:0x8ecbff,sky:0xdcefff,gr:0x8a7a5c,h:1.9,sc:0xfff3d6,s:2.6,p:[2,8,3]},
-  tarde:{n:'🌇 Atardecer',bg:0xf08a5d,sky:0xffc9a3,gr:0x4a3150,h:1.1,sc:0xff9a4a,s:2.4,p:[8,2.2,2]},noche:{n:'🌙 Noche',bg:0x070a18,sky:0x6f86d6,gr:0x141226,h:.55,sc:0x9db4ff,s:.55,p:[-4,7,-3]}};
+  tarde:{n:'🌇 Atardecer',bg:0xf08a5d,sky:0xffc9a3,gr:0x4a3150,h:1.1,sc:0xff9a4a,s:2.4,p:[8,2.2,2]},ciclo:{n:'⏱ Ciclo',bg:0x8ecbff,sky:0xdcefff,gr:0x8a7a5c,h:1.9,sc:0xfff3d6,s:2.6,p:[2,8,3]},noche:{n:'🌙 Noche',bg:0x070a18,sky:0x6f86d6,gr:0x141226,h:.55,sc:0x9db4ff,s:.55,p:[-4,7,-3]}};
 function applyLight(){const L=LIGHT[light]||LIGHT.estudio;if(!S||!hemi)return;S.background.setHex(L.bg);hemi.color.setHex(L.sky);hemi.groundColor.setHex(L.gr);hemi.intensity=L.h;sun.color.setHex(L.sc);sun.intensity=L.s;sun.position.set(...L.p);
-  for(const l of lamps)l.visible=light==='noche'||light==='tarde';const b=document.getElementById('slSun');if(b)b.textContent=L.n}
+  for(const l of lamps)l.visible=l.userData.always||light==='noche'||light==='tarde';const b=document.getElementById('slSun');if(b)b.textContent=L.n}
+/* ciclo: pasa solo de día a atardecer, noche y vuelta (un minuto entero) */
+const KEYS=['dia','tarde','noche','tarde'];let clock=0;
+function cycle(dt){if(light!=='ciclo'||!hemi)return;clock=(clock+dt/15)%4;const i=Math.floor(clock),a=LIGHT[KEYS[i]],b=LIGHT[KEYS[(i+1)%4]],u=clock-i,col=(c,x,y)=>c.setHex(x).lerp(new THREE.Color(y),u),m=(x,y)=>x+(y-x)*u;
+  col(S.background,a.bg,b.bg);col(hemi.color,a.sky,b.sky);col(hemi.groundColor,a.gr,b.gr);col(sun.color,a.sc,b.sc);hemi.intensity=m(a.h,b.h);sun.intensity=m(a.s,b.s);sun.position.set(...a.p.map((v,k)=>m(v,b.p[k])));
+  for(const l of lamps)l.visible=l.userData.always||clock>.6&&clock<3.4}
 /* el fuego, las chispas y la magia alumbran de noche (hasta 6, para que no pese) */
-function addLamps(){const G={fuego:0xff8a2a,chispas:0xffc24a,magia:0xb06bff,brillos:0xffe27a};for(const[o,m]of fxs){if(lamps.length>=6||!o.fx||!G[o.fx.k])continue;const l=new THREE.PointLight(G[o.fx.k],unit*unit*.5,unit*3,2);m.updateWorldMatrix(true,false);l.userData.m=m;m.getWorldPosition(l.position);l.position.y+=unit*.15;S.add(l);lamps.push(l)}}
+function addLamps(){const G={luz:0,fuego:0xff8a2a,chispas:0xffc24a,magia:0xb06bff,brillos:0xffe27a},L=[...fxs].sort((a,b)=>(b[0].fx&&b[0].fx.k==='luz')-(a[0].fx&&a[0].fx.k==='luz'));
+  for(const[o,m]of L){if(lamps.length>=8||!o.fx||G[o.fx.k]===undefined||o.hidden)continue;const mine_=o.fx.k==='luz',l=new THREE.PointLight(mine_?new THREE.Color(o.fx.c0):G[o.fx.k],unit*unit*(mine_?1.6*o.fx.amount:.5),unit*(mine_?5*o.fx.size:3),2);
+    l.userData={m,always:mine_};m.updateWorldMatrix(true,false);m.getWorldPosition(l.position);l.position.y+=unit*.15;S.add(l);lamps.push(l)}}
 function camSaved(){try{return JSON.parse(localStorage.getItem('gr-sala-cam'))}catch(_){return null}}
 function applyCam(){const v=camSaved();if(!v)return;const u=car?car.len:ch?ch.H:1;yaw=(car?car.head:0)+v.yaw;pitch=v.pitch;dist=u*v.k}
 function load(k){for(const m of mine){S.remove(m);if(m.geometry&&!m.userData.shared)m.geometry.dispose()}S.clear();mine=[];solids=[];cars=[];cones=[];car=null;ch=null;fxs=[];if(parts){parts.dispose();parts=null}
@@ -90,7 +97,8 @@ function drive(dt){car.update(dt,driveInput(),solids);
 const E=(x,y,z)=>({q:Qt().setFromEuler(new THREE.Euler(x,y||0,z||0)).toArray(),t:[0,0,0]});
 function mix(a,b,u){const out={};for(const n of new Set([...Object.keys(a),...Object.keys(b)])){const x=GRRig.norm(a[n]),y=GRRig.norm(b[n]);out[n]={q:new THREE.Quaternion(...x.q).slerp(new THREE.Quaternion(...y.q),u).toArray(),t:x.t.map((v,i)=>v+(y.t[i]-v)*u)}}return out}
 function setState(s){if(s===state)return;from=shown;blend=0;state=s;st=0}
-function pose(dt){st+=dt;let L;
+function pose(dt){const was=st;st+=dt;let L;
+  if(window.GRSnd){const a=action||slotAnim(state);if(a&&a.len){if(action||state==='jump'||a.loop===false)GRSnd.fire(a,was||-1,st);else{const x=was%a.len,y=st%a.len;if(y<x){GRSnd.fire(a,x,a.len);GRSnd.fire(a,-1,y)}else GRSnd.fire(a,was?x:-1,y)}}}
   if(action){const t=st;L=GRAnim.sample(action,Math.min(t,action.len));if(t>=action.len){action=null;from=L;blend=0;state='idle';st=0}}
   else{const a=slotAnim(state);L=a&&a.keys.length?GRAnim.sample(a,state==='jump'||a.loop===false?Math.min(st,a.len):st%a.len):{}}
   if(blend<1&&from){blend=Math.min(1,blend+dt/.15);L=mix(from,L,blend)}shown=L;
@@ -120,7 +128,7 @@ function frame(n){if(!on)return;const dt=Math.min(.05,(n-last)/1000||0)*(slow?.3
   const near=!car&&nearCar(),cb=$g('slCar');cb.hidden=car?!ch&&cars.length<2:!near;cb.textContent=car?(ch?'⏏ Bajarse (E)':'🔀 Otro vehículo (E)'):'🚗 Subirse (E)';
   const w=box.clientWidth,h=box.clientHeight;if(cv.width!==Math.round(w*R.getPixelRatio())||cv.height!==Math.round(h*R.getPixelRatio())){R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
   const t=car?car.pos.clone().add(V(0,car.h*.8,0)):ch.pos.clone().add(V(0,ch.H*.7,0));cam.position.set(t.x+Math.sin(yaw)*Math.cos(pitch)*dist,t.y+Math.sin(pitch)*dist,t.z+Math.cos(yaw)*Math.cos(pitch)*dist);cam.lookAt(t);
-  if(parts)parts.update(dt,cam,R);for(const l of lamps){l.userData.m.getWorldPosition(l.position);l.position.y+=unit*.15}R.render(S,cam);$g('slState').textContent=car?(car.fly?'🚁 ':'🚗 ')+car.name+' · '+Math.round(Math.abs(car.v)/car.len*22)+' km/h':action?'▶ '+(action.name||'animación'):SLOTS[state][0]+(slotAnim(state)?' · ID '+slotId(state):' · sin animación');raf=requestAnimationFrame(frame)}
+  if(parts)parts.update(dt,cam,R);cycle(dt);for(const l of lamps){l.userData.m.getWorldPosition(l.position);l.position.y+=unit*.15}R.render(S,cam);$g('slState').textContent=car?(car.fly?'🚁 ':'🚗 ')+car.name+' · '+Math.round(Math.abs(car.v)/car.len*22)+' km/h':action?'▶ '+(action.name||'animación'):SLOTS[state][0]+(slotAnim(state)?' · ID '+slotId(state):' · sin animación');raf=requestAnimationFrame(frame)}
 
 /* ---------- controles ---------- */
 function play(a){action=a;from=shown;blend=0;st=0}
