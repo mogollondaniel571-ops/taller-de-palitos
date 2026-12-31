@@ -6,9 +6,13 @@ const $g=id=>document.getElementById(id),V=(x,y,z)=>new THREE.Vector3(x,y,z),Qt=
 /* el orden es la prioridad: si hay varias a la vez, manda la de más arriba que tenga animación */
 const SLOTS={jump:['Saltar',' '],crouch:['Agacharse','c'],run:['Correr','shift'],walk:['Caminar','w'],back:['Caminar atrás','s'],right:['Lado derecho','d'],left:['Lado izquierdo','a'],idle:['Quieto',null]};
 const ORDER=['crouch','run','walk','jump','back','right','left','idle'],ARROW={walk:'arrowup',back:'arrowdown',left:'arrowleft',right:'arrowright'};
-const DEF=Object.fromEntries(Object.entries(SLOTS).filter(([,v])=>v[1]).map(([k,v])=>[k,v[1]]));
+/* combate: 4 ataques (pegan al frente) y 4 poderes (pegan alrededor, con recarga). Los usas tú y también los enemigos */
+const COMBAT={atk1:['Ataque 1','z'],atk2:['Ataque 2','x'],atk3:['Ataque 3','v'],atk4:['Ataque 4','b'],pow1:['Poder 1','r'],pow2:['Poder 2','t'],pow3:['Poder 3','y'],pow4:['Poder 4','g']},RECHARGE=3;
+let cool={};
+const DEF=Object.fromEntries(Object.entries({...SLOTS,...COMBAT}).filter(([,v])=>v[1]).map(([k,v])=>[k,v[1]]));
 let bind=Object.assign({},DEF),ids={},binding=null;
 try{Object.assign(bind,JSON.parse(localStorage.getItem('gr-sala-teclas'))||{})}catch(_){}
+for(const s in COMBAT)if(Object.keys(bind).some(o=>o!==s&&!COMBAT[o]&&bind[o]===bind[s]))bind[s]='';
 const saveKeys=()=>{try{localStorage.setItem('gr-sala-teclas',JSON.stringify(bind))}catch(_){}};
 const keyName=k=>k===' '?'Espacio':k==='shift'?'Shift':k.startsWith('arrow')?{arrowup:'↑',arrowdown:'↓',arrowleft:'←',arrowright:'→'}[k]:k.toUpperCase();
 const held=a=>!!(keys[bind[a]]||ARROW[a]&&keys[ARROW[a]]&&!Object.values(bind).includes(ARROW[a]));
@@ -124,38 +128,49 @@ function update(dt){const H=ch.H,r=H*.16;let ix=(held('right')?1:0)-(held('left'
   if(moving){const turn=['walk','run','crouch','jump'].includes(pick)&&slotAnim(pick),want=turn?Math.atan2(dx,dz):Math.atan2(fx,fz);let d=want-ch.head;d=Math.atan2(Math.sin(d),Math.cos(d));ch.head+=d*Math.min(1,dt*14)}
   ch.group.position.copy(ch.pos);ch.group.rotation.y=ch.head}
 function frame(n){if(!on)return;const dt=Math.min(.05,(n-last)/1000||0)*(slow?.3:1);last=n;
-  try{if(car)drive(dt);else{update(dt);pose(dt)}if(window.GRNpc)GRNpc.update(dt);for(const c of cars)if(c!==car){if(Math.abs(c.v)+Math.abs(c.vy)>0||c.fly)c.update(dt,{gas:0,turn:0,up:c.fly&&c.pos.y>c.floor?-.6:0},solids);else c.apply(dt)}hitCones(dt)}catch(e){return fail(e)}
+  try{if(car)drive(dt);else{update(dt);pose(dt)}if(window.GRNpc)GRNpc.update(dt);tickFight(dt);for(const c of cars)if(c!==car){if(Math.abs(c.v)+Math.abs(c.vy)>0||c.fly)c.update(dt,{gas:0,turn:0,up:c.fly&&c.pos.y>c.floor?-.6:0},solids);else c.apply(dt)}hitCones(dt)}catch(e){return fail(e)}
   const near=!car&&nearCar(),cb=$g('slCar');cb.hidden=car?!ch&&cars.length<2:!near;cb.textContent=car?(ch?'⏏ Bajarse (E)':'🔀 Otro vehículo (E)'):'🚗 Subirse (E)';
   const w=box.clientWidth,h=box.clientHeight;if(cv.width!==Math.round(w*R.getPixelRatio())||cv.height!==Math.round(h*R.getPixelRatio())){R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
   const t=car?car.pos.clone().add(V(0,car.h*.8,0)):ch.pos.clone().add(V(0,ch.H*.7,0));cam.position.set(t.x+Math.sin(yaw)*Math.cos(pitch)*dist,t.y+Math.sin(pitch)*dist,t.z+Math.cos(yaw)*Math.cos(pitch)*dist);cam.lookAt(t);
   if(parts)parts.update(dt,cam,R);cycle(dt);for(const l of lamps){l.userData.m.getWorldPosition(l.position);l.position.y+=unit*.15}R.render(S,cam);$g('slState').textContent=car?(car.fly?'🚁 ':'🚗 ')+car.name+' · '+Math.round(Math.abs(car.v)/car.len*22)+' km/h':action?'▶ '+(action.name||'animación'):SLOTS[state][0]+(slotAnim(state)?' · ID '+slotId(state):' · sin animación');raf=requestAnimationFrame(frame)}
 
 /* ---------- controles ---------- */
-function play(a){action=a;from=shown;blend=0;st=0;if(window.GRNpc)GRNpc.onPlay(a)}
+function play(a,move){action=a;from=shown;blend=0;st=0;if(window.GRNpc)GRNpc.onPlay(a,move)}
+const isPow=s=>s.startsWith('pow'),hurts=s=>!(rootRig().nodmg||{})[s];
+/* los ataques y poderes que tienen un ID que existe */
+const moves=()=>ch?Object.keys(COMBAT).map(s=>({s,name:COMBAT[s][0],a:slotAnim(s),pow:isPow(s),dmg:hurts(s)})).filter(m=>m.a&&m.a.keys&&m.a.keys.length):[];
+function useMove(s){const m=moves().find(m=>m.s===s);if(!m||car||cool[s]>0||action&&action.move)return false;
+  if(m.pow)cool[s]=RECHARGE;play({...m.a,loop:false,move:s,name:m.name},m);return true}
+function drawFight(){const F=$g('slFight');if(!F)return;F.textContent='';for(const m of moves()){const b=document.createElement('button');b.dataset.s=m.s;b.className=m.pow?'pow':'atk';
+  b.dataset.t=(m.pow?'✨ ':'⚔️ ')+m.name+(bind[m.s]?' ('+keyName(bind[m.s])+')':'')+(m.pow?(m.dmg?' ❤️✔':' ❤️✘'):'');b.textContent=b.dataset.t;b.onclick=()=>{useMove(m.s);b.blur()};F.appendChild(b)}}
+function tickFight(dt){for(const s in cool){if(cool[s]<=0)continue;cool[s]-=dt;const b=box.querySelector('#slFight [data-s="'+s+'"]');if(b){const w=cool[s]>0;b.disabled=w;b.textContent=w?b.dataset.t+' '+Math.ceil(cool[s])+'s':b.dataset.t}}}
 /* lo que los NPCs necesitan saber de la sala */
-const npcApi={S:()=>S,ch:()=>ch,driving:()=>!!car,floor:()=>ch.floor,skels:()=>skels(),anims:()=>anims(),play:a=>play(a),hits:(...a)=>hits(...a),
+const npcApi={S:()=>S,ch:()=>ch,driving:()=>!!car,floor:()=>ch.floor,skels:()=>skels(),anims:()=>anims(),play:a=>play(a),moves:()=>moves(),useMove:s=>useMove(s),hits:(...a)=>hits(...a),
   walkAnim:(k,s)=>{const r=GRRig.rootOf(k).rig,L=[r.anim,...(r.lib||[])].filter(a=>a&&a.keys&&a.keys.length),re=s==='walk'?/camin|walk|correr|run/i:/quiet|idle|repos/i;return slotAnim(s)||L.find(a=>re.test(a.name||''))||null}};
 function buttons(){$g('slSet').hidden=!ch||!!car;for(const i of['slDummy','slEnemy','slNoNpc','slHit']){const b=$g(i);if(b)b.hidden=!ch||!!car}$g('slRun').textContent=car?'💨 Turbo':'💨 Correr';$g('slJump').textContent=car?(car.fly?'⤒ Subir':'🛑 Freno'):'⤒ Saltar';
   box.querySelector('.help').textContent=car?(car.fly?'W S · A D · Espacio subir · C bajar · Shift turbo':'W S · A D · Espacio freno · Shift turbo'):cars.length?'E · vehículo':'';
   if(!ch||car){$g('slActs').textContent='';$g('slCfg').hidden=true;$g('slNext').hidden=!ch||skels().length<2;return}
-  const L=anims(),B=$g('slActs');B.textContent='';L.forEach((a,i)=>{const b=document.createElement('button');b.textContent='▶ '+named(a,i)+(i<9?' ('+(i+1)+')':'');b.onclick=()=>{play(a);b.blur()};B.appendChild(b)});
+  const L=anims(),B=$g('slActs');B.textContent='';const F=document.createElement('div');F.id='slFight';B.appendChild(F);drawFight();L.forEach((a,i)=>{const b=document.createElement('button');b.textContent='▶ '+named(a,i)+(i<9?' ('+(i+1)+')':'');b.onclick=()=>{play(a);b.blur()};B.appendChild(b)});
   drawCfg();
   $g('slNext').hidden=skels().length<2}
 function drawCfg(){const cfg=$g('slCfg'),bones=new Set(GRRig.skeleton(ch.k).filter(o=>!o.rig.acc).map(o=>o.rig.n));cfg.textContent='';
   const el=(t,txt,c)=>{const e=document.createElement(t);if(txt)e.textContent=txt;if(c)e.className=c;return e};
   const dl=el('datalist');dl.id='slIds';for(const[id,r]of Object.entries(ids)){const o=el('option');o.value=id;o.label=(r.anim.name||'Animación')+(r.rig?' · '+r.rig:'');dl.appendChild(o)}
   cfg.append(el('b','Pega el ID de cada acción'),dl);
-  for(const s of ORDER){const row=el('div','','row'),inp=el('input'),info=el('small'),k=el('button');
+  for(const s of[...ORDER,...Object.keys(COMBAT)]){if(s==='atk1')cfg.append(el('b','⚔️ Ataques'));if(s==='pow1')cfg.append(el('b','✨ Poderes'));const def=SLOTS[s]||COMBAT[s],row=el('div','','row'),inp=el('input'),info=el('small'),k=el('button');
     inp.setAttribute('list','slIds');inp.maxLength=8;inp.inputMode='numeric';inp.placeholder='ID vacío';inp.value=slotId(s);inp.dataset.s=s;
     const tell=()=>{const v=inp.value,r=ids[v];info.textContent=!v?'':!r?(v.length<8?'':'No existe ese ID en tu Mochila'):r.bones.length&&!r.bones.some(b=>bones.has(b))?'⚠ Es de otro tipo de rig':'✓ '+(r.anim.name||'Animación')};
-    inp.oninput=()=>{inp.value=inp.value.replace(/\D/g,'').slice(0,8);const root=rootRig(),sl=Object.assign({},root.slots);if(inp.value)sl[s]=inp.value;else delete sl[s];root.slots=sl;commit();st=0;tell()};tell();
-    if(SLOTS[s][1]){k.textContent=binding===s?'Pulsa una tecla…':keyName(bind[s]);k.title='Cambiar la tecla';k.className='key'+(binding===s?' on':'');k.dataset.k=s;k.onclick=()=>{binding=binding===s?null:s;k.blur();drawCfg()}}
+    inp.oninput=()=>{inp.value=inp.value.replace(/\D/g,'').slice(0,8);const root=rootRig(),sl=Object.assign({},root.slots);if(inp.value)sl[s]=inp.value;else delete sl[s];root.slots=sl;commit();st=0;tell();drawFight()};tell();
+    if(def[1]){k.textContent=binding===s?'Pulsa una tecla…':keyName(bind[s])||'—';k.title='Cambiar la tecla';k.className='key'+(binding===s?' on':'');k.dataset.k=s;k.onclick=()=>{binding=binding===s?null:s;k.blur();drawCfg()}}
     else{k.textContent='sin tocar nada';k.disabled=true;k.className='key'}
-    row.append(el('span',SLOTS[s][0]),inp,k,info);cfg.appendChild(row)}
-  const reset=el('button','↺ Teclas originales');reset.onclick=()=>{bind=Object.assign({},DEF);binding=null;saveKeys();reset.blur();drawCfg()};
+    row.append(el('span',def[0]),inp,k);
+    if(COMBAT[s]&&isPow(s)){const h=el('button','','heart'),paint=()=>{h.textContent=hurts(s)?'❤️✔':'❤️✘';h.title=hurts(s)?'Hace daño':'No hace daño'};paint();
+      h.onclick=()=>{const root=rootRig(),o=Object.assign({},root.nodmg);if(o[s])delete o[s];else o[s]=1;root.nodmg=o;commit();paint();drawFight();h.blur()};row.appendChild(h)}
+    row.appendChild(info);cfg.appendChild(row)}
+  const reset=el('button','↺ Teclas originales');reset.onclick=()=>{bind=Object.assign({},DEF);binding=null;saveKeys();reset.blur();drawCfg();drawFight()};
   cfg.append(reset,el('small','Para crear un ID: en la línea de tiempo pulsa 🔢 Crear ID.'))}
 /* si la tecla ya era de otra acción, las dos se intercambian */
-function setKey(k){if(k!=='escape'){if(/^[0-9]$/.test(k)||['control','alt','meta','altgraph','tab'].includes(k)||/^f\d+$/.test(k))return;const other=Object.keys(bind).find(a=>a!==binding&&bind[a]===k);if(other)bind[other]=bind[binding];bind[binding]=k;saveKeys()}binding=null;keys={};drawCfg()}
+function setKey(k){if(k!=='escape'){if(/^[0-9]$/.test(k)||['control','alt','meta','altgraph','tab'].includes(k)||/^f\d+$/.test(k))return;const other=Object.keys(bind).find(a=>a!==binding&&bind[a]===k);if(other)bind[other]=bind[binding];bind[binding]=k;saveKeys()}binding=null;keys={};drawCfg();drawFight()}
 function open(want){const L=skels(),C=window.GRVeh?GRVeh.list():[];if(!L.length&&!C.length)return hint('Primero agrega un personaje (🤖 Roblox Rigs) o un vehículo (🚗 Vehículo)');
   if(!box)build();GRRig.off();if(window.GRCrack&&GRCrack.isOn())GRCrack.off();if(window.GREquip)GREquip.toggle(false);
   const s=objs[sel],vk=typeof want==='string'?want:s&&window.GRVeh&&GRVeh.is(s)?GRVeh.keyOf(s):null;on=true;keys={};joy=null;box.hidden=false;$g('slErr').hidden=true;
@@ -192,8 +207,9 @@ function init(){const st=document.createElement('style');st.textContent=
   '#sala button{font:700 12px Inter,system-ui,sans-serif;color:#ece9f4;background:#2f2b38;border:1px solid #0b0a0e;border-radius:9px;padding:9px 11px;cursor:pointer;margin:0;width:auto;height:auto}#sala button.on{background:#b9a6f2;color:#111}#sala #slNo{background:#f2a9c9;color:#111}'+
   '#sala #slCar{position:absolute;right:16px;bottom:110px;background:#ffe14d;color:#111;padding:12px 16px;z-index:2}#sala .top{position:absolute;left:8px;right:8px;top:8px;display:flex;gap:5px;flex-wrap:wrap;align-items:center}#slState{margin-left:auto;background:#0b0a0ecc;border-radius:8px;padding:7px 10px;font-weight:700;color:#ffe14d}'+
   '#slErr{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);width:min(440px,90vw);background:#24212b;border:1px solid #f2a9c9;border-radius:12px;padding:14px;line-height:1.6;user-select:text}'+
-  '#slCfg .row{display:grid;grid-template-columns:100px 92px 108px;gap:6px;align-items:center;font-weight:700}#slCfg .row small{grid-column:2/4;color:#8fdcc2;font-weight:400}#slCfg .row small:empty{display:none}#slCfg input{background:#1b1922;color:#fff;border:1px solid #3a3546;border-radius:6px;padding:6px;font:13px Inter,system-ui,sans-serif;width:100%;box-sizing:border-box;user-select:text}#slCfg>small{color:#a49fb4}#slCfg{z-index:3;max-height:calc(100% - 70px);overflow:auto;position:absolute;left:8px;top:52px;background:#24212bf5;border:1px solid #3a3546;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:7px}#slCfg label{display:flex;justify-content:space-between;gap:10px;align-items:center;font-weight:700}#slCfg select{background:#1b1922;color:#fff;border:1px solid #3a3546;border-radius:6px;padding:5px;max-width:170px}'+
+  '#slCfg .row{display:grid;grid-template-columns:96px 92px 92px 48px;gap:6px;align-items:center;font-weight:700}#slCfg .row small{grid-column:2/5;color:#8fdcc2;font-weight:400}#slCfg .row small:empty{display:none}#slCfg input{background:#1b1922;color:#fff;border:1px solid #3a3546;border-radius:6px;padding:6px;font:13px Inter,system-ui,sans-serif;width:100%;box-sizing:border-box;user-select:text}#slCfg>small{color:#a49fb4}#slCfg{z-index:3;max-height:calc(100% - 70px);overflow:auto;position:absolute;left:8px;top:52px;background:#24212bf5;border:1px solid #3a3546;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:7px}#slCfg label{display:flex;justify-content:space-between;gap:10px;align-items:center;font-weight:700}#slCfg select{background:#1b1922;color:#fff;border:1px solid #3a3546;border-radius:6px;padding:5px;max-width:170px}'+
   '#slActs{position:absolute;left:160px;right:200px;bottom:34px;display:flex;gap:5px;flex-wrap:wrap;justify-content:center}#slActs small{background:#0b0a0ecc;padding:7px 10px;border-radius:8px;color:#a49fb4}'+
+  '#slFight{flex-basis:100%;display:flex;gap:5px;flex-wrap:wrap;justify-content:center}#slFight:empty{display:none}#sala #slCfg .heart{white-space:nowrap;padding:9px 2px}#sala #slFight .atk{background:#f2a9c9;color:#111}#sala #slFight .pow{background:#ffd23f;color:#111}#sala #slFight button:disabled{opacity:.5}'+
   '#slJoy{position:absolute;left:22px;bottom:30px;width:112px;height:112px;border-radius:50%;background:#ffffff14;border:2px solid #ffffff33;touch-action:none}#slJoy i{position:absolute;left:33px;top:33px;width:42px;height:42px;border-radius:50%;background:#b9a6f2}'+
   '#sala .pad{position:absolute;right:16px;bottom:40px;display:flex;gap:8px}#sala #slJump{background:#8fdcc2;color:#111;padding:18px 16px}#sala .help{position:absolute;left:0;right:0;bottom:8px;text-align:center;color:#8d889d;font-size:11px;pointer-events:none}'+
   '@media(max-width:820px){#slActs{left:10px;right:10px;bottom:160px}#sala .help{display:none}#slState{margin-left:0}}';
@@ -201,7 +217,7 @@ function init(){const st=document.createElement('style');st.textContent=
   const b=document.createElement('button');b.id='tPlay';b.textContent='🎮 Sala prueba';b.onclick=()=>open();$g('tbar').appendChild(b);
   /* mientras juegas, los atajos del editor no actúan (para no borrar nada sin querer) */
   addEventListener('keydown',e=>{if(!on)return;const k=e.key.toLowerCase();e.stopImmediatePropagation();if(binding){e.preventDefault();return setKey(k)}if(e.target.tagName==='INPUT'){if(k==='escape'||k==='enter')e.target.blur();return}e.preventDefault();
-    if(k==='escape')return close();if(k==='e'&&!Object.values(bind).includes('e'))return void(e.repeat||toggleCar());if(k==='f'&&!Object.values(bind).includes('f'))return void(e.repeat||window.GRNpc&&GRNpc.attack());if(/^[1-9]$/.test(k)){if(car||!ch)return;const a=anims()[+k-1];if(a)play(a);return}keys[k]=true},true);
+    if(k==='escape')return close();const c=Object.keys(COMBAT).find(s=>bind[s]===k);if(c)return void(e.repeat||useMove(c));if(k==='e'&&!Object.values(bind).includes('e'))return void(e.repeat||toggleCar());if(k==='f'&&!Object.values(bind).includes('f'))return void(e.repeat||window.GRNpc&&GRNpc.attack());if(/^[1-9]$/.test(k)){if(car||!ch)return;const a=anims()[+k-1];if(a)play(a);return}keys[k]=true},true);
   addEventListener('keyup',e=>{if(on)keys[e.key.toLowerCase()]=false},true);addEventListener('blur',()=>keys={})}
 window.GRSala={init,open,close,get on(){return on},get light(){return light},cam:()=>({yaw,pitch,dist}),debug:()=>({pos:ch&&ch.pos.toArray(),state,H:ch&&ch.H,origin:ch&&ch.origin.toArray(),action:action&&action.name,car:car&&{pos:car.pos.toArray(),v:car.v,head:car.head,len:car.len,fly:car.fly},cars:cars.length})};
 })();
