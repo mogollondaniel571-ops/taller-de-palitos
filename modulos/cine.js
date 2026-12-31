@@ -9,7 +9,7 @@ const actors=()=>[...new Set(objs.filter(o=>o.rig&&!o.rig.acc&&!o.hidden&&!(wind
 const nameOf=k=>{const r=GRRig.rootOf(k);return(r.g&&groups[r.g])||GRName.name(r)};
 const track=(k,make)=>{const A=data().actors;if(!A[k]&&make)A[k]={len:data().len,loop:false,keys:[]};return A[k]||null};
 const src=k=>{if(!srcs[k]||srcs[k].some(s=>!objs.includes(s.o)))srcs[k]=GRRig.source(k);return srcs[k]};
-const remember=()=>{for(const k of actors())if(!base[k])base[k]=GRRig.localPose(k)};
+const remember=()=>{const D=data();D.base=D.base||{};for(const k of actors())if(!base[k])base[k]=D.base[k]=D.base[k]||GRRig.localPose(k)};
 
 /* ---------- la cámara ---------- */
 const state=(z=1)=>({c:orb.t.toArray().map(f4),th:f4(orb.th),ph:f4(orb.ph),r:f4(orb.r),z});
@@ -51,7 +51,8 @@ function posed(k){if(k===null)return;stop();delete srcs[k];time=snapT(time);cons
   const q=A.keys.find(x=>Math.abs(x.t-time)<EPS);if(q)q.p=now;else{A.keys.push({t:time,p:now,s:true});A.keys.sort((a,b)=>a.t-b.t)}pick={row:String(k),t:time};setTimeout(bar,0)}
 function addPoseKey(){const k=GRRig.isOn()?GRRig.curSkel():null;if(k===null)return hint('Toca primero un personaje');posed(k);commit();bar();hint('◆ Pose guardada en '+time.toFixed(2)+' s')}
 function addCamKey(){stop();const D=data();if(!inView&&D.keys.length)D.cam=Object.assign({},camAt(time));camKey();pick={row:'cam',t:snapT(time)};commit();bar();hint('◆ Cámara guardada en '+time.toFixed(2)+' s')}
-function delKey(){stop();if(!pick)return hint('Toca primero un ◆');const D=data(),far=k=>Math.abs(k.t-pick.t)>=EPS;
+function delKey(cam_){stop();const D=data();if(cam_){if(!pick||pick.row!=='cam')pick=D.keys.some(k=>Math.abs(k.t-time)<EPS)?{row:'cam',t:snapT(time)}:null}else if(pick&&pick.row==='cam')pick=null;
+  if(!pick)return hint('Toca primero un ◆');const far=k=>Math.abs(k.t-pick.t)>=EPS;
   if(pick.row==='cam')D.keys=D.keys.filter(far);else{const A=D.actors[pick.row];if(A){A.keys=A.keys.filter(far);if(!A.keys.length)delete D.actors[pick.row]}}pick=null;commit();go(time)}
 /* pega en la cinemática la animación que el personaje ya tiene (si se repite, llena hasta el final) */
 function useAnim(){stop();const k=GRRig.isOn()?GRRig.curSkel():null;if(k===null)return hint('Toca primero un personaje');const a=GRRig.rootOf(k).rig.anim;if(!a||!a.keys.length)return hint('Ese personaje no tiene una animación guardada');
@@ -61,22 +62,22 @@ function useAnim(){stop();const k=GRRig.isOn()?GRRig.curSkel():null;if(k===null)
 function toggleOn(){stop();const D=data();if(D.on){D.on=false;hint('🎥 Cámara desactivada: al reproducir ves tu vista')}else{D.on=true;D.at=snapT(time);if(!D.keys.length)camKey();hint('🎥 Cámara activada desde '+D.at.toFixed(2)+' s')}commit();bar()}
 
 function rows(){const D=data(),sel=GRRig.isOn()?String(GRRig.curSkel()):null,list=[['cam','🎥 Cámara',D.keys]].concat(actors().map(k=>[String(k),'🧍 '+nameOf(k),(track(k)||{}).keys||[]]));
-  const R=$g('cnRows'),s=JSON.stringify([D.len,D.on,D.at,sel,pick,list.map(([id,n,K])=>[id,n,K.map(k=>k.t)])]);if(s===rowsSig)return;rowsSig=s;R.textContent='';const pct=t=>(t/D.len*100).toFixed(2)+'%';
+  const R=$g('cnRows'),CR=$g('cnCamRows'),s=JSON.stringify([D.len,D.on,D.at,sel,pick,list.map(([id,n,K])=>[id,n,K.map(k=>k.t)])]);if(s===rowsSig)return;rowsSig=s;R.textContent='';CR.textContent='';const pct=t=>(t/D.len*100).toFixed(2)+'%';
   for(const[id,n,K]of list){const row=document.createElement('div');row.className='row'+(id===sel?' sel':'');row.dataset.row=id;
-    const lab=document.createElement('span');lab.textContent=n;const tr=document.createElement('div');tr.className='tr';
+    const lab=document.createElement('span');lab.textContent=id==='cam'?'':n;const tr=document.createElement('div');tr.className='tr';
     if(id==='cam'&&D.on){const z=document.createElement('s');z.style.left=pct(D.at);z.style.width=pct(Math.max(0,D.len-D.at));tr.appendChild(z)}
     for(const k of K)if(k.t<=D.len+1e-6){const b=document.createElement('b');b.style.left=pct(k.t);if(pick&&pick.row===id&&Math.abs(pick.t-k.t)<EPS)b.className='on';tr.appendChild(b)}
     tr.appendChild(document.createElement('u'));
     const at=e=>{const r=tr.getBoundingClientRect();return snapT(Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*data().len)};
     tr.onpointerdown=e=>{e.preventDefault();stop();const r=tr.getBoundingClientRect(),len=data().len,hit=K.find(k=>Math.abs(e.clientX-(r.left+k.t/len*r.width))<9);pick=hit?{row:id,t:hit.t}:null;go(hit?hit.t:at(e));
       /* la fila se vuelve a dibujar al elegir: se sigue arrastrando con la nueva */
-      const move=ev=>{const now=R.querySelector('[data-row="'+id+'"] .tr');if(!now)return;const q=now.getBoundingClientRect();go(snapT(Math.max(0,Math.min(1,(ev.clientX-q.left)/q.width))*data().len))},up=()=>{removeEventListener('pointermove',move);removeEventListener('pointerup',up)};
+      const move=ev=>{const now=box.querySelector('[data-row="'+id+'"] .tr');if(!now)return;const q=now.getBoundingClientRect();go(snapT(Math.max(0,Math.min(1,(ev.clientX-q.left)/q.width))*data().len))},up=()=>{removeEventListener('pointermove',move);removeEventListener('pointerup',up)};
       addEventListener('pointermove',move);addEventListener('pointerup',up)};
-    row.append(lab,tr);R.appendChild(row)}}
+    row.append(lab,tr);(id==='cam'?CR:R).appendChild(row)}}
 function bar(){if(!on||!box)return;const D=data();rows();const x=(time/D.len*100).toFixed(2)+'%';box.querySelectorAll('.tr u').forEach(u=>u.style.left=x);
   $g('cnPlay').textContent=playing?'⏸':'▶';$g('cnTime').textContent=time.toFixed(2)+' s';if(document.activeElement!==$g('cnLen'))$g('cnLen').value=D.len;
-  $g('cnOn').textContent=D.on?'🎥 Cámara activada':'🎥 Activar cámara';$g('cnOn').classList.toggle('on',D.on);$g('cnView').textContent=manual?'✕ Salir de la cámara (E)':'👁 Ver cámara (E)';$g('cnStage').classList.toggle('on',D.stage!==false);
-  $g('cnZoomBox').hidden=!inView;if(inView&&document.activeElement!==$g('cnZoom'))$g('cnZoom').value=Math.round((D.cam.z||1)*100);$g('cnZoomN').textContent=Math.round(((D.cam&&D.cam.z)||1)*100)+'%';
+  $g('cnOn').textContent=D.on?'🎥 Cámara activada':'🎥 Activar cámara';$g('cnOn').classList.toggle('on',D.on);$g('cnView').textContent=manual?'✕ Salir de la vista (E)':'👁 E: Ver campo de visión';$g('cnStage').classList.toggle('on',D.stage!==false);
+  const z=((inView?D.cam:camAt(time)).z||1)*100;if(document.activeElement!==$g('cnZoom'))$g('cnZoom').value=Math.round(z);$g('cnZoomN').textContent=Math.round(z)+'%';
   $g('cnPut').hidden=manual;for(const[id,t]of[['cnMove','move'],['cnRot','rot']])$g(id).classList.toggle('on',tool===t)}
 /* lo llama el bucle del modelador en cada cuadro */
 function tick(){if(!on)return;const n=performance.now(),dt=Math.min(.05,(n-lastN)/1000||0);lastN=n;const D=data();
@@ -88,50 +89,53 @@ function tick(){if(!on)return;const n=performance.now(),dt=Math.min(.05,(n-lastN
     else if(dirty&&!down&&!(f||r)&&n-dirty>350){dirty=0;if(D.keys.length){camKey();pick={row:'cam',t:snapT(time)}}commit();bar()}}
   const s=inView?null:camAt(time);model.visible=!inView;if(s){const p=posOf(s);model.position.copy(p);model.lookAt(V(s.c))}
   stage.visible=D.stage!==false;
-  let near=false;if(s&&!playing){const p=model.position.clone(),d=cam.position.distanceTo(p);p.project(cam);near=d<H*3+5&&Math.abs(p.x)<.6&&Math.abs(p.y)<.6&&p.z<1}$g('cnNear').hidden=!near;
-  if(!playing)rows()}
+  place(s);if(!playing)rows()}
+/* dentro de la cámara el editor va arriba a la derecha; fuera, justo encima de ella cuando estás cerca */
+function place(s){const E=$g('cnCam');let show=!playing,x,y;if(show&&s){const p=model.position.clone(),d=cam.position.distanceTo(p);p.y+=.35;p.project(cam);show=d<H*5+6&&Math.abs(p.x)<.95&&Math.abs(p.y)<.95&&p.z<1;x=(p.x+1)/2*innerWidth;y=(1-p.y)/2*innerHeight}
+  if(E.hidden===show){E.hidden=!show;if(show){rowsSig='';rows();bar()}}if(!show)return;const w=E.offsetWidth,h=E.offsetHeight,max=box.querySelector('.bot').getBoundingClientRect().top-h-6;
+  E.style.left=Math.round(s?Math.max(8,Math.min(innerWidth-w-8,x-w/2)):innerWidth-w-8)+'px';E.style.top=Math.round(s?Math.max(50,Math.min(max,y-h-14)):50)+'px'}
 
 /* ---------- entrar y salir ---------- */
 function open(){if(on)return;if(window.GRRig)GRRig.off();if(window.GREquip)GREquip.toggle(false);if(!box)build();on=true;time=0;playing=manual=inView=false;pick=null;base={};srcs={};held={};rowsSig='';
   const L=actors();H=L.length?Math.max(1,boxOf(GRRig.skeleton(L[0])).s[1]):3;remember();const D=data();
-  if(!D.cam){const c=L.length?boxOf(GRRig.skeleton(L[0])).c:[0,H/2,0];D.cam={c:c.map(f4),th:0,ph:1.45,r:f4(H*2.2),z:1}}
+  if(!D.cam){const B=L.length?boxOf(L.flatMap(k=>GRRig.skeleton(k))):{c:[0,H/2,0],s:[H,H,H]};D.cam={c:B.c.map(f4),th:0,ph:1.45,r:f4(Math.min(60,Math.max(...B.s)*2.6)),z:1}}
   model=camModel();stage=buildStage();sc.add(model,stage);
   const keep=state();put({c:D.cam.c,th:.8,ph:1.15,r:Math.min(60,H*4.5)});box._back=keep;
   box.hidden=false;document.body.classList.add('cine');const top=document.querySelector('.gr-brand');if(top)top.parentElement.classList.add('cnHide');
   sel=-1;marks.clear();setTool('rot');refresh();poseAll();camUpd();bar();wake();hint(L.length?'Toca un personaje para posarlo':'Agrega un personaje con 🎒')}
 function close(){if(!on)return;stop();manual=false;setView(false);GRRig.leave();
   for(const k of actors())if(base[k]&&track(k)&&track(k).keys.length)GRRig.apply(GRRig.source(k),base[k]);
-  on=false;held={};box.hidden=true;document.body.classList.remove('cine','cview');document.querySelectorAll('.cnHide').forEach(e=>e.classList.remove('cnHide'));
+  on=false;held={};delete data().base;box.hidden=true;document.body.classList.remove('cine','cview');document.querySelectorAll('.cnHide').forEach(e=>e.classList.remove('cnHide'));
   dropTree(model);dropTree(stage);model=stage=null;if(box._back)put(box._back);setZoom(1);setTool('move');camUpd();refresh();commit();wake();hint('')}
 /* después de Atrás, Rehacer o cambiar de proyecto */
 function reloaded(){if(!on)return;srcs={};rowsSig='';remember();const D=data();if(!D.cam)D.cam=state(1);if(inView)setView(true);bar();wake()}
 
 function build(){box=document.createElement('div');box.id='cine';box.hidden=true;
-  box.innerHTML='<div class="top"><button id="cnNo">✕ Salir</button><button id="cnView"></button><button id="cnPut">📍 Cámara aquí</button><button id="cnOn"></button><button id="cnBag">🎒 Personaje</button><button id="cnStage">🏟 Mapa</button><span id="cnZoomBox" hidden>🔍 <input id="cnZoom" type="range" min="100" max="300" step="5"><b id="cnZoomN"></b></span></div>'+
-    '<button id="cnNear" hidden>E: Ver campo de visión</button>'+
-    '<div class="bot"><div class="r"><button id="cnStart">⏮</button><button id="cnPlay">▶</button><span id="cnTime"></span><label>Duración <input id="cnLen" type="number" min="1" max="60" step="1"> s</label><button id="cnMove">✥ Mover</button><button id="cnRot">⟳ Girar</button><button id="cnUndo">↶ Atrás</button><button id="cnKP">◆ Pose</button><button id="cnKC">◆ Cámara</button><button id="cnAnim">🎞 Su animación</button><button id="cnDel">🗑 Borrar ◆</button></div><div id="cnRows"></div></div>';
+  box.innerHTML='<div class="top"><button id="cnNo">✕ Salir</button><button id="cnPut">📍 Cámara aquí</button><button id="cnBag">🎒 Personaje</button><button id="cnStage">🏟 Mapa</button></div>'+
+    '<div id="cnCam" hidden><div class="r"><b>🎥 Cámara</b><button id="cnView"></button><button id="cnOn"></button></div><div id="cnCamRows"></div><div class="r"><button id="cnKC">◆ Guardar</button><button id="cnDelC">🗑 ◆</button><span id="cnZoomBox">🔍 <input id="cnZoom" type="range" min="100" max="300" step="5"><b id="cnZoomN"></b></span></div></div>'+
+    '<div class="bot"><div class="r"><button id="cnStart">⏮</button><button id="cnPlay">▶</button><span id="cnTime"></span><label>Duración <input id="cnLen" type="number" min="1" max="60" step="1"> s</label><button id="cnMove">✥ Mover</button><button id="cnRot">⟳ Girar</button><button id="cnUndo">↶ Atrás</button><button id="cnKP">◆ Pose</button><button id="cnAnim">🎞 Su animación</button><button id="cnDel">🗑 Borrar ◆</button></div><div id="cnRows"></div></div>';
   document.body.appendChild(box);
   const on_=(id,f)=>$g(id).onclick=e=>{e.currentTarget.blur();f();bar();wake()};
-  on_('cnNo',close);on_('cnView',viewCam);$g('cnNear').onclick=viewCam;on_('cnPut',placeCam);on_('cnOn',toggleOn);on_('cnStage',()=>{data().stage=data().stage===false;commit()});
+  on_('cnNo',close);on_('cnView',viewCam);on_('cnDelC',()=>delKey(true));on_('cnPut',placeCam);on_('cnOn',toggleOn);on_('cnStage',()=>{data().stage=data().stage===false;commit()});
   on_('cnBag',()=>{stop();manual=false;setView(false);GRMochila.show()});on_('cnStart',()=>{stop();go(0)});on_('cnPlay',play);on_('cnMove',()=>setTool('move'));on_('cnRot',()=>setTool('rot'));
-  on_('cnUndo',()=>{stop();undo()});on_('cnKP',addPoseKey);on_('cnKC',addCamKey);on_('cnAnim',useAnim);on_('cnDel',delKey);
+  on_('cnUndo',()=>{stop();undo()});on_('cnKP',addPoseKey);on_('cnKC',addCamKey);on_('cnAnim',useAnim);on_('cnDel',()=>delKey(false));
   $g('cnLen').onchange=e=>{stop();data().len=Math.max(1,Math.min(60,Math.round(+e.target.value)||6));commit();go(Math.min(time,data().len));e.target.blur()};
-  $g('cnZoom').oninput=e=>{stop();const D=data();D.cam.z=+e.target.value/100;setZoom(D.cam.z);dirty=performance.now();applied=sig();bar();wake()};
-  $g('cnZoom').onchange=e=>e.target.blur()}
+  $g('cnZoom').oninput=e=>{stop();const D=data(),z=+e.target.value/100;if(inView){D.cam.z=z;setZoom(z);dirty=performance.now();applied=sig()}else{D.cam=Object.assign({},camAt(time),{z});delete D.cam.t;if(D.keys.length)camKey()}bar();wake()};
+  $g('cnZoom').onchange=e=>{if(!inView)commit();e.target.blur()}}
 function init(){const st=document.createElement('style');st.textContent=
   'body.cine #Rp,body.cine .rail,body.cine #tbar,body.cine #views,body.cine #cp,body.cine #empty,body.cine .cnHide{display:none!important}body.cine #hint{bottom:auto!important;top:52px;left:50%!important}'+
   '#cine{font:12px Inter,system-ui,sans-serif;color:#ece9f4;user-select:none}#cine[hidden],#cine [hidden]{display:none!important}'+
   '#cine button{font:700 12px Inter,system-ui,sans-serif;color:#ece9f4;background:#2f2b38;border:1px solid #0b0a0e;border-radius:9px;padding:8px 10px;cursor:pointer;margin:0;width:auto;height:auto}#cine button.on{background:#b9a6f2;color:#111}#cine #cnNo{background:#f2a9c9;color:#111}#cine #cnPlay{background:#8fdcc2;color:#111;min-width:42px}#cine #cnOn.on{background:#ff6b6b;color:#111}'+
-  '#cine .top{position:fixed;z-index:8;left:8px;right:8px;top:8px;display:flex;gap:5px;flex-wrap:wrap;align-items:center}#cnZoomBox{display:flex;align-items:center;gap:6px;background:#24212bf5;border-radius:9px;padding:4px 10px}#cnZoom{width:140px}#cnZoomN{min-width:36px}'+
-  '#cine #cnNear{position:fixed;z-index:8;left:50%;bottom:158px;transform:translateX(-50%);background:#ffe14d;color:#111;padding:12px 16px}'+
+  '#cine .top{position:fixed;z-index:8;left:8px;right:8px;top:8px;display:flex;gap:5px;flex-wrap:wrap;align-items:center}#cnZoomBox{display:flex;align-items:center;gap:5px;margin-left:auto}#cnZoom{width:110px}#cnZoomN{min-width:36px}#cine #cnCam{position:fixed;z-index:9;width:410px;box-sizing:border-box;background:#24212bf5;border:2px solid #ff6b6b;border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:6px}#cnCam b{margin-right:auto}'+
+  '#cine #cnView{background:#ffe14d;color:#111}'+
   '#cine .bot{position:fixed;z-index:8;left:8px;right:8px;bottom:8px;background:#24212bf0;border:1px solid #3a3546;border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:6px}#cine .r{display:flex;gap:4px;align-items:center;flex-wrap:wrap}#cnTime{min-width:52px;font-weight:700}#cnLen{width:48px;background:#1b1922;border:1px solid #3a3546;border-radius:6px;color:#fff;padding:5px;font:12px Inter,system-ui,sans-serif}'+
-  '#cnRows{max-height:96px;overflow-y:auto;overflow-x:hidden}#cnRows .row{display:grid;grid-template-columns:120px 1fr;gap:10px;align-items:center;height:24px;padding-right:12px}#cnRows .row span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}#cnRows .row.sel span{color:#ffe14d}'+
-  '#cnRows .tr{position:relative;height:18px;background:#1b1922;border-radius:5px;cursor:pointer;touch-action:none}#cnRows .tr b{position:absolute;top:3px;width:11px;height:11px;margin-left:-5px;background:#57e6ff;border:2px solid #111;border-radius:3px;transform:rotate(45deg);box-sizing:border-box}#cnRows .row[data-row=cam] b{background:#ff6b6b}#cnRows .tr b.on{background:#ffe14d!important}#cnRows .tr s{position:absolute;top:0;bottom:0;background:#ff6b6b33;border-left:3px solid #8fdcc2;pointer-events:none}#cnRows .tr u{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:#fff;pointer-events:none}';
+  '.tr{box-sizing:border-box}#cnRows{max-height:96px;overflow-y:auto;overflow-x:hidden}#cnCamRows .row{display:block;height:22px;padding:2px 6px 0}#cnRows .row{display:grid;grid-template-columns:120px 1fr;gap:10px;align-items:center;height:24px;padding-right:12px}#cnRows .row span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}#cnRows .row.sel span{color:#ffe14d}'+
+  '.tr{position:relative;height:18px;background:#1b1922;border-radius:5px;cursor:pointer;touch-action:none}.tr b{position:absolute;top:3px;width:11px;height:11px;margin-left:-5px;background:#57e6ff;border:2px solid #111;border-radius:3px;transform:rotate(45deg);box-sizing:border-box}#cine .row[data-row=cam] b{background:#ff6b6b}.tr b.on{background:#ffe14d!important}.tr s{position:absolute;top:0;bottom:0;background:#ff6b6b33;border-left:3px solid #8fdcc2;pointer-events:none}.tr u{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:#fff;pointer-events:none}';
   document.head.appendChild(st);
   const b=document.createElement('button');b.id='tCine';b.textContent='🎬 Cinemática';b.onclick=()=>open();$g('tbar').appendChild(b);
   addEventListener('keydown',e=>{if(!on||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)&&e.target.type!=='range')return;const k=e.key.toLowerCase();if(e.ctrlKey||e.metaKey){if(k==='d')e.stopImmediatePropagation();return}
     if(!['w','a','s','d','e',' ','delete','backspace','m','escape','i','p','g','r','f'].includes(k))return;e.preventDefault();e.stopImmediatePropagation();
-    if(k==='e')return void(e.repeat||viewCam());if(k==='escape'){if(manual)viewCam();return}if(k==='delete'||k==='backspace')return delKey();if(k==='g'||k==='r'){setTool(k==='g'?'move':'rot');return bar()}
+    if(k==='e')return void(e.repeat||viewCam());if(k==='escape'){if(manual)viewCam();return}if(k==='delete'||k==='backspace')return delKey(!!pick&&pick.row==='cam');if(k==='g'||k==='r'){setTool(k==='g'?'move':'rot');return bar()}
     if(k===' ')return void(e.repeat||play());held[k]=true},true);
   addEventListener('keyup',e=>{const k=e.key.toLowerCase();delete held[k]},true);addEventListener('blur',()=>{held={};down=false});
   addEventListener('pointerdown',e=>{if(e.target.id==='gl')down=true},true);addEventListener('pointerup',()=>down=false,true);addEventListener('pointercancel',()=>down=false,true)}
