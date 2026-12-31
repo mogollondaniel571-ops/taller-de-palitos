@@ -82,7 +82,7 @@ a.mod:hover{background:#3a3546;color:#fff}.mod.act{background:#b9a6f2;color:#111
 <h4>Ver</h4><label class="ck"><input type="checkbox" id="cGrid" checked>Cuadrícula</label><label class="ck"><input type="checkbox" id="cWire" checked>Líneas de los bordes</label>
 <button id="bNew">🗑 Empezar de cero</button><input type="file" id="fOpen" accept=".json" style="display:none">
 </div></div>
-<div id="views"><button data-view="0.7,1.15">3D</button><button data-view="0,1.5708">Frente</button><button data-view="1.5708,1.5708">Lado</button><button data-view="0,0.08">Arriba</button><button id="bFocus" title="Centrar en el objeto elegido (F)">🎯 Centrar</button></div>
+<div id="views"><button data-view="0.7,1.15">3D</button><button data-view="0,1.5708">Frente</button><button data-view="1.5708,1.5708">Lado</button><button data-view="0,0.08">Arriba</button><button id="bFocus" title="Centrar en el objeto elegido (F)">🎯 Centrar</button><button id="bEco" title="Gasta menos memoria; los bordes se ven un poco menos lisos">⚡ Ahorro: no</button></div>
 <div id="empty"><b>¿Qué quieres crear?</b><p>Toca una forma para empezar</p><div><button data-add="cube"><span>🧊</span>Cubo</button><button data-add="sphere"><span>⚪</span>Esfera</button><button data-add="cyl"><span>🥫</span>Cilindro</button><button data-add="pyr"><span>🔺</span>Pirámide</button></div></div>
 <div id="pxDlg"><div><b>👾 Pixel art a 3D</b><p>¿Qué dibujo quieres convertir? Después eliges las capas de grosor.</p>
 <button id="pxSpr">👾 Mi dibujo de Sprites</button><button id="pxBag">🎒 De Mi Mochila</button><button id="pxImg">🖼 Una imagen de la PC</button><p id="pxMsg"></p><button id="pxNo">✕ Cancelar</button><input type="file" id="fPx" accept="image/*" hidden></div></div>
@@ -3791,7 +3791,12 @@ three/build/three.module.js:
 <script src="portada.js"></script>
 <script>
 const $=id=>document.getElementById(id);
-const rend=new THREE.WebGLRenderer({canvas:$('gl'),antialias:true,alpha:true,preserveDrawingBuffer:true});rend.setPixelRatio(Math.min(devicePixelRatio||1,2));rend.outputColorSpace=THREE.SRGBColorSpace;
+/* modo ahorro: sin suavizado de bordes y a resolución normal, para PCs modestas */
+var ECO=false;try{ECO=localStorage.getItem('gr-ahorro')==='1'}catch(_){}
+const rend=new THREE.WebGLRenderer({canvas:$('gl'),antialias:!ECO,alpha:true});rend.setPixelRatio(ECO?1:Math.min(devicePixelRatio||1,1.25));
+/* solo se dibuja cuando algo cambia: quieto casi no gasta */
+var wakeT=0,drawnT=0;function wake(){wakeT=performance.now()+400}
+for(const t of['pointerdown','pointermove','pointerup','wheel','keydown','keyup','input','change','click','resize','focus'])addEventListener(t,wake,{capture:true,passive:true});rend.outputColorSpace=THREE.SRGBColorSpace;
 const sc=new THREE.Scene();sc.background=new THREE.Color(0x131117);
 sc.add(new THREE.HemisphereLight(0xffffff,0x55506a,1.7));const dl=new THREE.DirectionalLight(0xffffff,2);dl.position.set(3,6,4);sc.add(dl);const dl2=new THREE.DirectionalLight(0xb9a6f2,.6);dl2.position.set(-4,2,-3);sc.add(dl2);
 sc.add(new THREE.GridHelper(20,40,0x6d5fa8,0x2f2b38));
@@ -3808,7 +3813,9 @@ const faceTool=()=>tool==='ext'||tool==='inset'||tool==='paint';
 function snap(){return JSON.stringify({objs:objs.map(o=>({id:o.id,type:o.type,pos:o.pos,verts:o.verts,faces:o.faces,round:o.round,det:o.det,mirror:o.mirror,hidden:o.hidden,px:o.px,tx:o.tx,g:o.g,pv:o.pv,lock:o.lock,rig:o.rig,nm:o.nm,kind:o.kind})),sel,uid,tex:usedTex(),grp:groups})}
 function load(s){const d=JSON.parse(s);if(!Array.isArray(d.objs))throw 0;clearAll();uid=d.uid||1;Object.assign(custom,d.tex||{});d.objs.forEach(o=>(o.faces||[]).forEach(f=>{if(f.t==='hielo')f.t='vidrio'}));groups=Object.assign({},d.grp);marks.clear();solo=null;for(const o of d.objs)addObj(o);sel=d.sel<objs.length?d.sel:-1;selFace=-1;refresh()}
 function save(){try{localStorage.setItem('gr-m3d',hist[hist.length-1])}catch(_){}}
-function commit(){const s=snap();if(s===hist[hist.length-1])return;hist.push(s);if(hist.length>60)hist.shift();redo.length=0;updBtns();save()}
+function commit(){const s=snap();if(s===hist[hist.length-1])return;hist.push(s);if(hist.length>60)hist.shift();
+ /* los modelos pesados no acumulan cientos de MB de pasos de Atrás */
+ let size=hist.reduce((a,h)=>a+h.length,0);while(hist.length>8&&size>12e6)size-=hist.shift().length;redo.length=0;updBtns();save()}
 function undo(){if(hist.length<2)return;redo.push(hist.pop());load(hist[hist.length-1]);updBtns();save()}
 function redoF(){if(!redo.length)return;const s=redo.pop();hist.push(s);load(s);updBtns();save()}
 function updBtns(){$('bUndo').disabled=hist.length<2;$('bRedo').disabled=!redo.length}
@@ -3888,7 +3895,10 @@ function usedTex(){const u={};for(const o of objs)for(const f of o.faces)if(f.t&
 /* las texturas claras (tint) conservan el color del objeto; las demás salen como son */
 function putTex(f,id){const T=t=>!!(t&&PROPS[t]&&PROPS[t].tint);if(id){if(!f.t)f.c0=f.c.slice();if(T(id)){if(f.t&&!T(f.t))f.c=(f.c0||f.c).slice()}else if(!f.t||T(f.t)){if(f.t)f.c0=f.c.slice();f.c=[1,1,1]}f.t=id}else if(f.t){if(!T(f.t))f.c=f.c0||f.c;delete f.t;delete f.c0}}
 function mk(o){const m=new THREE.Mesh(new THREE.BufferGeometry(),mat);m.userData.o=o;sc.add(m);return m}
-function setGeo(mesh,d){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(d.P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(d.C,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(d.N,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(d.U,2));d.G.forEach((q,i)=>g.addGroup(q.start,q.count,i));mesh.material=d.G.map(q=>matOf(q.t));g.computeBoundingSphere();mesh.geometry.dispose();mesh.geometry=g;mesh.userData.T=d.T}
+/* si la pieza conserva su forma (por ejemplo al animarse) se reescriben los datos en vez de crear otros */
+function sameShape(g,d){const p=g.getAttribute('position');return !!p&&p.array.length===d.P.length&&g.groups.length===d.G.length&&d.G.every((q,i)=>g.groups[i].start===q.start&&g.groups[i].count===q.count)}
+function setGeo(mesh,d){wake();if(sameShape(mesh.geometry,d)){const o=mesh.geometry;for(const[n,v]of[['position',d.P],['color',d.C],['normal',d.N],['uv',d.U]]){const a=o.getAttribute(n);a.array.set(v);a.needsUpdate=true}o.boundingBox=null;o.computeBoundingSphere();mesh.material=d.G.map(q=>matOf(q.t));mesh.userData.T=d.T;return}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(d.P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(d.C,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(d.N,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(d.U,2));d.G.forEach((q,i)=>g.addGroup(q.start,q.count,i));mesh.material=d.G.map(q=>matOf(q.t));g.computeBoundingSphere();mesh.geometry.dispose();mesh.geometry=g;mesh.userData.T=d.T}
 function addObj(d){const o={id:d.id||uid++,type:d.type,pos:clone(d.pos||[0,.5,0]),verts:clone(d.verts),faces:clone(d.faces),round:d.round||0,det:d.det||2,mirror:!!d.mirror,hidden:!!d.hidden};if(d.px)o.px=clone(d.px);if(d.tx)o.tx=clone(d.tx);if(d.g)o.g=d.g;if(d.pv)o.pv=d.pv.slice();if(d.lock)o.lock=true;if(d.rig)o.rig=clone(d.rig);if(d.nm)o.nm=String(d.nm).slice(0,30);if(d.kind==='char'||d.kind==='obj')o.kind=d.kind;
  o.mesh=mk(o);o.lines=new THREE.LineSegments(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0x0b0a0e,transparent:true,opacity:.55}));o.mesh.add(o.lines);o.twin=null;objs.push(o);rebuild(o);return o}
 function rebuild(o){setGeo(o.mesh,triData(o));o.lines.geometry.dispose();o.lines.geometry=new THREE.EdgesGeometry(o.mesh.geometry,o.type==='pixel'?12:40);o.mesh.position.set(...o.pos);o.mesh.visible=!o.hidden;
@@ -3908,7 +3918,7 @@ function buildGizmo(){while(gz.children.length)gz.remove(gz.children[0]);hitm=[]
   else{add(g,new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.8,8),bm(c))).position.y=.4;add(g,new THREE.Mesh(T==='scale'?new THREE.BoxGeometry(.18,.18,.18):new THREE.ConeGeometry(.09,.25,12),bm(c))).position.y=.92;hit=new THREE.Mesh(new THREE.CylinderGeometry(.15,.15,.9,6),inv());hit.position.y=.65}
   hit.userData={axis:n,dir:V3(d)};hitm.push(hit);g.add(hit);g.quaternion.setFromUnitVectors(V3([0,1,0]),V3(d));gz.add(g)}
  if(!pivotMode&&tool==='scale'){const b=add(gz,new THREE.Mesh(new THREE.BoxGeometry(.24,.24,.24),bm(0xf7b98b)));b.userData={axis:'all'};hitm.unshift(b)}}
-function refresh(){syncSel();refreshUI();if(MASK)MASK.sync();if(window.GR3Dui)GR3Dui()}
+function refresh(){wake();syncSel();refreshUI();if(MASK)MASK.sync();if(window.GR3Dui)GR3Dui()}
 const pdot=new THREE.Mesh(new THREE.SphereGeometry(.07,16,12),new THREE.MeshBasicMaterial({color:0xffe14d,depthTest:false,transparent:true}));pdot.renderOrder=1000;sc.add(pdot);
 function refreshUI(){while(hl.children.length){const c=hl.children.pop();c.geometry.dispose();c.material.dispose()}
  const o=objs[sel];if(!o||selFace>=o.faces.length)selFace=-1;texUI();
@@ -4060,7 +4070,7 @@ pad.addEventListener('pointerdown',e=>{pad.setPointerCapture(e.pointerId);pv=e.p
 function padUp(e){if(pv===e.pointerId){pv=null;CV.x=CV.y=0;pk.style.transform=''}}pad.addEventListener('pointerup',padUp);pad.addEventListener('pointercancel',padUp);
 $('zIn').onclick=()=>{orb.r=Math.max(1.2,orb.r*.85)};$('zOut').onclick=()=>{orb.r=Math.min(60,orb.r/.85)};$('zRst').onclick=()=>{orb.th=.7;orb.ph=1.15;orb.r=6;orb.t.set(0,.5,0)};
 let tl=performance.now();
-function loop(){const n=performance.now(),dt=Math.min(.05,(n-tl)/1000);tl=n;if(CV.x||CV.y){orb.th-=CV.x*1.4*dt;orb.ph=Math.max(.08,Math.min(Math.PI-.08,orb.ph-CV.y*1.1*dt))}camUpd();if(gz.visible)gizScale();if(!(window.GRSala&&GRSala.on))rend.render(sc,cam);requestAnimationFrame(loop)}
+function loop(){const n=performance.now(),dt=Math.min(.05,(n-tl)/1000);tl=n;if(CV.x||CV.y){orb.th-=CV.x*1.4*dt;orb.ph=Math.max(.08,Math.min(Math.PI-.08,orb.ph-CV.y*1.1*dt))}camUpd();if(gz.visible)gizScale();if(!(window.GRSala&&GRSala.on)&&(n<wakeT||n-drawnT>500)){drawnT=n;rend.render(sc,cam)}requestAnimationFrame(loop)}
 {let s=null;try{s=localStorage.getItem('gr-m3d')}catch(_){}hist.push(snap());if(s)try{load(s);hist[0]=s}catch(_){clearAll()}}
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));$('pa').hidden=b.dataset.tab!=='a';$('pb').hidden=b.dataset.tab!=='b'});
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{[orb.th,orb.ph]=b.dataset.view.split(',').map(Number)});
@@ -4137,6 +4147,8 @@ buildGizmo();updBtns();refresh();texUI();camUpd();requestAnimationFrame(loop);
 GRProj.init({tool:'modelador',get:snap,blank:()=>'{"objs":[],"sel":-1,"uid":1}',set:async t=>{load(t);hist.length=0;redo.length=0;hist.push(t);updBtns();save()}}).then(async()=>{
  /* llegó un dibujo desde Sprites con el botón «Pasar a 3D» */
  let u=null;try{u=localStorage.getItem('gr-a3d');localStorage.removeItem('gr-a3d')}catch(_){}let k={};try{k=JSON.parse(localStorage.getItem('gr-a3d-op'))||{};localStorage.removeItem('gr-a3d-op')}catch(_){}if(u)try{if(addPixel(GRPixel3D.fromCanvas(await imgCanvas(u),64,false))&&k.capas){$('rPx').value=k.capas;$('sPx').value=k.estilo==='inflado'?'puff':'flat';pxChange(true)}}catch(_){$('hint').textContent='No pude traer el dibujo'}});
+$('bEco').textContent='⚡ Ahorro: '+(ECO?'sí':'no');$('bEco').classList.toggle('on',ECO);
+$('bEco').onclick=async()=>{if(!confirm((ECO?'¿Quitar':'¿Activar')+' el modo ahorro? La página se recarga (tu proyecto se guarda).'))return;try{localStorage.setItem('gr-ahorro',ECO?'':'1')}catch(_){}await GRProj.flush();location.reload()};
 // ---------- órdenes de la IA
 const V3ok=(v,d)=>Array.isArray(v)&&v.length===3&&v.every(Number.isFinite)?v:d,hexOk=h=>/^#[0-9a-f]{6}$/i.test(h)?h:null;
 const resumen=()=>({herramienta:'Modelador 3D',objetos:objs.map(o=>({id:o.id,nombre:window.GRName?GRName.name(o):o.type,grupo:o.g?groups[o.g]:undefined,personaje_con_huesos:!!(o.rig&&!o.rig.acc)||undefined,forma:o.type,posicion:o.pos.map(n=>+n.toFixed(3)),tamano:[0,1,2].map(k=>+(Math.max(...o.verts.map(v=>v[k]))-Math.min(...o.verts.map(v=>v[k]))).toFixed(3)),color:o.faces.length?c2hex(o.faces[0].c):null,textura:(o.faces.find(f=>f.t)||{}).t||null}))});
