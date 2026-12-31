@@ -14,7 +14,7 @@ function place(g,o){const s=o.s||[1,1,1],r=(o.r||[0,0,0]).map(a=>a*PI/180),p=o.p
   const q=new THREE.Quaternion(),ax=[[1,0,0],[0,1,0],[0,0,1]];for(let i=2;i>=0;i--)if(r[i])q.multiply(new THREE.Quaternion().setFromAxisAngle(V3(ax[i]),r[i]));
   g.verts=g.verts.map(v=>V3([v[0]*s[0],v[1]*s[1],v[2]*s[2]]).applyQuaternion(q).toArray().map(n=>+n.toFixed(5)));
   if(o.t)g.faces.forEach(f=>putTex(f,o.t));
-  return{type:o.type||'cube',pos:p.slice(),verts:g.verts,faces:g.faces,accent:o.accent,keep:o.keep,hinge:o.hinge,wheel:o.wheel}}
+  return{type:o.type||'cube',pos:p.slice(),verts:g.verts,faces:g.faces,accent:o.accent,keep:o.keep,hinge:o.hinge,wheel:o.wheel,fly:o.fly}}
 function P(type,color,o){const g=prim(type);return place(faceData(g.verts,g.faces,color),Object.assign({type},o))}
 /* torno: perfil de [radio, altura] de abajo hacia arriba (barriles, pociones, troncos) */
 function lathe(prof,color,o={},n=24){const V=[],F=[],id=new Map(),add=v=>{const q=v.map(x=>+x.toFixed(5)),k=q.join();if(!id.has(k))id.set(k,V.push(q)-1);return id.get(k)};
@@ -369,8 +369,42 @@ const RECIPES={
        const V=[n.clone().multiplyScalar(.51).toArray()],F=[];for(let k=0;k<5;k++)V.push(pt(.125,k).toArray());for(let k=0;k<5;k++)V.push(pt(.125,k).multiplyScalar(.96).toArray());V.push(n.clone().multiplyScalar(.47).toArray());for(let k=0;k<5;k++){const j=(k+1)%5;F.push([0,1+k,1+j],[1+k,6+k,6+j,1+j],[11,6+j,6+k])}L.push(solid(V,F,'#26252b',{type:'sphere',p:[0,.5,0],t:'suave'}));
        L.push(loop([0,1,2,3,4].map(k=>{const p=pt(.21,k+.5).setLength(.502);return[p.x,p.y+.5,p.z]}),.006,'#4a4f5e',{t:'suave'},4))}}
    else{for(const[a,b,r]of[[25,20,.72],[-40,-15,.66],[75,40,.62]])L.push(hoop('#ffffff',r,.016,[0,.5,0],{r:[a,0,b],t:'neon'},'y',36));for(let i=0;i<6;i++){const a=i*1.05;L.push(rock('#bff6ff',[.07,.1,.07],[Math.cos(a)*.75,.5+Math.sin(a*2)*.25,Math.sin(a)*.75],{t:'neon'},.1))}}
-   return L}]};
-const ALIAS={espada:'espada espadas sable katana',hacha:'hacha hachas',martillo:'martillo mazo',pico:'pico picos',escudo:'escudo escudos',pistola:'pistola arma blaster',cofre:'cofre cofres tesoro baul',puerta:'puerta puertas porton',mesa:'mesa mesas escritorio',silla:'silla sillas trono',cama:'cama camas',lampara:'lampara farola farol poste luz',arbol:'arbol arboles planta',pino:'pino pinos navidad',roca:'roca rocas piedras mineral',cristal:'cristal cristales gema gemas diamante',hongo:'hongo hongos seta champinon',casa:'casa casas cabana',torre:'torre torres castillo',cerca:'cerca cercas valla reja',pozo:'pozo pozos',fogata:'fogata hoguera fuego campamento',barril:'barril barriles tonel',caja:'caja cajas regalo',carro:'carro carros auto coche camioneta',cohete:'cohete nave cohetes',moneda:'moneda monedas',corona:'corona coronas',pocion:'pocion pociones frasco',llave:'llave llaves',bomba:'bomba bombas dinamita',antorcha:'antorcha antorchas',muro:'muro pared paredes muros',pelota:'pelota balon bola'};
+   return L}],
+ moto:['🏍','Moto',['deportiva','clásica','de cross'],(v,m)=>{const c=M(m,['#e5423f','#2b2a33','#57e05a'][v],['brillante','metalico','plastico'][v]),r=v===2?.33:.3,L=[];
+   for(const[x,w]of[[.68,'f'],[-.62,'b']]){const W=[hoop('#1d1d22',r-.07,.07,[x,r,0],{t:'suave'},'z',26),hoop(STEEL,r-.14,.022,[x,r,0],{t:'metalico'},'z',22),cyl('#4a4f5e',.11,.16,[x,r,0],{r:[90,0,0],t:'metal'})];
+     for(let i=0;i<8;i++){const a=i*PI/4;W.push(tube([[x,r,0],[x+Math.cos(a)*(r-.13),r+Math.sin(a)*(r-.13),0]],.014,STEEL,{t:'metalico'},5))}L.push(merge(W,{at:[x,r,0],type:'cyl',wheel:w}))}
+   L.push(slab([[-.56,.5],[-.3,.62],[-.02,.62],[.12,.74],[.34,.7],[.42,.56],[.16,.4],[-.26,.38]],.26,.06,c.c,{t:c.t}),bv('#26252b',[.46,.08,.2],[-.3,.66,0],{t:'cuero'},.035),slab([[-.7,.56],[-.44,.66],[-.4,.56],[-.66,.48]],.2,.04,c.c,{t:c.t}),
+     bv('#4a4f5e',[.34,.24,.24],[0,.34,0],{t:'metal'},.06),stud(STEEL,.14,[.02,.34,.13],{t:'metalico'}),stud(STEEL,.14,[.02,.34,-.13],{t:'metalico'}));
+   for(const z of[-.11,.11])L.push(tube([[.68,r,z],[.46,.78,z*.8],[.42,.9,z*.8]],.028,STEEL,{t:'metalico'},8),tube([[-.62,r,z],[-.14,.4,z]],.032,'#3a3f4d',{t:'metal'},6));
+   L.push(tube([[.42,.9,-.26],[.4,.93,-.1],[.4,.93,.1],[.42,.9,.26]],.022,'#3a3f4d',{t:'metal'},8),cyl('#17161b',.06,.09,[.425,.89,-.28],{r:[90,0,0],t:'suave'}),cyl('#17161b',.06,.09,[.425,.89,.28],{r:[90,0,0],t:'suave'}),
+     lathe([[0,-.08],[.08,-.05],[.11,.04],[0,.06]],c.c,{p:[.5,.78,0],r:[0,0,-90],t:c.t},14),stud('#fff2a8',.13,[.57,.78,0],{t:'neon'}),bv('#ff3b3b',[.04,.05,.12],[-.7,.55,0],{t:'neon'},.015),tube([[.05,.26,.15],[-.3,.24,.17],[-.8,.34,.17]],[.035,.045,.055],STEEL,{t:'metalico'},8));
+   if(v===2)L.push(slab([[-.3,0],[.3,0],[.22,.05],[-.3,.04]],.2,.02,c.c,{p:[.7,.72,0],r:[0,0,-8],t:c.t}));return L}],
+ bicicleta:['🚲','Bicicleta',['de ciudad','de montaña','de niña'],(v,m)=>{const c=M(m,['#3b82f6','#e5423f','#ff7eb6'][v],['metalico','brillante','plastico'][v]),r=.34,tw=v===1?.045:.028,L=[];
+   for(const[x,w]of[[.56,'f'],[-.52,'b']]){const W=[hoop('#1d1d22',r-tw,tw,[x,r,0],{t:'suave'},'z',28),hoop(STEEL,r-tw*2-.012,.012,[x,r,0],{t:'metalico'},'z',28),cyl('#4a4f5e',.07,.1,[x,r,0],{r:[90,0,0],t:'metal'})];
+     for(let i=0;i<12;i++){const a=i*PI/6;W.push(tube([[x,r,0],[x+Math.cos(a)*(r-tw*2),r+Math.sin(a)*(r-tw*2),0]],.005,STEEL,{t:'metalico'},4))}L.push(merge(W,{at:[x,r,0],type:'cyl',wheel:w}))}
+   const T=(a,b,rad=.026,col=c.c,t=c.t)=>L.push(tube([a,b],rad,col,{t},8));
+   T([-.52,r,.06],[-.08,.3,.02],.018);T([-.52,r,-.06],[-.08,.3,-.02],.018);T([-.52,r,.06],[-.22,.72,.02],.018);T([-.52,r,-.06],[-.22,.72,-.02],.018);T([-.08,.3,0],[-.24,.78,0]);T([-.08,.3,0],[.38,.68,0],.032);T([-.22,.72,0],[.36,.76,0]);T([.34,.82,0],[.4,.64,0],.036);
+   T([.4,.64,.055],[.56,r,.055],.018);T([.4,.64,-.055],[.56,r,-.055],.018);T([-.24,.76,0],[-.26,.86,0],.018,STEEL,'metalico');T([.34,.8,0],[.3,.94,0],.018,STEEL,'metalico');
+   L.push(slab([[-.42,.86],[-.34,.9],[-.14,.89],[-.12,.86],[-.3,.83]],.11,.03,'#26252b',{t:'cuero'}),tube([[.33,.96,-.24],[.3,.95,-.1],[.3,.95,.1],[.33,.96,.24]],.018,'#3a3f4d',{t:'metal'},8),cyl('#17161b',.048,.09,[.335,.96,-.26],{r:[90,0,0],t:'suave'}),cyl('#17161b',.048,.09,[.335,.96,.26],{r:[90,0,0],t:'suave'}),
+     hoop(STEEL,.1,.014,[-.08,.3,.05],{t:'metalico'},'z',20),hoop('#26252b',.075,.006,[-.52,r,.05],{t:'metal'},'z',16),bv('#26252b',[.46,.008,.008],[-.3,.395,.05],{r:[0,0,-6]},.002),bv('#26252b',[.44,.008,.008],[-.3,.265,.05],{r:[0,0,5]},.002));
+   for(const s of[-1,1])L.push(tube([[-.08,.3,s*.07],[-.08+s*.09,.3-s*.09,s*.08]],.014,'#3a3f4d',{t:'metal'},6),bv('#26252b',[.11,.035,.08],[-.08+s*.09,.3-s*.09,s*.13],{t:'suave'},.01));
+   if(v!==1){L.push(tube(arc(.56,r,r+.05,r+.05,35,150,10),.022,c.c,{t:c.t},6),tube(arc(-.52,r,r+.05,r+.05,30,150,10),.022,c.c,{t:c.t},6),lathe([[0,0],[.1,0],[.13,.17],[.11,.17],[.085,.02],[0,.02]],'#c9a97a',{p:[.52,.76,0],t:'madera'},10))}
+   L.push(stud('#fff2a8',.07,[.44,.8,0],{t:'neon'}),bv('#ff3b3b',[.03,.04,.06],[-.34,.76,0],{t:'neon'},.01));return L}],
+ bus:['🚌','Bus',['escolar','de ciudad','de dos pisos'],(v,m)=>{const c=M(m,['#ffc93c','#3b82f6','#e5423f'][v],'suave'),tall=v===2?1.75:1.15,wr=.27,L=[];
+   const arch=x=>arc(x,.27,wr+.05,wr+.05,180,0,8).map(p=>[p[0],p[1]]);
+   L.push(slab([[-1.6,.24],...arch(-1.02),...arch(1.02),[1.56,.24],[1.62,.6],[1.6,tall],[1.5,tall+.1],[-1.52,tall+.1],[-1.6,tall]],1.1,.03,c.c,{t:c.t}),bv(shade(c.c,v===0?1:.6),[2.9,.07,1],[0,tall+.13,0],{t:c.t},.03),bv('#26252b',[3.24,.05,1.12],[0,.56,0],{t:'suave'},.01));
+   for(const y of(v===2?[.86,1.45]:[.88]))for(const z of[-.557,.557]){for(let i=0;i<6;i++)L.push(bv('#26252b',[.4,.36,.012],[-1.28+i*.45,y,z],{},.004),bv('#9fdcff',[.34,.3,.016],[-1.28+i*.45,y,z*1.006],{t:'vidrio'},.004))}
+   L.push(bv('#9fdcff',[.03,.46,.92],[1.615,.85,0],{t:'vidrio'},.008),bv('#9fdcff',[.03,.3,.86],[-1.605,.88,0],{t:'vidrio'},.008),bv('#26252b',[.015,.8,.34],[1.618,.66,.3],{},.004),bv('#f2f2f5',[.03,.12,.6],[1.62,tall-.02,0],{t:'neon'},.008),bv('#26252b',[.12,.14,1.16],[1.6,.3,0],{t:'suave'},.04),bv('#26252b',[.12,.14,1.16],[-1.6,.3,0],{t:'suave'},.04));
+   for(const z of[-.38,.38])L.push(ball('#fff2a8',.14,[1.6,.45,z],{t:'neon'}),bv('#ff3b3b',[.05,.14,.1],[-1.62,.48,z],{t:'neon'},.02),bv('#26252b',[.05,.18,.1],[1.66,.9,z*1.65],{t:'plastico'},.02),tube([[1.58,.98,z*1.4],[1.66,.98,z*1.65]],.014,'#26252b',{t:'plastico'},5));
+   for(const x of[-1.02,1.02])for(const z of[-.52,.52]){const s=Math.sign(z);L.push(merge([lathe([[wr*.6,-.1],[wr*.95,-.1],[wr,0],[wr*.95,.1],[wr*.6,.1],[wr*.6,-.1]],'#1d1d22',{r:[90,0,0],p:[x,.27,z],t:'suave'},22),cyl(STEEL,wr*1.24,.18,[x,.27,z],{r:[90,0,0],t:'metalico'}),stud('#4a4f5e',wr*.6,[x,.27,z+s*.09],{t:'metal'}),...[0,1,2,3,4,5].map(i=>stud('#26252b',.04,[x+Math.cos(i*PI/3)*wr*.42,.27+Math.sin(i*PI/3)*wr*.42,z+s*.095]))],{at:[x,.27,z],type:'cyl',wheel:x>0?'f':'b'}))}
+   return L}],
+ dron:['🚁','Dron',['de cámara','de carreras','de reparto'],(v,m)=>{const c=M(m,['#f2f2f5','#2b2a33','#ffc93c'][v],['plastico','metalico','plastico'][v]),a=['#3b82f6','#57ff9a','#e5423f'][v],L=[bv(c.c,[.56,.17,.4],[0,.42,0],{t:c.t},.075),bv(shade(c.c,.75),[.3,.08,.26],[-.02,.52,0],{t:c.t},.035),stud(a,.09,[.24,.46,0],{t:'neon'})];
+   for(const[x,z]of[[.52,.46],[.52,-.46],[-.52,.46],[-.52,-.46]]){L.push(tube([[x*.3,.43,z*.3],[x,.46,z]],[.045,.03],c.c,{t:c.t},8),cyl('#3a3f4d',.11,.11,[x,.49,z],{t:'metal'}),hoop(a,.245,.012,[x,.56,z],{t:'neon'},'y',26));
+     const P=[stud('#26252b',.055,[x,.575,z]),slab([[-.22,-.012],[-.14,-.032],[0,-.012],[.14,.018],[.22,.012],[.14,.032],[0,.012],[-.14,-.018]],.008,.002,'#c9d2e0',{r:[90,0,0],p:[x,.565,z],t:'plastico'})];L.push(merge(P,{at:[x,.565,z],wheel:'p'}))}
+   for(const z of[-.17,.17])L.push(tube([[-.2,.06,z*1.35],[.2,.06,z*1.35]],.022,'#3a3f4d',{t:'metal'},6),tube([[-.14,.36,z],[-.16,.06,z*1.35]],.018,'#3a3f4d',{t:'metal'},6),tube([[.14,.36,z],[.16,.06,z*1.35]],.018,'#3a3f4d',{t:'metal'},6));
+   if(v===2)L.push(bv('#b07a3e',[.26,.2,.26],[0,.22,0],{t:'madera'},.02),bv('#f4ead5',[.27,.21,.06],[0,.22,0],{t:'suave'},.006));else L.push(stud('#3a3f4d',.17,[.2,.3,0],{t:'metal'}),stud('#57e6ff',.08,[.285,.3,0],{t:'brillante'}));
+   L.forEach(p=>p.fly=true);return L}]};
+const ALIAS={espada:'espada espadas sable katana',hacha:'hacha hachas',martillo:'martillo mazo',pico:'pico picos',escudo:'escudo escudos',pistola:'pistola arma blaster',cofre:'cofre cofres tesoro baul',puerta:'puerta puertas porton',mesa:'mesa mesas escritorio',silla:'silla sillas trono',cama:'cama camas',lampara:'lampara farola farol poste luz',arbol:'arbol arboles planta',pino:'pino pinos navidad',roca:'roca rocas piedras mineral',cristal:'cristal cristales gema gemas diamante',hongo:'hongo hongos seta champinon',casa:'casa casas cabana',torre:'torre torres castillo',cerca:'cerca cercas valla reja',pozo:'pozo pozos',fogata:'fogata hoguera fuego campamento',barril:'barril barriles tonel',caja:'caja cajas regalo',carro:'carro carros auto coche camioneta',cohete:'cohete nave cohetes',moneda:'moneda monedas',moto:'moto motos motocicleta',bicicleta:'bicicleta bicicletas bici bicis',bus:'bus buses autobus autobuses camion',dron:'dron drones helicoptero',corona:'corona coronas',pocion:'pocion pociones frasco',llave:'llave llaves',bomba:'bomba bombas dinamita',antorcha:'antorcha antorchas',muro:'muro pared paredes muros',pelota:'pelota balon bola'};
 const NUM={un:1,una:1,uno:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6};
 
 /* ---------- entender el pedido ---------- */
@@ -387,7 +421,7 @@ function parse(text){const t=norm(text),words=t.split(/[^a-z0-9]+/).filter(Boole
 
 /* junta los detalles del mismo material: menos piezas = menos lag y más fácil de pintar en Roblox. Las ruedas quedan sueltas */
 function compact(parts){const G=new Map();parts.forEach((p,i)=>{const k=p.wheel?'w'+i:[p.faces[0].t||'',p.hinge||'',p.keep?1:0].join('|');if(!G.has(k))G.set(k,[]);G.get(k).push(p)});
-  return[...G.values()].map(L=>L.length<2?L[0]:merge(L,{hinge:L[0].hinge,keep:L[0].keep}))}
+  return[...G.values()].map(L=>L.length<2?L[0]:Object.assign(merge(L,{hinge:L[0].hinge,keep:L[0].keep}),{fly:L[0].fly}))}
 /* arma las piezas de un pedido para la opción v */
 function assemble(it,v,seed){let s=seed*7919+v*131+1;R=()=>(s=(s*16807)%2147483647)/2147483647;for(let i=0;i<4;i++)R();
   const r=RECIPES[it.key],m={color:it.color,tex:it.tex};let parts=r[3](v,m);
@@ -413,6 +447,7 @@ function insert(parts,name,count){const b=boxOf(parts),old=objs.filter(o=>!o.hid
   const all=[];for(let k=0;k<count;k++){const g=uid++;let nm=name,i=2;while(Object.values(groups).includes(nm))nm=name+' '+i++;groups[g]=nm;
     for(const p of parts){const d={type:p.type,verts:p.verts,faces:p.faces,pos:[p.pos[0]+x,p.pos[1]-b.mn[1],p.pos[2]-b.c[2]],g};
       if(p.rig)d.rig=p.rig;
+      if(parts.some(q=>q.wheel))d.veh={w:p.wheel||'',fly:parts.some(q=>q.fly)};
       if(p.hinge)d.pv=[p.hinge[0]+x-d.pos[0],p.hinge[1]-b.mn[1]-d.pos[1],p.hinge[2]-b.c[2]-d.pos[2]];all.push(addObj(d))}x+=b.s[0]+.3}
   if(faceTool())setTool('move');solo=null;marks=new Set(all.filter(o=>o.g===all[all.length-1].g).map(o=>o.id));sel=objs.indexOf(all[all.length-1]);selFace=-1;
   const A=boxOf(all);orb.t.fromArray(A.c);orb.r=Math.max(3,Math.hypot(...A.s)*1.35);refresh();commit();return all}

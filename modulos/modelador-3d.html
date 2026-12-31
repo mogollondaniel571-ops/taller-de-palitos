@@ -3810,7 +3810,7 @@ const V3=a=>new THREE.Vector3(...a),lerp=(a,b,t)=>a+(b-a)*t,clone=o=>JSON.parse(
 let objs=[],sel=-1,selFace=-1,tool='move',uid=1;
 const hist=[],redo=[];
 const faceTool=()=>tool==='ext'||tool==='inset'||tool==='paint';
-function snap(){return JSON.stringify({objs:objs.map(o=>({id:o.id,type:o.type,pos:o.pos,verts:o.verts,faces:o.faces,round:o.round,det:o.det,mirror:o.mirror,hidden:o.hidden,px:o.px,tx:o.tx,g:o.g,pv:o.pv,lock:o.lock,rig:o.rig,nm:o.nm,kind:o.kind,txt:o.txt})),sel,uid,tex:usedTex(),grp:groups})}
+function snap(){return JSON.stringify({objs:objs.map(o=>({id:o.id,type:o.type,pos:o.pos,verts:o.verts,faces:o.faces,round:o.round,det:o.det,mirror:o.mirror,hidden:o.hidden,px:o.px,tx:o.tx,g:o.g,pv:o.pv,lock:o.lock,rig:o.rig,nm:o.nm,kind:o.kind,txt:o.txt,veh:o.veh})),sel,uid,tex:usedTex(),grp:groups})}
 function load(s){const d=JSON.parse(s);if(!Array.isArray(d.objs))throw 0;clearAll();uid=d.uid||1;Object.assign(custom,d.tex||{});d.objs.forEach(o=>(o.faces||[]).forEach(f=>{if(f.t==='hielo')f.t='vidrio'}));groups=Object.assign({},d.grp);marks.clear();solo=null;for(const o of d.objs)addObj(o);sel=d.sel<objs.length?d.sel:-1;selFace=-1;refresh()}
 function save(){try{localStorage.setItem('gr-m3d',hist[hist.length-1])}catch(_){}}
 function commit(){const s=snap();if(s===hist[hist.length-1])return;hist.push(s);if(hist.length>60)hist.shift();
@@ -3899,7 +3899,7 @@ function mk(o){const m=new THREE.Mesh(new THREE.BufferGeometry(),mat);m.userData
 function sameShape(g,d){const p=g.getAttribute('position');return !!p&&p.array.length===d.P.length&&g.groups.length===d.G.length&&d.G.every((q,i)=>g.groups[i].start===q.start&&g.groups[i].count===q.count)}
 function setGeo(mesh,d){wake();if(sameShape(mesh.geometry,d)){const o=mesh.geometry;for(const[n,v]of[['position',d.P],['color',d.C],['normal',d.N],['uv',d.U]]){const a=o.getAttribute(n);a.array.set(v);a.needsUpdate=true}o.boundingBox=null;o.computeBoundingSphere();mesh.material=d.G.map(q=>matOf(q.t));mesh.userData.T=d.T;return}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(d.P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(d.C,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(d.N,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(d.U,2));d.G.forEach((q,i)=>g.addGroup(q.start,q.count,i));mesh.material=d.G.map(q=>matOf(q.t));g.computeBoundingSphere();mesh.geometry.dispose();mesh.geometry=g;mesh.userData.T=d.T}
-function addObj(d){const o={id:d.id||uid++,type:d.type,pos:clone(d.pos||[0,.5,0]),verts:clone(d.verts),faces:clone(d.faces),round:d.round||0,det:d.det||2,mirror:!!d.mirror,hidden:!!d.hidden};if(d.px)o.px=clone(d.px);if(d.tx)o.tx=clone(d.tx);if(d.g)o.g=d.g;if(d.pv)o.pv=d.pv.slice();if(d.lock)o.lock=true;if(d.rig)o.rig=clone(d.rig);if(d.nm)o.nm=String(d.nm).slice(0,30);if(d.txt)o.txt=clone(d.txt);if(d.kind==='char'||d.kind==='obj')o.kind=d.kind;
+function addObj(d){const o={id:d.id||uid++,type:d.type,pos:clone(d.pos||[0,.5,0]),verts:clone(d.verts),faces:clone(d.faces),round:d.round||0,det:d.det||2,mirror:!!d.mirror,hidden:!!d.hidden};if(d.px)o.px=clone(d.px);if(d.tx)o.tx=clone(d.tx);if(d.g)o.g=d.g;if(d.pv)o.pv=d.pv.slice();if(d.lock)o.lock=true;if(d.rig)o.rig=clone(d.rig);if(d.nm)o.nm=String(d.nm).slice(0,30);if(d.txt)o.txt=clone(d.txt);if(d.veh)o.veh=clone(d.veh);if(d.kind==='char'||d.kind==='obj')o.kind=d.kind;
  o.mesh=mk(o);o.lines=new THREE.LineSegments(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0x0b0a0e,transparent:true,opacity:.55}));o.mesh.add(o.lines);o.twin=null;objs.push(o);rebuild(o);return o}
 function rebuild(o){setGeo(o.mesh,triData(o));o.lines.geometry.dispose();o.lines.geometry=new THREE.EdgesGeometry(o.mesh.geometry,o.type==='pixel'?12:40);o.mesh.position.set(...o.pos);o.mesh.visible=!o.hidden;
  if(o.mirror){if(!o.twin)o.twin=mk(o);setGeo(o.twin,triData(o,true));o.twin.position.set(-o.pos[0],o.pos[1],o.pos[2]);o.twin.visible=!o.hidden}else if(o.twin){sc.remove(o.twin);o.twin.geometry.dispose();o.twin=null}}
@@ -4175,6 +4175,6 @@ window.__m={marks:()=>[...marks],groups:()=>groups,pivot,addModel,bagSave,objs:(
 <script src="chat3d.js"></script>
 <script src="rigs-roblox.js"></script>
 <script src="huesos.js"></script>
-<script src="animar.js"></script><script src="anim-glb.js"></script><script src="anim-id.js"></script><script src="giro.js"></script><script src="texto.js"></script>
+<script src="animar.js"></script><script src="anim-glb.js"></script><script src="anim-id.js"></script><script src="giro.js"></script><script src="texto.js"></script><script src="vehiculo.js"></script>
 <script src="equipar.js"></script><script src="sala.js"></script><script src="referencia.js"></script><script src="nombres.js"></script><script src="ia-mas.js"></script>
-<script>GRCrack.init();GRRig.init();GRAnim.init();GREquip.init();GRSala.init();GRText.init();GRName.init();GRIAMas.init();refresh()</script></body></html>
+<script>GRCrack.init();GRRig.init();GRAnim.init();GREquip.init();GRSala.init();GRText.init();GRVeh.init();GRName.init();GRIAMas.init();refresh()</script></body></html>
