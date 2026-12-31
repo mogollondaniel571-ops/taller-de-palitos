@@ -56,7 +56,8 @@ function drawMenu(){const A=data(skel());if(!A||!mKey)return closeMenu();const n
     hint(!prev&&w==='i'?'La entrada se nota cuando hay un ◆ antes de este':!next&&w==='o'?'La salida se nota cuando hay un ◆ después de este':'Flujo cambiado · pulsa ▶ para verlo')});
   menu.querySelector('[data-all]').onclick=()=>{stop();for(const k of A.keys){k.o=o;k.i=i;k.s=mKey.s}commit();draw();drawMenu();hint('Mismo flujo en los '+A.keys.length+' ◆')}}
 /* pose intermedia entre las dos claves que rodean el instante t */
-function sample(A,t){const K=A.keys;let i=0;while(i<K.length&&K[i].t<=t)i++;const a=K[Math.max(0,i-1)],b=K[Math.min(K.length-1,i)];if(a===b||t<=a.t)return a.p;if(t>=b.t)return b.p;
+function sample(A,t){return window.GRSpin?GRSpin.mix(A,keyed(A,t),t):keyed(A,t)}
+function keyed(A,t){const K=A.keys;let i=0;while(i<K.length&&K[i].t<=t)i++;const a=K[Math.max(0,i-1)],b=K[Math.min(K.length-1,i)];if(a===b||t<=a.t)return a.p;if(t>=b.t)return b.p;
   const u=ease(a,b,(t-a.t)/(b.t-a.t)),out={};
   for(const n of new Set([...Object.keys(a.p),...Object.keys(b.p)])){const x=GRRig.norm(a.p[n]),y=GRRig.norm(b.p[n]);out[n]={q:Q(x.q).slerp(Q(y.q),u).toArray(),t:x.t.map((v,c)=>f5(v+(y.t[c]-v)*u))}}
   return out}
@@ -64,13 +65,13 @@ function pose(){const k=skel(),A=data(k);if(!A||!A.keys.length)return;if(!src||s
   const c=objs.find(o=>o.id===GRRig.cur());if(c&&c.rig&&gz.visible)gz.position.copy(GRRig.joint(c))}
 function go(t){time=Math.max(0,Math.min(info().len,t));pose();draw()}
 function stop(){if(playing){playing=false;cancelAnimationFrame(raf);draw()}src=null}
-function play(){if(playing){stop();refresh();return}const A=data(skel());if(!A||A.keys.length<2)return hint('Para reproducir necesitas al menos 2 claves ◆: mueve la línea blanca a otro segundo y cambia la pose');
+function play(){if(playing){stop();refresh();return}const A=data(skel());if(!A||A.keys.length<2&&!A.spin)return hint('Para reproducir necesitas al menos 2 claves ◆: mueve la línea blanca a otro segundo y cambia la pose');
   playing=true;src=null;let t0=performance.now()-(time>=A.len-.01?0:time)*1000;
   const step=now=>{if(!playing)return;let t=(now-t0)/1000;if(t>A.len){if(A.loop){t0=now;t=0}else{time=A.len;pose();stop();refresh();return}}time=t;pose();draw();raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step);draw()}
 /* se llama después de cambiar una pose a mano: la guarda en el instante actual */
 function posed(k){src=null;if(k===null)return;const A=data(k,true),now=GRRig.localPose(k);time=snapT(time);
   if(!A.keys.length&&time>0){const rest={};for(const n in now)rest[n]={q:[0,0,0,1],t:[0,0,0]};setKey(A,0,rest)}
-  setKey(A,time,now);draw()}
+  setKey(A,time,window.GRSpin?GRSpin.mix(A,now,time,true):now);draw()}
 function edit(fn){stop();const k=skel();if(k===null)return hint('Primero pon huesos al modelo');fn(data(k,true),k);commit();refresh()}
 
 /* ---------- barra ---------- */
@@ -92,12 +93,12 @@ function stretch(){edit(A=>{const last=A.keys.length?A.keys[A.keys.length-1].t:0
   for(const x of A.keys){x.t=snapT(x.t*f);m.set(x.t,x)}A.keys=[...m.values()];hint('⤢ Los ◆ ahora llenan los '+A.len+' s')})}
 function drawPoses(){const L=$g('tlPosePop'),n=GRRig.poseCount();L.innerHTML='<button data-save>💾 Guardar esta pose</button>'+Array.from({length:n},(_,i)=>'<button data-p="'+i+'"></button>').join('');L.querySelectorAll('[data-p]').forEach(b=>b.textContent=GRRig.poseName(+b.dataset.p));
   L.querySelector('[data-save]').onclick=()=>{GRRig.savePose();drawPoses()};L.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{GRRig.usePose(+b.dataset.p);L.hidden=true})}
-function show(v){if(!bar)return;bar.hidden=!v;if(v)draw();else{stop();closeMenu();$g('tlPosePop').hidden=true;$g('tlAnimPop').hidden=true}if(window.GRRef)GRRef.show(v)}
+function show(v){if(!bar)return;bar.hidden=!v;if(v)draw();else{stop();closeMenu();if(window.GRSpin)GRSpin.close();$g('tlPosePop').hidden=true;$g('tlAnimPop').hidden=true}if(window.GRRef)GRRef.show(v)}
 
 /* ---------- script para Roblox Studio ---------- */
 function script(){const k=skel(),A=data(k);if(!A||!A.keys.length)return null;const n=v=>+v.toFixed(5);
   /* la app mira al frente de su cámara; en Roblox el personaje mira al revés (media vuelta en Y) */
-  const frames=[],end=A.len+1e-6;A.keys.forEach((x,i)=>{if(x.t>end)return;frames.push({t:x.t,p:x.p});const y=A.keys[i+1];if(!y)return;
+  const frames=[],end=A.len+1e-6;if(A.spin){for(let t=0;t<A.len-.01;t+=1/30)frames.push({t,p:sample(A,t)});frames.push({t:A.len,p:sample(A,A.len)})}else A.keys.forEach((x,i)=>{if(x.t>end)return;frames.push({t:x.t,p:x.p});const y=A.keys[i+1];if(!y)return;
     if(!straight(x,y))for(let t=x.t+1/30;t<Math.min(y.t,A.len)-.01;t+=1/30)frames.push({t,p:sample(A,t)});
     if(y.t>end&&x.t<A.len-.01)frames.push({t:A.len,p:sample(A,A.len)})});
   const keys=frames.map(x=>'  {t='+n(x.t)+', p={'+Object.entries(x.p).map(([name,e])=>{e=GRRig.norm(e);const q=Q(e.q).normalize().toArray();return'["'+name.replace(/["\\]/g,'')+'"]={'+[-q[0],q[1],-q[2],q[3],-e.t[0],e.t[1],-e.t[2]].map(n).join(',')+'}'}).join(', ')+'}},').join('\n');
@@ -170,7 +171,7 @@ function init(){const st=document.createElement('style');st.textContent=
   'body.tl #hint{bottom:136px}body.tl #cp{bottom:142px}body.tl #chat3{bottom:0}'+
   '@media(max-width:820px){#tlBar{left:4px;right:4px;bottom:4px}body.tl #hint{display:none}#tlBar button{padding:6px}}';
   document.head.appendChild(st);bar=document.createElement('div');bar.id='tlBar';bar.hidden=true;
-  bar.innerHTML='<div class="r"><button id="tlStart" title="Ir al inicio">⏮</button><button id="tlPlay" title="Reproducir">▶</button><span id="tlTime"></span><button id="tlAdd" title="Guardar la pose en este instante">◆ Clave</button><button id="tlDel" title="Borrar la clave elegida">🗑</button><button id="tlCopy" title="Copiar la pose de este instante">📋 Copiar</button><button id="tlPaste" title="Pegar la pose aquí">📌 Pegar</button><button id="tlSmooth" title="Flujo del movimiento (también con clic derecho en un ◆)">〰 Flujo</button><button id="tlAnims" title="Animaciones guardadas en este personaje">🎞</button><button id="tlRest" title="Volver a la pose inicial">↺ Inicial</button><button id="tlPoses" title="Guardar poses y volver a usarlas">💾 Poses</button><button id="tlRef" title="Poner un video de referencia (MP4)">🎬 Video</button><button id="tlLoop" title="Repetir sin parar">🔁 Bucle</button><label>Dura <input id="tlLen" type="number" min="0.1" max="30" step="0.1"> s</label><button id="tlFit" title="Estirar o encoger los ◆ para que llenen la duración (cambia la velocidad)">⤢ Estirar</button><button id="tlGlb" title="Descargar la animación como archivo para importarla en Roblox">⬇ Animación</button><button id="tlId" title="Guardar en la Mochila y obtener su ID para la sala de pruebas">🔢 Crear ID</button><button id="tlSala" title="Sala de pruebas: maneja tu personaje">🎮 Sala de pruebas</button><button id="tlRbx" title="Script para crear la animación en Roblox Studio">🟨 Para Roblox</button><button id="tlClose" title="Cerrar la línea de tiempo">✕</button></div><div id="tlPosePop" class="r" hidden></div><div id="tlAnimPop" class="r" hidden></div><div id="tlTrack"></div>';
+  bar.innerHTML='<div class="r"><button id="tlStart" title="Ir al inicio">⏮</button><button id="tlPlay" title="Reproducir">▶</button><span id="tlTime"></span><button id="tlAdd" title="Guardar la pose en este instante">◆ Clave</button><button id="tlDel" title="Borrar la clave elegida">🗑</button><button id="tlCopy" title="Copiar la pose de este instante">📋 Copiar</button><button id="tlPaste" title="Pegar la pose aquí">📌 Pegar</button><button id="tlSmooth" title="Flujo del movimiento (también con clic derecho en un ◆)">〰 Flujo</button><button id="tlAnims" title="Animaciones guardadas en este personaje">🎞</button><button id="tlRest" title="Volver a la pose inicial">↺ Inicial</button><button id="tlPoses" title="Guardar poses y volver a usarlas">💾 Poses</button><button id="tlRef" title="Poner un video de referencia (MP4)">🎬 Video</button><button id="tlLoop" title="Repetir sin parar">🔁 Bucle</button><label>Dura <input id="tlLen" type="number" min="0.1" max="30" step="0.1"> s</label><button id="tlFit" title="Estirar o encoger los ◆ para que llenen la duración (cambia la velocidad)">⤢ Estirar</button><button id="tlGlb" title="Descargar la animación como archivo para importarla en Roblox">⬇ Animación</button><button id="tlSpin" title="Hacer que una rueda o hélice gire sin parar">🔄 Girar sin parar</button><button id="tlId" title="Guardar en la Mochila y obtener su ID para la sala de pruebas">🔢 Crear ID</button><button id="tlSala" title="Sala de pruebas: maneja tu personaje">🎮 Sala de pruebas</button><button id="tlRbx" title="Script para crear la animación en Roblox Studio">🟨 Para Roblox</button><button id="tlClose" title="Cerrar la línea de tiempo">✕</button></div><div id="tlPosePop" class="r" hidden></div><div id="tlAnimPop" class="r" hidden></div><div id="tlTrack"></div>';
   document.body.appendChild(bar);track=$g('tlTrack');
   $g('tlStart').onclick=()=>{stop();go(0);refresh()};$g('tlPlay').onclick=play;
   $g('tlAdd').onclick=()=>edit((A,k)=>{setKey(A,time,GRRig.localPose(k));hint('◆ Clave guardada en '+time.toFixed(2)+' s')});
@@ -186,7 +187,7 @@ function init(){const st=document.createElement('style');st.textContent=
   $g('tlRef').onclick=()=>GRRef.pick();$g('tlRest').onclick=()=>GRRig.resetPose();$g('tlClose').onclick=()=>GRRig.leave();
   $g('tlAnims').onclick=()=>{const L=$g('tlAnimPop');L.hidden=!L.hidden;$g('tlPosePop').hidden=true;drawAnims()};
   $g('tlPoses').onclick=()=>{$g('tlAnimPop').hidden=true;const L=$g('tlPosePop');L.hidden=!L.hidden;if(!L.hidden)drawPoses()};
-  $g('tlRbx').onclick=copyScript;$g('tlGlb').onclick=()=>{stop();GRAnimGLB.download()};$g('tlId').onclick=()=>{stop();GRAnimID.create()};$g('tlSala').onclick=()=>{stop();GRSala.open()};
+  $g('tlRbx').onclick=copyScript;$g('tlGlb').onclick=()=>{stop();GRAnimGLB.download()};$g('tlSpin').onclick=()=>GRSpin.open();$g('tlId').onclick=()=>{stop();GRAnimID.create()};$g('tlSala').onclick=()=>{stop();GRSala.open()};
   track.addEventListener('pointerdown',e=>{if(e.button)return;track.setPointerCapture(e.pointerId);closeMenu();stop();const i=nearKey(e);
     if(i!==null){dragKey={x:data(skel()).keys[i],sx:e.clientX,moved:false};go(dragKey.x.t);const k=dragKey.x;unhold();if(e.pointerType==='touch')hold=setTimeout(()=>{if(dragKey&&!dragKey.moved){dragKey=null;openMenu(k)}},600)}else{scrub=true;go(tAt(e.clientX))}});
   track.addEventListener('pointermove',e=>{if(dragKey){if(!dragKey.moved&&Math.abs(e.clientX-dragKey.sx)<5)return;dragKey.moved=true;unhold();const A=data(skel()),t=tAt(e.clientX),other=keyAt(A,t);if(!other||other===dragKey.x){dragKey.x.t=t;A.keys.sort((a,b)=>a.t-b.t);time=t;draw();hint('◆ movido a '+t.toFixed(2)+' s')}}else if(scrub)go(tAt(e.clientX))});

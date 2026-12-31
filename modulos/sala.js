@@ -43,7 +43,7 @@ function load(k){for(const m of mine){S.remove(m);if(m.geometry&&!m.userData.sha
   ch={k,src,meshes,origin,H,group,pos:origin.clone(),vy:0,head:0,ground:true,floor:origin.y};
   room(origin.y,H,origin);
   /* lo demás de tu escena queda como decorado sólido */
-  for(const o of objs){if(o.hidden||o.rig)continue;copyMesh(o);const b=boxOf([o]);if(b.mx[1]-origin.y>H*.04)solids.push({mn:b.mn.slice(),mx:b.mx.slice()})}
+  for(const o of objs){if(o.hidden||o.rig)continue;if(o.txt){copyMesh(o);continue}copyMesh(o);const b=boxOf([o]);if(b.mx[1]-origin.y>H*.04)solids.push({mn:b.mn.slice(),mx:b.mx.slice()})}
   /* si aparece metido dentro de algo, empieza encima */
   for(const b of solids)if(ch.pos.x>b.mn[0]&&ch.pos.x<b.mx[0]&&ch.pos.z>b.mn[2]&&ch.pos.z<b.mx[2])ch.pos.y=Math.max(ch.pos.y,b.mx[1]);
   dist=H*2.8;action=null;state='idle';st=0;from=shown=null;blend=1;buttons()}
