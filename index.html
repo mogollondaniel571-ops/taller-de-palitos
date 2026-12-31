@@ -17207,6 +17207,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && locat
     { id: 'part', mode: 1, tip: 'Editor de partículas', act: () => { location.href = 'modulos/particulas.html'; }, on: () => false },
     { id: 'm3d', mode: 1, tip: 'Modelador 3D', act: () => { location.href = 'modulos/modelador-3d.html'; }, on: () => false },
     { id: 'spr', mode: 1, tip: 'Pixel art (Sprites)', act: () => { location.href = 'modulos/sprites.html'; }, on: () => false },
+    { id: 'explo', mode: 1, tip: 'Explorar', act: () => { location.href = 'modulos/explorar.html'; }, on: () => false },
     { sep: 1 }, { cap: t.draw },
     { id: 'pen', tip: t.pen, k: 'B', act: () => key('b'), on: () => anyPressed('.tools .brushes') && !pressed('#toolSkel') },
     { id: 'eraser', tip: t.eraser, k: 'E', act: () => $('#toolEraser').click(), on: () => pressed('#toolEraser') },

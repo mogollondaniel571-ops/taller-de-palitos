@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Explorar · Game Resources Creator</title>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:#1c1a22;color:#ece9f4;font:13px Inter,system-ui,sans-serif}
+body{display:flex;flex-direction:column}
+button,input,select,textarea{font:700 13px Inter,system-ui,sans-serif;color:#ece9f4;background:#2f2b38;border:1px solid #0b0a0e;border-radius:10px;padding:8px 12px}
+button{cursor:pointer;white-space:nowrap}button:hover{filter:brightness(1.2)}button:disabled{opacity:.5;cursor:default}
+.si{background:#b9a5f5;color:#111}.verde{background:#8fdcc2;color:#111}.rojo{background:#f2a9c9;color:#111}.amarillo{background:#ffcf33;color:#111}
+#top{display:flex;align-items:center;gap:6px;padding:8px 12px;background:#24212b;border-bottom:1px solid #0b0a0e;overflow-x:auto;flex:none}
+#top .logo{width:28px;height:28px;flex:none}#top .marca{display:flex;align-items:center;gap:8px;font-weight:800;margin-right:6px;white-space:nowrap}
+#top a{text-decoration:none;color:#ece9f4;background:#2f2b38;border:1px solid #0b0a0e;border-radius:10px;padding:8px 12px;font-weight:700;white-space:nowrap}
+#top .act{background:#b9a5f5;color:#111;border:1px solid #0b0a0e;border-radius:10px;padding:8px 12px;font-weight:700;white-space:nowrap}
+.sp{flex:1}
+@media(max-width:1180px){#top .marca span,#top a b{display:none}}
+#camp{position:relative}#camp i{position:absolute;right:-5px;top:-5px;background:#ff5d73;color:#fff;font:800 10px/16px Inter,sans-serif;min-width:16px;border-radius:8px;font-style:normal;padding:0 4px}
+#yo{display:flex;align-items:center;gap:7px}.cara{width:22px;height:22px;border-radius:50%;background:#ffcf33;color:#111;display:inline-flex;align-items:center;justify-content:center;object-fit:cover;flex:none;font-weight:800}
+#barra{display:flex;gap:6px;padding:10px 12px;flex-wrap:wrap;flex:none}#q{flex:1;min-width:180px;font-weight:500}
+main{flex:1;overflow-y:auto;padding:0 12px 20px}
+#rejilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.carta{display:flex;flex-direction:column;gap:6px;padding:8px;background:#24212b;text-align:left;white-space:normal;min-width:0}
+.foto{width:100%;aspect-ratio:1;border-radius:8px;background:#35313f no-repeat;background-size:contain;background-position:center;image-rendering:auto}
+.carta strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pie{display:flex;justify-content:space-between;gap:6px;color:#a49fb4;font-weight:600;font-size:12px}
+.pie span:last-child{white-space:nowrap}.pie span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vacio{grid-column:1/-1;text-align:center;color:#a49fb4;padding:50px 10px;font-weight:700}
+#mas{display:block;margin:14px auto}
+#perfil{display:flex;align-items:center;gap:10px;padding:0 12px 10px;flex-wrap:wrap}#perfil .cara{width:40px;height:40px;font-size:18px}#perfil b{font-size:18px}
+#velo{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;z-index:10;padding:12px}
+#caja{width:min(520px,100%);max-height:94vh;overflow-y:auto;background:#24212b;border:1px solid #3a3546;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+#caja h2{margin:0;font-size:18px;overflow-wrap:anywhere}#caja p{margin:0;line-height:1.5;overflow-wrap:anywhere}
+.fila{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+#caja .foto{max-width:min(360px,40vh);flex:none;align-self:center;cursor:ew-resize;touch-action:none}
+#caja input,#caja textarea,#caja select{width:100%;font-weight:500}textarea{resize:vertical;min-height:70px}
+.gris{color:#a49fb4}.item{display:flex;flex-direction:column;gap:6px;background:#2f2b38;border-radius:10px;padding:10px;text-align:left;white-space:normal}
+.item.nueva{outline:2px solid #ffcf33}
+#aviso{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#0b0a0e;border:1px solid #3a3546;border-radius:10px;padding:10px 16px;font-weight:700;z-index:20;max-width:90vw}
+</style></head><body>
+<div id="top">
+ <div class="marca"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#ffcf33"/><circle cx="16" cy="9.5" r="3.6" fill="none" stroke="#171a24" stroke-width="2"/><path d="M16 13.5v7M10 17l6-1.5 6 1.5M16 20.5l-4 6M16 20.5l4 6" fill="none" stroke="#171a24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Game Resources Creator</span></div>
+ <a href="../index.html" title="Animador">✏️ <b>Animador</b></a><a href="../index.html#editor-video" title="Editor de video">🎬 <b>Editor de video</b></a><a href="modelador-3d.html" title="Modelador 3D">🧊 <b>Modelador 3D</b></a><a href="sprites.html" title="Sprites">👾 <b>Sprites</b></a><a href="particulas.html" title="Partículas">✨ <b>Partículas</b></a><a href="fuentes.html" title="Fuentes">🔤 <b>Fuentes</b></a><span class="act">🌍 Explorar</span>
+ <span class="sp"></span>
+ <button id="bRep" class="rojo" hidden>🛡 Reportes</button><button id="camp" hidden title="Notificaciones">🔔<i hidden></i></button><button id="yo" hidden></button><button id="bEntrar" class="amarillo" hidden>Entrar con Google</button>
+</div>
+<div id="barra"><input id="q" type="search" placeholder="🔍 Buscar" maxlength="40"><button data-t="" class="si">Todo</button><button data-t="modelo">🧊 Modelos 3D</button><button data-t="arte">🎨 Arte</button><button id="bPub" class="verde">➕ Publicar</button><button id="bReglas">📜 Reglas</button></div>
+<div id="perfil" hidden></div>
+<main><div id="rejilla"></div><button id="mas" hidden>Ver más</button></main>
+<div id="velo" hidden><div id="caja"></div></div>
+<div id="aviso" hidden></div>
+<script src="nube-config.js"></script><script src="nube.js"></script><script src="publicar.js"></script><script src="explorar.js"></script>
+</body></html>
