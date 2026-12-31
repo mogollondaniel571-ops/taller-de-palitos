@@ -40,7 +40,7 @@ function init(){const $g=id=>document.getElementById(id),bar=$g('tbar'),views=$g
   /* mientras se hacen grietas o huesos, lo que no toca queda apagado */
   'body.mgr .rail .rb.top:not(#tCrack):not(#tView),body.mbn .rail .rb.top:not(#tBones):not(#tView){opacity:.35;pointer-events:none}'+
   '@media(min-width:821px){.rail{width:144px;display:grid;grid-template-columns:66px 66px;grid-auto-flow:row dense;grid-auto-rows:max-content;justify-content:center;align-content:start;gap:2px}.rail .rcap,.rail .rsep{display:none}'+
-  '.rail .rb{grid-column:1;height:clamp(29px,calc((100vh - 62px)/17 - 2px),48px);gap:1px}.rail .rb.top{grid-column:2}'+
+  '.rail .rb{grid-column:1;height:clamp(29px,calc((100vh - 62px)/18 - 2px),48px);gap:1px}.rail .rb.top{grid-column:2}'+
   '#tlBar,#grPan,#hsPan,#rbPan,#mkPanel,#tpan{left:150px!important}}'+
   '@media(max-width:820px){.it{flex-wrap:wrap;justify-content:flex-end}.it span{flex:1 1 calc(100% - 30px)!important;overflow-wrap:normal!important}.it.in{margin-left:6px}#views.show,#tmore{left:84px}}'+
   '.it .rn{display:none!important}.it.sel .rn,.it:hover .rn{display:inline-block!important}.it span{white-space:normal!important;line-height:1.2;min-width:0;overflow-wrap:anywhere}';
@@ -48,8 +48,8 @@ function init(){const $g=id=>document.getElementById(id),bar=$g('tbar'),views=$g
   const pop=document.createElement('div');pop.id='tmore';document.body.appendChild(pop);
   const mk=(id,t,title)=>{const b=document.createElement('button');b.id=id;b.textContent=t;b.title=title;return b};
   const vb=mk('tView','👁 Vista','Cambiar la vista de la cámara'),mb=mk('tMore','🧰 Más','Crear, rigs, huesos, grietas y más herramientas');mb.classList.add('rb','more');
-  const color={tChat:'gr',tRigs:'or',tBones:'or',tEquip:'or',tPlay:'gr',tText:'or',tCar:'or',tPiv:'pk',tCrack:'pk',tMag:'gr',tRep:'gr'},short={'Punto de giro':'Punto giro','Desbloquear todo':'Desbloq.'};
-  const first=['tChat','tText','tRigs','tBones','tEquip','tCar','tPlay','tPiv','tCrack'],have=[...bar.children].map(b=>b.id);
+  const color={tChat:'gr',tRigs:'or',tBones:'or',tEquip:'or',tPlay:'gr',tText:'or',tFx:'gr',tCar:'or',tPiv:'pk',tCrack:'pk',tMag:'gr',tRep:'gr'},short={'Punto de giro':'Punto giro','Desbloquear todo':'Desbloq.'};
+  const first=['tChat','tText','tFx','tRigs','tBones','tEquip','tCar','tPlay','tPiv','tCrack'],have=[...bar.children].map(b=>b.id);
   const ids=['tView',...first.filter(id=>have.includes(id)),...have.filter(id=>!first.includes(id))],el={tView:vb};for(const id of have)el[id]=$g(id);
   /* «📍 Punto de giro» → icono arriba y nombre abajo, como los demás botones */
   const dress=b=>{if(b.querySelector('small'))return;const t=b.textContent.replace('▾','').trim(),n=t.indexOf(' '),name=t.slice(n+1);

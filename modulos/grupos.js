@@ -69,7 +69,7 @@ function ungroupSel(){const L=selected().filter(o=>o.g);if(!L.length){$('hint').
   for(const o of L){delete o.g;o.pv=undefined}solo=null;cleanGroups();refresh();commit();$('hint').textContent='Grupo separado'}
 function cleanGroups(){for(const g in groups)if(!objs.some(o=>o.g===+g))delete groups[g]}
 /* copia objetos; cada grupo copiado queda como grupo nuevo */
-function copyObjs(L,change){const G={},K={};return L.map(o=>{const d={type:o.type,nm:o.nm,kind:o.kind,pos:o.pos.slice(),verts:o.verts.map(v=>v.slice()),faces:o.faces,round:o.round,det:o.det,mirror:o.mirror,hidden:o.hidden,px:o.px,tx:o.tx,txt:o.txt,veh:o.veh,pv:o.pv&&o.pv.slice()};
+function copyObjs(L,change){const G={},K={};return L.map(o=>{const d={type:o.type,nm:o.nm,kind:o.kind,pos:o.pos.slice(),verts:o.verts.map(v=>v.slice()),faces:o.faces,round:o.round,det:o.det,mirror:o.mirror,hidden:o.hidden,px:o.px,tx:o.tx,txt:o.txt,veh:o.veh,fx:o.fx,pv:o.pv&&o.pv.slice()};
   if(o.g){if(!G[o.g]){G[o.g]=uid++;let n=1;while(Object.values(groups).includes('Grupo '+n))n++;groups[G[o.g]]=groups[o.g]&&!/^Grupo \d+$/.test(groups[o.g])?groups[o.g]+' (copia)':'Grupo '+n}d.g=G[o.g]}
   if(o.rig&&!(o.rig.acc&&!L.some(b=>b.rig&&!b.rig.acc&&b.rig.k===o.rig.k&&b.rig.n===o.rig.p)))d.rig=Object.assign(clone(o.rig),{k:K[o.rig.k]=K[o.rig.k]||uid++});
   if(change)change(d);return addObj(d)})}

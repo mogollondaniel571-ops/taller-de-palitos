@@ -12,7 +12,7 @@ try{Object.assign(bind,JSON.parse(localStorage.getItem('gr-sala-teclas'))||{})}c
 const saveKeys=()=>{try{localStorage.setItem('gr-sala-teclas',JSON.stringify(bind))}catch(_){}};
 const keyName=k=>k===' '?'Espacio':k==='shift'?'Shift':k.startsWith('arrow')?{arrowup:'↑',arrowdown:'↓',arrowleft:'←',arrowright:'→'}[k]:k.toUpperCase();
 const held=a=>!!(keys[bind[a]]||ARROW[a]&&keys[ARROW[a]]&&!Object.values(bind).includes(ARROW[a]));
-let box,cv,R,S,cam,on=false,raf=0,last=0,ch=null,keys={},joy=null,yaw=0,pitch=.25,dist=14,run=false,slow=false,action=null,state='idle',st=0,from=null,blend=1,shown=null,solids=[],mine=[],cars=[],car=null,cones=[],looked=0,unit=5;
+let box,cv,R,S,cam,on=false,raf=0,last=0,ch=null,keys={},joy=null,yaw=0,pitch=.25,dist=14,run=false,slow=false,action=null,state='idle',st=0,from=null,blend=1,shown=null,solids=[],mine=[],cars=[],car=null,cones=[],looked=0,unit=5,fxs=[],parts=null;
 const hint=t=>{$g('hint').textContent=t};
 const skels=()=>[...new Set(objs.filter(o=>o.rig&&!o.rig.acc&&!o.hidden&&!(window.GRVeh&&GRVeh.is(o))).map(o=>o.rig.k))];
 const rootRig=()=>GRRig.rootOf(ch.k).rig;
@@ -31,10 +31,10 @@ function room(y,H,c){const u=H,W=u*9;mesh(W*2,.2,W*2,0x2a2735,c.x,y-.2,c.z,false
   /* escalones, una plataforma y cajas para probar el salto */
   for(let i=1;i<=4;i++)mesh(u*.9,u*.14*i,u*1.4,i%2?0x8fdcc2:0x6fbfa6,c.x+u*(2.2+i*.9),y,c.z+u*1.5,true);
   mesh(u*2,u*.56,u*1.4,0xb9a6f2,c.x+u*7.2,y,c.z+u*1.5,true);mesh(u*.6,u*.45,u*.6,0xf7b98b,c.x-u*2.5,y,c.z+u*2,true);mesh(u*.6,u*.8,u*.6,0xf2a9c9,c.x-u*3.4,y,c.z+u*2.8,true)}
-function copyMesh(o){const m=new THREE.Mesh(o.mesh.geometry,o.mesh.material);m.userData.shared=true;m.position.copy(o.mesh.position);S.add(m);return m}
+function copyMesh(o){const m=new THREE.Mesh(o.mesh.geometry,o.mesh.material);m.userData.shared=true;m.position.copy(o.mesh.position);if(o.fx){m.visible=false;fxs.push([o,m])}S.add(m);return m}
 
 /* ---------- personaje y vehículos ---------- */
-function load(k){for(const m of mine){S.remove(m);if(m.geometry&&!m.userData.shared)m.geometry.dispose()}S.clear();mine=[];solids=[];cars=[];cones=[];car=null;ch=null;
+function load(k){for(const m of mine){S.remove(m);if(m.geometry&&!m.userData.shared)m.geometry.dispose()}S.clear();mine=[];solids=[];cars=[];cones=[];car=null;ch=null;fxs=[];if(parts){parts.dispose();parts=null}
   S.add(new THREE.HemisphereLight(0xffffff,0x55506a,1.7));const dl=new THREE.DirectionalLight(0xffffff,2);dl.position.set(3,6,4);S.add(dl);
   const keysV=window.GRVeh?GRVeh.list():[];
   if(k!==null){const src=GRRig.source(k),rest=GRRig.solve(src,{}),mn=V(1e9,1e9,1e9),mx=V(-1e9,-1e9,-1e9);
@@ -48,7 +48,8 @@ function load(k){for(const m of mine){S.remove(m);if(m.geometry&&!m.userData.sha
   room(base,unit,at);for(const c of cars){c.floor=base;solids.push(c.solid)}
   if(cars.length)addCones(base,cars[0]);
   /* lo demás de tu escena queda como decorado sólido */
-  for(const o of objs){if(o.hidden||o.rig||(window.GRVeh&&GRVeh.is(o)))continue;if(o.txt){copyMesh(o);continue}copyMesh(o);const b=boxOf([o]);if(b.mx[1]-base>unit*.04)solids.push({mn:b.mn.slice(),mx:b.mx.slice()})}
+  for(const o of objs){if(o.hidden||o.rig||(window.GRVeh&&GRVeh.is(o)))continue;if(o.txt){copyMesh(o);continue}copyMesh(o);if(o.fx)continue;const b=boxOf([o]);if(b.mx[1]-base>unit*.04)solids.push({mn:b.mn.slice(),mx:b.mx.slice()})}
+  for(const c of cars)fxs.push(...c.fx);if(fxs.length&&window.GRFx){parts=GRFx.system(S);parts.sync(fxs)}
   /* si aparece metido dentro de algo, empieza encima */
   if(ch)for(const b of solids)if(!b.car&&ch.pos.x>b.mn[0]&&ch.pos.x<b.mx[0]&&ch.pos.z>b.mn[2]&&ch.pos.z<b.mx[2])ch.pos.y=Math.max(ch.pos.y,b.mx[1]);
   /* el personaje no empieza metido dentro de un vehículo */
@@ -109,7 +110,7 @@ function frame(n){if(!on)return;const dt=Math.min(.05,(n-last)/1000||0)*(slow?.3
   const near=!car&&nearCar(),cb=$g('slCar');cb.hidden=car?!ch&&cars.length<2:!near;cb.textContent=car?(ch?'⏏ Bajarse (E)':'🔀 Otro vehículo (E)'):'🚗 Subirse (E)';
   const w=box.clientWidth,h=box.clientHeight;if(cv.width!==Math.round(w*R.getPixelRatio())||cv.height!==Math.round(h*R.getPixelRatio())){R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
   const t=car?car.pos.clone().add(V(0,car.h*.8,0)):ch.pos.clone().add(V(0,ch.H*.7,0));cam.position.set(t.x+Math.sin(yaw)*Math.cos(pitch)*dist,t.y+Math.sin(pitch)*dist,t.z+Math.cos(yaw)*Math.cos(pitch)*dist);cam.lookAt(t);
-  R.render(S,cam);$g('slState').textContent=car?(car.fly?'🚁 ':'🚗 ')+car.name+' · '+Math.round(Math.abs(car.v)/car.len*22)+' km/h':action?'▶ '+(action.name||'animación'):SLOTS[state][0]+(slotAnim(state)?' · ID '+slotId(state):' · sin animación');raf=requestAnimationFrame(frame)}
+  if(parts)parts.update(dt,cam,R);R.render(S,cam);$g('slState').textContent=car?(car.fly?'🚁 ':'🚗 ')+car.name+' · '+Math.round(Math.abs(car.v)/car.len*22)+' km/h':action?'▶ '+(action.name||'animación'):SLOTS[state][0]+(slotAnim(state)?' · ID '+slotId(state):' · sin animación');raf=requestAnimationFrame(frame)}
 
 /* ---------- controles ---------- */
 function play(a){action=a;from=shown;blend=0;st=0}
@@ -142,7 +143,7 @@ function open(want){const L=skels(),C=window.GRVeh?GRVeh.list():[];if(!L.length&
 /* si algo falla, se dice en pantalla en vez de dejar la sala vacía */
 function fail(e){console.error(e);const m=$g('slErr');m.textContent='No pude abrir la sala. Recarga la página con Ctrl + F5. Si sigue igual, manda una captura de esto: '+(e&&e.message||e);m.hidden=false;cancelAnimationFrame(raf)}
 /* al salir se suelta toda la memoria de la sala; la próxima vez se arma de nuevo */
-function close(){on=false;cancelAnimationFrame(raf);keys={};joy=null;binding=null;for(const m of mine)if(m.geometry&&!m.userData.shared)m.geometry.dispose();mine=[];solids=[];cars=[];cones=[];car=null;ch=null;
+function close(){on=false;cancelAnimationFrame(raf);keys={};joy=null;binding=null;for(const m of mine)if(m.geometry&&!m.userData.shared)m.geometry.dispose();mine=[];solids=[];cars=[];cones=[];car=null;ch=null;fxs=[];if(parts){parts.dispose();parts=null}
   if(R){R.dispose();R.forceContextLoss()}if(box)box.remove();box=cv=R=S=cam=null;refresh()}
 
 function build(){box=document.createElement('div');box.id='sala';box.hidden=true;

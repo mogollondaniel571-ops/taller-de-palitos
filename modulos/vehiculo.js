@@ -8,7 +8,7 @@ const keyOf=o=>o.rig?'r'+o.rig.k:o.g?'g'+o.g:'o'+o.id;
 const members=k=>objs.filter(o=>keyOf(o)===k);
 const list=()=>[...new Set(objs.filter(o=>o.veh&&!o.hidden).map(keyOf))];
 const is=o=>!!o&&list().includes(keyOf(o));
-function bounds(L){const mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];for(const o of L)for(const v of o.verts)for(let a=0;a<3;a++){const x=v[a]+o.pos[a];if(x<mn[a])mn[a]=x;if(x>mx[a])mx[a]=x}
+function bounds(L){const mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];for(const o of L)if(!o.fx)for(const v of o.verts)for(let a=0;a<3;a++){const x=v[a]+o.pos[a];if(x<mn[a])mn[a]=x;if(x>mx[a])mx[a]=x}
   return{mn,mx,s:mx.map((x,a)=>x-mn[a]),c:mx.map((x,a)=>(x+mn[a])/2)}}
 const nameOf=k=>{const L=members(k);return L[0]&&L[0].g&&groups[L[0].g]||'Vehículo'};
 /* hacia dónde mira: de las ruedas de atrás a las de adelante; sin ruedas, el lado más largo */
@@ -24,12 +24,13 @@ function autoWheels(L){const B=bounds(L),ax=B.s[0]>=B.s[2]?0:2;let n=0;for(const
 function create(S,k){const L=members(k).filter(o=>!o.hidden),B=bounds(L),fw=forward(L),origin=V(B.c[0],B.mn[1],B.c[2]),lat=V(0,1,0).cross(fw).normalize();
   const along=Math.abs(fw.x)*B.s[0]+Math.abs(fw.z)*B.s[2],wide=Math.abs(lat.x)*B.s[0]+Math.abs(lat.z)*B.s[2],fly=L.some(o=>o.veh&&o.veh.fly);
   const group=new THREE.Group(),wheels=[];group.position.copy(origin);S.add(group);let radius=0;
-  for(const o of L){const m=new THREE.Mesh(o.mesh.geometry,o.mesh.material);m.userData.shared=true;const w=o.veh&&o.veh.w;
+  const fx=[];for(const o of L){const m=new THREE.Mesh(o.mesh.geometry,o.mesh.material);m.userData.shared=true;const w=o.veh&&o.veh.w;
+    if(o.fx){m.visible=false;m.position.copy(o.mesh.position).sub(origin);group.add(m);fx.push([o,m]);continue}
     if(!w){m.position.copy(o.mesh.position).sub(origin);group.add(m);continue}
     const b=bounds([o]),c=V(...b.c),pivot=new THREE.Group(),spin=new THREE.Group();pivot.position.copy(c).sub(origin);m.position.copy(o.mesh.position).sub(c);spin.add(m);pivot.add(spin);group.add(pivot);
     if(w!=='p')radius=Math.max(radius,b.s[1]/2);wheels.push({w,pivot,spin,r:Math.max(.02,w==='p'?1:b.s[1]/2),ang:0})}
   const h0=Math.atan2(fw.x,fw.z),base=Math.max(.2,along*.62);
-  const car={k,name:nameOf(k),group,len:along,wide,h:Math.max(.1,B.s[1]),fly,radius,head:h0,h0,pos:origin.clone(),v:0,vy:0,steer:0,floor:origin.y,
+  const car={fx,k,name:nameOf(k),group,len:along,wide,h:Math.max(.1,B.s[1]),fly,radius,head:h0,h0,pos:origin.clone(),v:0,vy:0,steer:0,floor:origin.y,
     solid:{mn:[0,0,0],mx:[0,0,0],car:k},
     box(){const s=Math.abs(Math.sin(this.head)),c=Math.abs(Math.cos(this.head)),wx=(this.len*s+this.wide*c)/2,wz=(this.len*c+this.wide*s)/2;
       this.solid.mn=[this.pos.x-wx,this.pos.y,this.pos.z-wz];this.solid.mx=[this.pos.x+wx,this.pos.y+this.h,this.pos.z+wz]},
