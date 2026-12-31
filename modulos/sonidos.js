@@ -1,7 +1,7 @@
 /* Game Resources Creator: sonidos en las animaciones. Los incluidos se sintetizan al momento (no pesan nada). */
 (function(){
 'use strict';
-let ac=null,db=null;const cache=new Map();let mine={};
+let ac=null,db=null,tap=null;const cache=new Map();let mine={};
 const ctx=()=>{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();return ac};
 /* cada sonido: segundos y una función de muestra (t, ruido) */
 const S=Math.sin,TAU=Math.PI*2,env=(t,d)=>Math.exp(-t/d);
@@ -19,7 +19,7 @@ const SYN={
 function buffer(id){if(cache.has(id))return cache.get(id);const d=SYN[id];if(!d)return null;const A=ctx(),N=Math.round(d[1]*A.sampleRate),b=A.createBuffer(1,N,A.sampleRate),x=b.getChannelData(0);
   let seed=7,low=0;for(let i=0;i<N;i++){seed=(seed*16807)%2147483647;const w=seed/1073741824-1;low+=(w-low)*(id==='paso'||id==='explosion'?.15:.6);x[i]=Math.max(-1,Math.min(1,d[2](i/A.sampleRate,low)))*Math.min(1,(N-i)/200)}
   cache.set(id,b);return b}
-function play(id){try{const A=ctx(),b=cache.get(id)||buffer(id);if(!b)return;const s=A.createBufferSource(),g=A.createGain();g.gain.value=.6;s.buffer=b;s.connect(g).connect(A.destination);s.start()}catch(_){}}
+function play(id){try{const A=ctx(),b=cache.get(id)||buffer(id);if(!b)return;const s=A.createBufferSource(),g=A.createGain();g.gain.value=.6;s.buffer=b;s.connect(g).connect(A.destination);if(tap)g.connect(tap);s.start()}catch(_){}}
 /* los sonidos propios viven aparte, para no pesar en el proyecto ni en Atrás */
 function open(){return new Promise(res=>{try{const r=indexedDB.open('gr-sonidos',1);r.onupgradeneeded=()=>r.result.createObjectStore('s',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(_){res(null)}})}
 async function decode(r){try{cache.set(r.id,await ctx().decodeAudioData(r.data.slice(0)));mine[r.id]=r.name}catch(_){}}
@@ -31,5 +31,7 @@ const list=()=>[...Object.keys(SYN),...Object.keys(mine)];
 /* toca lo que quedó entre el instante anterior y este (si dio la vuelta, empieza de 0) */
 function fire(A,from,to){if(!A||!A.snd)return;if(to<from)from=-1;for(const q of A.snd)if(q.t>from&&q.t<=to)play(q.id)}
 load();
-window.GRSnd={play,add,name,list,fire,load};
+/* salida aparte para que el sonido entre en los videos grabados */
+const stream=()=>{try{const A=ctx();tap=tap||A.createMediaStreamDestination();return tap.stream.clone()}catch(_){return null}};
+window.GRSnd={stream,play,add,name,list,fire,load};
 })();
