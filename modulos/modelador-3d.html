@@ -82,7 +82,7 @@ a.mod:hover{background:#3a3546;color:#fff}.mod.act{background:#b9a6f2;color:#111
 <h4>Ver</h4><label class="ck"><input type="checkbox" id="cGrid" checked>Cuadrícula</label><label class="ck"><input type="checkbox" id="cWire" checked>Líneas de los bordes</label>
 <button id="bNew">🗑 Empezar de cero</button><input type="file" id="fOpen" accept=".json" style="display:none">
 </div></div>
-<div id="views"><button data-view="0.7,1.15">3D</button><button data-view="0,1.5708">Frente</button><button data-view="1.5708,1.5708">Lado</button><button data-view="0,0.08">Arriba</button><button id="bFocus" title="Centrar (F)">🎯 Centrar</button><button id="bEco">⚡ Ahorro: no</button></div>
+<div id="views"><button data-view="0.7,1.15">3D</button><button data-view="0,1.5708">Frente</button><button data-view="1.5708,1.5708">Lado</button><button data-view="0,0.08">Arriba</button><button id="bFocus" title="Centrar (F)">🎯 Centrar</button><button id="bPin">📌 Fijar vista</button><button id="bPinX">↺ Vista original</button><button id="bEco">⚡ Ahorro: no</button></div>
 <div id="empty"><b>¿Qué quieres crear?</b><div><button data-add="cube"><span>🧊</span>Cubo</button><button data-add="sphere"><span>⚪</span>Esfera</button><button data-add="cyl"><span>🥫</span>Cilindro</button><button data-add="pyr"><span>🔺</span>Pirámide</button></div></div>
 <div id="pxDlg"><div><b>👾 Pixel art a 3D</b>
 <button id="pxSpr">👾 Mi dibujo de Sprites</button><button id="pxBag">🎒 De Mi Mochila</button><button id="pxImg">🖼 Una imagen de la PC</button><p id="pxMsg"></p><button id="pxNo">✕ Cancelar</button><input type="file" id="fPx" accept="image/*" hidden></div></div>
@@ -4069,7 +4069,9 @@ const pad=$('pad'),pk=$('pk');let pv=null;const CV={x:0,y:0};
 function padMove(e){const r=pad.getBoundingClientRect(),R=r.width/2-17;let dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);const m=Math.hypot(dx,dy);if(m>R){dx*=R/m;dy*=R/m}CV.x=dx/R;CV.y=dy/R;pk.style.transform='translate('+dx+'px,'+dy+'px)'}
 pad.addEventListener('pointerdown',e=>{pad.setPointerCapture(e.pointerId);pv=e.pointerId;padMove(e)});pad.addEventListener('pointermove',e=>{if(pv===e.pointerId)padMove(e)});
 function padUp(e){if(pv===e.pointerId){pv=null;CV.x=CV.y=0;pk.style.transform=''}}pad.addEventListener('pointerup',padUp);pad.addEventListener('pointercancel',padUp);
-$('zIn').onclick=()=>{orb.r=Math.max(1.2,orb.r*.85)};$('zOut').onclick=()=>{orb.r=Math.min(60,orb.r/.85)};$('zRst').onclick=()=>{orb.th=.7;orb.ph=1.15;orb.r=6;orb.t.set(0,.5,0)};
+$('zIn').onclick=()=>{orb.r=Math.max(1.2,orb.r*.85)};$('zOut').onclick=()=>{orb.r=Math.min(60,orb.r/.85)};const vista=()=>{let v=null;try{v=JSON.parse(localStorage.getItem('gr-vista'))}catch(_){}v=v||{th:.7,ph:1.15,r:6,t:[0,.5,0]};orb.th=v.th;orb.ph=v.ph;orb.r=v.r;orb.t.fromArray(v.t);wake()};$('zRst').onclick=vista;vista();
+$('bPin').onclick=()=>{try{localStorage.setItem('gr-vista',JSON.stringify({th:orb.th,ph:orb.ph,r:orb.r,t:orb.t.toArray()}));$('hint').textContent='📌 Vista guardada'}catch(_){$('hint').textContent='No se pudo guardar la vista'}};
+$('bPinX').onclick=()=>{try{localStorage.removeItem('gr-vista')}catch(_){}vista()};
 let tl=performance.now();
 function loop(){const n=performance.now(),dt=Math.min(.05,(n-tl)/1000);tl=n;if(CV.x||CV.y){orb.th-=CV.x*1.4*dt;orb.ph=Math.max(.08,Math.min(Math.PI-.08,orb.ph-CV.y*1.1*dt))}camUpd();if(gz.visible)gizScale();if(!(window.GRSala&&GRSala.on)&&(n<wakeT||n-drawnT>500)){drawnT=n;rend.render(sc,cam)}requestAnimationFrame(loop)}
 {let s=null;try{s=localStorage.getItem('gr-m3d')}catch(_){}hist.push(snap());if(s)try{load(s);hist[0]=s}catch(_){clearAll()}}
@@ -4175,6 +4177,6 @@ window.__m={marks:()=>[...marks],groups:()=>groups,pivot,addModel,bagSave,objs:(
 <script src="chat3d.js"></script>
 <script src="rigs-roblox.js"></script>
 <script src="huesos.js"></script>
-<script src="animar.js"></script><script src="anim-glb.js"></script><script src="anim-id.js"></script><script src="giro.js"></script><script src="texto.js"></script><script src="vehiculo.js"></script><script src="particulas3d.js"></script><script src="panel.js"></script><script src="obj.js"></script>
+<script src="animar.js"></script><script src="anim-glb.js"></script><script src="anim-id.js"></script><script src="giro.js"></script><script src="texto.js"></script><script src="vehiculo.js"></script><script src="particulas3d.js"></script><script src="panel.js"></script><script src="obj.js"></script><script src="texto3d.js"></script><script src="reducir.js"></script><script src="revisar.js"></script>
 <script src="equipar.js"></script><script src="sala.js"></script><script src="referencia.js"></script><script src="nombres.js"></script><script src="ia-mas.js"></script>
-<script>GRCrack.init();GRRig.init();GRAnim.init();GREquip.init();GRSala.init();GRText.init();GRVeh.init();GRFx.init();GRName.init();GRPanel.init();GRIAMas.init();refresh()</script></body></html>
+<script>GRCrack.init();GRRig.init();GRAnim.init();GREquip.init();GRSala.init();GRText.init();GRVeh.init();GRFx.init();GRText3D.init();GRReduce.init();GRCheck.init();GRName.init();GRPanel.init();GRIAMas.init();refresh()</script></body></html>

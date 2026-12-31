@@ -12,7 +12,7 @@ try{Object.assign(bind,JSON.parse(localStorage.getItem('gr-sala-teclas'))||{})}c
 const saveKeys=()=>{try{localStorage.setItem('gr-sala-teclas',JSON.stringify(bind))}catch(_){}};
 const keyName=k=>k===' '?'Espacio':k==='shift'?'Shift':k.startsWith('arrow')?{arrowup:'↑',arrowdown:'↓',arrowleft:'←',arrowright:'→'}[k]:k.toUpperCase();
 const held=a=>!!(keys[bind[a]]||ARROW[a]&&keys[ARROW[a]]&&!Object.values(bind).includes(ARROW[a]));
-let box,cv,R,S,cam,on=false,raf=0,last=0,ch=null,keys={},joy=null,yaw=0,pitch=.25,dist=14,run=false,slow=false,action=null,state='idle',st=0,from=null,blend=1,shown=null,solids=[],mine=[],cars=[],car=null,cones=[],looked=0,unit=5,fxs=[],parts=null;
+let box,cv,R,S,cam,on=false,raf=0,last=0,ch=null,keys={},joy=null,yaw=0,pitch=.25,dist=14,run=false,slow=false,action=null,state='idle',st=0,from=null,blend=1,shown=null,solids=[],mine=[],cars=[],car=null,cones=[],looked=0,unit=5,fxs=[],parts=null,hemi=null,sun=null,lamps=[],light='estudio';
 const hint=t=>{$g('hint').textContent=t};
 const skels=()=>[...new Set(objs.filter(o=>o.rig&&!o.rig.acc&&!o.hidden&&!(window.GRVeh&&GRVeh.is(o))).map(o=>o.rig.k))];
 const rootRig=()=>GRRig.rootOf(ch.k).rig;
@@ -34,8 +34,17 @@ function room(y,H,c){const u=H,W=u*9;mesh(W*2,.2,W*2,0x2a2735,c.x,y-.2,c.z,false
 function copyMesh(o){const m=new THREE.Mesh(o.mesh.geometry,o.mesh.material);m.userData.shared=true;m.position.copy(o.mesh.position);if(o.fx){m.visible=false;fxs.push([o,m])}S.add(m);return m}
 
 /* ---------- personaje y vehículos ---------- */
+/* luz: color del cielo, luz general, sol y su altura */
+const LIGHT={estudio:{n:'💡 Estudio',bg:0x17151d,sky:0xffffff,gr:0x55506a,h:1.7,sc:0xffffff,s:2,p:[3,6,4]},dia:{n:'☀ Día',bg:0x8ecbff,sky:0xdcefff,gr:0x8a7a5c,h:1.9,sc:0xfff3d6,s:2.6,p:[2,8,3]},
+  tarde:{n:'🌇 Atardecer',bg:0xf08a5d,sky:0xffc9a3,gr:0x4a3150,h:1.1,sc:0xff9a4a,s:2.4,p:[8,2.2,2]},noche:{n:'🌙 Noche',bg:0x070a18,sky:0x6f86d6,gr:0x141226,h:.55,sc:0x9db4ff,s:.55,p:[-4,7,-3]}};
+function applyLight(){const L=LIGHT[light]||LIGHT.estudio;if(!S||!hemi)return;S.background.setHex(L.bg);hemi.color.setHex(L.sky);hemi.groundColor.setHex(L.gr);hemi.intensity=L.h;sun.color.setHex(L.sc);sun.intensity=L.s;sun.position.set(...L.p);
+  for(const l of lamps)l.visible=light==='noche'||light==='tarde';const b=document.getElementById('slSun');if(b)b.textContent=L.n}
+/* el fuego, las chispas y la magia alumbran de noche (hasta 6, para que no pese) */
+function addLamps(){const G={fuego:0xff8a2a,chispas:0xffc24a,magia:0xb06bff,brillos:0xffe27a};for(const[o,m]of fxs){if(lamps.length>=6||!o.fx||!G[o.fx.k])continue;const l=new THREE.PointLight(G[o.fx.k],unit*unit*.5,unit*3,2);m.updateWorldMatrix(true,false);l.userData.m=m;m.getWorldPosition(l.position);l.position.y+=unit*.15;S.add(l);lamps.push(l)}}
+function camSaved(){try{return JSON.parse(localStorage.getItem('gr-sala-cam'))}catch(_){return null}}
+function applyCam(){const v=camSaved();if(!v)return;const u=car?car.len:ch?ch.H:1;yaw=(car?car.head:0)+v.yaw;pitch=v.pitch;dist=u*v.k}
 function load(k){for(const m of mine){S.remove(m);if(m.geometry&&!m.userData.shared)m.geometry.dispose()}S.clear();mine=[];solids=[];cars=[];cones=[];car=null;ch=null;fxs=[];if(parts){parts.dispose();parts=null}
-  S.add(new THREE.HemisphereLight(0xffffff,0x55506a,1.7));const dl=new THREE.DirectionalLight(0xffffff,2);dl.position.set(3,6,4);S.add(dl);
+  hemi=new THREE.HemisphereLight(0xffffff,0x55506a,1.7);S.add(hemi);sun=new THREE.DirectionalLight(0xffffff,2);sun.position.set(3,6,4);S.add(sun);lamps=[];
   const keysV=window.GRVeh?GRVeh.list():[];
   if(k!==null){const src=GRRig.source(k),rest=GRRig.solve(src,{}),mn=V(1e9,1e9,1e9),mx=V(-1e9,-1e9,-1e9);
     for(const p of rest)for(const v of p.s.verts){const w=V(...v).applyQuaternion(p.dq).add(p.pos);mn.min(w);mx.max(w)}
@@ -50,6 +59,7 @@ function load(k){for(const m of mine){S.remove(m);if(m.geometry&&!m.userData.sha
   /* lo demás de tu escena queda como decorado sólido */
   for(const o of objs){if(o.hidden||o.rig||(window.GRVeh&&GRVeh.is(o)))continue;if(o.txt){copyMesh(o);continue}copyMesh(o);if(o.fx)continue;const b=boxOf([o]);if(b.mx[1]-base>unit*.04)solids.push({mn:b.mn.slice(),mx:b.mx.slice()})}
   for(const c of cars)fxs.push(...c.fx);if(fxs.length&&window.GRFx){parts=GRFx.system(S);parts.sync(fxs)}
+  addLamps();applyLight();
   /* si aparece metido dentro de algo, empieza encima */
   if(ch)for(const b of solids)if(!b.car&&ch.pos.x>b.mn[0]&&ch.pos.x<b.mx[0]&&ch.pos.z>b.mn[2]&&ch.pos.z<b.mx[2])ch.pos.y=Math.max(ch.pos.y,b.mx[1]);
   /* el personaje no empieza metido dentro de un vehículo */
@@ -63,7 +73,7 @@ function hitCones(dt){for(const c of cones){const p=c.m.position;for(const q of 
     if(c.v.lengthSq()>.0001){p.addScaledVector(c.v,dt);c.v.y-=unit*5*dt;c.m.rotation.x+=c.v.z*dt*1.5;c.m.rotation.z-=c.v.x*dt*1.5;if(p.y<c.y){p.y=c.y;c.v.multiplyScalar(.6);c.v.y=Math.abs(c.v.y)*.4;if(c.v.length()<unit*.08){c.v.set(0,0,0);c.m.rotation.set(0,0,Math.PI/2);p.y=c.y-unit*.03}}}}}
 /* ---------- manejar ---------- */
 const nearCar=()=>ch?cars.map(c=>[Math.hypot(c.pos.x-ch.pos.x,c.pos.z-ch.pos.z)-c.len/2,c]).sort((a,b)=>a[0]-b[0]).filter(q=>q[0]<ch.H*.8).map(q=>q[1])[0]:null;
-function getIn(c){car=c;c.driven=true;keys={};action=null;dist=c.len*2.6;yaw=c.head+Math.PI;pitch=.32;if(ch)ch.group.visible=false;buttons()}
+function getIn(c){car=c;c.driven=true;keys={};action=null;dist=c.len*2.6;yaw=c.head+Math.PI;pitch=.32;applyCam();if(ch)ch.group.visible=false;buttons()}
 function getOut(){if(!car||!ch)return;const c=car,side=c.wide/2+ch.H*.3;c.driven=false;c.v=0;car=null;keys={};
   /* se baja por el primer lado que esté libre */
   const spots=[[1,0],[-1,0],[0,-1],[0,1]].map(([l,f])=>[c.pos.x+Math.cos(c.head)*l*side+Math.sin(c.head)*f*(c.len/2+ch.H*.3),c.pos.z-Math.sin(c.head)*l*side+Math.cos(c.head)*f*(c.len/2+ch.H*.3)]);
@@ -110,15 +120,14 @@ function frame(n){if(!on)return;const dt=Math.min(.05,(n-last)/1000||0)*(slow?.3
   const near=!car&&nearCar(),cb=$g('slCar');cb.hidden=car?!ch&&cars.length<2:!near;cb.textContent=car?(ch?'⏏ Bajarse (E)':'🔀 Otro vehículo (E)'):'🚗 Subirse (E)';
   const w=box.clientWidth,h=box.clientHeight;if(cv.width!==Math.round(w*R.getPixelRatio())||cv.height!==Math.round(h*R.getPixelRatio())){R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
   const t=car?car.pos.clone().add(V(0,car.h*.8,0)):ch.pos.clone().add(V(0,ch.H*.7,0));cam.position.set(t.x+Math.sin(yaw)*Math.cos(pitch)*dist,t.y+Math.sin(pitch)*dist,t.z+Math.cos(yaw)*Math.cos(pitch)*dist);cam.lookAt(t);
-  if(parts)parts.update(dt,cam,R);R.render(S,cam);$g('slState').textContent=car?(car.fly?'🚁 ':'🚗 ')+car.name+' · '+Math.round(Math.abs(car.v)/car.len*22)+' km/h':action?'▶ '+(action.name||'animación'):SLOTS[state][0]+(slotAnim(state)?' · ID '+slotId(state):' · sin animación');raf=requestAnimationFrame(frame)}
+  if(parts)parts.update(dt,cam,R);for(const l of lamps){l.userData.m.getWorldPosition(l.position);l.position.y+=unit*.15}R.render(S,cam);$g('slState').textContent=car?(car.fly?'🚁 ':'🚗 ')+car.name+' · '+Math.round(Math.abs(car.v)/car.len*22)+' km/h':action?'▶ '+(action.name||'animación'):SLOTS[state][0]+(slotAnim(state)?' · ID '+slotId(state):' · sin animación');raf=requestAnimationFrame(frame)}
 
 /* ---------- controles ---------- */
 function play(a){action=a;from=shown;blend=0;st=0}
 function buttons(){$g('slSet').hidden=!ch||!!car;$g('slRun').textContent=car?'💨 Turbo':'💨 Correr';$g('slJump').textContent=car?(car.fly?'⤒ Subir':'🛑 Freno'):'⤒ Saltar';
-  box.querySelector('.help').textContent=car?(car.fly?'W S avanzar · A D girar · Espacio subir · C bajar · Shift turbo':'W S acelerar y reversa · A D girar · Espacio frenar · Shift turbo')+' · arrastra para mirar':'E sube a un vehículo · arrastra para mirar';
+  box.querySelector('.help').textContent=car?(car.fly?'W S · A D · Espacio subir · C bajar · Shift turbo':'W S · A D · Espacio freno · Shift turbo'):cars.length?'E · vehículo':'';
   if(!ch||car){$g('slActs').textContent='';$g('slCfg').hidden=true;$g('slNext').hidden=!ch||skels().length<2;return}
   const L=anims(),B=$g('slActs');B.textContent='';L.forEach((a,i)=>{const b=document.createElement('button');b.textContent='▶ '+named(a,i)+(i<9?' ('+(i+1)+')':'');b.onclick=()=>{play(a);b.blur()};B.appendChild(b)});
-  if(!L.length){const s=document.createElement('small');s.textContent='Este personaje aún no tiene animaciones: se mueve con las automáticas.';B.appendChild(s)}
   drawCfg();
   $g('slNext').hidden=skels().length<2}
 function drawCfg(){const cfg=$g('slCfg'),bones=new Set(GRRig.skeleton(ch.k).filter(o=>!o.rig.acc).map(o=>o.rig.n));cfg.textContent='';
@@ -139,7 +148,7 @@ function setKey(k){if(k!=='escape'){if(/^[0-9]$/.test(k)||['control','alt','meta
 function open(want){const L=skels(),C=window.GRVeh?GRVeh.list():[];if(!L.length&&!C.length)return hint('Primero agrega un personaje (🤖 Roblox Rigs) o un vehículo (🚗 Vehículo)');
   if(!box)build();GRRig.off();if(window.GRCrack&&GRCrack.isOn())GRCrack.off();if(window.GREquip)GREquip.toggle(false);
   const s=objs[sel],vk=typeof want==='string'?want:s&&window.GRVeh&&GRVeh.is(s)?GRVeh.keyOf(s):null;on=true;keys={};joy=null;box.hidden=false;$g('slErr').hidden=true;
-  try{load(s&&s.rig&&L.includes(s.rig.k)?s.rig.k:L.length?L[0]:null);yaw=Math.PI*.85;const c=cars.find(c=>c.k===vk)||(!ch&&cars[0]);if(c)getIn(c)}catch(e){return fail(e)}last=performance.now();raf=requestAnimationFrame(frame);loadIds()}
+  try{load(s&&s.rig&&L.includes(s.rig.k)?s.rig.k:L.length?L[0]:null);yaw=Math.PI*.85;if(!car)applyCam();const c=cars.find(c=>c.k===vk)||(!ch&&cars[0]);if(c)getIn(c)}catch(e){return fail(e)}last=performance.now();raf=requestAnimationFrame(frame);loadIds()}
 /* si algo falla, se dice en pantalla en vez de dejar la sala vacía */
 function fail(e){console.error(e);const m=$g('slErr');m.textContent='No pude abrir la sala. Recarga la página con Ctrl + F5. Si sigue igual, manda una captura de esto: '+(e&&e.message||e);m.hidden=false;cancelAnimationFrame(raf)}
 /* al salir se suelta toda la memoria de la sala; la próxima vez se arma de nuevo */
@@ -147,11 +156,14 @@ function close(){on=false;cancelAnimationFrame(raf);keys={};joy=null;binding=nul
   if(R){R.dispose();R.forceContextLoss()}if(box)box.remove();box=cv=R=S=cam=null;refresh()}
 
 function build(){box=document.createElement('div');box.id='sala';box.hidden=true;
-  box.innerHTML='<canvas></canvas><div class="top"><button id="slNo">✕ Salir</button><button id="slNext">🔄 Personaje</button><button id="slSlow">🐢 Cámara lenta</button><button id="slSet">⚙ Animaciones</button><span id="slState"></span></div><button id="slCar" hidden></button>'+
-    '<div id="slErr" hidden></div><div id="slCfg" hidden></div><div id="slActs"></div><div id="slJoy"><i></i></div><div class="pad"><button id="slRun">💨 Correr</button><button id="slJump">⤒ Saltar</button></div><div class="help">arrastra para mirar</div>';
+  box.innerHTML='<canvas></canvas><div class="top"><button id="slNo">✕ Salir</button><button id="slNext">🔄 Personaje</button><button id="slSlow">🐢 Cámara lenta</button><button id="slSet">⚙ Animaciones</button><button id="slSun"></button><button id="slPin">📌 Fijar cámara</button><span id="slState"></span></div><button id="slCar" hidden></button>'+
+    '<div id="slErr" hidden></div><div id="slCfg" hidden></div><div id="slActs"></div><div id="slJoy"><i></i></div><div class="pad"><button id="slRun">💨 Correr</button><button id="slJump">⤒ Saltar</button></div><div class="help"></div>';
   document.body.appendChild(box);cv=box.querySelector('canvas');R=new THREE.WebGLRenderer({canvas:cv,antialias:!window.ECO});R.setPixelRatio(window.ECO?1:Math.min(devicePixelRatio||1,1.25));R.outputColorSpace=THREE.SRGBColorSpace;
   S=new THREE.Scene();S.background=new THREE.Color(0x17151d);cam=new THREE.PerspectiveCamera(50,1,.1,2000);
   $g('slNo').onclick=close;$g('slCar').onclick=e=>{e.target.blur();toggleCar()};$g('slNext').onclick=e=>{const L=skels();load(L[(L.indexOf(ch.k)+1)%L.length]);e.target.blur()};
+  try{light=localStorage.getItem('gr-sala-luz')||'estudio'}catch(_){}
+  $g('slSun').onclick=e=>{const K=Object.keys(LIGHT);light=K[(K.indexOf(light)+1)%K.length];try{localStorage.setItem('gr-sala-luz',light)}catch(_){}applyLight();e.target.blur()};
+  $g('slPin').onclick=e=>{const u=car?car.len:ch?ch.H:1;try{localStorage.setItem('gr-sala-cam',JSON.stringify({yaw:yaw-(car?car.head:0),pitch,k:dist/u}));e.target.textContent='📌 Cámara guardada'}catch(_){}e.target.blur()};
   $g('slSlow').onclick=e=>{slow=!slow;e.target.classList.toggle('on',slow);e.target.blur()};$g('slRun').onclick=e=>{run=!run;e.target.classList.toggle('on',run);e.target.blur()};
   $g('slSet').onclick=e=>{const c=$g('slCfg');c.hidden=!c.hidden;binding=null;if(!c.hidden)loadIds();e.target.blur()};for(const ev of['pointerup','pointercancel','pointerleave'])$g('slJump').addEventListener(ev,()=>keys.jump=false);$g('slJump').addEventListener('pointerdown',e=>{e.preventDefault();keys.jump=true});
   /* mirar alrededor */
@@ -179,5 +191,5 @@ function init(){const st=document.createElement('style');st.textContent=
   addEventListener('keydown',e=>{if(!on)return;const k=e.key.toLowerCase();e.stopImmediatePropagation();if(binding){e.preventDefault();return setKey(k)}if(e.target.tagName==='INPUT'){if(k==='escape'||k==='enter')e.target.blur();return}e.preventDefault();
     if(k==='escape')return close();if(k==='e'&&!Object.values(bind).includes('e'))return void(e.repeat||toggleCar());if(/^[1-9]$/.test(k)){if(car||!ch)return;const a=anims()[+k-1];if(a)play(a);return}keys[k]=true},true);
   addEventListener('keyup',e=>{if(on)keys[e.key.toLowerCase()]=false},true);addEventListener('blur',()=>keys={})}
-window.GRSala={init,open,close,get on(){return on},debug:()=>({pos:ch&&ch.pos.toArray(),state,H:ch&&ch.H,origin:ch&&ch.origin.toArray(),action:action&&action.name,car:car&&{pos:car.pos.toArray(),v:car.v,head:car.head,len:car.len,fly:car.fly},cars:cars.length})};
+window.GRSala={init,open,close,get on(){return on},get light(){return light},cam:()=>({yaw,pitch,dist}),debug:()=>({pos:ch&&ch.pos.toArray(),state,H:ch&&ch.H,origin:ch&&ch.origin.toArray(),action:action&&action.name,car:car&&{pos:car.pos.toArray(),v:car.v,head:car.head,len:car.len,fly:car.fly},cars:cars.length})};
 })();

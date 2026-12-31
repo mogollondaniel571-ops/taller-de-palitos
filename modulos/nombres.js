@@ -48,7 +48,7 @@ function init(){const $g=id=>document.getElementById(id),bar=$g('tbar'),views=$g
   const pop=document.createElement('div');pop.id='tmore';document.body.appendChild(pop);
   const mk=(id,t,title)=>{const b=document.createElement('button');b.id=id;b.textContent=t;b.title=title;return b};
   const vb=mk('tView','👁 Vista','Cambiar la vista de la cámara'),mb=mk('tMore','🧰 Más','Crear, rigs, huesos, grietas y más herramientas');mb.classList.add('rb','more');
-  const color={tChat:'gr',tRigs:'or',tBones:'or',tEquip:'or',tPlay:'gr',tText:'or',tFx:'gr',tCar:'or',tPiv:'pk',tCrack:'pk',tMag:'gr',tRep:'gr'},short={'Punto de giro':'Punto giro','Desbloquear todo':'Desbloq.'};
+  const color={tChat:'gr',tRigs:'or',tBones:'or',tEquip:'or',tPlay:'gr',tText:'or',tFx:'gr',tCar:'or',tRed:'pk',tRev:'gr',tPiv:'pk',tCrack:'pk',tMag:'gr',tRep:'gr'},short={'Punto de giro':'Punto giro','Desbloquear todo':'Desbloq.'};
   const first=['tChat','tText','tFx','tRigs','tBones','tEquip','tCar','tPlay','tPiv','tCrack'],have=[...bar.children].map(b=>b.id);
   const ids=['tView',...first.filter(id=>have.includes(id)),...have.filter(id=>!first.includes(id))],el={tView:vb};for(const id of have)el[id]=$g(id);
   /* «📍 Punto de giro» → icono arriba y nombre abajo, como los demás botones */
