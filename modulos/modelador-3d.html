@@ -4139,7 +4139,7 @@ GRProj.init({tool:'modelador',get:snap,blank:()=>'{"objs":[],"sel":-1,"uid":1}',
  let u=null;try{u=localStorage.getItem('gr-a3d');localStorage.removeItem('gr-a3d')}catch(_){}let k={};try{k=JSON.parse(localStorage.getItem('gr-a3d-op'))||{};localStorage.removeItem('gr-a3d-op')}catch(_){}if(u)try{if(addPixel(GRPixel3D.fromCanvas(await imgCanvas(u),64,false))&&k.capas){$('rPx').value=k.capas;$('sPx').value=k.estilo==='inflado'?'puff':'flat';pxChange(true)}}catch(_){$('hint').textContent='No pude traer el dibujo'}});
 // ---------- órdenes de la IA
 const V3ok=(v,d)=>Array.isArray(v)&&v.length===3&&v.every(Number.isFinite)?v:d,hexOk=h=>/^#[0-9a-f]{6}$/i.test(h)?h:null;
-const resumen=()=>({herramienta:'Modelador 3D',objetos:objs.map(o=>({id:o.id,forma:o.type,posicion:o.pos.map(n=>+n.toFixed(3)),tamano:[0,1,2].map(k=>+(Math.max(...o.verts.map(v=>v[k]))-Math.min(...o.verts.map(v=>v[k]))).toFixed(3)),color:o.faces.length?c2hex(o.faces[0].c):null,textura:(o.faces.find(f=>f.t)||{}).t||null}))});
+const resumen=()=>({herramienta:'Modelador 3D',objetos:objs.map(o=>({id:o.id,nombre:window.GRName?GRName.name(o):o.type,grupo:o.g?groups[o.g]:undefined,personaje_con_huesos:!!(o.rig&&!o.rig.acc)||undefined,forma:o.type,posicion:o.pos.map(n=>+n.toFixed(3)),tamano:[0,1,2].map(k=>+(Math.max(...o.verts.map(v=>v[k]))-Math.min(...o.verts.map(v=>v[k]))).toFixed(3)),color:o.faces.length?c2hex(o.faces[0].c):null,textura:(o.faces.find(f=>f.t)||{}).t||null}))});
 const done=()=>{selFace=-1;buildGizmo();refresh();commit();return{data:resumen()}};
 GRIA.init({tool:'modelador',snap,restore:async s=>{load(s);commit()},run:{
  estado:async()=>({data:resumen()}),
@@ -4163,5 +4163,5 @@ window.__m={marks:()=>[...marks],groups:()=>groups,pivot,addModel,bagSave,objs:(
 <script src="rigs-roblox.js"></script>
 <script src="huesos.js"></script>
 <script src="animar.js"></script>
-<script src="equipar.js"></script><script src="sala.js"></script><script src="referencia.js"></script><script src="nombres.js"></script>
-<script>GRCrack.init();GRRig.init();GRAnim.init();GREquip.init();GRSala.init();GRName.init();refresh()</script></body></html>
+<script src="equipar.js"></script><script src="sala.js"></script><script src="referencia.js"></script><script src="nombres.js"></script><script src="ia-mas.js"></script>
+<script>GRCrack.init();GRRig.init();GRAnim.init();GREquip.init();GRSala.init();GRName.init();GRIAMas.init();refresh()</script></body></html>
