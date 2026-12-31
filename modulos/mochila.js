@@ -31,7 +31,7 @@ async function save(src,name,extra){const t=trim(src);if(!t)throw new Error('vac
   const big=canvas(1280,720),x=big.getContext('2d'),k=Math.min(360/t.height,640/t.width),w=Math.round(t.width*k),h=Math.round(t.height*k);
   x.imageSmoothingEnabled=k<1;x.drawImage(t,(1280-w)>>1,(720-h)>>1,w,h);
   const th=canvas(144,81),y=th.getContext('2d');y.fillStyle='#fff';y.fillRect(0,0,144,81);y.drawImage(big,0,0,144,81);
-  await put('library',{...extra,id:'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name,kind:'obj',updated:Date.now(),thumb:th.toDataURL('image/jpeg',.8),png:big.toDataURL('image/png')})}
+  await put('library',{...extra,id:(extra&&extra.rid)||'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name,kind:'obj',updated:Date.now(),thumb:th.toDataURL('image/jpeg',.8),png:big.toDataURL('image/png')})}
 
 let O=null,box=null,tab='library',once=null;
 const use=()=>once||O;
@@ -45,6 +45,7 @@ function style(){if(document.getElementById('gm-css'))return;const s=el('style')
 '#gm .gm-head{display:flex;gap:6px;align-items:center;flex-wrap:wrap}#gm .gm-head b{font-size:16px;margin-right:6px}#gm .gm-head span{flex:1}'+
 '#gm .gm-grid{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));grid-auto-rows:max-content;gap:8px}'+
 '#gm .gm-grid button{display:flex;flex-direction:column;gap:5px;align-items:stretch;padding:6px}#gm .gm-grid img{width:100%;aspect-ratio:16/9;object-fit:contain;background:#fff;border-radius:5px}#gm .gm-grid strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'+
+'#gm .gm-id{background:#ffe14d;color:#111;border-radius:6px;padding:4px}'+
 '#gm p{grid-column:1/-1;color:#a49fb4;line-height:1.6;margin:8px 0}#gm .gm-msg{color:#8fdcc2;min-height:16px}';
   document.head.appendChild(s)}
 async function render(){
@@ -56,6 +57,7 @@ async function render(){
   for(const r of recs){const b=el('button');b.title=use().useText+': '+r.name;const i=el('img');i.src=r.thumb||'';i.alt='';
     b.append(i,el('strong',(r.name||'Sin nombre')+(r.anims?' · 🎞 '+r.anims:'')),el('small',r.m3d&&use().model3d?(r.tipo==='char'?'🧍 Traer personaje 3D':r.tipo==='obj'?'🎒 Traer objeto 3D':'🧊 Traer el modelo 3D'):'＋ '+use().useText));
     b.onclick=async()=>{try{const c=await toCanvas(r,tab);if(!c){msg.textContent='Ese dibujo está vacío.';return}hide();await use().use(c,r.name||'Dibujo',r)}catch(_){msg.textContent='No pude abrir ese dibujo.'}};
+    if(r.aid){const c=el('small','📋 Copiar ID '+r.aid,'gm-id');c.onclick=async e=>{e.stopPropagation();try{await navigator.clipboard.writeText(r.aid);msg.textContent='ID '+r.aid+' copiado'}catch(_){prompt('Copia el ID',r.aid)}};b.appendChild(c)}
     grid.appendChild(b)}}
 function show(t){once=t&&t.use?t:null;if(!box){box=el('div');box.id='gm';const card=el('div','','gm-card'),head=el('div','','gm-head');
     head.appendChild(el('b','🎒 Mi Mochila'));
@@ -74,5 +76,5 @@ function init(o){O=Object.assign({useText:'Usar'},o);style();const b=el('button'
   document.querySelector('.gr-brand').after(b);
   /* los atajos de teclado de la herramienta no deben actuar con la Mochila abierta */
   addEventListener('keydown',e=>{if(box&&box.classList.contains('show')&&e.key!=='Escape')e.stopImmediatePropagation()},true)}
-window.GRMochila={init,show,trim,save};
+window.GRMochila={init,show,trim,save,all};
 })();

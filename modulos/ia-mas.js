@@ -40,7 +40,7 @@ const run={
        const g=(vec(e.giro)||[0,0,0]).map(x=>x*D);p[n]={q:new THREE.Quaternion().setFromEuler(new THREE.Euler(...g)).toArray().map(x=>+x.toFixed(6)),t:(vec(e.mover)||[0,0,0]).map(f5)}}
      const key={t:Math.max(0,Math.min(30,+(Math.round((+c.segundo||0)/.05)*.05).toFixed(2))),p,s:true};
      if(c.flujo==='parejo'){key.s=false;key.o=key.i='lin'}else if(['rebote','elastico','se_pasa','de_golpe'].includes(c.flujo))key.i={rebote:'bounce',elastico:'elastic',se_pasa:'back',de_golpe:'step'}[c.flujo];return key}).sort((x,y)=>x.t-y.t).filter((x,i,L)=>!L[i+1]||L[i+1].t!==x.t);
-   GRAnim.stop();const r=rootOf(k).rig,len=Math.max(.1,Math.min(30,+a.duracion||keys[keys.length-1].t||1)),anim={name:nombre,len,loop:a.bucle!==false,keys};
+   GRAnim.stop();const r=rootOf(k).rig,len=Math.max(.1,Math.min(30,+a.duracion||keys[keys.length-1].t||1)),anim={name:nombre,len,loop:a.bucle!==false,keys,aid:(animsOf(r).find(x=>x.name===nombre)||{}).aid};
    r.lib=(r.lib||[]).filter(x=>x.name!==nombre);if(r.anim&&r.anim.name!==nombre)r.lib.push(r.anim);r.anim=anim;
    openRig(k);GRAnim.go(0);commit();refresh();return{data:{guardada:nombre,duracion:len,claves:keys.map(x=>x.t)}}},
  animacion_ver:async a=>{const k=skelOf(a.personaje),A=select(k,a.nombre);if(!A||!A.keys.length)throw new Error('Ese personaje no tiene animaciones');openRig(k);GRAnim.go(+a.segundo||0);
