@@ -3810,8 +3810,9 @@ const V3=a=>new THREE.Vector3(...a),lerp=(a,b,t)=>a+(b-a)*t,clone=o=>JSON.parse(
 let objs=[],sel=-1,selFace=-1,tool='move',uid=1;
 const hist=[],redo=[];
 const faceTool=()=>tool==='ext'||tool==='inset'||tool==='paint';
-function snap(){return JSON.stringify({objs:objs.map(o=>({id:o.id,type:o.type,pos:o.pos,verts:o.verts,faces:o.faces,round:o.round,det:o.det,mirror:o.mirror,hidden:o.hidden,px:o.px,tx:o.tx,g:o.g,pv:o.pv,lock:o.lock,rig:o.rig,nm:o.nm,kind:o.kind,txt:o.txt,veh:o.veh,fx:o.fx})),sel,uid,tex:usedTex(),grp:groups})}
-function load(s){const d=JSON.parse(s);if(!Array.isArray(d.objs))throw 0;clearAll();uid=d.uid||1;Object.assign(custom,d.tex||{});d.objs.forEach(o=>(o.faces||[]).forEach(f=>{if(f.t==='hielo')f.t='vidrio'}));groups=Object.assign({},d.grp);marks.clear();solo=null;for(const o of d.objs)addObj(o);sel=d.sel<objs.length?d.sel:-1;selFace=-1;refresh()}
+function snap(){return JSON.stringify({objs:objs.map(o=>({id:o.id,type:o.type,pos:o.pos,verts:o.verts,faces:o.faces,round:o.round,det:o.det,mirror:o.mirror,hidden:o.hidden,px:o.px,tx:o.tx,g:o.g,pv:o.pv,lock:o.lock,rig:o.rig,nm:o.nm,kind:o.kind,txt:o.txt,veh:o.veh,fx:o.fx})),sel,uid,tex:usedTex(),grp:groups,cine:cineData||undefined})}
+var cineData=null;
+function load(s){const d=JSON.parse(s);if(!Array.isArray(d.objs))throw 0;clearAll();uid=d.uid||1;Object.assign(custom,d.tex||{});d.objs.forEach(o=>(o.faces||[]).forEach(f=>{if(f.t==='hielo')f.t='vidrio'}));groups=Object.assign({},d.grp);cineData=d.cine||null;marks.clear();solo=null;for(const o of d.objs)addObj(o);sel=d.sel<objs.length?d.sel:-1;selFace=-1;refresh();if(window.GRCine)GRCine.reloaded()}
 function save(){try{localStorage.setItem('gr-m3d',hist[hist.length-1])}catch(_){}}
 function commit(){const s=snap();if(s===hist[hist.length-1])return;hist.push(s);if(hist.length>60)hist.shift();
  /* los modelos pesados no acumulan cientos de MB de pasos de Atrás */
@@ -4073,7 +4074,7 @@ $('zIn').onclick=()=>{orb.r=Math.max(1.2,orb.r*.85)};$('zOut').onclick=()=>{orb.
 $('bPin').onclick=()=>{try{localStorage.setItem('gr-vista',JSON.stringify({th:orb.th,ph:orb.ph,r:orb.r,t:orb.t.toArray()}));$('hint').textContent='📌 Vista guardada'}catch(_){$('hint').textContent='No se pudo guardar la vista'}};
 $('bPinX').onclick=()=>{try{localStorage.removeItem('gr-vista')}catch(_){}vista()};
 let tl=performance.now();
-function loop(){const n=performance.now(),dt=Math.min(.05,(n-tl)/1000);tl=n;if(CV.x||CV.y){orb.th-=CV.x*1.4*dt;orb.ph=Math.max(.08,Math.min(Math.PI-.08,orb.ph-CV.y*1.1*dt))}camUpd();if(gz.visible)gizScale();if(!(window.GRSala&&GRSala.on)&&(n<wakeT||n-drawnT>500)){drawnT=n;rend.render(sc,cam)}requestAnimationFrame(loop)}
+function loop(){const n=performance.now(),dt=Math.min(.05,(n-tl)/1000);tl=n;if(CV.x||CV.y){orb.th-=CV.x*1.4*dt;orb.ph=Math.max(.08,Math.min(Math.PI-.08,orb.ph-CV.y*1.1*dt))}camUpd();if(window.GRCine)GRCine.tick();if(gz.visible)gizScale();if(!(window.GRSala&&GRSala.on)&&(n<wakeT||n-drawnT>500)){drawnT=n;rend.render(sc,cam)}requestAnimationFrame(loop)}
 {let s=null;try{s=localStorage.getItem('gr-m3d')}catch(_){}hist.push(snap());if(s)try{load(s);hist[0]=s}catch(_){clearAll()}}
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));$('pa').hidden=b.dataset.tab!=='a';$('pb').hidden=b.dataset.tab!=='b'});
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{[orb.th,orb.ph]=b.dataset.view.split(',').map(Number)});
@@ -4178,5 +4179,5 @@ window.__m={marks:()=>[...marks],groups:()=>groups,pivot,addModel,bagSave,objs:(
 <script src="rigs-roblox.js"></script>
 <script src="huesos.js"></script>
 <script src="animar.js"></script><script src="anim-glb.js"></script><script src="anim-id.js"></script><script src="giro.js"></script><script src="texto.js"></script><script src="vehiculo.js"></script><script src="efecto-id.js"></script><script src="efecto3d.js"></script><script src="particulas3d.js"></script><script src="panel.js"></script><script src="obj.js"></script><script src="texto3d.js"></script><script src="reducir.js"></script><script src="revisar.js"></script><script src="calco.js"></script><script src="sonidos.js"></script>
-<script src="equipar.js"></script><script src="sala-npc.js"></script><script src="sala.js"></script><script src="referencia.js"></script><script src="nombres.js"></script><script src="ia-mas.js"></script>
-<script>GRCrack.init();GRRig.init();GRAnim.init();GREquip.init();GRSala.init();GRText.init();GRVeh.init();GRFx.init();GRText3D.init();GRReduce.init();GRCheck.init();GRDecal.init();GRName.init();GRPanel.init();GRIAMas.init();refresh()</script></body></html>
+<script src="equipar.js"></script><script src="sala-npc.js"></script><script src="sala.js"></script><script src="cine.js"></script><script src="referencia.js"></script><script src="nombres.js"></script><script src="ia-mas.js"></script>
+<script>GRCrack.init();GRRig.init();GRAnim.init();GREquip.init();GRSala.init();GRCine.init();GRText.init();GRVeh.init();GRFx.init();GRText3D.init();GRReduce.init();GRCheck.init();GRDecal.init();GRName.init();GRPanel.init();GRIAMas.init();refresh()</script></body></html>

@@ -182,11 +182,11 @@ function close(){if(window.GRNpc)GRNpc.reset();on=false;cancelAnimationFrame(raf
   if(R){R.dispose();R.forceContextLoss()}if(box)box.remove();box=cv=R=S=cam=null;refresh()}
 
 function build(){box=document.createElement('div');box.id='sala';box.hidden=true;
-  box.innerHTML='<canvas></canvas><div class="top"><button id="slNo">✕ Salir</button><button id="slNext">🔄 Personaje</button><button id="slSlow">🐢 Cámara lenta</button><button id="slSet">⚙ Animaciones</button><button id="slSun"></button><button id="slPin">📌 Fijar cámara</button><span id="slState"></span></div><button id="slCar" hidden></button>'+
+  box.innerHTML='<canvas></canvas><div class="top"><button id="slNo">✕ Salir</button><button id="slNext">🔄 Personaje</button><button id="slSlow">🐢 Cámara lenta</button><button id="slSet">⚙ Animaciones</button><button id="slCine">🎬 Cinemática</button><button id="slSun"></button><button id="slPin">📌 Fijar cámara</button><span id="slState"></span></div><button id="slCar" hidden></button>'+
     '<div id="slErr" hidden></div><div id="slCfg" hidden></div><div id="slActs"></div><div id="slJoy"><i></i></div><div class="pad"><button id="slRun">💨 Correr</button><button id="slJump">⤒ Saltar</button></div><div class="help"></div>';
   document.body.appendChild(box);cv=box.querySelector('canvas');R=new THREE.WebGLRenderer({canvas:cv,antialias:!window.ECO});R.setPixelRatio(window.ECO?1:Math.min(devicePixelRatio||1,1.25));R.outputColorSpace=THREE.SRGBColorSpace;
   S=new THREE.Scene();S.background=new THREE.Color(0x17151d);cam=new THREE.PerspectiveCamera(50,1,.1,2000);
-  $g('slNo').onclick=close;$g('slCar').onclick=e=>{e.target.blur();toggleCar()};$g('slNext').onclick=e=>{const L=skels();load(L[(L.indexOf(ch.k)+1)%L.length]);e.target.blur()};
+  $g('slNo').onclick=close;$g('slCine').onclick=()=>{close();GRCine.open()};$g('slCar').onclick=e=>{e.target.blur();toggleCar()};$g('slNext').onclick=e=>{const L=skels();load(L[(L.indexOf(ch.k)+1)%L.length]);e.target.blur()};
   try{light=localStorage.getItem('gr-sala-luz')||'estudio'}catch(_){}
   $g('slSun').onclick=e=>{const K=Object.keys(LIGHT);light=K[(K.indexOf(light)+1)%K.length];try{localStorage.setItem('gr-sala-luz',light)}catch(_){}applyLight();e.target.blur()};
   $g('slPin').onclick=e=>{const u=car?car.len:ch?ch.H:1;try{localStorage.setItem('gr-sala-cam',JSON.stringify({yaw:yaw-(car?car.head:0),pitch,k:dist/u}));e.target.textContent='📌 Cámara guardada'}catch(_){}e.target.blur()};

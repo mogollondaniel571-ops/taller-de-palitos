@@ -69,13 +69,13 @@ function localPose(k){const L={};for(const o of skeleton(k)){if(o.rig.acc)contin
 const applyPose=(k,L)=>apply(source(k),L);
 const curSkel=()=>{const o=byId(cur);if(o&&o.rig)return o.rig.k;const r=objs.find(q=>q.rig);return r?r.rig.k:null};
 const rootOf=k=>skeleton(k)[0];
-function posed(msg){const k=curSkel();if(window.GRAnim)GRAnim.posed(k);commit();refresh();hint(msg)}
+function posed(msg){const k=curSkel();if(window.GRCine&&GRCine.on())GRCine.posed(k);else if(window.GRAnim)GRAnim.posed(k);commit();refresh();hint(msg)}
 function resetPose(){const k=curSkel();if(k===null)return hint('Todavía no hay huesos');if(window.GRAnim)GRAnim.stop();applyPose(k,{});posed('↺ Pose inicial')}
 function savePose(){const k=curSkel();if(k===null)return hint('Todavía no hay huesos');const r=rootOf(k).rig;r.poses=r.poses||[];
   const nm=prompt('Nombre de la pose','Pose '+(r.poses.length+1));if(nm===null)return;r.pnames=r.poses.map((p,i)=>(r.pnames||[])[i]||'Pose '+(i+1));if(r.poses.length>=12){r.poses.shift();r.pnames.shift()}r.poses.push(localPose(k));r.pnames.push(nm.trim().slice(0,30)||'Pose '+r.poses.length);commit();ui();hint('💾 Pose guardada')}
 
 /* ---------- flechas y aros (los mismos del Modelador) puestos en la articulación ---------- */
-function startDrag(axis,dir,e){const o=byId(cur);if(!o||!o.rig||axis==='all'||!dir)return null;if(window.GRAnim)GRAnim.stop();
+function startDrag(axis,dir,e){const o=byId(cur);if(!o||!o.rig||axis==='all'||!dir)return null;if(window.GRAnim)GRAnim.stop();if(window.GRCine)GRCine.stop();
   const J=joint(o),a=scr(J),v=scr(J.clone().add(dir)).sub(a);
   drag={o,dir,J,a,v,l2:Math.max(400,v.lengthSq()),rot:tool==='rot'&&tab==='pose',sx:e.clientX,sy:e.clientY,last:Math.atan2(e.clientY-a.y,e.clientX-a.x),ang:0,done:0,j0:o.rig.j.slice(),
     src:tab==='pose'?source(o.rig.k):null,L:tab==='pose'?localPose(o.rig.k):null};return{kind:'mask'}}

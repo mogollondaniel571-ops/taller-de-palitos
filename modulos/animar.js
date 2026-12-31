@@ -93,7 +93,7 @@ function stretch(){edit(A=>{const last=A.keys.length?A.keys[A.keys.length-1].t:0
   for(const x of A.keys){x.t=snapT(x.t*f);m.set(x.t,x)}A.keys=[...m.values()];hint('⤢ Los ◆ ahora llenan los '+A.len+' s')})}
 function drawPoses(){const L=$g('tlPosePop'),n=GRRig.poseCount();L.innerHTML='<button data-save>💾 Guardar esta pose</button>'+Array.from({length:n},(_,i)=>'<button data-p="'+i+'"></button>').join('');L.querySelectorAll('[data-p]').forEach(b=>b.textContent=GRRig.poseName(+b.dataset.p));
   L.querySelector('[data-save]').onclick=()=>{GRRig.savePose();drawPoses()};L.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{GRRig.usePose(+b.dataset.p);L.hidden=true})}
-function show(v){if(!bar)return;bar.hidden=!v;if(v)draw();else{stop();closeMenu();if(window.GRSpin)GRSpin.close();$g('tlPosePop').hidden=true;$g('tlAnimPop').hidden=true}if(window.GRRef)GRRef.show(v)}
+function show(v){if(!bar)return;if(window.GRCine&&GRCine.on())v=false;bar.hidden=!v;if(v)draw();else{stop();closeMenu();if(window.GRSpin)GRSpin.close();$g('tlPosePop').hidden=true;$g('tlAnimPop').hidden=true}if(window.GRRef)GRRef.show(v)}
 
 /* ---------- sonidos ---------- */
 function drawSounds(){const L=$g('tlSndPop');if(!L||L.hidden)return;const A=info();L.textContent='';
