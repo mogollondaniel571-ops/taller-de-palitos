@@ -24,7 +24,7 @@ function frame(){const A=api(),D=A.data(),t=A.time(),s=A.camAt(t);if(!s||!R)retu
 
 function rows(){const A=api(),D=A.data(),pct=t=>(t/D.len*100).toFixed(2)+'%',T=$g('cvTrack');T.textContent='';
   const add=(t,cls,txt,sel)=>{if(t>D.len+1e-6)return;const b=document.createElement('b');b.className=cls+(pick&&pick.kind===cls&&Math.abs(pick.t-t)<EPS&&pick.id===sel?' on':'');b.style.left=pct(t);if(txt)b.textContent=txt;b.dataset.t=t;b.dataset.kind=cls;if(sel)b.dataset.id=sel;T.appendChild(b)};
-  for(const k of D.keys)add(k.t,'key');for(const f of D.fx||[])add(f.t,'fx',MARK[f.k],f.k);for(const q of D.snd||[])add(q.t,'snd','🔊',q.id);
+  for(const k of D.keys)add(k.t,'key');for(const c of D.lights||[])add(c.t,'fx',A.LIGHT[c.l].n.split(' ')[0],'luz-'+c.l);for(const f of D.fx||[])add(f.t,'fx',MARK[f.k],f.k);for(const q of D.snd||[])add(q.t,'snd','🔊',q.id);
   const u=document.createElement('u');u.id='cvHead';u.style.left=pct(A.time());T.appendChild(u)}
 function flows(){const k=seg();$g('cvFlows').querySelectorAll('button').forEach(b=>b.classList.toggle('on',!!k&&b.dataset.f===(k.f||'suave')));
   const c=$g('cvGraph'),x=c.getContext('2d'),q=curveOf(k&&k.f),N=60;x.clearRect(0,0,c.width,c.height);const v=[];for(let i=0;i<N;i++)v.push((GRAnim.curve(q[2],q[3],(i+1)/N)-GRAnim.curve(q[2],q[3],i/N))*N);
@@ -32,13 +32,13 @@ function flows(){const k=seg();$g('cvFlows').querySelectorAll('button').forEach(
 function sounds(){const S=$g('cvSnd'),v=S.value;S.textContent='';for(const id of GRSnd.list()){const o=document.createElement('option');o.value=id;o.textContent=GRSnd.name(id);S.appendChild(o)}if(v&&GRSnd.list().includes(v))S.value=v}
 function sync(){if(!box||box.hidden)return;const A=api(),D=A.data(),s=A.camAt(A.time())||{z:1};rows();flows();
   $g('cvPlay').textContent=A.playing()?'⏸':'▶';$g('cvTime').textContent=A.time().toFixed(2)+' / '+D.len+' s';if(document.activeElement!==$g('cvZoom'))$g('cvZoom').value=Math.round((s.z||1)*100);$g('cvZoomN').textContent=Math.round((s.z||1)*100)+'%';
-  $g('cvBars').classList.toggle('on',!!D.bars);$g('cvRec').textContent=rec?'⏹ Parar':'⏺ Grabar video';frame()}
+  $g('cvBars').classList.toggle('on',!!D.bars);const l=A.lightNow();$g('cvLights').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.l===l));$g('cvRec').textContent=rec?'⏹ Parar':'⏺ Grabar video';frame()}
 function change(){api().changed();sync()}
 
 function mark(k){const A=api(),D=A.data(),t=+(Math.round(A.time()/.05)*.05).toFixed(2);D.fx=(D.fx||[]).filter(f=>!(f.k===k&&Math.abs(f.t-t)<EPS));D.fx.push({t,k});pick={kind:'fx',t,id:k};change();hint(MARK[k]+' en '+t.toFixed(2)+' s')}
 function putSound(id){const A=api(),D=A.data(),t=+(Math.round(A.time()/.05)*.05).toFixed(2);D.snd=(D.snd||[]).filter(q=>!(q.id===id&&Math.abs(q.t-t)<EPS));D.snd.push({t,id});D.snd.sort((a,b)=>a.t-b.t);pick={kind:'snd',t,id};GRSnd.play(id);change()}
 function del(){const D=api().data();if(!pick)return hint('Toca primero una marca de la línea');const keep=q=>Math.abs(q.t-pick.t)>=EPS;
-  if(pick.kind==='key')D.keys=D.keys.filter(keep);else if(pick.kind==='fx')D.fx=D.fx.filter(q=>keep(q)||q.k!==pick.id);else D.snd=D.snd.filter(q=>keep(q)||q.id!==pick.id);pick=null;change()}
+  if(pick.kind==='key')D.keys=D.keys.filter(keep);else if(pick.kind==='fx'&&String(pick.id).startsWith('luz-'))D.lights=(D.lights||[]).filter(keep);else if(pick.kind==='fx')D.fx=D.fx.filter(q=>keep(q)||q.k!==pick.id);else D.snd=D.snd.filter(q=>keep(q)||q.id!==pick.id);pick=null;change()}
 function flow(f){const k=seg();if(!k)return hint('Primero guarda un ◆ de cámara');k.f=f;change();hint(curveOf(f)[1]+': desde el ◆ '+k.t.toFixed(2)+' s hasta el siguiente')}
 
 function record(){const A=api();if(rec){A.stop();return}
@@ -72,8 +72,10 @@ function build(){const st=document.createElement('style');st.textContent=
     '<div class="r"><button id="cvStart">⏮</button><button id="cvPlay">▶</button><span id="cvTime"></span><button id="cvRec"></button></div><div id="cvTrack"></div>'+
     '<div class="r">🔍 <input id="cvZoom" type="range" min="100" max="300" step="5"><b id="cvZoomN"></b><button id="cvBlink">👁 Parpadeo</button><button id="cvShake">💥 Temblor</button><button id="cvBars">▬ Barras de cine</button><button id="cvDel">🗑 Borrar</button></div>'+
     '<div class="r" id="cvFlows"><span>Flujo</span>'+FLOWS.map(f=>'<button data-f="'+f[0]+'">'+f[1]+'</button>').join('')+'<canvas id="cvGraph" width="110" height="30"></canvas></div>'+
+    '<div class="r" id="cvLights"><span>Luz</span></div>'+
     '<div class="r">🔊 <select id="cvSnd"></select><button id="cvAdd">➕ Poner aquí</button><button id="cvImp">📂 Importar sonido</button><input id="cvFile" type="file" accept="audio/*" hidden></div><div id="cvMsg"></div>';
   document.body.appendChild(box);out=$g('cvOut');x2=out.getContext('2d');
+  for(const[id,l]of Object.entries(api().LIGHT)){const b=document.createElement('button');b.textContent=l.n;b.dataset.l=id;b.onclick=()=>{b.blur();api().setLight(id);sync();hint(l.n+(api().time()<.025?'':' desde '+api().time().toFixed(2)+' s'))};$g('cvLights').appendChild(b)}
   const on=(id,f)=>$g(id).onclick=e=>{e.currentTarget.blur();f()};
   on('cvX',close);on('cvStart',()=>{api().stop();api().go(0);sync()});on('cvPlay',()=>{api().play();sync()});on('cvRec',record);on('cvBlink',()=>mark('blink'));on('cvShake',()=>mark('shake'));on('cvDel',del);
   on('cvBars',()=>{const D=api().data();D.bars=!D.bars;change()});on('cvAdd',()=>putSound($g('cvSnd').value));on('cvImp',()=>$g('cvFile').click());

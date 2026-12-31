@@ -39,8 +39,24 @@ function buildStage(){const g=new THREE.Group(),u=H,W=u*7;
   for(let i=1;i<=4;i++)mesh(u*.9,u*.14*i,u*1.4,i%2?0x8fdcc2:0x6fbfa6,u*(2.2+i*.9),0,u*1.5);mesh(u*2,u*.56,u*1.4,0xb9a6f2,u*7.2-u,0,u*1.5);mesh(u*.6,u*.45,u*.6,0xf7b98b,-u*2.5,0,u*2);mesh(u*.6,u*.8,u*.6,0xf2a9c9,-u*3.4,0,u*2.8);return g}
 const dropTree=g=>{if(!g)return;sc.remove(g);g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()})};
 
+/* ---------- luz: se elige para toda la toma o cambia desde un segundo, con transición ---------- */
+const LIGHT={estudio:{n:'💡 Estudio',bg:0x131117,sky:0xffffff,gr:0x55506a,h:1.7,c:0xffffff,s:2,p:[3,6,4],f:.6},dia:{n:'☀ Día',bg:0x8ecbff,sky:0xdcefff,gr:0x8a7a5c,h:1.9,c:0xfff3d6,s:2.6,p:[2,8,3],f:.4},
+  tarde:{n:'🌇 Atardecer',bg:0xf08a5d,sky:0xffc9a3,gr:0x4a3150,h:1.1,c:0xff9a4a,s:2.4,p:[8,2.2,2],f:.3},noche:{n:'🌙 Noche',bg:0x070a18,sky:0x6f86d6,gr:0x141226,h:.55,c:0x9db4ff,s:.55,p:[-4,7,-3],f:.15}};
+let studio=null;
+const lamps=()=>{const h=sc.children.find(c=>c.isHemisphereLight),d=sc.children.filter(c=>c.isDirectionalLight);return{h,sun:d[0],fill:d[1]}};
+function applyLight(t=time){const D=data(),L=lamps();let a=LIGHT[D.light]||LIGHT.estudio,b=a,u=0;
+  for(const c of D.lights||[])if(t>=c.t-1e-6){a=mixed(a,b,u);b=LIGHT[c.l];u=Math.min(1,(t-c.t)/1.5)}
+  const m=mixed(a,b,u);sc.background.setHex(m.bg);L.h.color.setHex(m.sky);L.h.groundColor.setHex(m.gr);L.h.intensity=m.h;L.sun.color.setHex(m.c);L.sun.intensity=m.s;L.sun.position.set(...m.p);L.fill.intensity=m.f}
+function mixed(a,b,u){if(u<=0)return a;if(u>=1)return b;const col=k=>new THREE.Color(a[k]).lerp(new THREE.Color(b[k]),u).getHex(),n=k=>a[k]+(b[k]-a[k])*u;
+  return{bg:col('bg'),sky:col('sky'),gr:col('gr'),c:col('c'),h:n('h'),s:n('s'),f:n('f'),p:a.p.map((v,i)=>v+(b.p[i]-v)*u)}}
+/* la luz que se ve elegida en este segundo */
+const lightNow=()=>{let l=data().light||'estudio';for(const c of data().lights||[])if(time>=c.t-1e-6)l=c.l;return l};
+function setLight(l){stop();const D=data(),t=snapT(time);D.lights=(D.lights||[]).filter(c=>Math.abs(c.t-t)>=EPS);
+  if(t<EPS)D.light=l;else{D.lights.push({t,l});D.lights.sort((a,b)=>a.t-b.t)}commit();applyLight();bar();wake();hint(LIGHT[l].n+(t<EPS?'':' desde '+t.toFixed(2)+' s'))}
+const nextLight=()=>{const K=Object.keys(LIGHT);setLight(K[(K.indexOf(lightNow())+1)%K.length])};
+
 /* ---------- línea de tiempo ---------- */
-function poseAll(){for(const k of actors()){const A=track(k);if(A&&A.keys.length)GRRig.apply(src(k),GRAnim.sample(A,time))}
+function poseAll(){applyLight();for(const k of actors()){const A=track(k);if(A&&A.keys.length)GRRig.apply(src(k),GRAnim.sample(A,time))}
   if(GRRig.isOn()){const c=objs.find(o=>o.id===GRRig.cur());if(c&&c.rig&&gz.visible)gz.position.copy(GRRig.joint(c))}}
 function go(t){time=Math.max(0,Math.min(data().len,t));poseAll();if(inView)setView(true);bar();wake()}
 function stop(){if(!playing)return;playing=false;srcs={};setView(manual);bar()}
@@ -76,7 +92,7 @@ function rows(){const D=data(),sel=GRRig.isOn()?String(GRRig.curSkel()):null,lis
     row.append(lab,tr);(id==='cam'?CR:R).appendChild(row)}}
 function bar(){if(!on||!box)return;const D=data();rows();const x=(time/D.len*100).toFixed(2)+'%';box.querySelectorAll('.tr u').forEach(u=>u.style.left=x);
   $g('cnPlay').textContent=playing?'⏸':'▶';$g('cnTime').textContent=time.toFixed(2)+' s';if(document.activeElement!==$g('cnLen'))$g('cnLen').value=D.len;
-  $g('cnOn').textContent=D.on?'🎥 Cámara activada':'🎥 Activar cámara';$g('cnOn').classList.toggle('on',D.on);$g('cnView').textContent=manual?'✕ Salir de la vista (E)':'👁 E: Ver campo de visión';$g('cnStage').classList.toggle('on',D.stage!==false);
+  $g('cnOn').textContent=D.on?'🎥 Cámara activada':'🎥 Activar cámara';$g('cnOn').classList.toggle('on',D.on);$g('cnView').textContent=manual?'✕ Salir de la vista (E)':'👁 E: Ver campo de visión';$g('cnStage').classList.toggle('on',D.stage!==false);$g('cnLight').textContent=LIGHT[lightNow()].n;
   const z=((inView?D.cam:camAt(time)).z||1)*100;if(document.activeElement!==$g('cnZoom'))$g('cnZoom').value=Math.round(z);$g('cnZoomN').textContent=Math.round(z)+'%';
   $g('cnPut').hidden=manual;for(const[id,t]of[['cnMove','move'],['cnRot','rot']])$g(id).classList.toggle('on',tool===t)}
 /* lo llama el bucle del modelador en cada cuadro */
@@ -101,24 +117,24 @@ function place(s){const E=$g('cnCam');let show=!playing,x,y;if(show&&s){const p=
 function open(){if(on)return;if(window.GRRig)GRRig.off();if(window.GREquip)GREquip.toggle(false);if(!box)build();on=true;time=0;playing=manual=inView=false;pick=null;base={};srcs={};held={};rowsSig='';
   const L=actors();H=L.length?Math.max(1,boxOf(GRRig.skeleton(L[0])).s[1]):3;remember();const D=data();
   if(!D.cam){const B=L.length?boxOf(L.flatMap(k=>GRRig.skeleton(k))):{c:[0,H/2,0],s:[H,H,H]};D.cam={c:B.c.map(f4),th:0,ph:1.45,r:f4(Math.min(60,Math.max(...B.s)*2.8)),z:1}}
-  model=camModel();model.scale.setScalar(Math.max(1.3,H*.45));stage=buildStage();sc.add(model,stage);
+  {const L=lamps();studio={bg:sc.background.getHex(),sky:L.h.color.getHex(),gr:L.h.groundColor.getHex(),h:L.h.intensity,c:L.sun.color.getHex(),s:L.sun.intensity,p:L.sun.position.toArray(),f:L.fill.intensity}}model=camModel();model.scale.setScalar(Math.max(1.3,H*.45));stage=buildStage();sc.add(model,stage);
   const keep=state();put({c:D.cam.c,th:.8,ph:1.15,r:Math.min(60,Math.max(H*4.5,D.cam.r*1.5,10))});box._back=keep;
   box.hidden=false;document.body.classList.add('cine');const top=document.querySelector('.gr-brand');if(top)top.parentElement.classList.add('cnHide');
   sel=-1;marks.clear();setTool('rot');refresh();poseAll();camUpd();bar();wake();hint(L.length?'Toca un personaje para posarlo':'Agrega un personaje con 🎒')}
 function close(){if(!on)return;if(window.GRCineV)GRCineV.close();stop();manual=false;setView(false);GRRig.leave();
   for(const k of actors())if(base[k]&&track(k)&&track(k).keys.length)GRRig.apply(GRRig.source(k),base[k]);
   on=false;held={};delete data().base;box.hidden=true;document.body.classList.remove('cine','cview');document.querySelectorAll('.cnHide').forEach(e=>e.classList.remove('cnHide'));
-  dropTree(model);dropTree(stage);model=stage=null;if(box._back)put(box._back);setZoom(1,50);setTool('move');camUpd();refresh();commit();wake();hint('')}
+  {const L=lamps(),m=studio;sc.background.setHex(m.bg);L.h.color.setHex(m.sky);L.h.groundColor.setHex(m.gr);L.h.intensity=m.h;L.sun.color.setHex(m.c);L.sun.intensity=m.s;L.sun.position.set(...m.p);L.fill.intensity=m.f}dropTree(model);dropTree(stage);model=stage=null;if(box._back)put(box._back);setZoom(1,50);setTool('move');camUpd();refresh();commit();wake();hint('')}
 /* después de Atrás, Rehacer o cambiar de proyecto */
 function reloaded(){if(!on)return;srcs={};rowsSig='';remember();const D=data();if(!D.cam)D.cam=state(1);if(inView)setView(true);bar();wake()}
 
 function build(){box=document.createElement('div');box.id='cine';box.hidden=true;
-  box.innerHTML='<div class="top"><button id="cnNo">✕ Salir</button><button id="cnPut">📍 Cámara aquí</button><button id="cnBag">🎒 Agregar</button><button id="cnStage">🏟 Mapa</button></div>'+
+  box.innerHTML='<div class="top"><button id="cnNo">✕ Salir</button><button id="cnPut">📍 Cámara aquí</button><button id="cnBag">🎒 Agregar</button><button id="cnStage">🏟 Mapa</button><button id="cnLight"></button></div>'+
     '<div id="cnCam" hidden><div class="r"><b>🎥 Cámara</b><button id="cnView"></button><button id="cnOn"></button><button id="cnEdit">✎ T: Editar video</button></div><div id="cnCamRows"></div><div class="r"><button id="cnKC">◆ Guardar</button><button id="cnDelC">🗑 ◆</button><span id="cnZoomBox">🔍 <input id="cnZoom" type="range" min="100" max="300" step="5"><b id="cnZoomN"></b></span></div></div>'+
     '<div class="bot"><div class="r"><button id="cnStart">⏮</button><button id="cnPlay">▶</button><span id="cnTime"></span><label>Duración <input id="cnLen" type="number" min="1" max="60" step="1"> s</label><button id="cnMove">✥ Mover</button><button id="cnRot">⟳ Girar</button><button id="cnUndo">↶ Atrás</button><button id="cnKP">◆ Pose</button><button id="cnAnim">🎞 Su animación</button><button id="cnDel">🗑 Borrar ◆</button></div><div id="cnRows"></div></div>';
   document.body.appendChild(box);
   const on_=(id,f)=>$g(id).onclick=e=>{e.currentTarget.blur();f();bar();wake()};
-  on_('cnNo',close);on_('cnView',viewCam);on_('cnEdit',()=>GRCineV.open());on_('cnDelC',()=>delKey(true));on_('cnPut',placeCam);on_('cnOn',toggleOn);on_('cnStage',()=>{data().stage=data().stage===false;commit()});
+  on_('cnNo',close);on_('cnView',viewCam);on_('cnLight',nextLight);on_('cnEdit',()=>GRCineV.open());on_('cnDelC',()=>delKey(true));on_('cnPut',placeCam);on_('cnOn',toggleOn);on_('cnStage',()=>{data().stage=data().stage===false;commit()});
   on_('cnBag',()=>{stop();manual=false;setView(false);GRMochila.show()});on_('cnStart',()=>{stop();go(0)});on_('cnPlay',play);on_('cnMove',()=>setTool('move'));on_('cnRot',()=>setTool('rot'));
   on_('cnUndo',()=>{stop();undo()});on_('cnKP',addPoseKey);on_('cnKC',addCamKey);on_('cnAnim',useAnim);on_('cnDel',()=>delKey(false));
   $g('cnLen').onchange=e=>{stop();data().len=Math.max(1,Math.min(60,Math.round(+e.target.value)||6));commit();go(Math.min(time,data().len));e.target.blur()};
@@ -142,7 +158,7 @@ function init(){const st=document.createElement('style');st.textContent=
     if(k===' ')return void(e.repeat||play());held[k]=true},true);
   addEventListener('keyup',e=>{const k=e.key.toLowerCase();delete held[k]},true);addEventListener('blur',()=>{held={};down=false});
   addEventListener('pointerdown',e=>{if(e.target.id==='gl')down=true},true);addEventListener('pointerup',()=>down=false,true);addEventListener('pointercancel',()=>down=false,true)}
-const apiV={data,camAt,camKey,posOf,go,play,stop,fov:FOV,time:()=>time,playing:()=>playing,model:()=>model,changed:()=>{commit();rowsSig='';bar()},
+const apiV={LIGHT,setLight,lightNow,data,camAt,camKey,posOf,go,play,stop,fov:FOV,time:()=>time,playing:()=>playing,model:()=>model,changed:()=>{commit();rowsSig='';bar()},
   zoomKey:z=>{const D=data();D.cam=Object.assign({},camAt(time),{z});delete D.cam.t;camKey()}};
 window.GRCine={api:apiV,init,open,close,tick,posed,stop,reloaded,on:()=>on,go,play,debug:()=>({time,playing,inView,manual,data:cineData,zoom:cam.zoom,cam:cam.position.toArray()})};
 })();
