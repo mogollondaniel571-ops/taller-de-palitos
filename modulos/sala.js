@@ -68,7 +68,7 @@ function update(dt){const H=ch.H,r=H*.16;let ix=(keys.d||keys.arrowright?1:0)-(k
   if(!action)setState(!ch.ground&&Math.abs(ch.vy)>H*.3?'jump':moving?(fast?'run':'walk'):'idle');
   ch.group.position.copy(ch.pos);ch.group.rotation.y=ch.head}
 function frame(n){if(!on)return;const dt=Math.min(.05,(n-last)/1000||0)*(slow?.3:1);last=n;
-  update(dt);pose(dt);
+  try{update(dt);pose(dt)}catch(e){return fail(e)}
   const w=box.clientWidth,h=box.clientHeight;if(cv.width!==Math.round(w*R.getPixelRatio())||cv.height!==Math.round(h*R.getPixelRatio())){R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
   const t=ch.pos.clone().add(V(0,ch.H*.7,0));cam.position.set(t.x+Math.sin(yaw)*Math.cos(pitch)*dist,t.y+Math.sin(pitch)*dist,t.z+Math.cos(yaw)*Math.cos(pitch)*dist);cam.lookAt(t);
   R.render(S,cam);$g('slState').textContent=action?'▶ '+(action.name||'animación'):SLOTS[state][0]+(slotAnim(state)?' (tuya)':' (automática)');raf=requestAnimationFrame(frame)}
@@ -84,12 +84,14 @@ function buttons(){const L=anims(),B=$g('slActs');B.textContent='';L.forEach((a,
   $g('slNext').hidden=skels().length<2}
 function open(){const L=skels();if(!L.length)return hint('Primero agrega un personaje (🤖 Roblox Rigs) o ponle huesos al tuyo');
   if(!box)build();GRRig.off();if(window.GRCrack&&GRCrack.isOn())GRCrack.off();if(window.GREquip)GREquip.toggle(false);
-  const s=objs[sel];on=true;keys={};joy=null;box.hidden=false;yaw=Math.PI;load(s&&s.rig&&L.includes(s.rig.k)?s.rig.k:L[0]);yaw=Math.PI*.85;last=performance.now();raf=requestAnimationFrame(frame)}
+  const s=objs[sel];on=true;keys={};joy=null;box.hidden=false;$g('slErr').hidden=true;try{load(s&&s.rig&&L.includes(s.rig.k)?s.rig.k:L[0])}catch(e){return fail(e)}yaw=Math.PI*.85;last=performance.now();raf=requestAnimationFrame(frame)}
+/* si algo falla, se dice en pantalla en vez de dejar la sala vacía */
+function fail(e){console.error(e);const m=$g('slErr');m.textContent='No pude abrir la sala. Recarga la página con Ctrl + F5. Si sigue igual, manda una captura de esto: '+(e&&e.message||e);m.hidden=false;cancelAnimationFrame(raf)}
 function close(){on=false;cancelAnimationFrame(raf);box.hidden=true;$g('slCfg').hidden=true;keys={};joy=null;refresh()}
 
 function build(){box=document.createElement('div');box.id='sala';box.hidden=true;
   box.innerHTML='<canvas></canvas><div class="top"><button id="slNo">✕ Salir</button><button id="slNext">🔄 Personaje</button><button id="slSlow">🐢 Cámara lenta</button><button id="slSet">⚙ Animaciones</button><span id="slState"></span></div>'+
-    '<div id="slCfg" hidden></div><div id="slActs"></div><div id="slJoy"><i></i></div><div class="pad"><button id="slRun">💨 Correr</button><button id="slJump">⤒ Saltar</button></div><div class="help">WASD o flechas para caminar · Espacio salta · Shift corre · arrastra para mirar</div>';
+    '<div id="slErr" hidden></div><div id="slCfg" hidden></div><div id="slActs"></div><div id="slJoy"><i></i></div><div class="pad"><button id="slRun">💨 Correr</button><button id="slJump">⤒ Saltar</button></div><div class="help">WASD o flechas para caminar · Espacio salta · Shift corre · arrastra para mirar</div>';
   document.body.appendChild(box);cv=box.querySelector('canvas');R=new THREE.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(devicePixelRatio||1,1.5));R.outputColorSpace=THREE.SRGBColorSpace;
   S=new THREE.Scene();S.background=new THREE.Color(0x17151d);cam=new THREE.PerspectiveCamera(50,1,.1,2000);
   $g('slNo').onclick=close;$g('slNext').onclick=e=>{const L=skels();load(L[(L.indexOf(ch.k)+1)%L.length]);e.target.blur()};
@@ -108,6 +110,7 @@ function init(){const st=document.createElement('style');st.textContent=
   '#sala{position:fixed;inset:0;z-index:90;background:#17151d;font:12px Inter,system-ui,sans-serif;color:#ece9f4;user-select:none;touch-action:none}#sala[hidden],#sala [hidden]{display:none!important}#sala canvas{width:100%;height:100%;display:block}'+
   '#sala button{font:700 12px Inter,system-ui,sans-serif;color:#ece9f4;background:#2f2b38;border:1px solid #0b0a0e;border-radius:9px;padding:9px 11px;cursor:pointer;margin:0;width:auto;height:auto}#sala button.on{background:#b9a6f2;color:#111}#sala #slNo{background:#f2a9c9;color:#111}'+
   '#sala .top{position:absolute;left:8px;right:8px;top:8px;display:flex;gap:5px;flex-wrap:wrap;align-items:center}#slState{margin-left:auto;background:#0b0a0ecc;border-radius:8px;padding:7px 10px;font-weight:700;color:#ffe14d}'+
+  '#slErr{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);width:min(440px,90vw);background:#24212b;border:1px solid #f2a9c9;border-radius:12px;padding:14px;line-height:1.6;user-select:text}'+
   '#slCfg{position:absolute;left:8px;top:52px;background:#24212bf5;border:1px solid #3a3546;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:7px}#slCfg label{display:flex;justify-content:space-between;gap:10px;align-items:center;font-weight:700}#slCfg select{background:#1b1922;color:#fff;border:1px solid #3a3546;border-radius:6px;padding:5px;max-width:170px}'+
   '#slActs{position:absolute;left:160px;right:200px;bottom:34px;display:flex;gap:5px;flex-wrap:wrap;justify-content:center}#slActs small{background:#0b0a0ecc;padding:7px 10px;border-radius:8px;color:#a49fb4}'+
   '#slJoy{position:absolute;left:22px;bottom:30px;width:112px;height:112px;border-radius:50%;background:#ffffff14;border:2px solid #ffffff33;touch-action:none}#slJoy i{position:absolute;left:33px;top:33px;width:42px;height:42px;border-radius:50%;background:#b9a6f2}'+
