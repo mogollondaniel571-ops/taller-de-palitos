@@ -19,9 +19,7 @@ create or replace function hoy() returns bigint language sql stable security def
 $$select count(*) from publicaciones where autor=auth.uid() and creado>now()-interval '1 day'$$;
 
 create or replace function nuevo_usuario() returns trigger language plpgsql security definer set search_path=public as $$
-declare n text:=left(coalesce(nullif(new.raw_user_meta_data->>'full_name',''),nullif(new.raw_user_meta_data->>'name',''),'Creador'),30);
-begin if not limpio(n) then n:='Creador'; end if;
- insert into perfiles(id,nombre,foto) values(new.id,n,new.raw_user_meta_data->>'avatar_url') on conflict do nothing; return new; end$$;
+begin insert into perfiles(id,nombre,foto) values(new.id,'Creador'||(1000+floor(random()*9000))::int,null) on conflict do nothing; return new; end$$;
 drop trigger if exists al_registrarse on auth.users;
 create trigger al_registrarse after insert on auth.users for each row execute function nuevo_usuario();
 

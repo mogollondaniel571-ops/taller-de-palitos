@@ -1,6 +1,6 @@
 // Game Resources Creator: funciona sin internet. Cambia VERSION en cada actualización.
-const VERSION = 'tp-v192';
-const CORE = ['./', 'index.html', 'en.html', 'ja.html', 'zh.html', 'fr.html', 'manifest.webmanifest', 'privacidad.html', 'icons/icon-192.png', 'icons/icon-512.png'];
+const VERSION = 'tp-v193';
+const CORE = ['./', 'index.html', 'en.html', 'ja.html', 'zh.html', 'fr.html', 'manifest.webmanifest', 'privacidad.html', 'modulos/estilo.css', 'modulos/estilo.js', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));
 });
@@ -29,7 +29,7 @@ self.addEventListener('fetch', (e) => {
     return;
   }
   // El código de la app: primero internet, para que nunca se mezclen piezas viejas con nuevas.
-  if (url.origin === location.origin && /\.(js|html)$/.test(url.pathname)) {
+  if (url.origin === location.origin && /\.(js|html|css)$/.test(url.pathname)) {
     e.respondWith(fetch(req.url, { cache: 'no-cache' }).then((r) => { if (r.ok) { const cp = r.clone(); caches.open(VERSION).then((c) => c.put(req, cp)); } return r; })
       .catch(() => caches.match(req)));
     return;

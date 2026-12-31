@@ -40,7 +40,7 @@ function verPerfil(p){autor=p;cerrar();const h=$('perfil');h.textContent='';h.hi
     if(mio)h.append(el('button',{onclick:cambiarNombre},'✏️ Nombre'),el('button',{class:'rojo',onclick:async()=>{await N.salir();location.reload()}},'Cerrar sesión'))}
   cargar()}
 function cambiarNombre(){const i=el('input',{value:perfil.nombre,maxLength:30});
-  abrir(el('h2',{},'Tu nombre'),i,el('button',{class:'verde',onclick:async()=>{const n=i.value.trim();if(!n)return;
+  abrir(el('h2',{},'Tu apodo'),i,el('p',{class:'gris'},'Se ve en público: no uses tu nombre real.'),el('button',{class:'verde',onclick:async()=>{const n=i.value.trim();if(!n)return;
     try{const r=await N.rest('perfiles?id=eq.'+yo.id,{method:'PATCH',json:{nombre:n},headers:{Prefer:'return=representation'}});if(!r||!r.length)throw new Error('No se pudo');perfil=r[0];pintarYo();verPerfil(perfil)}
     catch(e){aviso(/row-level/.test(e.message)?'Ese nombre no está permitido':e.message)}}},'💾 Guardar'))}
 
@@ -120,6 +120,7 @@ async function inicio(){
     if(perfil.rol==='admin'){$('bRep').hidden=false;$('bRep').onclick=reportes}if(perfil.baneado)aviso('Tu cuenta está baneada')}
   else{$('bEntrar').hidden=false;$('bEntrar').onclick=()=>N.entrar()}
   cargar();
+  if(yo&&/^Creador\d{4}$/.test(perfil.nombre)){let visto=null;try{visto=localStorage.getItem('grc-apodo')}catch(_){}if(!visto){try{localStorage.setItem('grc-apodo','1')}catch(_){}cambiarNombre();return}}
   if(enlace)abrirPorId(enlace);else if(yo&&!perfil.baneado){const c=await GRPub.leer();if(c)formulario(c)}
   else if(!yo&&await GRPub.leer())necesita()}
 document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tipo=b.dataset.t;document.querySelectorAll('[data-t]').forEach(x=>x.classList.toggle('si',x===b));cargar()});
