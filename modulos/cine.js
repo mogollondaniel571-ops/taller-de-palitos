@@ -44,7 +44,7 @@ const LIGHT={estudio:{n:'💡 Estudio',bg:0x131117,sky:0xffffff,gr:0x55506a,h:1.
   tarde:{n:'🌇 Atardecer',bg:0xf08a5d,sky:0xffc9a3,gr:0x4a3150,h:1.1,c:0xff9a4a,s:2.4,p:[8,2.2,2],f:.3},noche:{n:'🌙 Noche',bg:0x070a18,sky:0xa9bcff,gr:0x2e2a4a,h:1.5,c:0xb8c8ff,s:1.5,p:[-4,7,-3],f:.15}};
 let studio=null;
 const lamps=()=>{const h=sc.children.find(c=>c.isHemisphereLight),d=sc.children.filter(c=>c.isDirectionalLight);return{h,sun:d[0],fill:d[1]}};
-function applyLight(t=time){const D=data(),L=lamps();let a=LIGHT[D.light]||LIGHT.estudio,b=a,u=0;
+function applyLight(t=time){if(window.GRLuz&&GRLuz.on()&&!GRLuz.cineRules())return;const D=data(),L=lamps();let a=LIGHT[D.light]||LIGHT.estudio,b=a,u=0;
   for(const c of D.lights||[])if(t>=c.t-1e-6){a=mixed(a,b,u);b=LIGHT[c.l];u=Math.min(1,(t-c.t)/1.5)}
   const m=mixed(a,b,u);sc.background.setHex(m.bg);L.h.color.setHex(m.sky);L.h.groundColor.setHex(m.gr);L.h.intensity=m.h;L.sun.color.setHex(m.c);L.sun.intensity=m.s;L.sun.position.set(...m.p);L.fill.intensity=m.f}
 function mixed(a,b,u){if(u<=0)return a;if(u>=1)return b;const col=k=>new THREE.Color(a[k]).lerp(new THREE.Color(b[k]),u).getHex(),n=k=>a[k]+(b[k]-a[k])*u;

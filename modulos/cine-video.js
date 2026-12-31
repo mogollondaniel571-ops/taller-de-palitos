@@ -56,7 +56,7 @@ function tick(){if(!box||box.hidden)return;const A=api(),n=performance.now();
   if(rec){sync();endRecord(false);sync();return}
   const s=A.time()+'|'+A.data().len;if(s!==sigT||n-last>400){sigT=s;last=n;sync()}}
 function open(){if(!GRCine.on())return;if(!box)build();const A=api(),D=A.data();A.stop();if(!D.keys.length){A.camKey();A.changed()}
-  if(!R){R=new THREE.WebGLRenderer({antialias:!window.ECO});R.setPixelRatio(1);R.setSize(out.width,out.height,false);R.outputColorSpace=rend.outputColorSpace;cam2=new THREE.PerspectiveCamera(A.fov,out.width/out.height,.05,500)}
+  if(!R){R=new THREE.WebGLRenderer({antialias:!window.ECO});R.setPixelRatio(1);R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.setSize(out.width,out.height,false);R.outputColorSpace=rend.outputColorSpace;cam2=new THREE.PerspectiveCamera(A.fov,out.width/out.height,.05,500)}
   box.hidden=false;pick=null;sounds();hint('');sync()}
 function close(){if(!box||box.hidden)return;endRecord(true);api().stop();box.hidden=true;if(R){R.dispose();R.forceContextLoss();R=null}}
 function key(e,k){if(k===' '){if(!e.repeat)api().play()}else if(k==='t'||k==='escape')close();else if(k==='delete'||k==='backspace')del();sync()}

@@ -32,7 +32,7 @@ function init(){const st=el('style');st.textContent=
   '#Rp .pane.nada>.sec{display:none}#Rp .pane.nada.pinta>.pintar{display:flex}'+
   '#Rp #fxPan{position:static!important;width:auto;max-height:none;padding:0;border:0;background:none;overflow:visible}'+
   '.rail{width:78px!important;display:flex!important}.rail .rb{height:clamp(36px,calc((100vh - 62px)/10 - 4px),52px)!important}'+
-  '#views.show,#tmore,#tlBar,#grPan,#hsPan,#rbPan,#mkPanel,#tpan,#rdPan,#cxPan,#vhPan,#txPan,#eqPan{left:86px!important}'+
+  '#views.show,#tmore,#tlBar,#grPan,#hsPan,#rbPan,#mkPanel,#tpan,#rdPan,#cxPan,#vhPan,#txPan,#eqPan,#lzPan{left:86px!important}'+
   '#cp{right:296px!important}#hint,#empty{left:calc(50% - 103px)!important}';
   st.textContent+='@media(max-width:820px){#Rp{width:200px!important}#Rp .gb{grid-template-columns:1fr 1fr}#cp{right:208px!important}#hint,#empty{left:calc(50% - 61px)!important}#tabs button{font-size:8px!important}}';
   document.head.appendChild(st);
@@ -64,7 +64,7 @@ function init(){const st=el('style');st.textContent=
   GRFx.embed(P.fx);const tfx=$g('tFx');if(tfx)tfx.remove();
   /* Escena */
   while(pb.firstChild)P.esc.appendChild(pb.firstChild);
-  const jg=sec(P.esc,'Juego');put(jg,icon('tCov'));P.esc.insertBefore(jg,P.esc.firstChild);
+  const jg=sec(P.esc,'Juego');put(jg,icon('tCov'),icon('tLuz'));P.esc.insertBefore(jg,P.esc.firstChild);
   pa.hidden=pb.hidden=true;
   /* izquierda: mover, girar, tamaño, duplicar, borrar, atrás, rehacer, vista y la sala */
   rail.querySelectorAll('.rcap,.rsep').forEach(x=>x.remove());
