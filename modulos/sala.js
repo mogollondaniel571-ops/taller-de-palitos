@@ -50,7 +50,7 @@ function addLamps(){const G={luz:0,fuego:0xff8a2a,chispas:0xffc24a,magia:0xb06bf
     l.userData={m,always:mine_};m.updateWorldMatrix(true,false);m.getWorldPosition(l.position);l.position.y+=unit*.15;S.add(l);lamps.push(l)}}
 function camSaved(){try{return JSON.parse(localStorage.getItem('gr-sala-cam'))}catch(_){return null}}
 function applyCam(){const v=camSaved();if(!v)return;const u=car?car.len:ch?ch.H:1;yaw=(car?car.head:0)+v.yaw;pitch=v.pitch;dist=u*v.k}
-function load(k){for(const m of mine){S.remove(m);if(m.geometry&&!m.userData.shared)m.geometry.dispose()}S.clear();mine=[];solids=[];cars=[];cones=[];car=null;ch=null;fxs=[];if(parts){parts.dispose();parts=null}
+function load(k){if(window.GRNpc)GRNpc.reset();for(const m of mine){S.remove(m);if(m.geometry&&!m.userData.shared)m.geometry.dispose()}S.clear();mine=[];solids=[];cars=[];cones=[];car=null;ch=null;fxs=[];if(parts){parts.dispose();parts=null}
   hemi=new THREE.HemisphereLight(0xffffff,0x55506a,1.7);S.add(hemi);sun=new THREE.DirectionalLight(0xffffff,2);sun.position.set(3,6,4);S.add(sun);lamps=[];
   const keysV=window.GRVeh?GRVeh.list():[];
   if(k!==null){const src=GRRig.source(k),rest=GRRig.solve(src,{}),mn=V(1e9,1e9,1e9),mx=V(-1e9,-1e9,-1e9);
@@ -102,7 +102,7 @@ function pose(dt){const was=st;st+=dt;let L;
   if(action){const t=st;L=GRAnim.sample(action,Math.min(t,action.len));if(t>=action.len){action=null;from=L;blend=0;state='idle';st=0}}
   else{const a=slotAnim(state);L=a&&a.keys.length?GRAnim.sample(a,state==='jump'||a.loop===false?Math.min(st,a.len):st%a.len):{}}
   if(blend<1&&from){blend=Math.min(1,blend+dt/.15);L=mix(from,L,blend)}shown=L;
-  const P=GRRig.solve(ch.src,L);P.forEach((p,i)=>{const m=ch.meshes[i];m.quaternion.copy(p.dq);m.position.copy(p.pos).sub(ch.origin)})}
+  const P=GRRig.solve(ch.src,window.GRNpc?GRNpc.arm(L):L);P.forEach((p,i)=>{const m=ch.meshes[i];m.quaternion.copy(p.dq);m.position.copy(p.pos).sub(ch.origin)})}
 
 /* ---------- moverse ---------- */
 const hits=(x,z,y,r,h,step)=>solids.some(b=>x+r>b.mn[0]&&x-r<b.mx[0]&&z+r>b.mn[2]&&z-r<b.mx[2]&&b.mx[1]>y+step&&b.mn[1]<y+h);
@@ -124,15 +124,18 @@ function update(dt){const H=ch.H,r=H*.16;let ix=(held('right')?1:0)-(held('left'
   if(moving){const turn=['walk','run','crouch','jump'].includes(pick)&&slotAnim(pick),want=turn?Math.atan2(dx,dz):Math.atan2(fx,fz);let d=want-ch.head;d=Math.atan2(Math.sin(d),Math.cos(d));ch.head+=d*Math.min(1,dt*14)}
   ch.group.position.copy(ch.pos);ch.group.rotation.y=ch.head}
 function frame(n){if(!on)return;const dt=Math.min(.05,(n-last)/1000||0)*(slow?.3:1);last=n;
-  try{if(car)drive(dt);else{update(dt);pose(dt)}for(const c of cars)if(c!==car){if(Math.abs(c.v)+Math.abs(c.vy)>0||c.fly)c.update(dt,{gas:0,turn:0,up:c.fly&&c.pos.y>c.floor?-.6:0},solids);else c.apply(dt)}hitCones(dt)}catch(e){return fail(e)}
+  try{if(car)drive(dt);else{update(dt);pose(dt)}if(window.GRNpc)GRNpc.update(dt);for(const c of cars)if(c!==car){if(Math.abs(c.v)+Math.abs(c.vy)>0||c.fly)c.update(dt,{gas:0,turn:0,up:c.fly&&c.pos.y>c.floor?-.6:0},solids);else c.apply(dt)}hitCones(dt)}catch(e){return fail(e)}
   const near=!car&&nearCar(),cb=$g('slCar');cb.hidden=car?!ch&&cars.length<2:!near;cb.textContent=car?(ch?'⏏ Bajarse (E)':'🔀 Otro vehículo (E)'):'🚗 Subirse (E)';
   const w=box.clientWidth,h=box.clientHeight;if(cv.width!==Math.round(w*R.getPixelRatio())||cv.height!==Math.round(h*R.getPixelRatio())){R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
   const t=car?car.pos.clone().add(V(0,car.h*.8,0)):ch.pos.clone().add(V(0,ch.H*.7,0));cam.position.set(t.x+Math.sin(yaw)*Math.cos(pitch)*dist,t.y+Math.sin(pitch)*dist,t.z+Math.cos(yaw)*Math.cos(pitch)*dist);cam.lookAt(t);
   if(parts)parts.update(dt,cam,R);cycle(dt);for(const l of lamps){l.userData.m.getWorldPosition(l.position);l.position.y+=unit*.15}R.render(S,cam);$g('slState').textContent=car?(car.fly?'🚁 ':'🚗 ')+car.name+' · '+Math.round(Math.abs(car.v)/car.len*22)+' km/h':action?'▶ '+(action.name||'animación'):SLOTS[state][0]+(slotAnim(state)?' · ID '+slotId(state):' · sin animación');raf=requestAnimationFrame(frame)}
 
 /* ---------- controles ---------- */
-function play(a){action=a;from=shown;blend=0;st=0}
-function buttons(){$g('slSet').hidden=!ch||!!car;$g('slRun').textContent=car?'💨 Turbo':'💨 Correr';$g('slJump').textContent=car?(car.fly?'⤒ Subir':'🛑 Freno'):'⤒ Saltar';
+function play(a){action=a;from=shown;blend=0;st=0;if(window.GRNpc)GRNpc.onPlay(a)}
+/* lo que los NPCs necesitan saber de la sala */
+const npcApi={S:()=>S,ch:()=>ch,driving:()=>!!car,floor:()=>ch.floor,skels:()=>skels(),anims:()=>anims(),play:a=>play(a),hits:(...a)=>hits(...a),
+  walkAnim:(k,s)=>{const r=GRRig.rootOf(k).rig,L=[r.anim,...(r.lib||[])].filter(a=>a&&a.keys&&a.keys.length),re=s==='walk'?/camin|walk|correr|run/i:/quiet|idle|repos/i;return slotAnim(s)||L.find(a=>re.test(a.name||''))||null}};
+function buttons(){$g('slSet').hidden=!ch||!!car;for(const i of['slDummy','slEnemy','slNoNpc','slHit']){const b=$g(i);if(b)b.hidden=!ch||!!car}$g('slRun').textContent=car?'💨 Turbo':'💨 Correr';$g('slJump').textContent=car?(car.fly?'⤒ Subir':'🛑 Freno'):'⤒ Saltar';
   box.querySelector('.help').textContent=car?(car.fly?'W S · A D · Espacio subir · C bajar · Shift turbo':'W S · A D · Espacio freno · Shift turbo'):cars.length?'E · vehículo':'';
   if(!ch||car){$g('slActs').textContent='';$g('slCfg').hidden=true;$g('slNext').hidden=!ch||skels().length<2;return}
   const L=anims(),B=$g('slActs');B.textContent='';L.forEach((a,i)=>{const b=document.createElement('button');b.textContent='▶ '+named(a,i)+(i<9?' ('+(i+1)+')':'');b.onclick=()=>{play(a);b.blur()};B.appendChild(b)});
@@ -160,7 +163,7 @@ function open(want){const L=skels(),C=window.GRVeh?GRVeh.list():[];if(!L.length&
 /* si algo falla, se dice en pantalla en vez de dejar la sala vacía */
 function fail(e){console.error(e);const m=$g('slErr');m.textContent='No pude abrir la sala. Recarga la página con Ctrl + F5. Si sigue igual, manda una captura de esto: '+(e&&e.message||e);m.hidden=false;cancelAnimationFrame(raf)}
 /* al salir se suelta toda la memoria de la sala; la próxima vez se arma de nuevo */
-function close(){on=false;cancelAnimationFrame(raf);keys={};joy=null;binding=null;for(const m of mine)if(m.geometry&&!m.userData.shared)m.geometry.dispose();mine=[];solids=[];cars=[];cones=[];car=null;ch=null;fxs=[];if(parts){parts.dispose();parts=null}
+function close(){if(window.GRNpc)GRNpc.reset();on=false;cancelAnimationFrame(raf);keys={};joy=null;binding=null;for(const m of mine)if(m.geometry&&!m.userData.shared)m.geometry.dispose();mine=[];solids=[];cars=[];cones=[];car=null;ch=null;fxs=[];if(parts){parts.dispose();parts=null}
   if(R){R.dispose();R.forceContextLoss()}if(box)box.remove();box=cv=R=S=cam=null;refresh()}
 
 function build(){box=document.createElement('div');box.id='sala';box.hidden=true;
@@ -172,6 +175,7 @@ function build(){box=document.createElement('div');box.id='sala';box.hidden=true
   try{light=localStorage.getItem('gr-sala-luz')||'estudio'}catch(_){}
   $g('slSun').onclick=e=>{const K=Object.keys(LIGHT);light=K[(K.indexOf(light)+1)%K.length];try{localStorage.setItem('gr-sala-luz',light)}catch(_){}applyLight();e.target.blur()};
   $g('slPin').onclick=e=>{const u=car?car.len:ch?ch.H:1;try{localStorage.setItem('gr-sala-cam',JSON.stringify({yaw:yaw-(car?car.head:0),pitch,k:dist/u}));e.target.textContent='📌 Cámara guardada'}catch(_){}e.target.blur()};
+  if(window.GRNpc)GRNpc.build(box,npcApi);
   $g('slSlow').onclick=e=>{slow=!slow;e.target.classList.toggle('on',slow);e.target.blur()};$g('slRun').onclick=e=>{run=!run;e.target.classList.toggle('on',run);e.target.blur()};
   $g('slSet').onclick=e=>{const c=$g('slCfg');c.hidden=!c.hidden;binding=null;if(!c.hidden)loadIds();e.target.blur()};for(const ev of['pointerup','pointercancel','pointerleave'])$g('slJump').addEventListener(ev,()=>keys.jump=false);$g('slJump').addEventListener('pointerdown',e=>{e.preventDefault();keys.jump=true});
   /* mirar alrededor */
@@ -197,7 +201,7 @@ function init(){const st=document.createElement('style');st.textContent=
   const b=document.createElement('button');b.id='tPlay';b.textContent='🎮 Sala prueba';b.onclick=()=>open();$g('tbar').appendChild(b);
   /* mientras juegas, los atajos del editor no actúan (para no borrar nada sin querer) */
   addEventListener('keydown',e=>{if(!on)return;const k=e.key.toLowerCase();e.stopImmediatePropagation();if(binding){e.preventDefault();return setKey(k)}if(e.target.tagName==='INPUT'){if(k==='escape'||k==='enter')e.target.blur();return}e.preventDefault();
-    if(k==='escape')return close();if(k==='e'&&!Object.values(bind).includes('e'))return void(e.repeat||toggleCar());if(/^[1-9]$/.test(k)){if(car||!ch)return;const a=anims()[+k-1];if(a)play(a);return}keys[k]=true},true);
+    if(k==='escape')return close();if(k==='e'&&!Object.values(bind).includes('e'))return void(e.repeat||toggleCar());if(k==='f'&&!Object.values(bind).includes('f'))return void(e.repeat||window.GRNpc&&GRNpc.attack());if(/^[1-9]$/.test(k)){if(car||!ch)return;const a=anims()[+k-1];if(a)play(a);return}keys[k]=true},true);
   addEventListener('keyup',e=>{if(on)keys[e.key.toLowerCase()]=false},true);addEventListener('blur',()=>keys={})}
 window.GRSala={init,open,close,get on(){return on},get light(){return light},cam:()=>({yaw,pitch,dist}),debug:()=>({pos:ch&&ch.pos.toArray(),state,H:ch&&ch.H,origin:ch&&ch.origin.toArray(),action:action&&action.name,car:car&&{pos:car.pos.toArray(),v:car.v,head:car.head,len:car.len,fly:car.fly},cars:cars.length})};
 })();

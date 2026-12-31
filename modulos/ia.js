@@ -34,7 +34,7 @@ function panel(){
   '#gia button,#gia a{font:700 13px Inter,system-ui,sans-serif;color:#ece9f4;background:#2f2b38;border:1px solid #0b0a0e;border-radius:8px;padding:9px;cursor:pointer;text-align:center;text-decoration:none;margin:0;width:auto;height:auto}#gia button:disabled{opacity:.4}#gia #gia-go,#gia #gia-add{background:#b9a6f2;color:#111}#gia small{color:#a49fb4}#gia ol{margin:0;padding-left:20px;color:#a49fb4}';
   document.head.appendChild(st);
   box=el('div');box.id='gia';const c=el('div');box.appendChild(c);
-  c.appendChild(el('b','🔌 Conectar con Codex o Claude (PC)'));
+  c.appendChild(el('b','🔌 Conectar una IA'));
   state=el('div');const go=el('button');go.id='gia-go';go.onclick=()=>set(!on);
   undo=el('button','↩ Deshacer lo que hizo la IA');undo.onclick=async()=>{const b=getB();if(b===null||!confirm('¿Volver a como estaba antes de que la IA hiciera cambios aquí?'))return;setB(null);await O.restore(b);paint()};
   const help=el('div','Solo la primera vez (Claude para PC):');const ol=el('ol');
@@ -49,7 +49,30 @@ function init(o){O=o;panel();btn=el('button','🔌 IA');btn.type='button';btn.id
   btn.style.cssText='flex:none;height:35px;padding:0 10px;margin-right:4px;font:700 13px Inter,system-ui,sans-serif;color:#ece9f4;background:#2f2b38;border:1px solid #0b0a0e;border-radius:10px;cursor:pointer;white-space:nowrap';
   btn.onclick=()=>{box.classList.add('show');paint()};document.querySelector('.gr-brand').after(btn);
   let v='';try{v=localStorage.getItem('gr-ia')}catch(_){}
+  web();
   /* esperar a que cargue el proyecto antes de aceptar órdenes */
   const w=setInterval(()=>{if(window.GRProj.ready){clearInterval(w);set(v==='1')}},100);paint()}
-window.GRIA={init,add:run=>Object.assign(O.run,run)};
+/* ---------- IA del navegador (Claude, ChatGPT, Gemini): escribe órdenes en un cuadro y lee la respuesta ---------- */
+let wbox,busy=false;
+const docs=()=>new Promise(res=>{if(window.GRIA_DOC)return res(window.GRIA_DOC);const t=el('script');t.src='ia-doc.js';t.onload=()=>res(window.GRIA_DOC);t.onerror=()=>res([]);document.head.appendChild(t)});
+async function prompt_(){const D=await docs(),mine=D.filter(d=>(!d.page||d.page===O.tool)&&(O.run[d.n]||d.n==='ir_a'));
+  return 'Vas a usar la app Game Resources Creator, abierta en esta pestaña (herramienta: '+O.tool+').\n1. Pulsa el botón «IA» de arriba y luego «IA del navegador».\n2. Escribe órdenes en el cuadro «Órdenes», una por línea: nombre seguido de sus datos en JSON. Ejemplo:\nestado\nrig_agregar {"tipo":"R15"}\n3. Pulsa «Ejecutar» y lee «Respuesta». Para ver el resultado mira la pantalla.\nSi puedes ejecutar JavaScript, también sirve: await GRIA.do("estado",{})\nPara deshacer usa la orden «deshacer».\n\nÓRDENES:\n'+mine.map(d=>'- '+d.n+(d.p?' {'+d.p+'}':'')+': '+d.d).join('\n')+'\n\nEmpieza con «estado» y pregunta qué quiero hacer.'}
+async function run1(cmd,args){if(cmd==='ir_a'){await window.GRProj.flush();location.href=(args.herramienta==='sprites'?'sprites':'modelador-3d')+'.html';return{ok:true}}
+  const f=O.run[cmd];if(!f)throw new Error('No conozco la orden «'+cmd+'» aquí');if(!READ.includes(cmd)&&getB()===null){setB(O.snap());paint()}
+  const r=Object.assign({ok:true},await f(args||{}));if(r.image){delete r.image;r.imagen='mira la pantalla'}return r}
+async function runText(text){const out=[],lines=[];
+  /* una orden puede ocupar varias líneas: la siguiente empieza donde hay un nombre */
+  for(const l of String(text).split('\n'))if(/^\s*[a-z_0-9]{3,}(\s*\{|\s*$)/.test(l))lines.push(l.trim());else if(lines.length)lines[lines.length-1]+=' '+l;else if(l.trim())lines.push(l.trim());
+  for(const l of lines){if(!l.trim())continue;const m=l.match(/^([a-z_0-9]+)\s*([\s\S]*)$/);try{if(!m)throw new Error('No entendí: '+l.slice(0,60));const a=m[2].trim()?JSON.parse(m[2]):{};out.push(m[1]+': '+JSON.stringify(await run1(m[1],a)))}catch(e){out.push((m?m[1]:'orden')+': ERROR '+(e&&e.message||e));break}}
+  return out.join('\n')}
+function web(){const st=el('style');st.textContent='#giaw{position:fixed;left:84px;bottom:10px;z-index:74;width:min(360px,80vw);display:flex;flex-direction:column;gap:6px;padding:10px;background:#24212bf5;border:1px solid #3a3546;border-radius:12px;font:12px Inter,system-ui,sans-serif;color:#ece9f4}#giaw[hidden]{display:none}#giaw textarea{width:100%;box-sizing:border-box;background:#1b1922;color:#fff;border:1px solid #3a3546;border-radius:8px;padding:7px;font:12px monospace;resize:vertical}#giaw button{font:700 12px Inter,system-ui,sans-serif;color:#ece9f4;background:#2f2b38;border:1px solid #0b0a0e;border-radius:8px;padding:8px;cursor:pointer;margin:0;width:auto;height:auto}#giaw .r{display:flex;gap:5px}#giaw .r button{flex:1}';document.head.appendChild(st);
+  wbox=el('div');wbox.id='giaw';wbox.hidden=true;
+  wbox.innerHTML='<b>🌐 IA del navegador</b><button id="giaw-copy">📋 Copiar instrucciones para la IA</button><label for="giaw-in">Órdenes</label><textarea id="giaw-in" rows="4" spellcheck="false" aria-label="Órdenes"></textarea><div class="r"><button id="giaw-go">▶ Ejecutar</button><button id="giaw-x">✕ Cerrar</button></div><label for="giaw-out">Respuesta</label><textarea id="giaw-out" rows="4" readonly aria-label="Respuesta"></textarea>';
+  document.body.appendChild(wbox);wbox.addEventListener('keydown',e=>e.stopPropagation());const q=id=>wbox.querySelector('#'+id),keep=v=>{try{sessionStorage.setItem('gr-ia-web',v?'1':'')}catch(_){}};
+  q('giaw-copy').onclick=async e=>{const b=e.currentTarget,t=await prompt_();try{await navigator.clipboard.writeText(t);b.textContent='✓ Copiadas'}catch(_){q('giaw-out').value=t;q('giaw-out').select();b.textContent='Cópialas de «Respuesta»'}};
+  q('giaw-go').onclick=async()=>{if(busy)return;busy=true;q('giaw-out').value='…';q('giaw-out').value=await runText(q('giaw-in').value);busy=false;paint()};
+  q('giaw-x').onclick=()=>{wbox.hidden=true;keep(false)};
+  const open_=el('button','🌐 IA del navegador');open_.id='giaw-open';open_.onclick=()=>{box.classList.remove('show');wbox.hidden=false;keep(true)};box.firstChild.insertBefore(open_,box.firstChild.children[1]);
+  try{if(sessionStorage.getItem('gr-ia-web'))wbox.hidden=false}catch(_){}}
+window.GRIA={init,do:(c,a)=>run1(c,a),text:runText,add:run=>Object.assign(O.run,run)};
 })();
