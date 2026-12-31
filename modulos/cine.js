@@ -41,7 +41,7 @@ const dropTree=g=>{if(!g)return;sc.remove(g);g.traverse(o=>{if(o.geometry)o.geom
 
 /* ---------- luz: se elige para toda la toma o cambia desde un segundo, con transición ---------- */
 const LIGHT={estudio:{n:'💡 Estudio',bg:0x131117,sky:0xffffff,gr:0x55506a,h:1.7,c:0xffffff,s:2,p:[3,6,4],f:.6},dia:{n:'☀ Día',bg:0x8ecbff,sky:0xdcefff,gr:0x8a7a5c,h:1.9,c:0xfff3d6,s:2.6,p:[2,8,3],f:.4},
-  tarde:{n:'🌇 Atardecer',bg:0xf08a5d,sky:0xffc9a3,gr:0x4a3150,h:1.1,c:0xff9a4a,s:2.4,p:[8,2.2,2],f:.3},noche:{n:'🌙 Noche',bg:0x070a18,sky:0x6f86d6,gr:0x141226,h:1.15,c:0x9db4ff,s:1.1,p:[-4,7,-3],f:.15}};
+  tarde:{n:'🌇 Atardecer',bg:0xf08a5d,sky:0xffc9a3,gr:0x4a3150,h:1.1,c:0xff9a4a,s:2.4,p:[8,2.2,2],f:.3},noche:{n:'🌙 Noche',bg:0x070a18,sky:0xa9bcff,gr:0x2e2a4a,h:1.5,c:0xb8c8ff,s:1.5,p:[-4,7,-3],f:.15}};
 let studio=null;
 const lamps=()=>{const h=sc.children.find(c=>c.isHemisphereLight),d=sc.children.filter(c=>c.isDirectionalLight);return{h,sun:d[0],fill:d[1]}};
 function applyLight(t=time){const D=data(),L=lamps();let a=LIGHT[D.light]||LIGHT.estudio,b=a,u=0;
