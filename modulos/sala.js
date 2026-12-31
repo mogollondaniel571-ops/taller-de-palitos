@@ -114,7 +114,7 @@ function init(){const st=document.createElement('style');st.textContent=
   '#sala .pad{position:absolute;right:16px;bottom:40px;display:flex;gap:8px}#sala #slJump{background:#8fdcc2;color:#111;padding:18px 16px}#sala .help{position:absolute;left:0;right:0;bottom:8px;text-align:center;color:#8d889d;font-size:11px;pointer-events:none}'+
   '@media(max-width:820px){#slActs{left:10px;right:10px;bottom:160px}#sala .help{display:none}#slState{margin-left:0}}';
   document.head.appendChild(st);
-  const b=document.createElement('button');b.id='tPlay';b.textContent='🎮 Probar';b.title='Sala de pruebas: maneja tu personaje';b.onclick=open;$g('tbar').appendChild(b);
+  const b=document.createElement('button');b.id='tPlay';b.textContent='🎮 Sala prueba';b.title='Sala de pruebas: maneja tu personaje';b.onclick=open;$g('tbar').appendChild(b);
   /* mientras juegas, los atajos del editor no actúan (para no borrar nada sin querer) */
   addEventListener('keydown',e=>{if(!on)return;const k=e.key.toLowerCase();e.stopImmediatePropagation();if(e.target.tagName==='SELECT')return;e.preventDefault();
     if(k==='escape')return close();if(/^[1-9]$/.test(k)){const a=anims()[+k-1];if(a)play(a);return}keys[k]=true},true);
