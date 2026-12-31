@@ -9,7 +9,7 @@ const selected=()=>objs.filter(o=>marks.has(o.id));
 /* lo elegido que se puede cambiar (sin lo bloqueado) */
 const free=()=>selected().filter(o=>!o.lock);
 function lockSel(){let L=selected();if(!L.length){L=objs.filter(o=>o.lock);if(!L.length){$('hint').textContent='Primero elige un objeto';return}for(const o of L)delete o.lock;$('hint').textContent='🔓 Todo desbloqueado'}
-  else{const on=!L.every(o=>o.lock);for(const o of L){if(on)o.lock=true;else delete o.lock}$('hint').textContent=on?'🔒 Bloqueado: al tocar el modelo se ignora. Para soltarlo, usa la pestaña Escena':'🔓 Desbloqueado'}
+  else{const on=!L.every(o=>o.lock);for(const o of L){if(on)o.lock=true;else delete o.lock}$('hint').textContent=on?'🔒 Bloqueado':'🔓 Desbloqueado'}
   buildGizmo();refresh();commit()}
 function syncSel(){const o=objs[sel];if(!o){marks.clear();solo=null;pivotMode=false;return}
   if(!marks.has(o.id))marks=new Set(family(o).map(q=>q.id));else marks=new Set(selected().map(q=>q.id))}
@@ -64,7 +64,7 @@ function rectEnd(e){const x0=Math.min(e.clientX,rect.x),x1=Math.max(e.clientX,re
 /* ---------- grupos ---------- */
 function groupSel(){const L=selected();if(L.length<2){$('hint').textContent='Elige 2 o más objetos (Shift + clic, o el botón «Varios»)';return}
   const g=uid++;let n=1;while(Object.values(groups).includes('Grupo '+n))n++;groups[g]='Grupo '+n;solo=null;
-  for(const o of L){o.g=g;o.pv=undefined}refresh();commit();$('hint').textContent='📁 '+groups[g]+' creado · doble toque en una pieza para editarla sola'}
+  for(const o of L){o.g=g;o.pv=undefined}refresh();commit();$('hint').textContent='📁 '+groups[g]+' creado'}
 function ungroupSel(){const L=selected().filter(o=>o.g);if(!L.length){$('hint').textContent='Lo elegido no está agrupado';return}
   for(const o of L){delete o.g;o.pv=undefined}solo=null;cleanGroups();refresh();commit();$('hint').textContent='Grupo separado'}
 function cleanGroups(){for(const g in groups)if(!objs.some(o=>o.g===+g))delete groups[g]}

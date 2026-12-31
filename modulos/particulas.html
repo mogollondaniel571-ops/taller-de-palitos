@@ -61,6 +61,7 @@ progress{accent-color:var(--ac);height:10px}
 @media(max-width:1000px){#app{grid-template-columns:62px 222px 1fr 250px}}
 .texg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:6px 0}.texg button{aspect-ratio:1;padding:5px;background:var(--stage)}.texg img{width:100%;height:100%;object-fit:contain}
 #pad{width:100%;aspect-ratio:1;image-rendering:pixelated;background:repeating-conic-gradient(#3a3546 0 25%,#24212b 0 50%) 0 0/12.5% 12.5%;border-radius:8px;touch-action:none;cursor:crosshair}
+.hint:empty{display:none!important}
 </style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style id="gr-nav">
 body,button,input,select{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -91,7 +92,7 @@ a.mod:hover{background:#3a3546;color:#fff}.mod.act{background:#b9a6f2;color:#111
  <div class="chips" id="gChips"></div>
  <div class="opts" id="gOpts"></div>
  <div class="row"><button id="gRe">↻ Reiniciar</button><button id="gMut">🎲 Mutar</button></div>
- <div class="hint" id="gMsg">Escribe una idea y elige entre 3 opciones. «Reiniciar» te da otras 3; «Mutar» cambia el efecto que tienes ahora.</div>
+ <div class="hint" id="gMsg"></div>
  <h4>Presets</h4><div class="pre" id="pre"></div>
  <h4>Capas de efecto <button id="bAdd" style="padding:3px 8px">＋</button></h4><div id="lays" style="display:flex;flex-direction:column;gap:5px"></div>
 </div>
@@ -123,7 +124,7 @@ a.mod:hover{background:#3a3546;color:#fff}.mod.act{background:#b9a6f2;color:#111
  <div class="row"><button id="xGif" class="on">GIF animado</button><button id="xSheet" class="on">Hoja de sprites</button></div>
  <div class="row"><button id="xSeq" class="on">Secuencia PNG (.zip)</button><button id="xJson">Efecto (.json)</button></div>
  <progress id="xProg" max="1" value="0" style="width:100%;display:none"></progress>
- <div class="hint" id="xInfo">El GIF con fondo transparente no tiene bordes suaves (así funcionan los GIF). Para bordes suaves usa PNG o la hoja de sprites. El .json guarda todas las capas y se abre desde «Abrir».</div>
+ <div class="hint" id="xInfo"></div>
 </div></div>
 <script src="proyectos.js"></script>
 <script src="mochila.js"></script>
@@ -199,7 +200,7 @@ function build(){const el=$('lays');el.innerHTML='';for(const l of layers){const
 $('bAdd').onclick=()=>{const l=L(nextId++,{name:'Capa nueva',count:30,life:1,speed:240,s0:16,s1:3});layers.push(l);selId=l.id;build()};
 let curKey='cs';const CN={cs:'Tamaño',ca:'Opacidad',cv:'Velocidad'};
 function curveUI(l,P){const box=document.createElement('div');
- box.innerHTML='<h4 style="margin-top:12px">Cambio durante la vida</h4><div class="seg" id="cseg"></div><canvas id="ccv" width="250" height="110" style="width:100%;height:110px;background:#131117;border:1px solid var(--bd);border-radius:8px;touch-action:none"></canvas><div class="seg" id="cpr"></div><small style="color:var(--mu)">Clic: punto nuevo · Arrastra: mover · Doble clic en un punto: quitarlo. La línea de en medio es el valor normal.</small>';
+ box.innerHTML='<h4 style="margin-top:12px">Cambio durante la vida</h4><div class="seg" id="cseg"></div><canvas id="ccv" width="250" height="110" style="width:100%;height:110px;background:#131117;border:1px solid var(--bd);border-radius:8px;touch-action:none"></canvas><div class="seg" id="cpr"></div>';
  P.appendChild(box);const seg=box.querySelector('#cseg');
  for(const k of ['cs','ca','cv']){const b=document.createElement('button');b.textContent=CN[k];b.className=curKey===k?'on':'';b.onclick=()=>{curKey=k;props()};seg.appendChild(b)}
  const c=box.querySelector('#ccv'),x=c.getContext('2d'),Wc=250,Hc=110,pd=10,pts=()=>l[curKey];
@@ -498,11 +499,11 @@ function mods(e,t){let keep=false;
  return keep}
 function fromText(text){const t=norm(text),hits=[];for(const[re,n]of KW){const m=re.exec(t);if(m&&!hits.some(h=>h.n===n))hits.push({n,i:m.index})}hits.sort((a,b)=>a.i-b.i);
  if(!hits.length){const names=Object.keys(PRE).sort(()=>Math.random()-.5).slice(0,3);const opts=names.map(n=>{const e=presetClone(n);if(t.trim())mods(e,t);return e});
-  return{opts,msg:t.trim()?'No entendí del todo, así que te muestro ideas al azar. Prueba: fuego, magia, rayos, nieve, explosión, monedas… y colores como azul, rosa, dorado.':'Ideas al azar. Toca una para usarla o pulsa «Reiniciar».'}}
+  return{opts,msg:t.trim()?'No entendí, van ideas al azar':''}}
  const base=presetClone(hits[0].n);for(const h of hits.slice(1,3))mergeFx(base,presetClone(h.n));base.name=hits.slice(0,3).map(h=>h.n).join(' + ');
  const keep=mods(base,t);base.name=base.name;
  const o2=mutate(base,.55,keep),o3=mutate(base,.95,keep);o2.name=base.name+' B';o3.name=base.name+' C';
- return{opts:[base,o2,o3],msg:'Hice: '+base.name+(keep?' (con tu color)':'')+'. «Reiniciar» te da otras 3.'}}
+ return{opts:[base,o2,o3],msg:''}}
 let gOpts=[],gFrames=[[],[],[]],gLast={t:'text',v:''},gTok=0;
 const gTiles=[0,1,2].map(i=>{const b=document.createElement('button');b.className='opt ld';b.innerHTML='<canvas width="112" height="112"></canvas><span>'+(i+1)+'</span>';b.disabled=true;b.onclick=()=>{if(gOpts[i])applyFx(gOpts[i])};$('gOpts').appendChild(b);return b});
 setInterval(()=>{const t=performance.now()/66|0;gTiles.forEach((b,i)=>{const f=gFrames[i];if(!f.length)return;const c=b.firstChild.getContext('2d');c.drawImage(f[t%f.length],0,0)})},66);
@@ -510,7 +511,7 @@ async function genThumbs(tok){for(let i=0;i<3;i++){if(tok!==gTok)return;const o=
   await enqueue(async()=>{if(tok!==gTok)return;await renderSeq({lays:o.layers,g:o.G,S:112,fps:15,n,bgc:'#131117',frameMode:'auto',pre:isCont(o.layers),onFrame:c=>{const k=document.createElement('canvas');k.width=k.height=112;k.getContext('2d').drawImage(c,0,0);fr.push(k)}})});
   if(tok!==gTok)return;gFrames[i]=fr;gTiles[i].classList.remove('ld');gTiles[i].disabled=false;gTiles[i].title=o.name}}
 function gen(kind,text){const tok=++gTok;gLast={t:kind,v:text};let r;
- if(kind==='mut'){const cur={layers:clone(layers),G:clone(G)};r={opts:[.5,.85,1.25].map((k,i)=>{const m=mutate(cur,k,false);m.name=curName.replace(/ mutado \d$/,'')+' mutado '+(i+1);return m}),msg:'3 mutaciones de tu efecto. Toca una para quedarte con ella; si te gusta, vuelve a mutar para seguir cambiándola.'}}
+ if(kind==='mut'){const cur={layers:clone(layers),G:clone(G)};r={opts:[.5,.85,1.25].map((k,i)=>{const m=mutate(cur,k,false);m.name=curName.replace(/ mutado \d$/,'')+' mutado '+(i+1);return m}),msg:''}}
  else r=fromText(text);
  gOpts=r.opts;gFrames=[[],[],[]];gTiles.forEach(b=>{b.classList.add('ld');b.disabled=true;b.firstChild.getContext('2d').clearRect(0,0,112,112)});$('gMsg').textContent=r.msg;genThumbs(tok)}
 $('gGo').onclick=()=>gen('text',$('gTxt').value);$('gTxt').onkeydown=e=>{if(e.key==='Enter')gen('text',$('gTxt').value);e.stopPropagation()};

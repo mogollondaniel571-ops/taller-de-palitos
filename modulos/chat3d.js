@@ -456,7 +456,7 @@ function insert(parts,name,count){const b=boxOf(parts),old=objs.filter(o=>!o.hid
 let box_=null,log,input,seed=1,last=[];
 function say(html,me){const d=document.createElement('div');d.className='msg'+(me?' me':'');d.innerHTML=html;log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
 const esc=t=>t.replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]));
-function hello(){log.innerHTML='';say('¡Hola! Dime qué quieres y te doy <b>3 opciones</b>. Puedes añadir color, material, tamaño o «roto».<br><small>Ej: «cofre», «espada de oro», «casa vieja», «3 árboles», «una mesa y dos sillas»</small>');
+function hello(){log.innerHTML='';say('¡Hola! Dime qué quieres y te doy <b>3 opciones</b>. Puedes añadir color, material, tamaño o «roto».');
   say('<div class="chips">'+Object.entries(RECIPES).map(([k,r])=>'<button data-ask="'+k+'">'+r[0]+' '+r[1]+'</button>').join('')+'</div>')}
 function options(it){const d=say('<b>'+(it.n>1?it.n+' × ':'')+RECIPES[it.key][1]+'</b> · toca la que te guste<div class="opts"></div><button data-more>🔁 Otras 3</button>'),wrap=d.querySelector('.opts');let mine=seed;
   const fill=()=>{wrap.innerHTML='';for(let v=0;v<3;v++){const parts=assemble(it,v,mine),b=document.createElement('button');b.className='opt';b.dataset.v=v;b.appendChild(thumb(parts));const s=document.createElement('span');s.textContent=title(it,v);b.appendChild(s);
@@ -481,6 +481,6 @@ function build(){const st=document.createElement('style');st.textContent=
   addEventListener('keydown',e=>{if(!box_.classList.contains('show')||!box_.contains(e.target))return;e.stopImmediatePropagation();if(e.key==='Escape')close()},true);
   hello()}
 function open(){if(!box_)build();if(window.GRCrack&&GRCrack.isOn()){GRCrack.off();refresh()}box_.classList.add('show');if(innerWidth>820)input.focus()}
-const b=document.createElement('button');b.id='tChat';b.textContent='💬 Crear';b.title='Pide un modelo y elige entre 3 opciones';b.style.cssText='background:#8fdcc2;color:#111';b.onclick=()=>box_&&box_.classList.contains('show')?close():open();document.getElementById('tbar').prepend(b);
+const b=document.createElement('button');b.id='tChat';b.textContent='💬 Crear';b.style.cssText='background:#8fdcc2;color:#111';b.onclick=()=>box_&&box_.classList.contains('show')?close():open();document.getElementById('tbar').prepend(b);
 window.GRChat={open,parse,assemble,insert,thumb,keys:Object.keys(RECIPES),ask:t=>{open();ask(t)}};
 })();

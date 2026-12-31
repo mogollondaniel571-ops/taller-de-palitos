@@ -18,18 +18,18 @@ const ids=()=>[...marks].join();
 const need=()=>{if(selected().length)return true;$('hint').textContent='Primero elige un objeto';return false};
 function close(){if(open==='pivot'){pivotMode=false}open=null;pan.hidden=true;dropGhost()}
 function show(name,html){close();open=name;forIds=ids();pan.innerHTML=html;pan.hidden=false}
-B('tMany','☑ Varios','Elegir varios tocándolos (igual que Shift + clic)',()=>{many=!many;refresh();if(many)$('hint').textContent='Toca cada objeto que quieras sumar o quitar · en PC también: Shift + arrastrar'});
-B('tGrp','📁 Agrupar','Juntar lo elegido en un grupo (Ctrl+G)',()=>groupSel());
-B('tUn','📂 Separar','Deshacer el grupo (Ctrl+Shift+G)',()=>ungroupSel());
-B('tPiv','📍 Punto de giro','Elegir desde dónde gira',()=>open==='pivot'?(close(),refresh(),buildGizmo(),refresh()):pivotPanel());
-B('tMag','🧲 Imán','Pegar piezas entre sí y a la cuadrícula al moverlas',()=>{magnet=!magnet;refresh();$('hint').textContent=magnet?'🧲 Imán activado: las piezas se pegan al moverlas y giran de 15° en 15°':'Imán apagado'});
-B('tRep','🔁 Repetir','Copias en fila o en círculo',()=>open==='rep'?(close(),refresh()):repeatPanel());
-B('tCov','📸 Portada','Icono y miniatura de tu juego',()=>{close();refresh();GRCover.open()});
-B('tLock','🔒 Bloquear','Bloquear lo elegido para no moverlo sin querer (L)',()=>lockSel());
+B('tMany','☑ Varios','',()=>{many=!many;refresh();if(many)$('hint').textContent='☑ Varios'});
+B('tGrp','📁 Agrupar','Ctrl+G',()=>groupSel());
+B('tUn','📂 Separar','Ctrl+Shift+G',()=>ungroupSel());
+B('tPiv','📍 Punto de giro','',()=>open==='pivot'?(close(),refresh(),buildGizmo(),refresh()):pivotPanel());
+B('tMag','🧲 Imán','',()=>{magnet=!magnet;refresh();$('hint').textContent=magnet?'🧲 Imán activado':'Imán apagado'});
+B('tRep','🔁 Repetir','',()=>open==='rep'?(close(),refresh()):repeatPanel());
+B('tCov','📸 Portada','',()=>{close();refresh();GRCover.open()});
+B('tLock','🔒 Bloquear','L',()=>lockSel());
 
 /* ---------- punto de giro ---------- */
 function pivotPanel(){if(!need())return;if(faceTool()||tool==='move')setTool('rot');
-  show('pivot','<b>📍 Punto de giro</b><small>Es el punto que se queda quieto al girar. Toca una pieza, elige un lugar o arrastra las flechas.</small><small>Al tocar, ponerlo en:</small><div class="g"><button data-tm="center">Centro de la pieza</button><button data-tm="point">Justo donde toco</button></div><div class="g3">'+
+  show('pivot','<b>📍 Punto de giro</b><small>Al tocar:</small><div class="g"><button data-tm="center">Centro de la pieza</button><button data-tm="point">Justo donde toco</button></div><div class="g3">'+
   [['0,0,0','Centro'],['0,-1,0','Base'],['0,1,0','Arriba'],['-1,0,0','Izquierda'],['1,0,0','Derecha'],['0,0,1','Frente'],['0,0,-1','Atrás']].map(p=>'<button data-p="'+p[0]+'">'+p[1]+'</button>').join('')+
   '</div><button data-rb>📋 Copiar script para Roblox</button><button class="ok" data-ok>✓ Listo</button>');
   pivotMode=true;buildGizmo();refresh();
@@ -38,7 +38,7 @@ function pivotPanel(){if(!need())return;if(faceTool()||tool==='move')setTool('ro
   pan.querySelector('[data-ok]').onclick=()=>{close();buildGizmo();refresh()};
   pan.querySelector('[data-rb]').onclick=async()=>{const x=boxOf(selected()),p=pivot(),f=p.map((v,k)=>x.s[k]?+((v-x.c[k])/x.s[k]).toFixed(3):0).join(',');
     const s='local m=game.Selection:Get()[1] local f=Vector3.new('+f+') if m:IsA("Model") then local c,s=m:GetBoundingBox() m.WorldPivot=c*CFrame.new(s*f) else m.PivotOffset=CFrame.new(m.Size*f) end';
-    try{await navigator.clipboard.writeText(s);$('hint').textContent='Copiado. En Roblox: elige la pieza y pégalo en la barra de comandos'}catch(_){prompt('Copia este script',s)}}}
+    try{await navigator.clipboard.writeText(s);$('hint').textContent='📋 Script copiado'}catch(_){prompt('Copia este script',s)}}}
 
 /* ---------- repetir ---------- */
 let R={mode:'row',n:4,axis:0,gap:.2,rad:2};
@@ -56,7 +56,7 @@ function repeatPanel(){if(!need())return;if(faceTool())setTool('move');
    '<div data-row class="g3"><button data-a="0">↔ Lado</button><button data-a="1">↕ Arriba</button><button data-a="2">⤢ Fondo</button></div>'+
    '<label data-row>Separación<span id="oG"></span><input type="range" id="rG" min="-0.5" max="3" step="0.05"></label>'+
    '<label data-ring>Radio<span id="oR"></span><input type="range" id="rR" min="0.25" max="8" step="0.25"></label>'+
-   '<small data-ring>Si pusiste un punto de giro, ese es el centro del círculo.</small><div class="g"><button class="ok" data-ok>✓ Crear</button><button data-no>✕ Cancelar</button></div>');
+   '<div class="g"><button class="ok" data-ok>✓ Crear</button><button data-no>✕ Cancelar</button></div>');
   const paint=()=>{pan.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===R.mode));pan.querySelectorAll('[data-a]').forEach(b=>b.classList.toggle('on',+b.dataset.a===R.axis));
     pan.querySelectorAll('[data-row]').forEach(e=>e.style.display=R.mode==='row'?'':'none');pan.querySelectorAll('[data-ring]').forEach(e=>e.style.display=R.mode==='ring'?'':'none');$('oN').textContent=R.n;$('oG').textContent=R.gap.toFixed(2);$('oR').textContent=R.rad;preview()};
   $('rN').value=R.n;$('rG').value=R.gap;$('rR').value=R.rad;
@@ -64,7 +64,7 @@ function repeatPanel(){if(!need())return;if(faceTool())setTool('move');
   pan.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{R.mode=b.dataset.m;paint()});pan.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{R.axis=+b.dataset.a;paint()});
   pan.querySelector('[data-no]').onclick=()=>{close();refresh()};
   pan.querySelector('[data-ok]').onclick=()=>{const L=selected(),F=[];for(let k=1;k<R.n;k++)F.push(placer(k));close();let N=[];for(const f of F)N=N.concat(copyObjs(L,f));
-    marks=new Set([...L,...N].map(o=>o.id));sel=objs.indexOf(L[L.length-1]);selFace=-1;refresh();commit();$('hint').textContent='Listo: '+R.n+' en total · pulsa «Agrupar» si quieres que sean una sola'};
+    marks=new Set([...L,...N].map(o=>o.id));sel=objs.indexOf(L[L.length-1]);selFace=-1;refresh();commit();$('hint').textContent='Listo: '+R.n+' en total'};
   paint()}
 
 /* la barra se actualiza con cada cambio; los paneles se cierran si cambias de selección */

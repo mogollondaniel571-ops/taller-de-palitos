@@ -84,7 +84,7 @@ function add(kind){const D=PRE[kind],host=objs[sel]&&!objs[sel].fx?objs[sel]:nul
         o.rig={k:b.rig.k,n:nm,p:b.rig.n,q:b.rig.q.slice(),base:[0,0,0,1],t:[0,0,0],j:[0,0,0],acc:{id:uid++,name:D.n,slot:'free'}};o.kind='obj'}}
     else{if(!host.g){const g2=uid++;groups[g2]=window.GRName?GRName.name(host):'Objeto';host.g=g2}o.g=host.g;if(host.veh)o.veh={w:'',fly:host.veh.fly}}}
   solo=null;marks=new Set([o.id]);sel=objs.indexOf(o);selFace=-1;setTool('move');refresh();commit();draw();
-  hint(D.i+' '+D.n+' puesto · muévelo, gíralo o agrándalo como cualquier pieza'+(D.move?' · el humo sale cuando se mueve':''))}
+  hint(D.i+' '+D.n+' puesto')}
 /* script para Roblox Studio con todos los emisores de la escena */
 function script(){const L=objs.filter(o=>o.fx&&!o.hidden);if(!L.length)return null;const n=x=>+x.toFixed(3),hex=h=>'Color3.fromHex("'+h+'")';
   const out=['-- Partículas de Game Resources Creator','-- Pégalo en la Barra de comandos de Roblox Studio y pulsa Enter','local carpeta = Instance.new("Folder")','carpeta.Name = "ParticulasGRC"','carpeta.Parent = workspace'];
@@ -98,7 +98,7 @@ function script(){const L=objs.filter(o=>o.fx&&!o.hidden);if(!L.length)return nu
       D.rainbow?'\te.Color = ColorSequence.new({ColorSequenceKeypoint.new(0, '+hex('#ff4d6d')+'), ColorSequenceKeypoint.new(0.5, '+hex('#ffd23f')+'), ColorSequenceKeypoint.new(1, '+hex('#4d9de0')+')})':'\te.Color = ColorSequence.new('+hex(f.c0)+', '+hex(f.c1)+')',
       '\te.Transparency = NumberSequence.new('+n(1-D.a)+', 1)','\te.LightEmission = '+(D.add?1:0),'\te.Acceleration = Vector3.new(0, '+n(-D.g*k)+', 0)','\te.Drag = '+(D.drag||0),'\te.Parent = p','\tp.Parent = carpeta','end')});
   return out.join('\n')}
-function copy(){const s=script();if(!s)return;const done=()=>hint('📜 Script copiado · pégalo en la Barra de comandos de Roblox Studio'),show=()=>{const t=$g('fxLua');t.hidden=false;t.value=s;t.focus();t.select();hint('Copia el texto con Ctrl + C')};
+function copy(){const s=script();if(!s)return;const done=()=>hint('📜 Script copiado'),show=()=>{const t=$g('fxLua');t.hidden=false;t.value=s;t.focus();t.select();hint('Copia el texto con Ctrl + C')};
   if(navigator.clipboard)navigator.clipboard.writeText(s).then(done,show);else show()}
 function draw(){if(!pan||pan.hidden)return;const o=selFx(),f=o&&o.fx;$g('fxEdit').hidden=!f;
   if(f){$g('fxName').textContent=(PRE[f.k]||PRE.fuego).i+' '+(PRE[f.k]||PRE.fuego).n;$g('fxAm').value=f.amount;$g('fxSz').value=f.size;$g('fxSp').value=f.speed;$g('fxC0').value=f.c0;$g('fxC1').value=f.c1;$g('fxMv').checked=!!f.move}
@@ -111,7 +111,7 @@ function init(){const st=document.createElement('style');st.textContent=
   '#fxPan #fxEdit{display:flex;flex-direction:column;gap:6px;border-top:1px solid #3a3546;padding-top:7px}#fxPan #fxEdit[hidden]{display:none}#fxPan label{display:flex;align-items:center;justify-content:space-between;gap:8px}#fxPan input[type=range]{flex:1;min-width:0}#fxPan input[type=color]{width:44px;height:26px;padding:0;border:0;background:none}#fxPan textarea{width:100%;height:80px;box-sizing:border-box;background:#1b1922;color:#fff;border:1px solid #3a3546;border-radius:8px;font:11px monospace}#fxPan small{color:#a49fb4;line-height:1.5}@media(max-width:820px){#fxPan{left:84px}}';document.head.appendChild(st);
   pan=document.createElement('div');pan.id='fxPan';pan.hidden=true;
   const rg=(id,t)=>'<label>'+t+'<input id="'+id+'" type="range" min="0.25" max="3" step="0.05"></label>';
-  pan.innerHTML='<b>✨ Partículas 3D</b><small>Toca un objeto y elige un efecto: queda pegado a él.</small><div class="gr">'+Object.entries(PRE).map(([k,p])=>'<button data-fx="'+k+'"><i>'+p.i+'</i>'+p.n+'</button>').join('')+'</div>'+
+  pan.innerHTML='<b>✨ Partículas 3D</b><div class="gr">'+Object.entries(PRE).map(([k,p])=>'<button data-fx="'+k+'"><i>'+p.i+'</i>'+p.n+'</button>').join('')+'</div>'+
     '<div id="fxEdit" hidden><b id="fxName"></b>'+rg('fxAm','Cantidad')+rg('fxSz','Tamaño')+rg('fxSp','Velocidad')+'<label>Color al salir<input id="fxC0" type="color"></label><label>Color al final<input id="fxC1" type="color"></label><label>Solo cuando se mueve<input id="fxMv" type="checkbox"></label></div>'+
     '<button id="fxPause">⏸ Pausar partículas</button><button id="fxLuaB">📜 Copiar script para Roblox</button><textarea id="fxLua" hidden readonly></textarea><button id="fxX">✕ Cerrar</button>';
   document.body.appendChild(pan);
@@ -121,7 +121,7 @@ function init(){const st=document.createElement('style');st.textContent=
   $g('fxPause').onclick=()=>{paused=!paused;$g('fxPause').textContent=paused?'▶ Seguir partículas':'⏸ Pausar partículas'};
   $g('fxLuaB').onclick=copy;$g('fxX').onclick=()=>toggle(false);pan.addEventListener('keydown',e=>e.stopPropagation());
   addEventListener('pointerup',e=>{if(!pan.hidden&&e.target===$g('gl'))setTimeout(draw,60)});
-  btn=document.createElement('button');btn.id='tFx';btn.textContent='✨ Efectos';btn.title='Partículas 3D: fuego, humo, lluvia, magia…';btn.onclick=()=>toggle(pan.hidden);$g('tbar').appendChild(btn);
+  btn=document.createElement('button');btn.id='tFx';btn.textContent='✨ Efectos';btn.onclick=()=>toggle(pan.hidden);$g('tbar').appendChild(btn);
   setInterval(tick,33)}
-window.GRFx={init,system,add,script,PRE,toggle,count:()=>SYS?SYS.count():0};
+window.GRFx={init,system,add,script,PRE,toggle,draw,embed(box){box.appendChild(pan);pan.hidden=false;$g('fxX').remove();toggle=()=>{};draw()},count:()=>SYS?SYS.count():0};
 })();

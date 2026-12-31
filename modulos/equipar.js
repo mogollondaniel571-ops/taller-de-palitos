@@ -82,21 +82,21 @@ obj:SetAttribute("GRC_Tipo", "Objeto")
 obj:SetAttribute("GRC_Parte", PARTE)
 print("Listo: " .. NOMBRE .. " quedó pegado a " .. PARTE)
 `}
-async function copy(){const s=script();if(!s)return;try{await navigator.clipboard.writeText(s);hint('📋 Copiado. En Studio elige tu Rig y el objeto, y pégalo en la Command Bar')}catch(_){prompt('Copia este script',s)}}
+async function copy(){const s=script();if(!s)return;try{await navigator.clipboard.writeText(s);hint('📋 Script copiado')}catch(_){prompt('Copia este script',s)}}
 
 /* ---------- panel ---------- */
 function ui(){btn.classList.toggle('on',open);pan.hidden=!open;if(!open)return;const c=current();
   let h='<b>🤝 Equipar</b>';
-  if(picking)h+='<small>Toca la parte del personaje donde va.</small><button data-a="nopick">Cancelar</button>';
-  else if(!c||!c.L.length)h+='<small>Toca un objeto o tu personaje. Si el objeto tiene varias piezas sin agrupar, elígelas con Varios.</small>';
+  if(picking)h+='<small>¿Dónde va?</small><button data-a="nopick">Cancelar</button>';
+  else if(!c||!c.L.length)h+='<small>Sin selección</small>';
   else{h+='<div id="eqName"></div><small>Esto es:</small><div class="r"><button data-k="char" class="'+(c.type==='char'?'on':'')+'">🧍 Personaje</button><button data-k="obj" class="'+(c.type==='obj'?'on':'')+'">🎒 Objeto</button></div>';
     if(c.type==='obj'&&!c.rig){h+='<small>'+(c.worn?'Puesto en: '+SLOTS[c.worn.slot]?.[0]:'Pegar a:')+'</small>';
-      if(!skels().length)h+='<small>Primero agrega un personaje con 🤖 Roblox Rigs o ponle huesos al tuyo.</small>';
+      if(!skels().length)h+='<small>Falta un personaje</small>';
       else h+='<div class="g">'+Object.entries(SLOTS).filter(([k])=>k!=='free').map(([k,v])=>'<button data-s="'+k+'" class="'+(c.worn&&c.worn.slot===k?'on':'')+'">'+v[0]+'</button>').join('')+'<button data-a="pick">👆 Tocar parte</button></div>';
       if(c.worn)h+='<button data-a="drop">✂ Soltar</button><small>Para Roblox:</small><button data-a="glb">1. ⬇ Objeto (.glb)</button><button data-a="rbx">2. 📋 Script para pegarlo</button>';
       else h+='<button data-a="glb">⬇ Objeto (.glb)</button>'}
     else if(c.type==='char'){const W=[...new Map(worn(c.L).map(o=>[o.rig.acc.id,o])).values()];
-      h+='<button data-a="glb">⬇ Personaje (.glb)</button>'+(W.length?'<small>Lleva puesto (toca para ajustar):</small>'+W.map(o=>'<button data-w="'+o.rig.acc.id+'"></button>').join(''):'')}
+      h+='<button data-a="glb">⬇ Personaje (.glb)</button>'+(W.length?'<small>Lleva puesto:</small>'+W.map(o=>'<button data-w="'+o.rig.acc.id+'"></button>').join(''):'')}
     else h+='<button data-a="glb">⬇ Objeto (.glb)</button>'}
   h+='<button data-a="close">✕ Cerrar</button>';
   if(h!==last){pan.innerHTML=last=h;pan.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>setKind(b.dataset.k));
@@ -113,7 +113,7 @@ function init(){const st=document.createElement('style');st.textContent=
   '#eqPan .r{display:flex;gap:4px}#eqPan .r button{flex:1}#eqPan .g{display:grid;grid-template-columns:1fr 1fr;gap:4px}#eqPan small{color:#a49fb4;line-height:1.35}#eqName{font-weight:700;color:#ffe14d;text-align:center}'+
   '@media(min-width:821px){#eqPan{left:150px}}@media(max-width:820px){#eqPan{left:84px;right:6px;width:auto;top:auto;bottom:56px;max-height:42%}}';
   document.head.appendChild(st);pan=document.createElement('div');pan.id='eqPan';pan.hidden=true;document.body.appendChild(pan);
-  btn=document.createElement('button');btn.id='tEquip';btn.textContent='🤝 Equipar';btn.title='Decir qué es cada cosa y pegar objetos al personaje';btn.onclick=()=>toggle();$g('tbar').appendChild(btn);
+  btn=document.createElement('button');btn.id='tEquip';btn.textContent='🤝 Equipar';btn.onclick=()=>toggle();$g('tbar').appendChild(btn);
   for(const id of['tRigs','tBones','tCrack','tChat'])$g(id).addEventListener('click',()=>{if(open)toggle(false)},true);
   const m=MASK;MASK=Object.assign({},m,{on:()=>!!picking||m.on(),down:e=>picking?false:m.down(e),
     tap:h=>{if(!picking)return m.tap(h);const P=objs.filter(o=>picking.includes(o.id)),b=h.o;if(!bone(b))return hint('Toca una parte de un personaje con huesos');if(P.includes(b))return hint('Toca una parte del personaje, no del objeto');

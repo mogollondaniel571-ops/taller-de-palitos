@@ -45,7 +45,7 @@ function link(p,c){if(p===c)return hint('Toca una pieza distinta');
   const sub=c.rig?tree(c):[c],k=p.rig.k;
   if(!c.rig)solo_(c,k,'Hueso');else{const names=sub.map(o=>[o,o.rig.n,o.rig.p]),map={};for(const o of sub)o.rig.k=-1;
     for(const[o,nm]of names){map[nm]=uniq(k,nm);o.rig.n=map[nm];o.rig.k=k}for(const[o,,pn]of names)if(o!==c)o.rig.p=map[pn]}
-  c.rig.p=p.rig.n;c.rig.t=[0,0,0];setJoint(c,contact(p,c));cur=c.id;commit();hint('🔗 Unidas. Toca otra pieza principal para seguir')}
+  c.rig.p=p.rig.n;c.rig.t=[0,0,0];setJoint(c,contact(p,c));cur=c.id;commit();hint('🔗 Unidas')}
 function unlink(){const o=byId(cur);if(!o||!o.rig)return hint('Toca primero la pieza que quieres soltar');
   if(!o.rig.p){for(const q of skeleton(o.rig.k))delete q.rig;hint('Quité todo el esqueleto')}else{const sub=tree(o),k=uid++;delete o.rig.poses;delete o.rig.pnames;delete o.rig.anim;delete o.rig.lib;delete o.rig.slots;o.rig.t=[0,0,0];o.rig.p=null;o.rig.base=o.rig.q.slice();for(const q of sub)q.rig.k=k;if(sub.length<2)delete o.rig;hint('✂ Pieza suelta')}
   commit();refresh()}
@@ -99,12 +99,12 @@ function ui(){if(!pan)return;pan.hidden=!on||tab!=='join';btn.classList.toggle('
   $g('hsManual').classList.toggle('on',manual);
   const o=byId(cur);$g('hsName').textContent=o?(o.rig?'🦴 '+GRName.name(o):'Pieza sin hueso'):'Toca una pieza'}
 function setTab(t){tab=t;manual=false;first=null;const want=t==='join'?'move':'rot';if(tool!==want)setTool(want);else refresh();
-  hint(t==='join'?'✨ Auto-rig pone los huesos · toca una pieza y mueve su articulación con las flechas':'Toca una pieza y gírala con los aros · arrastra el fondo para mirar alrededor')}
+  hint(t==='join'?'':'')}
 function off(){if(!on)return;on=false;drag=null;manual=false;first=null;if(window.GRAnim)GRAnim.stop();ui()}
 /* tocar un muñeco abre la animación; tocar el fondo la cierra */
 function enter(h){const o=h.o;if(!o.rig||o.rig.acc||(window.GRCrack&&GRCrack.isOn()))return false;on=true;tab='pose';manual=false;first=null;selFace=-1;cur=o.id;sel=objs.indexOf(o);marks=new Set([o.id]);refresh();
-  hint('🕺 '+GRName.name(o)+' · usa Mover o Girar de la izquierda · toca el fondo para salir');return true}
-function leave(){if(!on)return;off();sel=-1;solo=null;marks=new Set();buildGizmo();refresh();hint('Toca el muñeco para volver a animar')}
+  hint('🕺 '+GRName.name(o));return true}
+function leave(){if(!on)return;off();sel=-1;solo=null;marks=new Set();buildGizmo();refresh();hint('')}
 const posesOf=()=>{const k=curSkel();return k===null?[]:rootOf(k).rig.poses||[]};
 function usePose(i){const p=posesOf()[i];if(!p)return;if(window.GRAnim)GRAnim.stop();applyPose(curSkel(),p);posed('Pose '+(i+1))}
 function start(){if(!objs.some(o=>!o.hidden&&!o.lock))return hint('Primero crea un modelo, o pulsa 🤖 Roblox Rigs');
@@ -116,7 +116,7 @@ let rb=null,skin='gris';
 const NOOB={Head:'#f5cd30',Torso:'#0d69ac',UpperTorso:'#0d69ac',LowerTorso:'#0d69ac',Arm:'#f5cd30',Hand:'#f5cd30',Leg:'#4b974b',Foot:'#4b974b'};
 const colorOf=n=>skin==='gris'?'#a3a2a5':NOOB[n]||NOOB[Object.keys(NOOB).find(k=>n.endsWith(k))]||'#a3a2a5';
 function rigParts(key,k){return GRRigData[key].map(d=>{const c=hex2c(colorOf(d.n));return{type:'cube',pos:d.c.slice(),verts:d.v.map(v=>v.slice()),faces:d.f.map(v=>({v:v.slice(),c:c.slice()})),rig:{k,n:d.n,p:d.p,q:[0,0,0,1],base:[0,0,0,1],t:[0,0,0],j:d.j.slice()}}})}
-function add(key){off();const all=GRChat.insert(rigParts(key,uid++),'Rig '+key,1);cur=all[0].id;rb.hidden=true;setTool('move');hint('🤖 '+key+' listo · toca una parte del muñeco para animarlo');return all}
+function add(key){off();const all=GRChat.insert(rigParts(key,uid++),'Rig '+key,1);cur=all[0].id;rb.hidden=true;setTool('move');hint('🤖 '+key+' listo');return all}
 /* lee un .obj (tu avatar exportado de Studio) */
 function readObj(text,mtl){const col={};let m='';for(const l of(mtl||'').split('\n')){const p=l.trim().split(/\s+/);if(p[0]==='newmtl')m=p[1];if(p[0]==='Kd')col[m]='#'+p.slice(1,4).map(x=>Math.round(Math.max(0,Math.min(1,+x))*255).toString(16).padStart(2,'0')).join('')}
   const V=[],G=[];let cur_=null,mt='';const part=n=>{cur_={n,idx:new Map(),v:[],f:[],mt:new Set()};G.push(cur_)};
@@ -137,7 +137,7 @@ function importObj(text,mtl){const G=readObj(text,mtl);if(!G.length)return hint(
     const parts=C.map(g=>{const t=hitT&&hitT.names.get(g),pos=[-(g.c[0]-mid),g.c[1]-low,-(g.c[2]-mz)].map(f5),o={type:'cube',pos,verts:g.v.map(v=>[-(v[0]-g.c[0]),v[1]-g.c[1],-(v[2]-g.c[2])].map(f5)),faces:g.f};
       if(t)o.rig={k,n:t.n,p:t.p,q:[0,0,0,1],base:[0,0,0,1],t:[0,0,0],j:t.j.slice()};return o});
     const all=GRChat.insert(parts,hitT?'Rig '+hitT.key:'Avatar',1);if(!hitT)autoRig(all);cur=all[0].id;commit();found.push(hitT?hitT.key:'modelo de '+C.length+' piezas')}
-  rb.hidden=true;setTool('move');hint('📥 Importado: '+found.join(' y ')+' · tócalo para animarlo')}
+  rb.hidden=true;setTool('move');hint('📥 Importado: '+found.join(' y '))}
 async function files(list){const F=[...list],o=F.find(f=>/\.obj$/i.test(f.name)),m=F.find(f=>/\.mtl$/i.test(f.name));if(!o)return hint('Elige el archivo .obj (puedes elegir también el .mtl)');
   if(o.size>8e6)return hint('Ese .obj pesa demasiado');importObj(await o.text(),m?await m.text():'')}
 
@@ -150,7 +150,7 @@ function init(){const st=document.createElement('style');st.textContent=
   document.head.appendChild(st);
   const mk=(id,html)=>{const d=document.createElement('div');d.id=id;d.hidden=true;d.innerHTML=html;document.body.appendChild(d);return d};
   pan=mk('hsPan','<b>🦴 Huesos</b><div id="hsName"></div><div class="col"><button id="hsAuto">✨ Auto-rig</button><button id="hsManual">🔗 Unir a mano</button><button id="hsCut">✂ Quitar unión</button><button id="hsDone">✓ Listo, a animar</button></div><button id="hsNo">✕ Salir</button>');
-  rb=mk('rbPan','<b>🤖 Roblox Rigs</b><button id="rbR6">➕ R6</button><button id="rbR15">➕ R15</button><div class="r"><button data-skin="gris" class="on">Gris</button><button data-skin="noob">🎨 Clásico</button></div><button id="rbImp">📥 Importar .obj</button><small>Para tu avatar: en Studio, Export Selection, y elige aquí el .obj (y el .mtl). Trae formas y colores, no las imágenes.</small><button id="rbNo">✕ Cerrar</button><input type="file" id="rbFile" accept=".obj,.mtl" multiple hidden>');
+  rb=mk('rbPan','<b>🤖 Roblox Rigs</b><button id="rbR6">➕ R6</button><button id="rbR15">➕ R15</button><div class="r"><button data-skin="gris" class="on">Gris</button><button data-skin="noob">🎨 Clásico</button></div><button id="rbImp">📥 Importar .obj</button><small>Studio → Export Selection → .obj y .mtl</small><button id="rbNo">✕ Cerrar</button><input type="file" id="rbFile" accept=".obj,.mtl" multiple hidden>');
   $g('hsAuto').onclick=auto;$g('hsManual').onclick=()=>{manual=!manual;first=null;ui();hint(manual?'Toca primero la pieza principal (ej. el cuerpo)':'')};
   $g('hsCut').onclick=unlink;$g('hsNo').onclick=()=>{off();setTool('move')};
   $g('hsDone').onclick=()=>{const o=byId(cur)&&byId(cur).rig?byId(cur):objs.find(q=>q.rig);if(!o)return hint('Primero pon los huesos con ✨ Auto-rig');off();setTool('rot');enter({o})};
@@ -158,8 +158,8 @@ function init(){const st=document.createElement('style');st.textContent=
   rb.querySelectorAll('[data-skin]').forEach(b=>b.onclick=()=>{skin=b.dataset.skin;rb.querySelectorAll('[data-skin]').forEach(x=>x.classList.toggle('on',x===b))});
   $g('rbR6').onclick=()=>add('R6');$g('rbR15').onclick=()=>add('R15');$g('rbNo').onclick=()=>rb.hidden=true;$g('rbImp').onclick=()=>$g('rbFile').click();$g('rbFile').onchange=e=>{files(e.target.files);e.target.value=''};
   const bar=$g('tbar'),mkb=(id,t,title,fn)=>{const b=document.createElement('button');b.id=id;b.textContent=t;b.title=title;b.onclick=fn;return b};
-  btn=mkb('tBones','🦴 Huesos','Poner huesos y posar cualquier modelo',toggle);
-  const r=mkb('tRigs','🤖 Roblox Rigs','Agregar un muñeco R6 o R15',()=>{rb.hidden=!rb.hidden;if(!rb.hidden){off();if(window.GRCrack&&GRCrack.isOn())GRCrack.off();const c=$g('chat3');if(c)c.classList.remove('show');refresh()}});
+  btn=mkb('tBones','🦴 Huesos','',toggle);
+  const r=mkb('tRigs','🤖 Roblox Rigs','',()=>{rb.hidden=!rb.hidden;if(!rb.hidden){off();if(window.GRCrack&&GRCrack.isOn())GRCrack.off();const c=$g('chat3');if(c)c.classList.remove('show');refresh()}});
   bar.insertBefore(r,$g('tChat').nextSibling);bar.insertBefore(btn,r.nextSibling);
   for(const id of['tCrack','tChat'])$g(id).addEventListener('click',()=>{off();rb.hidden=true},true);
   const m=MASK;MASK={on:()=>on||m.on(),down:e=>on?false:m.down(e),move:e=>on?move(e):m.move(e),up:h=>on?end(h):m.up(h),tap:h=>on?tap(h):m.tap(h),

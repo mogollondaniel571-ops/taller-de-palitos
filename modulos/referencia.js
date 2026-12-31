@@ -11,7 +11,7 @@ function build(){if(box)return;const st=document.createElement('style');st.textC
   '@media(max-width:820px){#refBox{right:auto;left:84px;top:170px;width:126px;padding:4px}#refBox .ex{display:none}#refBox.open .ex{display:flex}}@media(min-width:821px){#refBox [data-cfg]{display:none}}';
   document.head.appendChild(st);box=document.createElement('div');box.id='refBox';box.hidden=true;
   box.innerHTML='<video muted playsinline preload="auto"></video><div class="r"><button data-cfg title="Más opciones">⚙</button><button data-size class="ex" title="Grande o pequeño">⤡ Tamaño</button><button class="ex" data-flip title="Voltear como espejo">⇆ Espejo</button><button class="ex" data-new title="Cambiar de video">📂</button><button data-x title="Quitar video">✕</button></div>'+
-    '<div class="r ex"><label title="En qué segundo del video empieza tu animación">Empieza en <input data-off type="number" min="0" step="0.05" value="0"> s</label><button data-len title="La animación dura lo mismo que el video desde ese punto">⏱ Igualar duración</button></div>'+
+    '<div class="r ex"><label>Empieza en <input data-off type="number" min="0" step="0.05" value="0"> s</label><button data-len>⏱ Igualar duración</button></div>'+
     '<div class="r ex">Opacidad <input data-op type="range" min="25" max="100" value="100"></div>';
   document.body.appendChild(box);v=$('video');
   $('[data-x]').onclick=()=>{box.hidden=true;v.removeAttribute('src');v.load();if(url)URL.revokeObjectURL(url);url=null};

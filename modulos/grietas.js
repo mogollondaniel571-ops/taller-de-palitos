@@ -114,8 +114,8 @@ function apply(){if(!S)return;const o=S.o,src=baked(o);$('hint').textContent='Co
   setTimeout(()=>{if(!S||S.o!==o)return;const res=crack(src.verts,src.faces,S,{mode,closed,smooth,twigs,pts:S.pts.map(local),depth:+$g('grDepth').value/100,width:+$g('grWidth').value/1000,inner:INNER[inside]});
     if(res.error){$('hint').textContent=res.error;return}
     cancel();o.verts=res.rest.verts;o.faces=res.rest.faces;o.round=0;delete o.px;rebuild(o);
-    if(res.piece){const p=addObj({type:o.type,verts:res.piece.verts,faces:res.piece.faces,pos:o.pos.slice(),det:o.det,tx:o.tx,g:o.g});off();sel=objs.indexOf(p);solo=p.id;marks=new Set([p.id]);setTool('move');commit();$('hint').textContent='✂ Listo: la pieza nueva está elegida. Arrástrala con las flechas para separarla'}
-    else{if(shape==='free')drawing=true;refresh();commit();$('hint').textContent='⚡ Grieta hecha. Dibuja otra o pulsa ✕ Salir'}},30)}
+    if(res.piece){const p=addObj({type:o.type,verts:res.piece.verts,faces:res.piece.faces,pos:o.pos.slice(),det:o.det,tx:o.tx,g:o.g});off();sel=objs.indexOf(p);solo=p.id;marks=new Set([p.id]);setTool('move');commit();$('hint').textContent='✂ Pieza partida'}
+    else{if(shape==='free')drawing=true;refresh();commit();$('hint').textContent='⚡ Grieta hecha'}},30)}
 function label(){const d=+$g('grDepth').value;$g('grD').textContent=mode==='mark'?d+'%':d>=100?'Atraviesa':d+'%';$g('grW').textContent=$g('grWidth').value}
 function ui(){if(!pan)return;pan.hidden=!on;bar.classList.toggle('on',on);$g('tbar').classList.toggle('gr',on);if(!on)return;
   const step=!chosen?1:!S?2:3;
@@ -148,7 +148,7 @@ function init(){
   '#tbar.gr button:not(#tCrack){display:none}#grSvg{position:fixed;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}#grSvg polygon,#grSvg polyline{fill:none;stroke:#ff5f5f;stroke-width:3;stroke-linejoin:round}#grSvg circle{pointer-events:auto;cursor:grab;stroke:#111;stroke-width:1.5;touch-action:none}#grSvg .pt{fill:#ffe14d}#grSvg .mid{fill:#fff;opacity:.75}#grSvg .ct{fill:#8fdcc2;cursor:move}'+
   '@media(max-width:820px){#grPan{left:50%;transform:translateX(-50%);top:auto;bottom:52px;width:min(94%,420px);max-height:38%}}';
   document.head.appendChild(st);
-  bar=document.createElement('button');bar.id='tCrack';bar.textContent='⚡ Grietas';bar.title='Agrietar o partir el modelo';bar.onclick=toggle;$g('tbar').appendChild(bar);
+  bar=document.createElement('button');bar.id='tCrack';bar.textContent='⚡ Grietas';bar.onclick=toggle;$g('tbar').appendChild(bar);
   pan=document.createElement('div');pan.id='grPan';pan.hidden=true;pan.innerHTML='<div id="grSteps"></div><div class="big"><button data-md="split">✂<br>Partir</button><button data-md="mark">⚡<br>Agrietar</button></div>'+
    '<button id="grOk" hidden>✓ Listo</button><button id="grAgain" hidden>↺ Dibujar otra vez</button><button id="grMore" data-chosen>⚙ Más ajustes</button>'+
    '<div id="grAdv"><div class="g"><button data-cl="1">⭕ Encerrar</button><button data-cl="0">〰 Cruzar</button></div><div class="g" id="grShapes"></div><div class="g"><button data-sm="0">△ Picos</button><button data-sm="1">◠ Curvas</button></div>'+

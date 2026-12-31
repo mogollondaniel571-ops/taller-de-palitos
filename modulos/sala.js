@@ -115,7 +115,7 @@ function frame(n){if(!on)return;const dt=Math.min(.05,(n-last)/1000||0)*(slow?.3
 /* ---------- controles ---------- */
 function play(a){action=a;from=shown;blend=0;st=0}
 function buttons(){$g('slSet').hidden=!ch||!!car;$g('slRun').textContent=car?'💨 Turbo':'💨 Correr';$g('slJump').textContent=car?(car.fly?'⤒ Subir':'🛑 Freno'):'⤒ Saltar';
-  box.querySelector('.help').textContent=car?(car.fly?'W S avanzar · A D girar · Espacio subir · C bajar · Shift turbo':'W S acelerar y reversa · A D girar · Espacio frenar · Shift turbo')+' · arrastra para mirar':'Pon tus ID en ⚙ Animaciones (ahí cambias las teclas) · E sube a un vehículo · arrastra para mirar';
+  box.querySelector('.help').textContent=car?(car.fly?'W S avanzar · A D girar · Espacio subir · C bajar · Shift turbo':'W S acelerar y reversa · A D girar · Espacio frenar · Shift turbo')+' · arrastra para mirar':'E sube a un vehículo · arrastra para mirar';
   if(!ch||car){$g('slActs').textContent='';$g('slCfg').hidden=true;$g('slNext').hidden=!ch||skels().length<2;return}
   const L=anims(),B=$g('slActs');B.textContent='';L.forEach((a,i)=>{const b=document.createElement('button');b.textContent='▶ '+named(a,i)+(i<9?' ('+(i+1)+')':'');b.onclick=()=>{play(a);b.blur()};B.appendChild(b)});
   if(!L.length){const s=document.createElement('small');s.textContent='Este personaje aún no tiene animaciones: se mueve con las automáticas.';B.appendChild(s)}
@@ -148,7 +148,7 @@ function close(){on=false;cancelAnimationFrame(raf);keys={};joy=null;binding=nul
 
 function build(){box=document.createElement('div');box.id='sala';box.hidden=true;
   box.innerHTML='<canvas></canvas><div class="top"><button id="slNo">✕ Salir</button><button id="slNext">🔄 Personaje</button><button id="slSlow">🐢 Cámara lenta</button><button id="slSet">⚙ Animaciones</button><span id="slState"></span></div><button id="slCar" hidden></button>'+
-    '<div id="slErr" hidden></div><div id="slCfg" hidden></div><div id="slActs"></div><div id="slJoy"><i></i></div><div class="pad"><button id="slRun">💨 Correr</button><button id="slJump">⤒ Saltar</button></div><div class="help">Pon tus ID en ⚙ Animaciones (ahí cambias las teclas) · arrastra para mirar</div>';
+    '<div id="slErr" hidden></div><div id="slCfg" hidden></div><div id="slActs"></div><div id="slJoy"><i></i></div><div class="pad"><button id="slRun">💨 Correr</button><button id="slJump">⤒ Saltar</button></div><div class="help">arrastra para mirar</div>';
   document.body.appendChild(box);cv=box.querySelector('canvas');R=new THREE.WebGLRenderer({canvas:cv,antialias:!window.ECO});R.setPixelRatio(window.ECO?1:Math.min(devicePixelRatio||1,1.25));R.outputColorSpace=THREE.SRGBColorSpace;
   S=new THREE.Scene();S.background=new THREE.Color(0x17151d);cam=new THREE.PerspectiveCamera(50,1,.1,2000);
   $g('slNo').onclick=close;$g('slCar').onclick=e=>{e.target.blur();toggleCar()};$g('slNext').onclick=e=>{const L=skels();load(L[(L.indexOf(ch.k)+1)%L.length]);e.target.blur()};
@@ -174,7 +174,7 @@ function init(){const st=document.createElement('style');st.textContent=
   '#sala .pad{position:absolute;right:16px;bottom:40px;display:flex;gap:8px}#sala #slJump{background:#8fdcc2;color:#111;padding:18px 16px}#sala .help{position:absolute;left:0;right:0;bottom:8px;text-align:center;color:#8d889d;font-size:11px;pointer-events:none}'+
   '@media(max-width:820px){#slActs{left:10px;right:10px;bottom:160px}#sala .help{display:none}#slState{margin-left:0}}';
   document.head.appendChild(st);
-  const b=document.createElement('button');b.id='tPlay';b.textContent='🎮 Sala prueba';b.title='Sala de pruebas: maneja tu personaje o tu vehículo';b.onclick=()=>open();$g('tbar').appendChild(b);
+  const b=document.createElement('button');b.id='tPlay';b.textContent='🎮 Sala prueba';b.onclick=()=>open();$g('tbar').appendChild(b);
   /* mientras juegas, los atajos del editor no actúan (para no borrar nada sin querer) */
   addEventListener('keydown',e=>{if(!on)return;const k=e.key.toLowerCase();e.stopImmediatePropagation();if(binding){e.preventDefault();return setKey(k)}if(e.target.tagName==='INPUT'){if(k==='escape'||k==='enter')e.target.blur();return}e.preventDefault();
     if(k==='escape')return close();if(k==='e'&&!Object.values(bind).includes('e'))return void(e.repeat||toggleCar());if(/^[1-9]$/.test(k)){if(car||!ch)return;const a=anims()[+k-1];if(a)play(a);return}keys[k]=true},true);

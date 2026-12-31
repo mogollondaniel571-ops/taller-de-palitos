@@ -91,7 +91,7 @@ a.mod:hover{background:#3a3546;color:#fff}.mod.act{background:#b9a6f2;color:#111
   <div class="f" style="grid-template-columns:1fr 40px"><input type="range" id="rKn" min="-200" max="120" step="5" value="0"><output id="oKn">0</output></div>
   <h4>Formas lineales</h4>
   <div class="row" id="shapes"><button data-s="line" title="Línea">╱</button><button data-s="curve" title="Curva">⌒</button><button data-s="peak" title="Pico">Λ</button><button data-s="vert" title="Vertical">│</button><button data-s="circ" title="Círculo">◯</button></div>
-  <div class="hint">Las formas se ponen en el centro de la letra. Después las mueves, curvas o licuas.</div>
+  
   <h4>Copiar de otra letra</h4>
   <div class="row"><select id="sCopy"></select><button id="bCopy">Copiar aquí</button></div>
  </div>
@@ -114,7 +114,7 @@ a.mod:hover{background:#3a3546;color:#fff}.mod.act{background:#b9a6f2;color:#111
   <div class="f" style="grid-template-columns:72px 1fr 1fr"><label>Grosor/color</label><input type="range" id="rBw" min="4" max="40"><input type="color" id="kBor"></div>
   <label class="ck"><input type="checkbox" id="cSom">Sombra</label>
   <div class="f" style="grid-template-columns:72px 1fr 1fr"><label>Dist./color</label><input type="range" id="rSd" min="4" max="50"><input type="color" id="kSom"></div>
-  <div class="hint">La inclinación se ve en la vista previa y en el .ttf. Borde y sombra solo salen en la vista y en el atlas PNG.</div>
+  
   <h4>Color</h4>
   <div class="f" style="grid-template-columns:72px 1fr 1fr"><label>Colores</label><input type="color" id="k1"><input type="color" id="k2"></div>
   <label class="ck"><input type="checkbox" id="cGrad">Degradado vertical</label>
@@ -134,7 +134,7 @@ var opentype=(()=>{var vn=Object.defineProperty;var vo=Object.getOwnPropertyDesc
 const $=id=>document.getElementById(id);
 const CAP=150,XH=330,BASE=750,DESC=950;
 const UP='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split(''),NUM='0123456789'.split(''),LOW='abcdefghijklmnopqrstuvwxyz'.split(''),EXT='ÑñÁÉÍÓÚáéíóú¿¡?!.,:;-'.split('');
-const HINTS={pen:'Haz clic para poner puntos. Clic sobre el último punto (o Enter) termina el trazo. Clic en el primer punto cierra la forma.',move:'Arrastra un punto, o agarra la línea para mover todo el trazo. Lo que tocas queda elegido y la tecla Supr lo borra.',curve:'Agarra una línea y arrástrala para curvarla. Doble clic sobre ella la vuelve recta.',erase:'Clic en un punto lo borra. Clic en la línea borra todo el trazo.',liq:'Arrastra a la derecha sobre un trazo para volverlo curvo y suave (a la izquierda para enderezarlo). Un clic lo activa o desactiva.'};
+const HINTS={pen:'',move:'',curve:'',erase:'',liq:''};
 let F={skew:0,borde:{on:false,w:14,c:'#000000'},sombra:{on:false,x:18,y:18,c:'#000000'},kern:{},grosor:70,caps:'round',licuado:.8,c1:'#b9a6f2',c2:'#f2a9c9',grad:false,glyphs:{}};
 let sel=null,cur='A',tool='pen',ps=null,hist=[],redo=[],drag=null,mouse=null,sets={num:false,low:false,ext:false};
 function defaultGlyphs(){

@@ -24,7 +24,7 @@ function place(o,face,point,normal){const s=read(),img=draw(s),n=normal.clone().
     if(b){const used=new Set(GRRig.skeleton(b.rig.k).map(q=>q.rig.n));let i=1,nm;do nm='Texto '+i++;while(used.has(nm));
       t.rig={k:b.rig.k,n:nm,p:b.rig.n,q:b.rig.q.slice(),base:[0,0,0,1],t:[0,0,0],j:[0,0,0],acc:{id:uid++,name:title(s.s),slot:'free'}};t.kind='obj'}}
   else{if(!o.g){const g=uid++;groups[g]=window.GRName?GRName.name(o):'Objeto';o.g=g}t.g=o.g;cleanGroups()}
-  solo=null;marks=new Set([t.id]);sel=objs.indexOf(t);selFace=-1;setTool('move');refresh();commit();hint('🔤 Texto puesto · ajústalo con Mover o Tamaño');show(t)}
+  solo=null;marks=new Set([t.id]);sel=objs.indexOf(t);selFace=-1;setTool('move');refresh();commit();hint('🔤 Texto puesto');show(t)}
 function update(){const t=editing;if(!t||!objs.includes(t))return;const s=read();if(!s.s)return hint('Escribe algo primero');const img=draw(s);
   /* se conserva el centro y hacia dónde mira; cambia el ancho según las letras */
   const v=t.verts.map(V3),R=v[1].clone().sub(v[0]),U=v[3].clone().sub(v[0]),c=v[0].clone().add(v[2]).multiplyScalar(.5),old=t.txt;
@@ -50,6 +50,6 @@ function init(){const st=document.createElement('style');st.textContent=
   addEventListener('pointerup',e=>{if(!pan.hidden&&!placing&&e.target===$g('gl'))setTimeout(()=>show(objs[sel]),60)});
   /* al escribir no se activan los atajos del modelador */
   pan.addEventListener('keydown',e=>e.stopPropagation());
-  btn=document.createElement('button');btn.id='tText';btn.textContent='🔤 Texto';btn.title='Poner texto sobre un modelo';btn.onclick=()=>toggle(pan.hidden);$g('tbar').appendChild(btn)}
+  btn=document.createElement('button');btn.id='tText';btn.textContent='🔤 Texto';btn.onclick=()=>toggle(pan.hidden);$g('tbar').appendChild(btn)}
 window.GRText={init,toggle};
 })();

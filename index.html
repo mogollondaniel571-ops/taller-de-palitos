@@ -1605,6 +1605,7 @@ body.phone #ed #edAnim { display: none !important; }
   body.phone #ed#ed .ed-bar > .ed-zoom { order: 5; }
 }
 @media (max-width: 640px) { body.phone #ed#ed .ed-zoom { margin-left: 0; } body.phone #ed#ed .ed-zoom input { width: 3.6rem; } }
+p.hint:empty, #edLibTip:empty { display: none !important; }
 </style>
 
 </head>
@@ -1620,18 +1621,18 @@ body.phone #ed #edAnim { display: none !important; }
       <span class="status" id="status" role="status">Abriendo…</span>
       <button class="btn" id="btnNew" type="button" title="Proyecto nuevo"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5M12 11v6M9 14h6"/></svg><span class="t">Nuevo</span></button>
       <button class="btn" id="btnProjects" type="button" title="Mis proyectos"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg><span class="t">Mis proyectos</span></button>
-      <button class="btn" id="btnTpl" type="button" aria-haspopup="menu" title="Personajes, objetos y fondos"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="5" height="16" rx="1"/><rect x="11" y="4" width="5" height="16" rx="1"/><path d="M18 6l3 13"/></svg><span class="t">Biblioteca</span></button>
+      <button class="btn" id="btnTpl" type="button" aria-haspopup="menu"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="5" height="16" rx="1"/><rect x="11" y="4" width="5" height="16" rx="1"/><path d="M18 6l3 13"/></svg><span class="t">Biblioteca</span></button>
       <span class="vsep"></span>
-      <button class="btn" id="btnAudio" type="button" aria-haspopup="dialog" title="Voz y música que sí salen en el video"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v0M8 8v8M12 4v16M16 8v8M20 11v2"/></svg><span class="t">Audio</span></button>
-      <button class="btn" id="btnMusic" type="button" aria-haspopup="dialog" aria-expanded="false" aria-pressed="false" title="Música solo para escuchar mientras animas: no sale en el video"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg><span class="t">Música</span></button>
+      <button class="btn" id="btnAudio" type="button" aria-haspopup="dialog"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v0M8 8v8M12 4v16M16 8v8M20 11v2"/></svg><span class="t">Audio</span></button>
+      <button class="btn" id="btnMusic" type="button" aria-haspopup="dialog" aria-expanded="false" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg><span class="t">Música</span></button>
       <button class="btn" id="btnSaveTpl" type="button" hidden>Guardar plantilla</button>
       <button class="btn" id="btnTemplates" type="button" hidden>Ver plantillas</button>
       <button class="btn" id="btnFile" type="button" aria-haspopup="menu" title="Guardar, abrir y más"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="t">Archivo</span></button>
-      <button class="btn" id="btnEditor" type="button" title="Editor de video: ordena tus escenas, transiciones, efectos y sonido"><span class="t">🎬 Editor</span></button>
+      <button class="btn" id="btnEditor" type="button"><span class="t">🎬 Editor</span></button>
       <button class="btn primary" id="btnExport" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M10 9l5 3-5 3z"/></svg><span class="t">Exportar video</span></button>
       <input id="importFile" type="file" accept=".json,application/json" hidden>
-      <button class="btn" id="btnRoom" type="button" title="Animar con amigos (hasta 4 personas)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M15 14.2c3 0 6 1.6 6 5.8"/></svg><span class="t">Sala</span><span class="cnt" id="roomCnt" hidden></span></button>
-      <button class="btn profbtn" id="btnProfile" type="button" aria-haspopup="menu" title="Tu perfil y el tutorial"></button>
+      <button class="btn" id="btnRoom" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M15 14.2c3 0 6 1.6 6 5.8"/></svg><span class="t">Sala</span><span class="cnt" id="roomCnt" hidden></span></button>
+      <button class="btn profbtn" id="btnProfile" type="button" aria-haspopup="menu" title="Tu perfil"></button>
     </div>
   </header>
 
@@ -1649,22 +1650,22 @@ body.phone #ed #edAnim { display: none !important; }
         <div class="brushes" id="brushes" role="group" aria-labelledby="brushLabel"></div>
         <div class="tool-row tiles">
           <button class="btn" id="toolEraser" type="button" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21h13"/><path d="M5 13l8-8a2 2 0 012.8 0l3.2 3.2a2 2 0 010 2.8L11 19H8l-3-3a2 2 0 010-3z"/></svg>Borrador</button>
-          <button class="btn" id="toolFill" type="button" aria-pressed="false" title="Rellena una forma cerrada con el color elegido (G)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 11l-8-8-8.6 8.6a2 2 0 000 2.8l5.2 5.2a2 2 0 002.8 0z"/><path d="M5 2l5 5"/><path d="M22 20a2 2 0 11-4 0c0-1.3 2-3.5 2-3.5s2 2.2 2 3.5z"/></svg>Rellenar</button>
+          <button class="btn" id="toolFill" type="button" aria-pressed="false" title="Rellenar (G)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 11l-8-8-8.6 8.6a2 2 0 000 2.8l5.2 5.2a2 2 0 002.8 0z"/><path d="M5 2l5 5"/><path d="M22 20a2 2 0 11-4 0c0-1.3 2-3.5 2-3.5s2 2.2 2 3.5z"/></svg>Rellenar</button>
         </div>
         <div class="tool-row tiles">
-          <button class="btn" id="toolText" type="button" aria-pressed="false" title="Escribe un texto en el lienzo (T)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg>Texto</button>
-          <button class="btn" id="toolSel" type="button" aria-pressed="false" title="Encierra un pedazo del dibujo para moverlo o cambiarle el tamaño (V)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2" stroke-dasharray="3 3"/></svg>Seleccionar</button>
-          <button class="btn" id="toolQuick" type="button" aria-pressed="false" title="Grosor y opacidad a mano, sin buscarlos"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="17" r="2"/></svg>Rápido</button>
+          <button class="btn" id="toolText" type="button" aria-pressed="false" title="Texto (T)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg>Texto</button>
+          <button class="btn" id="toolSel" type="button" aria-pressed="false" title="Seleccionar (V)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2" stroke-dasharray="3 3"/></svg>Seleccionar</button>
+          <button class="btn" id="toolQuick" type="button" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="17" r="2"/></svg>Rápido</button>
         </div>
         <div class="tool-row" id="symRow" role="group" aria-label="Simetría">
           <button class="btn small" type="button" data-sym="" aria-pressed="true" title="Sin simetría">Sin simetría</button>
-          <button class="btn small" type="button" data-sym="v" aria-pressed="false" title="Lo que dibujas a un lado sale espejo en el otro (izquierda ↔ derecha)">↔ Espejo</button>
-          <button class="btn small" type="button" data-sym="h" aria-pressed="false" title="Espejo de arriba hacia abajo">↕ Espejo</button>
+          <button class="btn small" type="button" data-sym="v" aria-pressed="false">↔ Espejo</button>
+          <button class="btn small" type="button" data-sym="h" aria-pressed="false">↕ Espejo</button>
           <button class="btn small" type="button" data-sym="q" aria-pressed="false" title="Espejo en los 4 lados">✚ 4 lados</button>
         </div>
         <div class="tool-row tiles">
-          <button class="btn" id="toolLasso" type="button" aria-pressed="false" title="Lazo: dibuja una forma a mano alzada y se rellena sola (L)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17c-3-2-4-6-1-9s10-4 13-1 1 8-5 9c-3 .5-5-.5-6-2"/><path d="M8 15c-1 2-1 4 1 6"/></svg>Lazo</button>
-          <button class="btn" id="toolImg" type="button" title="Inserta una imagen PNG, JPG/JPEG o GIF en una capa nueva (un GIF animado se vuelve frames). Luego la mueves y le cambias el tamaño."><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg>Imagen</button>
+          <button class="btn" id="toolLasso" type="button" aria-pressed="false" title="Lazo (L)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17c-3-2-4-6-1-9s10-4 13-1 1 8-5 9c-3 .5-5-.5-6-2"/><path d="M8 15c-1 2-1 4 1 6"/></svg>Lazo</button>
+          <button class="btn" id="toolImg" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg>Imagen</button>
           <input id="imgFile" type="file" accept="image/png,image/jpeg,image/gif,image/*,.png,.jpg,.jpeg,.gif" hidden>
         </div>
       </div>
@@ -1681,12 +1682,12 @@ body.phone #ed #edAnim { display: none !important; }
         <div class="brushes" id="brushes3" role="group" aria-labelledby="lightLabel"></div>
         <div id="lightOpts" hidden>
           <div class="lightrow">
-            <canvas id="lightDial" width="144" height="144" tabindex="0" role="slider" aria-label="Dirección de la luz: arrastra el sol" title="Arrastra el sol para mover la luz"></canvas>
+            <canvas id="lightDial" width="144" height="144" tabindex="0" role="slider" aria-label="Dirección de la luz: arrastra el sol"></canvas>
             <div class="lightside">
               <p class="hint" id="lightHint"></p>
               <div class="tool-row">
-                <button class="btn small" id="lightAuto" type="button" aria-pressed="true" title="Sombra fría y luz cálida, como en el anime">Tono auto</button>
-                <button class="btn small" id="lightMine" type="button" aria-pressed="false" title="Usa el color que tienes elegido">Mi color</button>
+                <button class="btn small" id="lightAuto" type="button" aria-pressed="true">Tono auto</button>
+                <button class="btn small" id="lightMine" type="button" aria-pressed="false">Mi color</button>
               </div>
             </div>
           </div>
@@ -1699,21 +1700,21 @@ body.phone #ed #edAnim { display: none !important; }
       <div class="tool-group" data-fold="shapes" id="shapeGroup">
         <label id="shapeLabel">Formas</label>
         <div class="shapes" id="shapes" role="group" aria-labelledby="shapeLabel"></div>
-        <button class="btn small" id="shapeFill" type="button" aria-pressed="false" title="Dibuja la forma rellena en vez de solo el contorno">Rellena</button>
-        <p class="hint">Shift = cuadrado, círculo o línea recta</p>
+        <button class="btn small" id="shapeFill" type="button" aria-pressed="false">Rellena</button>
+        
       </div>
       <div class="tool-group" id="camOpts" hidden>
         <label>Cámara</label>
         <p class="hint" id="camInfo"></p>
         <label for="camZoom">Acercar <span id="camZoomOut">1.0</span>×</label>
         <input id="camZoom" type="range" min="100" max="500" value="100">
-        <p class="hint">Arrastra en el lienzo para apuntar.</p>
+        
         <button class="btn small" id="camClear" type="button">Quitar de este frame</button>
-        <button class="btn small" id="camPreview" type="button" aria-pressed="false" title="Mira el lienzo como se verá en el video">Ver como el video</button>
+        <button class="btn small" id="camPreview" type="button" aria-pressed="false">Ver como el video</button>
       </div>
       <div class="tool-group" id="selOpts" hidden>
         <label>Selección</label>
-        <p class="hint" id="selInfo">Arrastra sobre el dibujo para encerrar un pedazo.</p>
+        <p class="hint" id="selInfo"></p>
         <div class="tool-row">
           <button class="btn small" id="selFlipH" type="button">Espejo ↔</button>
           <button class="btn small" id="selFlipV" type="button">Espejo ↕</button>
@@ -1723,40 +1724,40 @@ body.phone #ed #edAnim { display: none !important; }
           <button class="btn small" id="selRotR" type="button" title="Gira 15° a la derecha">15° ⟳</button>
         </div>
         <div class="tool-row">
-          <button class="btn small" id="selDup" type="button" title="Deja una copia y sigue moviendo esta">Duplicar</button>
+          <button class="btn small" id="selDup" type="button">Duplicar</button>
           <button class="btn small danger" id="selDel" type="button">Borrar</button>
         </div>
         <button class="btn small primary" id="selApply" type="button">Aplicar (Enter)</button>
       </div>
       <div class="tool-group" id="fillOpts" hidden>
         <label for="tol">Tolerancia <span id="tolOut">40</span></label>
-        <input id="tol" type="range" min="0" max="120" value="40" title="Sube la tolerancia si el relleno deja bordes sin pintar">
-        <button class="btn small" id="btnFillAll" type="button" aria-pressed="false" title="Actívalo si tu contorno está dibujado en otra capa">Leer todas las capas</button>
+        <input id="tol" type="range" min="0" max="120" value="40">
+        <button class="btn small" id="btnFillAll" type="button" aria-pressed="false">Leer todas las capas</button>
         <label>Relleno</label>
         <div class="tool-row">
           <button class="btn small" id="fillPlain" type="button" aria-pressed="true" title="Un solo color liso">Liso</button>
-          <button class="btn small" id="fillWater" type="button" aria-pressed="false" title="Ondas de agua con el color que elijas (prueba con un azul)">Agua</button>
-          <button class="btn small" data-fillfx="lauto" type="button" aria-pressed="false" title="Toca algo ya pintado: le pone sombra y luz según dónde esté el sol">☀ Auto</button>
-          <button class="btn small" data-fillfx="lshade" type="button" aria-pressed="false" title="Toca algo ya pintado: lo oscurece entero (sombra plana)">Sombra</button>
-          <button class="btn small" data-fillfx="llight" type="button" aria-pressed="false" title="Toca algo ya pintado: lo ilumina entero (luz plana)">Luz</button>
-          <button class="btn small" data-fillfx="lrim" type="button" aria-pressed="false" title="Toca algo ya pintado: ilumina solo el borde que mira al sol">Contraluz</button>
-          <button class="btn small" data-fillfx="lbloom" type="button" aria-pressed="false" title="Toca un fuego, ojo o lámpara: brilla con su propio color y suelta luz alrededor">✨ Resplandor</button>
+          <button class="btn small" id="fillWater" type="button" aria-pressed="false">Agua</button>
+          <button class="btn small" data-fillfx="lauto" type="button" aria-pressed="false">☀ Auto</button>
+          <button class="btn small" data-fillfx="lshade" type="button" aria-pressed="false">Sombra</button>
+          <button class="btn small" data-fillfx="llight" type="button" aria-pressed="false">Luz</button>
+          <button class="btn small" data-fillfx="lrim" type="button" aria-pressed="false">Contraluz</button>
+          <button class="btn small" data-fillfx="lbloom" type="button" aria-pressed="false">✨ Resplandor</button>
         </div>
       </div>
       <div class="tool-group">
         <label id="skelLabel">Animación</label>
-        <button class="btn tile-wide" id="toolSkel" type="button" aria-pressed="false" title="Mueve y gira las partes de tu personaje (K)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2.5"/><path d="M12 8v6M7 11h10M12 14l-3 7M12 14l3 7"/></svg>Esqueleto</button>
+        <button class="btn tile-wide" id="toolSkel" type="button" aria-pressed="false" title="Esqueleto (K)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2.5"/><path d="M12 8v6M7 11h10M12 14l-3 7M12 14l3 7"/></svg>Esqueleto</button>
       </div>
       <div class="tool-group" id="skelOpts" hidden>
         <p class="hint" id="skelInfo"></p>
         <div class="seg3" id="skelModes" role="group" aria-label="Qué hace arrastrar">
-          <button class="btn small" type="button" data-sm="rot" aria-pressed="true" title="Arrastra una parte para girarla">Girar</button>
-          <button class="btn small" type="button" data-sm="move" aria-pressed="false" title="Arrastra una parte para moverla">Mover</button>
-          <button class="btn small" type="button" data-sm="all" aria-pressed="false" title="Arrastra para mover todo el personaje junto">Todo</button>
+          <button class="btn small" type="button" data-sm="rot" aria-pressed="true">Girar</button>
+          <button class="btn small" type="button" data-sm="move" aria-pressed="false">Mover</button>
+          <button class="btn small" type="button" data-sm="all" aria-pressed="false">Todo</button>
         </div>
         <p class="hint" id="skelModeHint"></p>
-        <button class="btn small primary" id="btnSkelAuto" type="button" title="Eliges qué capas son partes del personaje y tocas el punto donde gira cada una">Armar personaje</button>
-        <button class="btn small" id="btnMocap" type="button" title="Convierte un video tuyo (o de otra persona) en cuadros de tu personaje">🎥 Capturar movimiento</button>
+        <button class="btn small primary" id="btnSkelAuto" type="button">Armar personaje</button>
+        <button class="btn small" id="btnMocap" type="button">🎥 Capturar movimiento</button>
         <div class="chips" id="partChips" aria-label="Partes del personaje"></div>
         <details class="more">
           <summary>Más</summary>
@@ -1764,21 +1765,21 @@ body.phone #ed #edAnim { display: none !important; }
             <button class="btn small" id="btnRotL" type="button" aria-label="Girar 5 grados a la izquierda">↺ 5°</button>
             <button class="btn small" id="btnRotR" type="button" aria-label="Girar 5 grados a la derecha">↻ 5°</button>
           </div>
-          <button class="btn small" id="btnSkelReset" type="button" title="Devuelve la parte elegida a su lugar, solo en este frame">Reiniciar pose</button>
-          <button class="btn small" id="btnSkelPivot" type="button" title="Cambia el punto alrededor del que gira">Mover pivote</button>
-          <button class="btn small" id="btnSkelGroup" type="button" title="Junta varias partes para moverlas con un solo punto">Agrupar partes…</button>
+          <button class="btn small" id="btnSkelReset" type="button">Reiniciar pose</button>
+          <button class="btn small" id="btnSkelPivot" type="button">Mover pivote</button>
+          <button class="btn small" id="btnSkelGroup" type="button">Agrupar partes…</button>
         </details>
       </div>
       <div class="tool-group">
         <label for="size">Grosor <span id="sizeOut">6</span></label>
         <input id="size" type="range" min="1" max="60" value="6">
         <label for="opa">Opacidad <span id="opaOut">100</span>%</label>
-        <input id="opa" type="range" min="5" max="100" value="100" title="Qué tan transparente sale el trazo (100 = normal)">
+        <input id="opa" type="range" min="5" max="100" value="100">
         <label for="stab">Pulso <span id="stabOut">5</span></label>
-        <input id="stab" type="range" min="0" max="10" value="5" title="Sube el pulso si te tiembla la mano: la línea sale más pareja">
+        <input id="stab" type="range" min="0" max="10" value="5">
         <label for="press">Presión <span id="pressOut">6</span></label>
-        <input id="press" type="range" min="0" max="10" value="6" title="Qué tanto cambia el grosor según qué fuerte aprietas el lápiz. 0 = siempre igual.">
-        <p class="hint">Shift + arrastrar = línea recta</p>
+        <input id="press" type="range" min="0" max="10" value="6">
+        
       </div>
       <div class="tool-group" id="onionOpts" hidden>
         <label id="onionLabel">Papel cebolla</label>
@@ -1792,12 +1793,12 @@ body.phone #ed #edAnim { display: none !important; }
       <div class="tool-group">
         <label id="colorLabel">Color</label>
         <div class="swatches" id="swatches" role="radiogroup" aria-labelledby="colorLabel"></div>
-        <button class="btn small" id="btnPick" type="button" aria-pressed="false" title="Cuentagotas: toca el dibujo para tomar ese color (I, o Alt + clic)">💧 Cuentagotas</button>
+        <button class="btn small" id="btnPick" type="button" aria-pressed="false" title="Cuentagotas (I)">💧 Cuentagotas</button>
         <div id="recentWrap" hidden><p class="hint" style="margin:.3rem 0 .2rem">Recientes</p><div class="swatches" id="recentColors"></div></div>
       </div>
       <div class="tool-group" data-fold="ref" id="refGroup">
         <label id="refLabel">Referencia</label>
-        <button class="btn" id="btnRef" type="button" title="Carga una imagen para calcarla. Se ve en blanco y negro al 50 % y no sale en el video.">Agregar imagen…</button>
+        <button class="btn" id="btnRef" type="button">Agregar imagen…</button>
         <input id="refFile" type="file" accept="image/*" hidden>
         <div class="subgrp" id="refOpts" hidden>
           <div class="tool-row">
@@ -1808,8 +1809,8 @@ body.phone #ed #edAnim { display: none !important; }
           <input id="refOp" type="range" min="5" max="100" value="50">
           <label for="refSize">Tamaño <span id="refSizeOut">100</span>%</label>
           <input id="refSize" type="range" min="20" max="300" value="100">
-          <button class="btn small" id="refMove" type="button" aria-pressed="false" title="Arrastra en el lienzo para mover la imagen">Mover imagen</button>
-          <p class="hint">Solo es guía: no se guarda ni sale en el video.</p>
+          <button class="btn small" id="refMove" type="button" aria-pressed="false">Mover imagen</button>
+          
         </div>
       </div>
     </aside>
@@ -1818,26 +1819,26 @@ body.phone #ed #edAnim { display: none !important; }
       <div class="quickbar">
         <button class="btn" id="btnUndo" type="button" disabled title="Deshacer (Ctrl+Z)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg><span class="t">Deshacer</span></button>
         <button class="btn" id="btnRedo" type="button" disabled title="Rehacer (Ctrl+Y)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 000 12h3"/></svg><span class="t">Rehacer</span></button>
-        <button class="btn" id="btnClear" type="button" title="Borra todo el dibujo de la capa seleccionada. Las otras capas no se tocan." aria-label="Borrar todo el dibujo de la capa seleccionada"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span class="t">Borrar todo</span></button>
+        <button class="btn" id="btnClear" type="button" aria-label="Borrar todo el dibujo de la capa seleccionada"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span class="t">Borrar todo</span></button>
         <button class="btn" id="btnKeys" type="button" title="Atajos de teclado (?)" aria-label="Atajos de teclado"><b>?</b></button>
         <span class="vsep"></span>
         <div class="zoomgrp" role="group" aria-label="Zoom del lienzo">
           <button class="btn icon" id="zoomOut" type="button" aria-label="Alejar" title="Alejar (-)">−</button>
-          <button class="btn" id="zoomReset" type="button" title="Ajustar al tamaño de la ventana (0). Ctrl + rueda también hace zoom.">100%</button>
+          <button class="btn" id="zoomReset" type="button" title="100% (0)">100%</button>
           <button class="btn icon" id="zoomIn" type="button" aria-label="Acercar" title="Acercar (+)">+</button>
         </div>
-        <select class="btn" id="pqSel" title="Calidad de vista previa al reproducir. El video exportado siempre sale en calidad completa." aria-label="Calidad de vista previa"><option value="1">Vista: Full</option><option value="0.5">Vista: Normal</option><option value="0.25">Vista: Rendimiento</option></select>
+        <select class="btn" id="pqSel" aria-label="Calidad de vista previa"><option value="1">Vista: Full</option><option value="0.5">Vista: Normal</option><option value="0.25">Vista: Rendimiento</option></select>
         <span class="vsep"></span>
-        <button class="btn" id="btnFocus" type="button" aria-pressed="true" title="Las capas que no estás usando se ven al 50 %"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg><span class="t">Resaltar capa</span></button>
-        <button class="btn" id="btnOnion" type="button" aria-pressed="false" title="Muestra en rojo el frame anterior y en azul el siguiente"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/></svg><span class="t">Papel cebolla</span></button>
-        <button class="btn" id="btnCam" type="button" aria-pressed="false" title="Acerca y mueve la cámara en este frame (C)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8a2 2 0 012-2h2l2-2h6l2 2h2a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><circle cx="12" cy="13" r="3.5"/></svg><span class="t">Cámara</span></button>
+        <button class="btn" id="btnFocus" type="button" aria-pressed="true"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg><span class="t">Resaltar capa</span></button>
+        <button class="btn" id="btnOnion" type="button" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/></svg><span class="t">Papel cebolla</span></button>
+        <button class="btn" id="btnCam" type="button" aria-pressed="false" title="Cámara (C)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8a2 2 0 012-2h2l2-2h6l2 2h2a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><circle cx="12" cy="13" r="3.5"/></svg><span class="t">Cámara</span></button>
         <span class="vsep"></span>
-        <button class="btn" id="btnGuides" type="button" aria-pressed="false" title="Guías para dibujar: tercios, cuadrícula, centro"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg><span class="t">Guías</span></button>
-        <button class="btn" id="btnCursor" type="button" title="Cargar una imagen para usarla como cursor (en las herramientas que no son pincel ni borrador)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 8-6 1.500L10 19z"/></svg><span class="t">Cursor</span></button>
+        <button class="btn" id="btnGuides" type="button" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg><span class="t">Guías</span></button>
+        <button class="btn" id="btnCursor" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 8-6 1.500L10 19z"/></svg><span class="t">Cursor</span></button>
         <button class="btn icon" id="btnCursorOff" type="button" hidden title="Volver al cursor normal" aria-label="Volver al cursor normal">✕</button>
         <input id="cursorFile" type="file" accept="image/*" hidden>
         <span class="vsep"></span>
-        <button class="btn" id="btnDraw" type="button" aria-pressed="false" title="Modo dibujo: esconde los paneles y pone la pantalla completa (F)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="t">Modo dibujo</span></button>
+        <button class="btn" id="btnDraw" type="button" aria-pressed="false" title="Modo dibujo (F)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="t">Modo dibujo</span></button>
       </div>
       <div class="modebar" id="modeBar" hidden role="status"><span id="modeText"></span><button class="btn small" id="modeCancel" type="button">Cancelar</button></div>
       <div class="stage" id="stage">
@@ -1850,19 +1851,19 @@ body.phone #ed #edAnim { display: none !important; }
       <section class="timeline" aria-label="Línea de tiempo">
         <div class="tl-head">
           <button class="btn" id="btnPlay" type="button" aria-pressed="false"><svg class="i fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span class="t">Reproducir</span></button>
-          <button class="btn" id="btnPreview" type="button" title="Mira tu video en pantalla completa antes de exportarlo (P)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="t">Pantalla completa</span></button>
+          <button class="btn" id="btnPreview" type="button" title="Pantalla completa (P)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="t">Pantalla completa</span></button>
           <label class="fps">Velocidad <span id="fpsOut">12 fps</span>
             <input id="fps" type="range" min="1" max="30" value="12" aria-label="Cuadros por segundo">
           </label>
-          <span class="hold" role="group" aria-label="Duración de este frame" title="Cuántos cuadros dura este frame">Dura
+          <span class="hold" role="group" aria-label="Duración de este frame">Dura
             <button class="btn icon" id="holdMinus" type="button" aria-label="Un cuadro menos">−</button>
             <output id="holdOut">1</output>
             <button class="btn icon" id="holdPlus" type="button" aria-label="Un cuadro más">+</button>
             cuadros</span>
-          <button class="btn small" id="btnCopyFrame" type="button" title="Copia este frame (Ctrl+C)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2"/></svg><span class="t">Copiar frame</span></button>
-          <button class="btn small" id="btnPasteFrame" type="button" title="Pega el frame copiado después de este (Ctrl+V)" disabled><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/></svg><span class="t">Pegar frame</span></button>
-          <button class="btn small" id="btnImpact" type="button" title="Agrega 4 frames de impacto estilo anime después de este (blanco y negro, invertido y con temblor)">⚡ Impacto</button>
-          <button class="btn small" id="btnTracks" type="button" aria-pressed="true" title="Muestra u oculta las pistas de tiempo, transición, efecto y sonido">Pistas</button>
+          <button class="btn small" id="btnCopyFrame" type="button" title="Copiar frame (Ctrl+C)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2"/></svg><span class="t">Copiar frame</span></button>
+          <button class="btn small" id="btnPasteFrame" type="button" title="Pegar frame (Ctrl+V)" disabled><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/></svg><span class="t">Pegar frame</span></button>
+          <button class="btn small" id="btnImpact" type="button">⚡ Impacto</button>
+          <button class="btn small" id="btnTracks" type="button" aria-pressed="true">Pistas</button>
           <span class="fcount" id="frameInfo"></span>
         </div>
         <ul id="frames"></ul>
@@ -1884,9 +1885,9 @@ body.phone #ed #edAnim { display: none !important; }
   <header class="ed-top">
     <div class="ed-title"><b>🎬 Editor</b><span>Ordena tus escenas y ponles transiciones, efectos y sonido</span></div>
     <div class="ed-acts">
-      <button class="btn" id="edRes" type="button" title="Forma y tamaño del video (16:9, TikTok, cuadrado…)">📐 <span id="edResTxt">16:9</span></button>
-      <button class="btn" id="edAnim" type="button" title="Entra al animador a dibujar (la escena elegida, o la última que abriste)">✏️ Ir al animador</button>
-      <button class="btn" id="edFs" type="button" title="Ver el video en pantalla completa">⛶ Pantalla completa</button>
+      <button class="btn" id="edRes" type="button">📐 <span id="edResTxt">16:9</span></button>
+      <button class="btn" id="edAnim" type="button">✏️ Ir al animador</button>
+      <button class="btn" id="edFs" type="button">⛶ Pantalla completa</button>
       <button class="btn primary" id="edExport" type="button">⬇ Exportar video</button>
     </div>
   </header>
@@ -1915,16 +1916,16 @@ body.phone #ed #edAnim { display: none !important; }
     <span class="ed-sep"></span>
     <button class="btn small" id="edUndo" type="button" title="Deshacer (Ctrl+Z)" aria-label="Deshacer (Ctrl+Z)" disabled>↶</button>
     <button class="btn small" id="edRedo" type="button" title="Rehacer (Ctrl+Y)" aria-label="Rehacer (Ctrl+Y)" disabled>↷</button>
-    <button class="btn small" id="edAdd" type="button" title="Agrega una de tus animaciones al final">➕ Escena</button>
-    <button class="btn small" id="edSplit" type="button" title="Corta la escena elegida donde está la línea roja (S)">✂️ Dividir</button>
-    <button class="btn small" id="edSpeed" type="button" title="Cámara lenta o rápida para la escena elegida">⏱ Velocidad</button>
-    <button class="btn small" id="edBg" type="button" title="Quita el fondo de la foto elegida" disabled>🪄 Quitar fondo</button>
-    <button class="btn small" id="edFx" type="button" title="Pone un efecto donde está la línea roja">⚡ Efecto</button>
-    <button class="btn small" id="edSnd" type="button" title="Pone un sonido o canción donde está la línea roja">🔊 Sonido</button>
-    <button class="btn small" id="edVoice" type="button" title="Graba tu voz desde la línea roja mientras se reproduce el video">🎙️ Grabar voz</button>
-    <button class="btn small" id="edEdit" type="button" title="Abre esta escena en el animador para dibujarla">✏️ Animar esta escena</button>
-    <button class="btn small" id="edDel" type="button" title="Borra lo que elegiste (Supr)">🗑️ Borrar</button>
-    <span class="ed-zoom" title="Acercar o alejar la línea de tiempo (también Ctrl + rueda)">🔍<input id="edZoom" type="range" min="10" max="400" value="60" aria-label="Zoom de la línea de tiempo"></span>
+    <button class="btn small" id="edAdd" type="button">➕ Escena</button>
+    <button class="btn small" id="edSplit" type="button" title="Dividir (S)">✂️ Dividir</button>
+    <button class="btn small" id="edSpeed" type="button">⏱ Velocidad</button>
+    <button class="btn small" id="edBg" type="button" disabled>🪄 Quitar fondo</button>
+    <button class="btn small" id="edFx" type="button">⚡ Efecto</button>
+    <button class="btn small" id="edSnd" type="button">🔊 Sonido</button>
+    <button class="btn small" id="edVoice" type="button">🎙️ Grabar voz</button>
+    <button class="btn small" id="edEdit" type="button">✏️ Animar esta escena</button>
+    <button class="btn small" id="edDel" type="button" title="Borrar (Supr)">🗑️ Borrar</button>
+    <span class="ed-zoom">🔍<input id="edZoom" type="range" min="10" max="400" value="60" aria-label="Zoom de la línea de tiempo"></span>
   </div>
   <div class="ed-tl">
     <div class="ed-labels" aria-hidden="true"><span class="l-r"></span><span class="l-v">🎞️ Escenas</span><span class="l-o">🧩 Encima</span><span class="l-f">⚡ Efectos</span><span class="l-c">🎥 Cámara</span><span class="l-a">🔊 Sonido</span></div>
@@ -1943,7 +1944,7 @@ body.phone #ed #edAnim { display: none !important; }
   <div class="ed-exp" id="edExpBox" hidden role="dialog" aria-label="Exportar video">
     <div class="ed-exp-card">
       <h3>⬇ Exportar video</h3>
-      <p>Sale un MP4 con todas tus escenas, transiciones, efectos y sonido, listo para CapCut.</p>
+      
       <div class="ed-exp-row"><button class="btn small" data-h="720" type="button" aria-pressed="true">720p</button><button class="btn small" data-h="1080" type="button" aria-pressed="false">1080p</button></div>
       <p class="ed-exp-msg" id="edExpMsg"></p>
       <div class="ed-exp-row"><button class="btn primary" id="edExpGo" type="button">Crear video</button><button class="btn" id="edExpClose" type="button">Cerrar</button></div>
@@ -1958,7 +1959,7 @@ body.phone #ed #edAnim { display: none !important; }
     <button class="btn" id="pvPlay" type="button" aria-label="Reproducir o pausar"></button>
     <input id="pvSeek" type="range" min="0" max="0" value="0" aria-label="Frame">
     <span id="pvTime">1 / 1</span>
-    <button class="btn" id="pvFs" type="button" title="Pantalla completa del navegador" aria-label="Pantalla completa"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    <button class="btn" id="pvFs" type="button" title="Pantalla completa" aria-label="Pantalla completa"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
     <button class="btn primary" id="pvClose" type="button">Cerrar</button>
   </div>
 </div>
@@ -1995,7 +1996,7 @@ body.phone #ed #edAnim { display: none !important; }
       <label class="field">Nombre de la plantilla
         <input id="tplName" type="text" maxlength="40" autocomplete="off">
       </label>
-      <p class="hint">Marca las capas que forman tu personaje. Las que desmarques se quedan fuera.</p>
+      
       <ul id="tplLayers"></ul>
       <button class="btn primary" id="tplSaveGo" type="button">Guardar plantilla</button>
     </div>
@@ -2012,7 +2013,7 @@ body.phone #ed #edAnim { display: none !important; }
       <p class="hint" id="audInfo"></p>
       <input id="audFile" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac,.opus" multiple hidden>
       <button class="btn primary" id="audPick" type="button">Agregar voz o música…</button>
-      <button class="btn" id="audRec" type="button" title="Graba tu voz con el micrófono desde el frame en el que estás">🎙️ Grabar voz</button>
+      <button class="btn" id="audRec" type="button">🎙️ Grabar voz</button>
       <div class="ruler" id="audRuler"></div>
       <ul id="audList"></ul>
       <div class="sfx">
@@ -2145,7 +2146,7 @@ body.phone #ed #edAnim { display: none !important; }
         <button class="btn small" type="button" data-kind="obj" aria-pressed="true">Objeto</button>
         <button class="btn small" type="button" data-kind="bg" aria-pressed="false">Fondo</button>
       </div>
-      <p class="hint">Un objeto entra encima de tus capas; un fondo entra debajo de todas.</p>
+      
       <button class="btn primary" id="libSaveGo" type="button">Guardar</button>
     </div>
   </div>
@@ -2158,10 +2159,10 @@ body.phone #ed #edAnim { display: none !important; }
       <button class="btn small" id="armClose" type="button">Cancelar</button>
     </div>
     <div class="dlg-body">
-      <p class="hint">1) Marca las capas que serán partes del personaje. 2) Te pido, una por una, que toques el punto donde gira (hombro, cadera, cuello…). Al final quedan juntas como un personaje.</p>
+      
       <ul id="armLayers" class="armlist"></ul>
       <button class="btn primary" id="armGo" type="button">Seguir: poner los puntos</button>
-      <button class="btn small" id="armAuto" type="button" title="Pone los puntos solo, sin preguntar">Poner los puntos solos</button>
+      <button class="btn small" id="armAuto" type="button">Poner los puntos solos</button>
     </div>
   </div>
 </div>
@@ -2176,7 +2177,7 @@ body.phone #ed #edAnim { display: none !important; }
       <label class="field">Nombre del grupo
         <input id="grpName" type="text" maxlength="30" autocomplete="off">
       </label>
-      <p class="hint">Marca las partes que se mueven juntas. El grupo tiene un rombo que las mueve y las gira a todas a la vez.</p>
+      
       <ul id="grpLayers"></ul>
       <button class="btn primary" id="grpGo" type="button">Crear grupo</button>
     </div>
@@ -2219,7 +2220,7 @@ body.phone #ed #edAnim { display: none !important; }
         </div>
       </div>
       <div class="field">
-        <button class="btn small" id="expScenes" type="button" aria-pressed="false" title="Pega varios proyectos tuyos, uno detrás de otro, en un solo video">Unir varios proyectos (escenas)</button>
+        <button class="btn small" id="expScenes" type="button" aria-pressed="false">Unir varios proyectos (escenas)</button>
       </div>
       <ul id="sceneList" hidden></ul>
       <label class="field">Nombre del archivo
@@ -2236,7 +2237,7 @@ body.phone #ed #edAnim { display: none !important; }
         <div class="rpct" id="expPct">0%</div>
       </div>
       <p class="hint" id="expMsg" role="status"></p>
-      <div class="tool-row"><button class="btn primary" id="expGo" type="button">Exportar MP4</button><button class="btn" id="expGif" type="button" title="GIF animado de 480 px para WhatsApp o Discord (sin sonido)">Exportar GIF</button></div>
+      <div class="tool-row"><button class="btn primary" id="expGo" type="button">Exportar MP4</button><button class="btn" id="expGif" type="button">Exportar GIF</button></div>
     </div>
   </div>
 </div>
@@ -2266,7 +2267,7 @@ body.phone #ed #edAnim { display: none !important; }
   <input id="textSize" type="range" min="12" max="260" value="64">
   <label for="textRot">Giro <span id="textRotOut">0°</span></label>
   <input id="textRot" type="range" min="-180" max="180" value="0">
-  <p class="hint">Arrastra en el lienzo para moverlo. La bolita de arriba lo gira.</p>
+  
   <button class="btn primary" id="textGo" type="button">Poner texto</button>
 </div>
 
@@ -2584,7 +2585,7 @@ body.phone #ed #edAnim { display: none !important; }
     function leave() {
       if (role === 'host') broadcast({ t: 'bye' });
       else if (conns.get('h')) send(conns.get('h'), { t: 'bye' });
-      setTimeout(() => { cleanup(); paintUI(); renderLayers(); toast('Saliste de la sala. Tu copia del proyecto queda en «Mis proyectos».'); }, 150);
+      setTimeout(() => { cleanup(); paintUI(); renderLayers(); toast('Saliste de la sala'); }, 150);
     }
 
     /* ----- sincronizar: estructura (solo anfitrión) y celdas (dueño de cada capa) ----- */
@@ -2805,7 +2806,7 @@ body.phone #ed #edAnim { display: none !important; }
         setBase();
       } finally { applying = false; }
       paintUI(); renderLayers();
-      toast('¡Entraste a la sala! Dibuja en las capas que lleven tu nombre.');
+      toast('Entraste a la sala');
       closeDlg();
     }
     let internalOpen = false;
@@ -2914,7 +2915,7 @@ body.phone #ed #edAnim { display: none !important; }
       const sec = () => { const s = el('div', 'roomsec'); body.append(s); return s; };
       if (!role) {
         const s = sec();
-        s.append(el('p', 'hint', 'Animen juntos: hasta 4 personas ven la misma animación en vivo. Cada quien dibuja en sus capas y puede agregar capas, frames e imágenes; nadie puede borrar lo de otro.'));
+        s.append(el('p', 'hint', 'Hasta 4 personas.'));
         const lab = el('label', 'field', 'Tu nombre'); const inp = el('input'); inp.id = 'roomName'; inp.maxLength = 24; inp.autocomplete = 'off';
         inp.value = (PROF.current() && PROF.current().name) || ''; inp.placeholder = 'Invitado'; lab.append(inp); s.append(lab);
         const nm = () => inp.value.trim() || 'Invitado';
@@ -2925,7 +2926,7 @@ body.phone #ed #edAnim { display: none !important; }
         const ci = el('input'); ci.id = 'roomCode'; ci.maxLength = 6; ci.placeholder = 'CÓDIGO'; ci.autocomplete = 'off'; ci.style.textTransform = 'uppercase';
         s2.append(ci, btn('Unirme', () => joinRoom(ci.value, nm()), 'primary'));
         s2.append(el('p', 'hint warnline', '')); s2.lastChild.id = 'roomMsg'; s2.lastChild.textContent = msg;
-        s2.append(el('p', 'hint', 'Al entrar, tu copia del proyecto de la sala se guarda en tu perfil. Necesitan internet.'));
+        s2.append(el('p', 'hint', 'Necesita internet.'));
         const det = el('details', 'roomdet'); det.append(el('summary', null, '¿No conecta? Conectar a mano'));
         const ta = el('textarea'); ta.readOnly = true; ta.placeholder = 'Aquí sale tu código para mandarle al anfitrión';
         const ta2 = el('textarea'); ta2.placeholder = 'Pega aquí la respuesta del anfitrión';
@@ -2972,7 +2973,7 @@ body.phone #ed #edAnim { display: none !important; }
         ms.append(det);
       }
       const ex = sec(); ex.append(btn(role === 'host' ? 'Cerrar la sala' : 'Salir de la sala', leave, 'danger'));
-      ex.append(el('p', 'hint', role === 'host' ? 'Los demás pueden agregar capas, frames e imágenes (quedan a su nombre) y dibujar en lo que les asignes. Nadie puede borrar lo tuyo. Todos guardan su propia copia.' : 'Puedes agregar capas, frames, imágenes y GIFs, y cambiar todo lo tuyo. Lo de los demás no se puede borrar ni pintar.'));
+      ex.append(el('p', 'hint', ''));
     }
     function decorate() {
       const ul = $('#layerList'); if (!ul) return;
@@ -3367,13 +3368,13 @@ body.phone #ed #edAnim { display: none !important; }
   // Trabajan sobre lo que ya está pintado en la capa: cada píxel se recalcula desde cómo estaba al empezar el trazo,
   // así pasar dos veces no oscurece más (sombra plana, como en anime).
   const LIGHT = {
-    lauto: { hard: true, fx: 'auto', hint: 'Pásalo por encima de un dibujo ya pintado: pone sombra del lado contrario a la luz y brillo del lado de la luz. Mueve el sol en el círculo.' },
-    lshade: { hard: true, fx: 'shadow', hint: 'Sombra plana de borde duro (cel shading). Solo pinta encima de lo que ya hay en esta capa.' },
-    llight: { hard: true, fx: 'light', hint: 'Luz plana de borde duro. Solo pinta encima de lo que ya hay en esta capa.' },
-    lrim: { hard: true, fx: 'rim', hint: 'Contraluz: ilumina solo el borde que mira hacia el sol.' },
-    lsoft: { hard: false, fx: 'shadow', hint: 'Sombra difuminada, como aerógrafo. Solo sobre lo pintado.' },
-    lbloom: { hard: false, fx: 'glow', hint: 'Resplandor con el color de lo que dibujaste: pásalo cerca de un fuego, un ojo o una lámpara y brilla igual que ellos.' },
-    lspark: { hint: 'Destellos para reflejos, metal y ojos.' }
+    lauto: { hard: true, fx: 'auto', hint: '' },
+    lshade: { hard: true, fx: 'shadow', hint: '' },
+    llight: { hard: true, fx: 'light', hint: '' },
+    lrim: { hard: true, fx: 'rim', hint: '' },
+    lsoft: { hard: false, fx: 'shadow', hint: '' },
+    lbloom: { hard: false, fx: 'glow', hint: '' },
+    lspark: { hint: '' }
   };
   const LIGHT_LIST = [['lauto', 'Auto', 'Sombreado automático'], ['lshade', 'Sombra', 'Sombra cel (borde duro)'], ['llight', 'Luz', 'Luz cel (borde duro)'], ['lrim', 'Contraluz', 'Contraluz (luz de borde)'], ['lsoft', 'Difusa', 'Sombra difusa'], ['lbloom', 'Resplandor', 'Resplandor'], ['lspark', 'Destello', 'Destello']];
   Object.assign(BRUSH_MULT, { lauto: 4, lshade: 2.5, llight: 2.5, lrim: 4, lsoft: 4, lbloom: 4, lspark: 3 });
@@ -4439,8 +4440,8 @@ body.phone #ed #edAnim { display: none !important; }
   function selInfo() {
     const on = !!sel;
     $('#selInfo').textContent = on
-      ? 'Arrastra adentro para mover, las esquinas para el tamaño y la bolita amarilla para girar (Shift = de 15° en 15°). Enter para aplicar.'
-      : 'Arrastra sobre el dibujo para encerrar un pedazo de esta capa.';
+      ? ''
+      : '';
     for (const id of ['#selFlipH', '#selFlipV', '#selRotL', '#selRotR', '#selDup', '#selDel', '#selApply']) $(id).disabled = !on;
   }
   function liftSel(layer, x, y, w, h) {
@@ -4561,7 +4562,7 @@ body.phone #ed #edAnim { display: none !important; }
     if (hit) paintSelInto(hit.layer.ctx);
     sel.x += 24; sel.y += 24;
     requestRender(); renderLayers(); renderFrames(); markDirty();
-    toast('Copia dejada atrás. Mueve esta a donde quieras.');
+    toast('Copia puesta');
   });
 
   view.addEventListener('pointermove', (e) => {
@@ -4729,7 +4730,7 @@ body.phone #ed #edAnim { display: none !important; }
   for (const b of document.querySelectorAll('#symRow [data-sym]')) b.addEventListener('click', () => {
     state.sym = b.dataset.sym;
     for (const o of document.querySelectorAll('#symRow [data-sym]')) o.setAttribute('aria-pressed', String(o.dataset.sym === state.sym));
-    if (state.sym) toast('Simetría: dibuja y se repite en espejo (la línea morada es el centro).');
+    if (state.sym) toast('Simetría activada');
     requestRender();
   });
   const TOOL_ICONS = {
@@ -4901,7 +4902,7 @@ body.phone #ed #edAnim { display: none !important; }
     const cfg = LIGHT[state.brush], show = state.tool === 'pen' && !!cfg;
     $('#lightOpts').hidden = !show;
     if (!show) return;
-    $('#lightHint').textContent = cfg.hint;
+    $('#lightHint').textContent = '';
     $('#lightBandWrap').hidden = !(cfg.fx === 'auto' || cfg.fx === 'rim');
     $('#lightAuto').setAttribute('aria-pressed', String(state.light.tone === 'auto'));
     $('#lightMine').setAttribute('aria-pressed', String(state.light.tone === 'mine'));
@@ -5031,7 +5032,7 @@ body.phone #ed #edAnim { display: none !important; }
     state.picking = false; $('#btnPick').setAttribute('aria-pressed', 'false');
     toast('Color tomado: ' + state.color);
   }
-  $('#btnPick').addEventListener('click', () => { state.picking = !state.picking; $('#btnPick').setAttribute('aria-pressed', String(state.picking)); if (state.picking) toast('Toca el dibujo para tomar ese color (también con Alt + clic).'); });
+  $('#btnPick').addEventListener('click', () => { state.picking = !state.picking; $('#btnPick').setAttribute('aria-pressed', String(state.picking)); if (state.picking) toast('Cuentagotas'); });
   // Pinceles favoritos (clic derecho o mantener presionado un pincel)
   let favs = [];
   try { const f = JSON.parse(localStorage.getItem('tp-favs') || '[]'); if (Array.isArray(f)) favs = f.filter((x) => typeof x === 'string').slice(0, 12); } catch (_) {}
@@ -5950,7 +5951,7 @@ body.phone #ed #edAnim { display: none !important; }
     wzClose();
     if (state.tool !== 'skel') setTool('skel');
     renderLayers(); renderFrames(); requestRender(); markDirty();
-    toast('¡Listo! Toca cualquier parte y arrástrala para moverla. Tu dibujo original quedó guardado (oculto).');
+    toast('Personaje armado');
     const u = document.getElementById('btnSkelUndoConv'); if (u) u.hidden = false;
   }
   function wzUndo() {
@@ -6015,7 +6016,7 @@ body.phone #ed #edAnim { display: none !important; }
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'btn small primary'; b.id = 'btnSkelConv';
     b.textContent = '🦴 Convertir dibujo a esqueleto';
-    b.title = 'Dibuja tu personaje entero en una capa, toca este botón y marca las articulaciones. La app lo corta en partes solo.';
+    b.title = '';
     b.style.marginBottom = '6px';
     b.addEventListener('click', wzOpen);
     anchor.parentElement.insertBefore(b, anchor);
@@ -6094,7 +6095,7 @@ body.phone #ed #edAnim { display: none !important; }
     if (loose.length) { const bx = boxesOf(f); for (const l of loose) rigOne(l, bx); markDirty(); }
     renderLayers(); requestRender();
     poseBar(true);
-    toast('Previsualizar: arrastra cualquier parte (o su punta amarilla) para girarla. Lo que cuelga de ella la sigue.');
+    toast('Previsualizar');
   }
   function poseStop() { POSE = null; poseBar(false); requestRender(); }
   function poseBar(on) {
@@ -6262,7 +6263,7 @@ body.phone #ed #edAnim { display: none !important; }
     }
     p.appendChild(ar);
     const quick = document.createElement('button'); quick.type = 'button'; quick.className = 'btn small primary'; quick.style.marginTop = '8px';
-    quick.textContent = 'Pintar toda la capa de una'; quick.title = 'Sin arrastrar: de arriba a abajo (o desde el centro si es circular)';
+    quick.textContent = 'Pintar toda la capa de una'; quick.title = '';
     quick.addEventListener('click', () => grApply(null));
     p.appendChild(quick);
     // fondos ya hechos
@@ -6282,7 +6283,7 @@ body.phone #ed #edAnim { display: none !important; }
       const b1 = document.createElement('button'); b1.type = 'button'; b1.className = 'btn small primary'; b1.textContent = 'Fondo en este frame';
       b1.addEventListener('click', () => grBackground(false));
       const b2 = document.createElement('button'); b2.type = 'button'; b2.className = 'btn small'; b2.textContent = 'Fondo en todos los frames';
-      b2.title = 'Cada frame tiene su copia del fondo (con muchos frames usa más memoria)';
+      b2.title = '';
       b2.addEventListener('click', () => grBackground(true));
       r3.appendChild(b1); r3.appendChild(b2); p.appendChild(r3);
     }
@@ -6398,7 +6399,7 @@ body.phone #ed #edAnim { display: none !important; }
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'btn'; b.id = 'toolGrad';
     b.innerHTML = '<span style="display:inline-block;width:16px;height:16px;border-radius:4px;margin-right:4px;vertical-align:-3px;background:linear-gradient(180deg,#2f6fe4,#8ff0f2)"></span>Degradado';
-    b.title = 'Degradado de colores y fondos ya hechos (cielos, atardecer, noche…)';
+    b.title = '';
     b.addEventListener('click', () => (GR ? grClose() : grOpen()));
     anchor.parentElement.insertBefore(b, anchor.nextSibling);
   })();
@@ -6503,7 +6504,7 @@ body.phone #ed #edAnim { display: none !important; }
       document.body.appendChild(p);
     }
     p.innerHTML = '<div style="font-weight:800;font-size:17px;margin-bottom:6px">🫠 Licuar</div>' +
-      '<div style="opacity:.85;margin-bottom:8px">Arrastra sobre tu dibujo para <b>empujarlo</b> como plastilina: estira, infla o deforma sin redibujar. Funciona en la capa elegida.</div>' +
+      '' +
       '<label style="display:block">Tamaño <input id="lqSize" type="range" min="10" max="200" value="' + LQ.size + '" style="width:100%"></label>' +
       '<label style="display:block;margin-top:6px">Fuerza <input id="lqPow" type="range" min="10" max="100" value="' + Math.round(LQ.power * 100) + '" style="width:100%"></label>';
     const close = document.createElement('button'); close.type = 'button'; close.className = 'btn small'; close.style.marginTop = '10px'; close.textContent = 'Terminar';
@@ -6518,7 +6519,7 @@ body.phone #ed #edAnim { display: none !important; }
     commitSel(); cancelText();
     LQ = { size: 70, power: 0.6, drag: null };
     lqPanel();
-    toast('Licuar: arrastra sobre el dibujo para empujarlo.');
+    toast('Licuar');
   }
   function lqClose() { LQ = null; const p = document.getElementById('lqPanel'); if (p) p.remove(); requestRender(); }
   function lqPush(l, a, b) {
@@ -6581,7 +6582,7 @@ body.phone #ed #edAnim { display: none !important; }
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'btn'; b.id = 'toolLiq';
     b.textContent = '🫠 Licuar';
-    b.title = 'Empuja el dibujo como plastilina para estirarlo o deformarlo';
+    b.title = '';
     b.addEventListener('click', () => (LQ ? lqClose() : lqOpen()));
     anchor.parentElement.insertBefore(b, anchor.nextSibling);
   })();
@@ -6701,11 +6702,11 @@ body.phone #ed #edAnim { display: none !important; }
   const SM_HINT = {
     rot: 'Toca una parte del dibujo y arrástrala: gira alrededor de su pivote (hombro, cadera…).',
     move: 'Toca una parte y arrástrala: se mueve sin girar.',
-    all: 'Arrastra en cualquier lado: se mueve todo el personaje junto.'
+    all: ''
   };
   function paintSkelModes() {
     for (const b of $('#skelModes').children) b.setAttribute('aria-pressed', String(b.dataset.sm === skelMode));
-    $('#skelModeHint').textContent = SM_HINT[skelMode];
+    $('#skelModeHint').textContent = '';
   }
   for (const b of $('#skelModes').children) b.addEventListener('click', () => { skelMode = b.dataset.sm; paintSkelModes(); });
   paintSkelModes();
@@ -6829,7 +6830,7 @@ body.phone #ed #edAnim { display: none !important; }
       const q = toLayer(p, l), was = isBone(l);
       setPartPivot(l.key, q.x, q.y);
       state.activeId = l.id; state.selGroup = null;
-      toast(was ? 'Pivote movido.' : '«' + l.name + '» ya es parte del esqueleto. Arrastra su punto para moverla y el círculo amarillo para girarla.');
+      toast(was ? 'Pivote movido.' : '«' + l.name + '» ya es parte del esqueleto.');
     } else {
       const g = groupById(pl.gid);
       if (!g) { cancelPlace(); return; }
@@ -6929,7 +6930,7 @@ body.phone #ed #edAnim { display: none !important; }
     closeGroupDlg();
     setTool('skel');
     dropOnion(); renderLayers(); renderFrames(); requestRender(); markDirty();
-    toast('Grupo «' + name + '» listo. Arrastra el rombo para mover a todos; el círculo amarillo los gira.');
+    toast('Grupo «' + name + '» listo.');
   }
   $('#grpGo').addEventListener('click', saveGroup);
   $('#grpName').addEventListener('keydown', (e) => { if (e.key === 'Enter') saveGroup(); });
@@ -7598,7 +7599,7 @@ body.phone #ed #edAnim { display: none !important; }
     const b = document.createElement('button');
     b.type = 'button'; b.className = g.className; b.id = 'expSprites';
     b.textContent = '🕹️ Hoja de sprites';
-    b.title = 'Todos los cuadros en una sola imagen PNG sin fondo, para usar la animación en tus juegos (Unity, Roblox, HTML)';
+    b.title = '';
     b.addEventListener('click', exportSprites);
     g.parentElement.insertBefore(b, g.nextSibling);
   })();
@@ -7612,7 +7613,7 @@ body.phone #ed #edAnim { display: none !important; }
     const st = document.getElementById('status');
     if (!st) return null;
     const e = document.createElement('span');
-    e.id = 'workTime'; e.title = 'Tiempo que llevas trabajando en este proyecto (solo cuenta cuando estás dibujando o moviendo cosas)';
+    e.id = 'workTime'; e.title = 'Tiempo de trabajo';
     e.style.cssText = 'margin-left:10px;opacity:.8;font-size:.8rem;white-space:nowrap';
     st.parentElement.insertBefore(e, st.nextSibling);
     return e;
@@ -7857,7 +7858,7 @@ body.phone #ed #edAnim { display: none !important; }
       lab.appendChild(num);
       const here = document.createElement('button');
       here.type = 'button'; here.className = 'btn small'; here.textContent = 'Aquí';
-      here.title = 'Que empiece en el frame que estás viendo';
+      here.title = '';
       here.addEventListener('click', () => {
         cl.start = snap(camStarts()[state.fi] / state.fps);
         num.value = String(cl.start);
@@ -7871,7 +7872,7 @@ body.phone #ed #edAnim { display: none !important; }
 
       const trk = document.createElement('div'); trk.className = 'trk';
       const endLine = document.createElement('div'); endLine.className = 'end';
-      endLine.title = 'Aquí termina tu animación';
+      endLine.title = '';
       endLine.style.left = (animSecs() / tlTotal() * 100) + '%';
       const blk = document.createElement('div'); blk.className = 'blk';
       blk.innerHTML = '<span class="fade i"></span><span class="fade o"></span>';
@@ -7879,7 +7880,7 @@ body.phone #ed #edAnim { display: none !important; }
       const hr = document.createElement('i'); hr.className = 'hnd r'; hr.title = 'Recorta el final';
       blk.append(hl, hr);
       const ghost = document.createElement('div'); ghost.className = 'ghost';
-      ghost.title = 'La canción completa: lo gris es lo que recortaste';
+      ghost.title = '';
       trk.append(ghost, endLine, blk);
       placeBlk(cl, blk);
       dragTrack(cl, trk, blk, num, dur);
@@ -9340,7 +9341,7 @@ body.phone #ed #edAnim { display: none !important; }
     stop.addEventListener('click', () => { try { rec.stop(); } catch (_) {} });
     rec.start();
     if (state.frames.length > 1 || hasTimed()) startPlay();
-    toast('🎙️ Grabando… habla encima de tu animación y dale «Parar».');
+    toast('🎙️ Grabando…');
   }
   $('#audRec').addEventListener('click', () => { closeAudio(); startVoice(state.fi); });
 
@@ -9785,7 +9786,7 @@ body.phone #ed #edAnim { display: none !important; }
       ref.visible = true; ref.x = 0; ref.y = 0;
       syncRefUI();
       requestRender();
-      toast('Referencia lista. Dibuja encima; no saldrá en el video.');
+      toast('Referencia lista');
     } catch (_) {
       toast('No pude abrir esa imagen. Prueba con un JPG o PNG.');
     }
@@ -9808,7 +9809,7 @@ body.phone #ed #edAnim { display: none !important; }
   $('#refSize').addEventListener('input', (e) => { ref.scale = +e.target.value / 100; $('#refSizeOut').textContent = e.target.value; requestRender(); });
   $('#refMove').addEventListener('click', () => {
     ref.move = !ref.move; syncRefUI();
-    if (ref.move) toast('Arrastra en el lienzo para mover la imagen. Toca el botón otra vez para volver a dibujar.');
+    if (ref.move) toast('Mover imagen');
   });
   let refDrag = null;
   view.addEventListener('pointerdown', (e) => {
@@ -9918,7 +9919,7 @@ body.phone #ed #edAnim { display: none !important; }
     try {
       layerClip = { name: layer.name, png: layer.canvas.toDataURL('image/png') };
       try { localStorage.setItem('tp-layerclip', JSON.stringify(layerClip)); } catch (_) {}
-      toast('Capa copiada. En otro frame o proyecto toca «Pegar capa» en el menú de una capa.');
+      toast('Capa copiada');
     } catch (_) {}
   }
   function pasteLayer() {
@@ -10194,7 +10195,6 @@ body.phone #ed #edAnim { display: none !important; }
     // 3) Crear perfil: nombre, color y clave opcional
     function createScreen(welcome) {
       show(welcome ? '¡Bienvenido al Game Resources Creator!' : 'Nuevo perfil');
-      if (welcome) body.appendChild(el('p', '', 'Crea tu perfil para que el taller te recuerde. Solo un nombre, sin correo ni nada más.')).className = 'hint';
       const lab = el('label'); lab.className = 'field'; lab.textContent = 'Nombre';
       const name = el('input'); name.type = 'text'; name.maxLength = 24; name.autocomplete = 'off'; name.spellcheck = false; lab.appendChild(name);
       body.appendChild(lab);
@@ -10221,7 +10221,6 @@ body.phone #ed #edAnim { display: none !important; }
       body.appendChild(bigBtn('Crear perfil', true, go));
       if (list.length) body.appendChild(bigBtn('← Elegir un perfil', false, picker));
       const g = guestBtn(); if (g) body.appendChild(g);
-      body.appendChild(el('p', 'margin-top:8px', list.length === 0 ? 'Tus proyectos de ahora pasarán a tu perfil.' : 'Se guarda solo en esta computadora.')).className = 'hint';
       setTimeout(() => name.focus(), 50);
     }
     function open(mode, guestCb) {
@@ -10753,7 +10752,7 @@ body.phone #ed #edAnim { display: none !important; }
     newExample2();
     await save();
     COLLAB.checkProject();
-    toast('Este muñeco se dibujó en una sola capa y se convirtió solo. Prueba: 3 puntitos del frame 1 → Entremedios → Con gráfico de velocidad.');
+    toast('Muñeco listo');
   }
   async function loadExample() {
     stopPlay();
@@ -10761,7 +10760,7 @@ body.phone #ed #edAnim { display: none !important; }
     newExample();
     await save();
     COLLAB.checkProject();
-    toast('Toca «Esqueleto» a la izquierda, elige un punto y arrástralo. Mira los frames 2 y 3.');
+    toast('Ejemplo abierto');
   }
 
   async function createProject(o) {
@@ -11372,7 +11371,7 @@ body.phone #ed #edAnim { display: none !important; }
       setTool('sel');
       liftSel(l, x, y, w, h);
       renderLayers(); requestRender(); renderFrames();
-      toast('Imagen puesta. Arrástrala para moverla y usa las esquinas para el tamaño. Enter para dejarla.');
+      toast('Imagen puesta');
     };
     img.onerror = () => { URL.revokeObjectURL(src); toast('No pude abrir esa imagen.'); };
     img.src = src;
@@ -11401,7 +11400,7 @@ body.phone #ed #edAnim { display: none !important; }
         const url = c.toDataURL('image/png');
         apply(url);
         try { localStorage.setItem('tp-cursor', url); } catch (_) {}
-        toast('Cursor listo. Se ve en todo menos con pincel y borrador.');
+        toast('Cursor listo');
       };
       img.onerror = () => { URL.revokeObjectURL(src); toast('No pude abrir esa imagen.'); };
       img.src = src;
@@ -13729,7 +13728,7 @@ body.phone #ed #edAnim { display: none !important; }
       return beatCache.get(a.id);
     }
     const BTS = {add: 'Beat', tip: 'Poner una marca de beat donde está la línea roja (tecla B)', del_: 'Quitar este beat', made: 'Beat en {t}', noau: 'Pon la línea roja sobre un audio para marcar el beat', gone: 'Beat quitado'};
-    Object.assign(BTS, {auto: '⚡ Auto', autoTip: 'Poner beats solos donde el audio sube fuerte', sens: 'Sensibilidad', few: 'Pocos', many: 'Muchos', go: 'Detectar beats', clr: 'Borrar beats de este audio', none: 'No encontré subidas fuertes en este audio. Sube la sensibilidad.', found: '{n} beats puestos en el audio', noaud: 'Elige un audio (o pon la línea roja sobre él) para detectar sus beats', busy: 'Analizando el audio…', hint: 'Pone un beat en cada subida brusca de la onda. Los beats de ese audio se reemplazan. Luego la línea roja y las barras se pegan a ellos.', cleared: 'Beats de este audio borrados'});
+    Object.assign(BTS, {auto: '⚡ Auto', autoTip: 'Poner beats solos donde el audio sube fuerte', sens: 'Sensibilidad', few: 'Pocos', many: 'Muchos', go: 'Detectar beats', clr: 'Borrar beats de este audio', none: 'No encontré subidas fuertes en este audio. Sube la sensibilidad.', found: '{n} beats puestos en el audio', noaud: 'Elige un audio (o pon la línea roja sobre él) para detectar sus beats', busy: 'Analizando el audio…', hint: '', cleared: 'Beats de este audio borrados'});
     const bKey = () => 'tp-edbeat-' + PROF.dbName();
     function bRead() { let a = []; try { a = JSON.parse(localStorage.getItem(bKey()) || '[]'); } catch (_) {} return Array.isArray(a) ? a.filter((v) => isFinite(+v) && +v >= 0).map(Number).sort((x, y) => x - y).slice(0, 600) : []; }
     function bWrite(a) { try { localStorage.setItem(bKey(), JSON.stringify(a)); } catch (_) {} }
@@ -14140,7 +14139,7 @@ body.phone #ed #edAnim { display: none !important; }
         const hr = document.createElement('span'); hr.className = 'ed-hd r';
         el.append(hl, hr); if (o.s * pps < 16) hl.classList.add('in');
         edDecorate(el, c);
-        el.title = 'Arrástrala para cambiarla de lugar. Estira los bordes para recortarla. Doble clic: animarla.';
+        el.title = '';
         el.addEventListener('pointerdown', (e) => clipDown(e, c, el, e.target === hl ? 'l' : e.target === hr ? 'r' : 'm'));
         el.addEventListener('dblclick', () => { if (isC(c.proj)) enterComp(c.proj.slice(2)); else goAnim(c.proj); });
         rowV.appendChild(el);
@@ -14401,7 +14400,7 @@ body.phone #ed #edAnim { display: none !important; }
     /* v81-lite-ui + v97-q */
     {
       const top = $('#edFs'), lb = document.createElement('button'); lb.className = 'btn'; lb.id = 'edLite'; lb.type = 'button';
-      const sync = () => { lb.textContent = '🎞 ' + QNAME[QV]; lb.title = 'Calidad de la vista previa (solo cambia la vista previa, no la exportación)'; lb.setAttribute('aria-label', lb.title); lb.style.outline = QV <= 1 ? '2px solid #5be0a0' : ''; };
+      const sync = () => { lb.textContent = '🎞 ' + QNAME[QV]; lb.title = ''; lb.setAttribute('aria-label', lb.title); lb.style.outline = QV <= 1 ? '2px solid #5be0a0' : ''; };
       const setQ = (n) => { QV = n; LITE = n <= 1; window.__tpLite = LITE; try { localStorage.setItem('tp-q', String(n)); localStorage.setItem('tp-lite', LITE ? '1' : '0'); } catch (_) {} sync(); toast('Calidad: ' + QNAME[n]); if (isOpen) paint(); };
       lb.addEventListener('click', (e) => {
         e.stopPropagation(); closeMenu();
@@ -14622,7 +14621,7 @@ body.phone #ed #edAnim { display: none !important; }
       const c = { id: newId(), proj: state.id, in: 0, out: totalSecs(), spd: 1, tr: null, full: true };
       E.clips.push(c); sel = { kind: 'clip', id: c.id }; saveE();
       close('anim');
-      toast('✨ Escena nueva. Dibújala y vuelve con «🎬 Editor».');
+      toast('✨ Escena nueva');
     }
     $('#edSplit').addEventListener('click', () => {
       if (edSplitAudio()) return;
@@ -14705,7 +14704,7 @@ body.phone #ed #edAnim { display: none !important; }
       st.addEventListener('click', () => { try { rec.stop(); } catch (_) {} });
       rec.start();
       play();
-      toast('🎙️ Grabando… habla encima del video y dale «Parar».');
+      toast('🎙️ Grabando…');
     });
 
 
@@ -14842,10 +14841,10 @@ body.phone #ed #edAnim { display: none !important; }
     /* --- panel del costado: escenas, transiciones, efectos, cámara y audios --- */
     let libTab = 'esc';
     const TIPS = {
-      esc: 'Arrastra una animación a la línea de tiempo para meterla donde quieras, o tócala para ponerla al final.',
-      tr: 'Arrastra una transición encima de la unión entre dos escenas, o tócala para ponerla en la unión más cercana a la línea roja.',
-      fx: 'Arrastra un efecto a la línea de tiempo, o tócalo para ponerlo en la línea roja. Luego lo estiras.',
-      cam: 'Movimientos de cámara: arrástralos a la pista 🎥 o tócalos para ponerlos en la línea roja. Luego los estiras.',
+      esc: '',
+      tr: '',
+      fx: '',
+      cam: '',
       au: 'Tus sonidos: arrástralos a la pista 🔊 o tócalos para ponerlos en la línea roja. ▶ para escucharlos.',
       fab: '255 sonidos (los 🎙️ usan grabaciones reales). Toca uno para escucharlo y ajustarlo; arrástralo a la pista 🔊 para usarlo.'
     };
@@ -15085,14 +15084,14 @@ body.phone #ed #edAnim { display: none !important; }
 
     async function renderLib() {
       const ul = $('#edLibList'); ul.textContent = ''; pvStop(); ul.classList.toggle('pv', libTab === 'tr' || libTab === 'fx' || libTab === 'cam');
-      $('#edLibTip').textContent = TIPS[libTab];
+      $('#edLibTip').textContent = '';
       for (const b of document.querySelectorAll('.ed-tabs button')) b.setAttribute('aria-pressed', String(b.dataset.tab === libTab));
       $('#edFab').hidden = libTab !== 'fab';
       if (libTab === 'med') { renderMedia(); return; }
       if (libTab === 'lay') { renderLayers(); return; }
       if (libTab === 'fab') { fabBuild(); fabCard(); fabList(); return; }
       if (libTab === 'esc') {
-        const nw = libItem('✨', 'Nueva animación', 'Crea una escena y entra a dibujarla', () => newScene());
+        const nw = libItem('✨', 'Nueva animación', '', () => newScene());
         nw.classList.add('act'); ul.appendChild(nw);
         for (const r of recs.slice().sort((a, b) => (b.updated || 0) - (a.updated || 0))) {
           ul.appendChild(libItem('🎞️', r.id === state.id ? state.name || r.name : r.name || 'Sin nombre', fmtSec(durOf(r.id)) + (r.id === state.id ? ' · la que estás animando' : ''), (t) => placeScene(r, t), { img: typeof r.thumb === 'string' ? r.thumb : '' }));
@@ -15174,7 +15173,7 @@ body.phone #ed #edAnim { display: none !important; }
     /* ===== v38 · Etapa 4: fotos y videos, inspector con ◆, sonido pro ===== */
     const E4L = (document.documentElement.lang || 'es').slice(0, 2);
     const E4D = {
-      es: { sx: 'Escala X', sy: 'Escala Y', fs: '↔ Escala libre (ancho y alto)', bgHere: 'Quitar fondo a esta foto', mB: 'Borde', mBc: 'Color del borde', lay: 'Capas', layTip: 'Lo que pusiste encima del video, de arriba hacia abajo. 👁 lo esconde, ▲▼ lo sube o baja, 🗑 lo borra.', layMain: 'Video principal', layNone: 'Todavía no hay nada encima. Usa el botón 🔼 en Archivos.', layUp: 'Subir capa', layDn: 'Bajar capa', layHide: 'Mostrar u ocultar', bgTip: 'Quitar el fondo de esta foto', bgTitle: '✂️ Quitar fondo', bgCk: '🎨 Por color', bgAi: '🤖 Con IA 👑', bgPick: 'Toca la foto para elegir el color del fondo.', bgTol: 'Cuánto color quitar', bgSoft: 'Borde suave', bgAiHint: 'La IA separa a la persona o el objeto del fondo. Se baja un modelo pequeño (unos 19 MB) solo la primera vez y después funciona sin internet.', bgGo: 'Quitar fondo con IA', bgSave: 'Guardar como foto nueva', bgCancel: 'Cancelar', bgDl: 'Descargando el modelo (solo la primera vez)…', bgRun: 'Quitando el fondo…', bgErr: 'No pude quitar el fondo con IA. Revisa tu internet e inténtalo otra vez.', bgDone: '✂️ Foto sin fondo guardada en «Archivos»', bgNeed: 'Primero toca «Quitar fondo con IA».', bgBg: 'Fondo de vista previa', flow: 'Flujo', flowT: 'Flujo hasta el siguiente ◆', flowLast: 'Este es el último ◆: no lleva flujo.', fl_lin: 'Lineal', fl_ease: 'Suave (cúbica entra y sale)', fl_in: 'Arranca lento', fl_out: 'Frena al final', fl_expo: 'Arranque brusco', fl_expi: 'Explosión final', fl_bounce: 'Retroceso (se pasa y vuelve)', fl_back: 'Anticipación (se echa atrás)', fl_ball: 'Rebote (pelota)', fl_elas: 'Elástico (resorte)', fl_sine: 'Seno (muy suave)', fl_ref: 'Original del video', fl_flow2: 'Flow 2', fl_adv: 'ADV Flow 2', fl_bnc1: 'Bounce 1', mask: 'Máscara', mkNone: 'Ninguna', mkInv: 'Invertir', mkTxt: 'Texto de la máscara', mS: 'Tamaño máscara', mF: 'Borde suave', mX: 'Máscara X', mY: 'Máscara Y', circ: '⚪ Círculo', rect: '⬜ Rectángulo', star: '⭐ Estrella', heart: '❤️ Corazón', hor: '➖ Horizontal', two: '🟰 Dos líneas', vert: '❙ Vertical', diag: '◢ Diagonal', text: '🔤 Texto', cmpBtn: '📦 Compuesto', cmpTip: 'Junta las escenas elegidas, con los efectos y sonidos que tengan encima, en un solo clip. Elige varias con Shift o con ☑ Varias.', multiBtn: '☑ Varias', multiTip: 'Actívalo para elegir varias escenas tocándolas (sirve en tablet).', cmpOpen: '📂 Abrir', cmpOpenTip: 'Entra al clip compuesto para editarlo por dentro', cmpUn: '↩ Separar', cmpUnTip: 'Deshace el clip compuesto y devuelve las escenas a la línea de tiempo', cmpBack: '← Salir del compuesto', cmpIn: 'Dentro de «{n}»', cmpName: 'Compuesto', rng: 'Rango', rngTip: 'Elige un tramo de la línea del tiempo (arrastra las manijas) y pulsa Componer para juntar todo lo de ese tramo en un clip compuesto', rngDo: '📦 Componer rango', rngNone: 'Ese rango no tiene ninguna escena. Mueve las manijas para que abarquen al menos una.', rngDeep: 'Ya hay demasiados clips compuestos uno dentro de otro.', cmpMade: '📦 Clip compuesto listo. Doble clic para entrar y editarlo.', cmpNeed: 'Elige una o más escenas primero (Shift + clic, o ☑ Varias).', cmpDeep: 'Un compuesto no puede tener más de 3 niveles.', cmpTrim: 'Quita el recorte y la velocidad antes de separarlo.', medTab: 'Archivos', medTip: 'Tus fotos y videos. Arrástralos a la pista de escenas o tócalos para ponerlos al final. Para ponerlos ENCIMA de otra escena, suéltalos en la fila «Encima» (se ilumina en amarillo) o toca el botón 🔼.', imp: 'Importar fotos o videos…', impSub: 'JPG, PNG, GIF, MP4, WEBM, MOV', impBtn: '📁 Importar', photo: 'Foto', video: 'Video', scene: 'Escena', placed: '«{n}» en la línea de tiempo.', badFile: '«{n}» no es una foto, video ni sonido.', noFit: 'No cupo «{n}» en la memoria del navegador.', badVid: 'No pude abrir «{n}». Prueba con MP4 o JPG.', inUse: 'Ese archivo está en la línea de tiempo. Quítalo de ahí primero.', delMed: 'Quitar de Archivos', insp: 'Propiedades', none: 'Elige un clip o un sonido en la línea de tiempo para editarlo.', noneSub: 'Aquí cambias zoom, posición, giro, opacidad y volumen. Con ◆ los animas: pon un ◆, mueve la línea roja, cambia el valor y la app hace el movimiento sola.', tf: 'Transformar', z: 'Escala', x: 'Posición X', y: 'Posición Y', r: 'Giro', o: 'Opacidad', vol: 'Volumen', fi: 'Aparece', fo: 'Desaparece', dur: 'Duración', fades: 'Entrada y salida', outHint: 'Pon la línea roja encima de este clip para usar ◆.', kfAdd: 'Poner ◆ aquí', kfDel: 'Quitar este ◆', prev: 'Ir al ◆ anterior', next: 'Ir al ◆ siguiente', curve: 'Curva desde este ◆', reset: '↺ Restablecer', cutHere: '✂️ Cortar en la línea roja', cutOut: 'Pon la línea roja encima del sonido para cortarlo.', cutAu: '✂️ Sonido cortado en {t}.', clipAudio: 'Sonido del video', spdMute: 'Con otra velocidad, el sonido cambia de tono (como un disco).', noAnim: 'Este clip es una foto o un video: no se dibuja en el animador.', drop: 'Suelta aquí tus fotos, videos o sonidos', stretch: 'Estíralo o muévelo en la línea de tiempo.', fx: 'Efecto', cam: 'Cámara', snd: 'Sonido' },
+      es: { sx: 'Escala X', sy: 'Escala Y', fs: '↔ Escala libre (ancho y alto)', bgHere: 'Quitar fondo a esta foto', mB: 'Borde', mBc: 'Color del borde', lay: 'Capas', layTip: '', layMain: 'Video principal', layNone: 'Todavía no hay nada encima. Usa el botón 🔼 en Archivos.', layUp: 'Subir capa', layDn: 'Bajar capa', layHide: 'Mostrar u ocultar', bgTip: 'Quitar el fondo de esta foto', bgTitle: '✂️ Quitar fondo', bgCk: '🎨 Por color', bgAi: '🤖 Con IA 👑', bgPick: 'Toca la foto para elegir el color del fondo.', bgTol: 'Cuánto color quitar', bgSoft: 'Borde suave', bgAiHint: 'La IA separa a la persona o el objeto del fondo. Se baja un modelo pequeño (unos 19 MB) solo la primera vez y después funciona sin internet.', bgGo: 'Quitar fondo con IA', bgSave: 'Guardar como foto nueva', bgCancel: 'Cancelar', bgDl: 'Descargando el modelo (solo la primera vez)…', bgRun: 'Quitando el fondo…', bgErr: 'No pude quitar el fondo con IA. Revisa tu internet e inténtalo otra vez.', bgDone: '✂️ Foto sin fondo guardada en «Archivos»', bgNeed: 'Primero toca «Quitar fondo con IA».', bgBg: 'Fondo de vista previa', flow: 'Flujo', flowT: 'Flujo hasta el siguiente ◆', flowLast: 'Este es el último ◆: no lleva flujo.', fl_lin: 'Lineal', fl_ease: 'Suave (cúbica entra y sale)', fl_in: 'Arranca lento', fl_out: 'Frena al final', fl_expo: 'Arranque brusco', fl_expi: 'Explosión final', fl_bounce: 'Retroceso (se pasa y vuelve)', fl_back: 'Anticipación (se echa atrás)', fl_ball: 'Rebote (pelota)', fl_elas: 'Elástico (resorte)', fl_sine: 'Seno (muy suave)', fl_ref: 'Original del video', fl_flow2: 'Flow 2', fl_adv: 'ADV Flow 2', fl_bnc1: 'Bounce 1', mask: 'Máscara', mkNone: 'Ninguna', mkInv: 'Invertir', mkTxt: 'Texto de la máscara', mS: 'Tamaño máscara', mF: 'Borde suave', mX: 'Máscara X', mY: 'Máscara Y', circ: '⚪ Círculo', rect: '⬜ Rectángulo', star: '⭐ Estrella', heart: '❤️ Corazón', hor: '➖ Horizontal', two: '🟰 Dos líneas', vert: '❙ Vertical', diag: '◢ Diagonal', text: '🔤 Texto', cmpBtn: '📦 Compuesto', cmpTip: '', multiBtn: '☑ Varias', multiTip: '', cmpOpen: '📂 Abrir', cmpOpenTip: 'Entra al clip compuesto para editarlo por dentro', cmpUn: '↩ Separar', cmpUnTip: '', cmpBack: '← Salir del compuesto', cmpIn: 'Dentro de «{n}»', cmpName: 'Compuesto', rng: 'Rango', rngTip: '', rngDo: '📦 Componer rango', rngNone: 'Ese rango no tiene ninguna escena. Mueve las manijas para que abarquen al menos una.', rngDeep: 'Ya hay demasiados clips compuestos uno dentro de otro.', cmpMade: '📦 Clip compuesto listo. Doble clic para entrar y editarlo.', cmpNeed: 'Elige una o más escenas primero (Shift + clic, o ☑ Varias).', cmpDeep: 'Un compuesto no puede tener más de 3 niveles.', cmpTrim: 'Quita el recorte y la velocidad antes de separarlo.', medTab: 'Archivos', medTip: '', imp: 'Importar fotos o videos…', impSub: 'JPG, PNG, GIF, MP4, WEBM, MOV', impBtn: '📁 Importar', photo: 'Foto', video: 'Video', scene: 'Escena', placed: '«{n}» en la línea de tiempo.', badFile: '«{n}» no es una foto, video ni sonido.', noFit: 'No cupo «{n}» en la memoria del navegador.', badVid: 'No pude abrir «{n}». Prueba con MP4 o JPG.', inUse: 'Ese archivo está en la línea de tiempo. Quítalo de ahí primero.', delMed: 'Quitar de Archivos', insp: 'Propiedades', none: 'Sin selección', noneSub: '', tf: 'Transformar', z: 'Escala', x: 'Posición X', y: 'Posición Y', r: 'Giro', o: 'Opacidad', vol: 'Volumen', fi: 'Aparece', fo: 'Desaparece', dur: 'Duración', fades: 'Entrada y salida', outHint: 'Pon la línea roja encima de este clip para usar ◆.', kfAdd: 'Poner ◆ aquí', kfDel: 'Quitar este ◆', prev: 'Ir al ◆ anterior', next: 'Ir al ◆ siguiente', curve: 'Curva desde este ◆', reset: '↺ Restablecer', cutHere: '✂️ Cortar en la línea roja', cutOut: 'Pon la línea roja encima del sonido para cortarlo.', cutAu: '✂️ Sonido cortado en {t}.', clipAudio: 'Sonido del video', spdMute: 'Con otra velocidad, el sonido cambia de tono (como un disco).', noAnim: 'Este clip es una foto o un video: no se dibuja en el animador.', drop: 'Suelta aquí tus fotos, videos o sonidos', stretch: 'Estíralo o muévelo en la línea de tiempo.', fx: 'Efecto', cam: 'Cámara', snd: 'Sonido' },
       en: { medTab: 'Files', medTip: 'Your photos and videos. Drag them to the scenes track or tap to add them at the end. To put them ON TOP of another scene, drop them on the “Overlay” row (it glows yellow) or tap the 🔼 button.', imp: 'Import photos or videos…', impSub: 'JPG, PNG, GIF, MP4, WEBM, MOV', impBtn: '📁 Import', photo: 'Photo', video: 'Video', scene: 'Scene', placed: '“{n}” is on the timeline.', badFile: '“{n}” isn’t a photo, video or sound.', noFit: '“{n}” didn’t fit in the browser storage.', badVid: 'I couldn’t open “{n}”. Try MP4 or JPG.', inUse: 'That file is on the timeline. Remove it from there first.', delMed: 'Remove from Files', insp: 'Properties', none: 'Pick a clip or a sound on the timeline to edit it.', noneSub: 'Change zoom, position, rotation, opacity and volume here. Use ◆ to animate: set a ◆, move the red line, change the value and the app makes the motion.', tf: 'Transform', z: 'Zoom', x: 'Position X', y: 'Position Y', r: 'Rotation', o: 'Opacity', vol: 'Volume', fi: 'Fade in', fo: 'Fade out', dur: 'Duration', fades: 'Fades', outHint: 'Put the red line over this clip to use ◆.', kfAdd: 'Add ◆ here', kfDel: 'Remove this ◆', prev: 'Previous ◆', next: 'Next ◆', curve: 'Curve from this ◆', reset: '↺ Reset', cutHere: '✂️ Cut at the red line', cutOut: 'Put the red line over the sound to cut it.', cutAu: '✂️ Sound cut at {t}.', clipAudio: 'Video sound', spdMute: 'At other speeds the sound changes pitch (like a record).', noAnim: 'This clip is a photo or a video: it isn’t drawn in the animator.', drop: 'Drop your photos, videos or sounds here', stretch: 'Stretch or move it on the timeline.', fx: 'Effect', cam: 'Camera', snd: 'Sound' },
       fr: { medTab: 'Fichiers', medTip: 'Tes photos et vidéos. Glisse-les sur la piste des scènes ou touche-les pour les mettre à la fin. Pour les mettre PAR-DESSUS une autre scène, dépose-les sur la ligne « Dessus » (elle devient jaune) ou touche le bouton 🔼.', imp: 'Importer photos ou vidéos…', impSub: 'JPG, PNG, GIF, MP4, WEBM, MOV', impBtn: '📁 Importer', photo: 'Photo', video: 'Vidéo', scene: 'Scène', placed: '« {n} » est sur la timeline.', badFile: '« {n} » n’est ni une photo, ni une vidéo, ni un son.', noFit: '« {n} » ne tient pas dans la mémoire du navigateur.', badVid: 'Impossible d’ouvrir « {n} ». Essaie MP4 ou JPG.', inUse: 'Ce fichier est sur la timeline. Retire-le d’abord.', delMed: 'Retirer des Fichiers', insp: 'Propriétés', none: 'Choisis un clip ou un son sur la timeline pour le modifier.', noneSub: 'Ici tu changes zoom, position, rotation, opacité et volume. Avec ◆ tu les animes : pose un ◆, déplace la ligne rouge, change la valeur et l’appli fait le mouvement.', tf: 'Transformer', z: 'Zoom', x: 'Position X', y: 'Position Y', r: 'Rotation', o: 'Opacité', vol: 'Volume', fi: 'Apparition', fo: 'Disparition', dur: 'Durée', fades: 'Entrée et sortie', outHint: 'Mets la ligne rouge sur ce clip pour utiliser ◆.', kfAdd: 'Poser un ◆ ici', kfDel: 'Retirer ce ◆', prev: '◆ précédent', next: '◆ suivant', curve: 'Courbe depuis ce ◆', reset: '↺ Réinitialiser', cutHere: '✂️ Couper à la ligne rouge', cutOut: 'Mets la ligne rouge sur le son pour le couper.', cutAu: '✂️ Son coupé à {t}.', clipAudio: 'Son de la vidéo', spdMute: 'À une autre vitesse, le son change de hauteur (comme un disque).', noAnim: 'Ce clip est une photo ou une vidéo : il ne se dessine pas dans l’animateur.', drop: 'Dépose ici tes photos, vidéos ou sons', stretch: 'Étire-le ou déplace-le sur la timeline.', fx: 'Effet', cam: 'Caméra', snd: 'Son' },
       ja: { medTab: 'ファイル', medTip: '写真と動画。シーンのトラックにドラッグするか、タップして最後に追加。別のシーンの上に重ねるには「重ねる」行（黄色く光ります）にドロップするか、🔼ボタンをタップ。', imp: '写真・動画を読み込む…', impSub: 'JPG, PNG, GIF, MP4, WEBM, MOV', impBtn: '📁 読み込む', photo: '写真', video: '動画', scene: 'シーン', placed: '「{n}」をタイムラインに追加しました。', badFile: '「{n}」は写真・動画・音ではありません。', noFit: '「{n}」はブラウザーの保存領域に入りませんでした。', badVid: '「{n}」を開けません。MP4 か JPG を試してください。', inUse: 'このファイルはタイムラインで使われています。先にそこから外してください。', delMed: 'ファイルから削除', insp: 'プロパティ', none: 'タイムラインのクリップか音を選ぶと編集できます。', noneSub: 'ズーム・位置・回転・不透明度・音量を変えられます。◆ でアニメーション：◆ を置き、赤い線を動かし、値を変えると自動で動きます。', tf: '変形', z: 'ズーム', x: '位置 X', y: '位置 Y', r: '回転', o: '不透明度', vol: '音量', fi: 'フェードイン', fo: 'フェードアウト', dur: '長さ', fades: 'フェード', outHint: '◆ を使うには赤い線をこのクリップの上に置いてください。', kfAdd: 'ここに ◆', kfDel: 'この ◆ を削除', prev: '前の ◆', next: '次の ◆', curve: 'この ◆ からのカーブ', reset: '↺ リセット', cutHere: '✂️ 赤い線で分割', cutOut: '分割するには赤い線を音の上に置いてください。', cutAu: '✂️ {t} で音を分割しました。', clipAudio: '動画の音', spdMute: '速度を変えると音の高さも変わります（レコードのように）。', noAnim: 'このクリップは写真か動画なので、アニメーターでは描けません。', drop: '写真・動画・音をここにドロップ', stretch: 'タイムラインで伸ばしたり動かしたりできます。', fx: 'エフェクト', cam: 'カメラ', snd: '音' }
@@ -15623,7 +15622,7 @@ body.phone #ed #edAnim { display: none !important; }
     }
     function renderLayers() {
       const ul = $('#edLibList'); ul.textContent = '';
-      $('#edLibTip').textContent = e4('layTip');
+      $('#edLibTip').textContent = '';
       for (const b of document.querySelectorAll('.ed-tabs button')) b.setAttribute('aria-pressed', String(b.dataset.tab === libTab));
       $('#edFab').hidden = true;
       const ov = E.ov || [];
@@ -15773,7 +15772,7 @@ body.phone #ed #edAnim { display: none !important; }
       c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
       return c;
     }
-    const BGE = {btn: '🧽 Borrador', hint: 'Pinta encima de la foto para borrar partes (por ejemplo, dejar solo el ojo). Con «Recuperar» devuelves lo que borraste.', size: 'Tamaño', soft: 'Suavidad', er: 'Borrar', rs: 'Recuperar', un: 'Deshacer', key: 'Quitar también el color de fondo'};
+    const BGE = {btn: '🧽 Borrador', hint: '', size: 'Tamaño', soft: 'Suavidad', er: 'Borrar', rs: 'Recuperar', un: 'Deshacer', key: 'Quitar también el color de fondo'};
     function erApply(srcCv, strokes) {
       const o = document.createElement('canvas'); o.width = srcCv.width; o.height = srcCv.height;
       const x = o.getContext('2d'); x.drawImage(srcCv, 0, 0);
@@ -16141,7 +16140,7 @@ body.phone #ed #edAnim { display: none !important; }
         ax.drawImage(bufG, cx - cx * sx, cy - cy * sy, w * sx, h * sy); ax.restore();
       }
     }
-    const FSU = {sec: 'Efectos de este clip (se apilan)', none: 'Sin efectos. Añade uno abajo; se aplican de arriba hacia abajo.', add: '＋ Añadir efecto a este clip…', up: 'Subir', dn: 'Bajar', rm: 'Quitar'}, TRU = {sec: 'Seguimiento de movimiento', btn: '🎯 Seguir un punto del video', hint: 'El clip seguirá un punto del video de abajo (una cara, una pelota…). Pon la línea roja donde se vea bien el punto, toca el botón y luego toca el punto en el video.', pick: 'Toca en el video el punto que quieres seguir…', busy: 'Analizando… {n}%', ok: '¡Listo! El clip ahora sigue ese punto (quedó en los ◆ de posición).', fail: 'No se pudo seguir el punto. Prueba con otro lugar con más contraste.', out: 'Pon la línea roja dentro de este clip primero.', rm: 'Quitar seguimiento'};
+    const FSU = {sec: 'Efectos de este clip (se apilan)', none: 'Sin efectos. Añade uno abajo; se aplican de arriba hacia abajo.', add: '＋ Añadir efecto a este clip…', up: 'Subir', dn: 'Bajar', rm: 'Quitar'}, TRU = {sec: 'Seguimiento de movimiento', btn: '🎯 Seguir un punto del video', hint: '', pick: 'Toca en el video el punto que quieres seguir…', busy: 'Analizando… {n}%', ok: '¡Listo! El clip ahora sigue ese punto (quedó en los ◆ de posición).', fail: 'No se pudo seguir el punto. Prueba con otro lugar con más contraste.', out: 'Pon la línea roja dentro de este clip primero.', rm: 'Quitar seguimiento'};
 
     const SHORTFX = new Set(['fadein','fadeout','imp','shk','shk1','shk2','ghost','flash','pulso','tvoff','flare','blink','glitch']);
     function fxStackUi(c) {
@@ -16246,7 +16245,7 @@ body.phone #ed #edAnim { display: none !important; }
       edExp = ex0; trkBusy = false; T = T0; lastShots.clear(); changed();
     }
     /*v117-stack*/
-    const BMU = {lab: 'Modo de mezcla', hint: 'Cómo se mezcla este clip con lo de abajo. «Pantalla» quita lo negro (ideal para fuego, luces y partículas); «Multiplicar» quita lo blanco.', n: 'Normal', screen: 'Pantalla (quita el negro)', lighter: 'Sumar (más luz)', multiply: 'Multiplicar (quita el blanco)', overlay: 'Superponer', 'soft-light': 'Luz suave', 'hard-light': 'Luz fuerte', lighten: 'Aclarar', darken: 'Oscurecer', 'color-dodge': 'Sobreexponer', 'color-burn': 'Quemar', difference: 'Diferencia', exclusion: 'Exclusión', hue: 'Tono', color: 'Color', luminosity: 'Luminosidad'};
+    const BMU = {lab: 'Modo de mezcla', hint: '', n: 'Normal', screen: 'Pantalla (quita el negro)', lighter: 'Sumar (más luz)', multiply: 'Multiplicar (quita el blanco)', overlay: 'Superponer', 'soft-light': 'Luz suave', 'hard-light': 'Luz fuerte', lighten: 'Aclarar', darken: 'Oscurecer', 'color-dodge': 'Sobreexponer', 'color-burn': 'Quemar', difference: 'Diferencia', exclusion: 'Exclusión', hue: 'Tono', color: 'Color', luminosity: 'Luminosidad'};
     function ghostUi(c) {
       insp.append(e4h('div', 'ei-sec', TXS.ghost));
       const tb = e4h('button', 'btn small' + (c.gh ? ' on' : ''), c.gh ? '👻 ON' : '👻 OFF'); tb.type = 'button'; tb.style.cssText = 'width:100%;margin-bottom:4px';
@@ -16276,7 +16275,7 @@ body.phone #ed #edAnim { display: none !important; }
     function fWrite(F) { try { localStorage.setItem(fkey(), JSON.stringify(F)); } catch (_) {} try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (_) {} }
     function renderMedia() {
       const ul = $('#edLibList'); ul.textContent = '';
-      $('#edLibTip').textContent = e4('medTip');
+      $('#edLibTip').textContent = '';
       const up = libItem('⬆', e4('imp'), e4('impSub'), () => medFile.click());
       up.classList.add('act'); ul.appendChild(up);
       { const dm = libItem('✨', 'Cargar proyecto de ejemplo', '4 paisajes con transiciones y efectos, listo para probar', () => demoLoad()); dm.classList.add('act'); ul.appendChild(dm); }
@@ -16391,7 +16390,7 @@ body.phone #ed #edAnim { display: none !important; }
         const pb = document.createElement('button'); pb.type = 'button'; pb.className = 'btn small'; pb.id = 'edProj'; pb.textContent = ''; pb.title = P.tip;
         $('#edImport').before(pb);
         window.__tpNewProj = (name) => { const l = pjList(), id = Date.now().toString(36); l.push({ id, name, upd: Date.now() }); pjPut(l); swap(id); };
-        const rb = document.createElement('button'); rb.type = 'button'; rb.className = 'btn small'; rb.id = 'edRec'; rb.textContent = '🔴'; rb.title = 'Modo grabación: muestra tus clics y teclas y oculta avisos'; rb.setAttribute('aria-label', 'Modo grabación'); rb.setAttribute('aria-pressed', 'false'); rb.addEventListener('click', () => { recToggle(); toast(REC.on ? '🔴 Modo grabación activado' : 'Modo grabación apagado'); }); pb.before(rb);
+        const rb = document.createElement('button'); rb.type = 'button'; rb.className = 'btn small'; rb.id = 'edRec'; rb.textContent = '🔴'; rb.title = ''; rb.setAttribute('aria-label', 'Modo grabación'); rb.setAttribute('aria-pressed', 'false'); rb.addEventListener('click', () => { recToggle(); toast(REC.on ? '🔴 Modo grabación activado' : 'Modo grabación apagado'); }); pb.before(rb);
         const swap = (id) => { saveE(); const a = pjList(), c = a.find((x) => x.id === pjAct()); if (c) c.upd = Date.now(); pjPut(a); try { localStorage.setItem('tp-edact-' + pjDb(), id); } catch (_) {} loadE(); sel = null; changed(); renderLib(); };
         const nm = (x, i) => x.name || (P.nm + ' ' + (i + 1));
         const open = () => {
@@ -17117,8 +17116,8 @@ body.phone #ed #edAnim { display: none !important; }
     } catch (_) {}
     let modo = 'editor';
     try { modo = localStorage.getItem('tp-mode') || 'editor'; } catch (_) {}
-    if (!PROF.tutSeen()) setTimeout(() => TUT.start(), 700);
-    else if (modo !== 'anim' && !abierto) ED.open();
+    /* el tutorial ya no sale solo: queda en el perfil, «Ver el tutorial» */
+    if (modo !== 'anim' && !abierto) ED.open();
   })();
 })();
 </script>

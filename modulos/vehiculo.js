@@ -77,7 +77,7 @@ function fit(){const k=cur;if(!k)return;const L=members(k),B=bounds(L),len=Math.
   for(const o of L){o.pos=o.pos.map((x,a)=>f5(p[a]+(x-p[a])*s));o.verts=o.verts.map(v=>v.map(x=>f5(x*s)));if(o.pv)o.pv=o.pv.map(x=>x*s);if(o.rig&&o.rig.j)o.rig.j=o.rig.j.map(x=>f5(x*s));rebuild(o)}
   /* si quedó encima del personaje, se corre a un lado */
   if(man.length){const M=bounds(man),N=bounds(L);if(N.mn[0]<M.mx[0]&&N.mx[0]>M.mn[0]&&N.mn[2]<M.mx[2]&&N.mx[2]>M.mn[2]){const d=M.mx[0]+1-N.mn[0];for(const o of L){o.pos=[f5(o.pos[0]+d),o.pos[1],o.pos[2]];rebuild(o)}}}
-  refresh();commit();draw();hint('📏 Ahora es del tamaño justo para un personaje')}
+  refresh();commit();draw();hint('📏 Tamaño ajustado')}
 function draw(){if(arrow){sc.remove(arrow);arrow=null}if(!pan||pan.hidden){wake();return}
   const o=objs[sel];cur=o&&is(o)?keyOf(o):cur&&list().includes(cur)?cur:null;
   const L=cur?members(cur):[],w=L.filter(o=>o.veh&&o.veh.w&&o.veh.w!=='p').length,p=L.filter(o=>o.veh&&o.veh.w==='p').length;
@@ -96,12 +96,12 @@ function init(){const st=document.createElement('style');st.textContent=
   '#vhPan{position:fixed;left:150px;top:62px;z-index:56;width:240px;max-height:calc(100vh - 80px);overflow:auto;display:flex;flex-direction:column;gap:7px;padding:12px;background:#24212b;border:1px solid #3a3546;border-radius:12px;color:#ece9f4;font:13px Inter,system-ui,sans-serif}#vhPan[hidden],#vhPan [hidden]{display:none}'+
   '#vhPan button{font:700 12.5px Inter,system-ui,sans-serif;background:#2f2b38;color:#ece9f4;border:1px solid #0b0a0e;border-radius:8px;padding:9px;cursor:pointer;margin:0;width:auto;height:auto}#vhPan button.ok{background:#8fdcc2;color:#111}#vhPan button.on{background:#ffe14d;color:#111}#vhPan small{color:#a49fb4;line-height:1.5}@media(max-width:820px){#vhPan{left:84px}}';document.head.appendChild(st);
   pan=document.createElement('div');pan.id='vhPan';pan.hidden=true;
-  pan.innerHTML='<b>🚗 Vehículo</b><small id="vhInfo"></small><button class="ok" id="vhLand">🚗 Va por el suelo</button><button class="ok" id="vhFly">🚁 Vuela (dron, avión)</button><button id="vhWheel">👆 Marcar ruedas</button><button id="vhProp">🌀 Marcar hélices</button><button id="vhFlip">🔁 Cambiar el frente</button><button id="vhFit">📏 Tamaño para personaje</button><button id="vhGo">🎮 Manejarlo</button><button id="vhNo">🗑 Ya no es vehículo</button><button id="vhX">✕ Cerrar</button><small>La flecha amarilla marca el frente. Los carros del chat 💬 ya vienen listos.</small>';
+  pan.innerHTML='<b>🚗 Vehículo</b><small id="vhInfo"></small><button class="ok" id="vhLand">🚗 Va por el suelo</button><button class="ok" id="vhFly">🚁 Vuela (dron, avión)</button><button id="vhWheel">👆 Marcar ruedas</button><button id="vhProp">🌀 Marcar hélices</button><button id="vhFlip">🔁 Cambiar el frente</button><button id="vhFit">📏 Tamaño para personaje</button><button id="vhGo">🎮 Manejarlo</button><button id="vhNo">🗑 Ya no es vehículo</button><button id="vhX">✕ Cerrar</button>';
   document.body.appendChild(pan);
   $g('vhLand').onclick=()=>mark(false);$g('vhFly').onclick=()=>mark(true);$g('vhWheel').onclick=()=>picking_(picking==='w'?false:'w');$g('vhProp').onclick=()=>picking_(picking==='p'?false:'p');
   $g('vhFlip').onclick=flip;$g('vhFit').onclick=fit;$g('vhNo').onclick=unmark;$g('vhX').onclick=()=>toggle(false);
   $g('vhGo').onclick=()=>{if(!cur)return hint('Primero márcalo como vehículo');toggle(false);GRSala.open(cur)};
   addEventListener('pointerdown',down,true);addEventListener('pointerup',e=>{if(!pan.hidden&&!picking&&e.target===$g('gl'))setTimeout(()=>{cur=null;draw()},60)});
-  btn=document.createElement('button');btn.id='tCar';btn.textContent='🚗 Vehículo';btn.title='Convierte un modelo en un vehículo que se maneja';btn.onclick=()=>toggle(pan.hidden);$g('tbar').appendChild(btn)}
+  btn=document.createElement('button');btn.id='tCar';btn.textContent='🚗 Vehículo';btn.onclick=()=>toggle(pan.hidden);$g('tbar').appendChild(btn)}
 window.GRVeh={init,create,list,is,keyOf,members,forward,autoWheels,toggle};
 })();

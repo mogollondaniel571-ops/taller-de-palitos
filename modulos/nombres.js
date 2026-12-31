@@ -56,13 +56,12 @@ function init(){const $g=id=>document.getElementById(id),bar=$g('tbar'),views=$g
     const i=document.createElement('i'),sm=document.createElement('small');i.textContent=t.slice(0,n);sm.textContent=short[name]||name;b.textContent='';b.append(i,sm);b.setAttribute('aria-label',name)};
   dress(mb);
   for(const id of ids){const b=el[id];b.classList.add('rb','top');if(color[id])b.classList.add(color[id]);b.style.cssText='';dress(b);new MutationObserver(()=>dress(b)).observe(b,{childList:true})}
-  /* en el celular la barra es de una sola columna: Vista a la vista y lo demás en «Más» */
-  const narrow=matchMedia('(max-width:820px)'),place=()=>{closeAll();if(narrow.matches){rail.prepend(vb,mb);for(const id of ids)if(id!=='tView')pop.appendChild(el[id])}else{mb.remove();for(const id of ids)rail.appendChild(el[id])}};
+  /* se acomodan una sola vez: panel.js reparte después las herramientas al panel derecho */
+  for(const id of ids)if(id!=='tView')rail.appendChild(el[id]);rail.appendChild(vb);if(el.tPlay)rail.appendChild(el.tPlay);
   const closeAll=()=>{pop.classList.remove('show');views.classList.remove('show');vb.classList.remove('on');mb.classList.remove('on')};
   const flip=(box,b)=>{const v=!box.classList.contains('show');closeAll();if(!v)return;box.classList.add('show');b.classList.add('on');
     box.style.top=Math.max(56,Math.min(b.getBoundingClientRect().top,innerHeight-box.offsetHeight-8))+'px'};
-  vb.onclick=()=>flip(views,vb);mb.onclick=()=>flip(pop,mb);
-  narrow.addEventListener('change',place);place();
+  vb.onclick=()=>flip(views,vb);
   const mode=()=>{document.body.classList.toggle('mgr',bar.classList.contains('gr'));document.body.classList.toggle('mbn',bar.classList.contains('bn'))};
   new MutationObserver(mode).observe(bar,{attributes:true,attributeFilter:['class']});
   addEventListener('click',e=>{const b=e.target.closest('button');if(b===vb||b===mb)return;if(e.target.closest('#tmore button,#views button')||!e.target.closest('#tmore,#views'))closeAll()});
