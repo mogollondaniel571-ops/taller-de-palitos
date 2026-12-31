@@ -76,3 +76,9 @@ drop policy if exists grc_leer on storage.objects; create policy grc_leer on sto
 using(bucket_id in('vistas','archivos') and ((storage.foldername(name))[1]=auth.uid()::text or public.es_admin()
  or (bucket_id='archivos' and auth.uid() is not null and exists(select 1 from public.publicaciones p where p.licencia='libre' and not p.oculta
    and p.autor::text=(storage.foldername(objects.name))[1] and p.archivos @> jsonb_build_array(jsonb_build_object('ruta',objects.name))))));
+
+alter function limpio(text) set search_path=public;
+alter function propios(jsonb,uuid) set search_path=public;
+revoke execute on function al_reportar(),nuevo_usuario() from public,anon,authenticated;
+revoke execute on function moderar(uuid,text,text),hoy(),puede() from public,anon;
+grant execute on function moderar(uuid,text,text),hoy(),puede() to authenticated;
