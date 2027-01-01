@@ -1602,7 +1602,7 @@ body.phone #ed #edAnim { display: none !important; }
 @media (max-width: 640px) { body.phone #ed#ed .ed-zoom { margin-left: 0; } body.phone #ed#ed .ed-zoom input { width: 3.6rem; } }
 </style>
 
-<link rel="stylesheet" href="modulos/estilo.css"><script src="modulos/ascensor.js"></script><script src="modulos/estilo.js" defer></script><script src="modulos/extras.js" defer></script>
+<link rel="stylesheet" href="modulos/estilo.css"><script src="modulos/ascensor.js"></script><script src="modulos/estilo.js" defer></script><script src="modulos/extras.js" defer></script><script src="modulos/chispa.js" defer></script>
 </head>
 <body>
 <div class="app">
@@ -4982,6 +4982,7 @@ body.phone #ed #edAnim { display: none !important; }
 
   $('#btnUndo').addEventListener('click', undo);
   $('#btnRedo').addEventListener('click', redo);
+  window.GRColor = () => (state.tool === 'eraser' ? null : state.color); // para las chispas
   $('#btnClear').addEventListener('click', () => {
     const l = active();
     if (!l) return;
@@ -7352,6 +7353,7 @@ body.phone #ed #edAnim { display: none !important; }
 
   function expProgress(p, msg) {
     $('#expProg').hidden = false; $('#expProg').value = Math.round(p * 100);
+    dispatchEvent(new CustomEvent('gr-progreso', { detail: p }));
     const ring = $('#expRing'), done = p >= 1;
     ring.hidden = false;
     ring.classList.toggle('done', done);
