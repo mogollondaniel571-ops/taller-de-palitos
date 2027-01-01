@@ -222,3 +222,8 @@ html body #ed .ed-bar [data-nom]{min-width:2.6rem;padding:2px 2px}
 html body #ed .ed-bar .ed-sep{display:none}
 html body #ed .ed-bar input[type=range]{width:5rem}
 }
+
+#grx-edif .sotano{display:flex;align-items:center;justify-content:center;gap:12px;align-self:center;width:70%;height:clamp(36px,7vh,52px);margin:0;padding:0;border:1px solid #6b5a45;border-top:0;border-radius:0 0 14px 14px;background:#3a2f25;color:#f5c98a;font:800 14px Inter,system-ui,sans-serif;cursor:pointer;animation:gr-entra .22s .22s cubic-bezier(.2,.8,.2,1) backwards}
+#grx-edif .sotano:hover{filter:brightness(1.25)}
+#grx-edif .sotano em{background:#17151c;color:#f5c98a}
+#grx-edif .sotano b{flex:none}

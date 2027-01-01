@@ -1,5 +1,5 @@
-/* Detalles especiales: el palito celebra cuando bajas un archivo, el edificio de pisos (Alt + P),
-   fuegos artificiales de año nuevo y el palito que se queda dormido si te vas. */
+/* Detalles especiales: el palito celebra cuando bajas un archivo, el edificio de pisos (Alt + P)
+   con su sótano de respaldos, fuegos artificiales de año nuevo y el palito que se queda dormido si te vas. */
 (function(){
 'use strict';
 if(window.GRExtras)return;
@@ -40,7 +40,8 @@ function edificio(){
   const A=window.GRAsc;if(!A)return;if(edif)return cerrarEdificio();
   A.foto();
   const aqui=A.actual()||'animador';let n=Math.max(0,A.pisos.findIndex(p=>p.id===aqui));
-  edif=nodo('div','grx-edif',`<div class="torre"><div class="techo"><i></i></div><div class="pisos"></div><div class="suelo"></div></div>`);
+  edif=nodo('div','grx-edif',`<div class="torre"><div class="techo"><i></i></div><div class="pisos"></div><div class="suelo"></div><button type="button" class="sotano"><em>S</em><b>🗄 Respaldo</b></button></div>`);
+  edif.querySelector('.sotano').onclick=sotano;
   edif.setAttribute('role','dialog');edif.setAttribute('aria-label','Pisos');
   const caja=edif.querySelector('.pisos');
   A.pisos.forEach((p,i)=>{const b=nodo('button','',`<em></em><img alt=""><b></b><span class="hueco"></span>`);b.type='button';
@@ -62,7 +63,13 @@ addEventListener('keydown',e=>{
   else if(e.key==='ArrowUp'){e.preventDefault();edif.mover(-1)}
   else if(e.key==='ArrowDown'){e.preventDefault();edif.mover(1)}
   else if(e.key==='Enter'){e.preventDefault();edif.subir()}
-  else if(/^[1-7]$/.test(e.key))edif.numero(+e.key)},true);
+  else if(/^[1-7]$/.test(e.key))edif.numero(+e.key);
+  else if(e.key==='0'||e.key.toLowerCase()==='s')sotano()},true);
+/* el sótano: guardar o recuperar todo. Antes se guarda lo que tienes abierto. */
+async function sotano(){
+  cerrarEdificio();
+  try{if(window.GRGuardar)await GRGuardar();if(window.GRProj&&GRProj.flush)await GRProj.flush()}catch(_){}
+  location.href=(location.pathname.includes('/modulos/')?'':'modulos/')+'respaldo.html'}
 /* botón «Pisos» junto al logo, en todas las barras */
 function ponerBoton(){
   if($('#grx-pisos')||!window.GRAsc)return;
@@ -110,8 +117,10 @@ function dormir(){
   document.body.append(dormido)}
 for(const e of ['pointermove','pointerdown','keydown','wheel'])addEventListener(e,()=>{if(dormido)despertar();else{clearTimeout(tSueno);tSueno=setTimeout(dormir,240000)}},{passive:true,capture:true});
 
-window.GRExtras={edificio,fiesta,celebrar:n=>{cola.push(n||'archivo');celebrar()},dormir};
+window.GRExtras={edificio,sotano,fiesta,celebrar:n=>{cola.push(n||'archivo');celebrar()},dormir};
 function arrancar(){ponerBoton();despertar();
+  /* que el navegador no borre tus proyectos si le falta espacio (Firefox preguntaría: ahí no) */
+  if(!/Firefox/.test(navigator.userAgent))try{navigator.storage.persist()}catch(_){}
   /* la fiesta espera a que se vea la app */
   const mira=n=>{if($('#grc-carga')&&n<60)return setTimeout(()=>mira(n+1),200);setTimeout(()=>fiesta(false),700)};
   setTimeout(()=>mira(0),300)}

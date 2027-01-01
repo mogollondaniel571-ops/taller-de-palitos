@@ -6,7 +6,7 @@ const MODULOS = ['anim-glb', 'anim-id', 'animar', 'ascensor', 'calco', 'chat3d',
   'mochila', 'nombres', 'nube-config', 'nube', 'obj', 'panel', 'particulas3d', 'pixel3d', 'portada', 'proyectos', 'publicar', 'reducir',
   'referencia', 'revisar', 'rigs-roblox', 'sala-npc', 'sala', 'sonidos', 'texto', 'texto3d', 'texturas', 'vehiculo'];
 const CORE = ['index.html', 'manifest.webmanifest', 'privacidad.html', 'icons/icon-192.png', 'icons/icon-512.png', 'modulos/estilo.css',
-  'modulos/modelador-3d.html', 'modulos/sprites.html', 'modulos/particulas.html', 'modulos/fuentes.html', 'modulos/explorar.html',
+  'modulos/modelador-3d.html', 'modulos/sprites.html', 'modulos/particulas.html', 'modulos/fuentes.html', 'modulos/explorar.html', 'modulos/respaldo.html',
   ...MODULOS.map((n) => 'modulos/' + n + '.js')];
 const GRANDES = ['modulos/three-r160.js', 'modulos/opentype-202.js', 'modulos/muestras-v1.js'];
 
