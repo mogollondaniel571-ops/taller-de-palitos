@@ -147,6 +147,8 @@ $('#archivo').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(
     decir('')}
   catch(x){console.error(x);decir(x&&x.message==='abierta'?'❌ Cierra las otras pestañas de la app':'❌ Ese archivo no es un respaldo')}
   ocupado(false)};
+/* «Volver» regresa a la herramienta de donde vienes */
+$('a.volver').onclick=e=>{if(history.length>1&&document.referrer.startsWith(location.origin)){e.preventDefault();history.back()}};
 ultima();
 window.__respaldo={reunir,recuperar,empaquetar,abrirArchivo};
 })();

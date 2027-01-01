@@ -43,10 +43,12 @@ addEventListener('click',e=>{const l=e.target.closest&&e.target.closest('.gr-bra
 (function(){
 'use strict';
 const CORTOS={anim:'Animar',skel:'Esqueleto',video:'Video',typo:'Fuentes',part:'Partículas',m3d:'3D',spr:'Sprites',explo:'Explorar',pen:'Pincel',eraser:'Borrador',fill:'Relleno',lasso:'Lazo',shapes:'Formas',text:'Texto',sel:'Selección',quick:'Rápido',pick:'Gotero',grad:'Fondos',liq:'Licuar',cam:'Cámara',img:'Imagen'};
+const OTROS={en:{anim:'Animate',skel:'Skeleton',video:'Video',typo:'Fonts',part:'Particles',m3d:'3D',spr:'Sprites',explo:'Explore',quick:'Quick',grad:'Backgrounds'},
+ fr:{anim:'Animer',skel:'Squelette',video:'Vidéo',typo:'Polices',part:'Particules',m3d:'3D',spr:'Sprites',explo:'Explorer',quick:'Rapide',grad:'Fonds'}};
 const BARRA={edRec:'Grabar',edProj:'Proyectos',edUndo:'Deshacer',edRedo:'Rehacer',edSplit:'Dividir',edFrz:'Congelar',edMir:'Espejo',edLay:'Capas',edSpeed:'Velocidad',edImport:'Importar',edTxt:'Texto',edAdd:'Escena',edBeat:'Beat',edBeatAuto:'Auto beat',edMulti:'Varias',edRange:'Rango',edComp:'Juntar',edUncomp:'Separar',edBg:'Sin fondo',edFx:'Efecto',edSnd:'Sonido',edVoice:'Voz',edEdit:'Animar',edDel:'Borrar',edSnap:'Imán'};
 function nombrar(){
   const es=(document.documentElement.lang||'es').startsWith('es');
-  for(const b of document.querySelectorAll('.work>.rail .rb')){const k=(b.className.match(/\br-(\w+)/)||[])[1];b.dataset.nom=(es&&CORTOS[k])||b.getAttribute('aria-label')||''}
+  for(const b of document.querySelectorAll('.work>.rail .rb')){const k=(b.className.match(/\br-(\w+)/)||[])[1];b.dataset.nom=(es&&CORTOS[k])||((OTROS[(document.documentElement.lang||'').slice(0,2)]||{})[k])||b.getAttribute('aria-label')||''}
   for(const b of document.querySelectorAll('#ed .ed-bar button,#ed .ed-bar label')){if(!b.id||['edPlay','edHome','edBack'].includes(b.id))continue;b.dataset.nom=(es&&BARRA[b.id])||(b.getAttribute('aria-label')||'').split(':')[0]}
   if(document.querySelector('.work>.rail'))document.body.classList.add('gr-nom')}
 addEventListener('load',()=>{nombrar();setTimeout(nombrar,900)});
