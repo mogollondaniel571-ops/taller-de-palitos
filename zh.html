@@ -8579,8 +8579,8 @@ body.clean .work { grid-template-columns: minmax(0, 1fr) !important; }
     function gate() {
       return new Promise((resolve) => {
         if (cur) { resolve(); return; }
-        if (!list.length) { if (ls.get('tp-guest')) { resolve(); return; } open('welcome', resolve); return; }
-        open('login', resolve);
+        if (!list.length) { if (ls.get('tp-guest')) { resolve(); return; } if (window.GRCarga) GRCarga.listo(); open('welcome', resolve); return; }
+        if (window.GRCarga) GRCarga.listo(); open('login', resolve);
       });
     }
     // Botón de arriba a la derecha y su menú
@@ -8907,6 +8907,7 @@ body.clean .work { grid-template-columns: minmax(0, 1fr) !important; }
     }
   }
   async function flush() { if (state.dirty) await save(); }
+  window.GRGuardar = flush;
 
   function paintFromUrl(l, url) {
     return new Promise((res) => {
@@ -11790,7 +11791,8 @@ body.clean .work { grid-template-columns: minmax(0, 1fr) !important; }
     let modo = 'editor';
     try { modo = localStorage.getItem('tp-mode') || 'editor'; } catch (_) {}
     if (!PROF.tutSeen()) setTimeout(() => TUT.start(), 700);
-    else if (modo !== 'anim' && !abierto) ED.open();
+    else if (modo !== 'anim' && !abierto) await ED.open();
+    if (window.GRCarga) GRCarga.listo();
   })();
 })();
 </script>

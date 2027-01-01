@@ -248,7 +248,7 @@ $('gRe').onclick=()=>{gSeed++;gDraw()};$('gAnim').onchange=()=>{if(gSpec)gDraw()
 for(const cat of new Set(GRDraw.items.map(i=>i.cat))){const h=document.createElement('b');h.textContent=cat;const d=document.createElement('div');
  for(const it of GRDraw.items.filter(i=>i.cat===cat)){const b=document.createElement('button');b.textContent=it.name;b.onclick=()=>{$('gTxt').value=it.name.toLowerCase();gSpec={item:it,color:null,face:false};gSeed=1;gDraw();$('R').scrollTop=0};d.appendChild(b)}$('gList').append(h,d)}
 // ---------- mochila y 3D
-$('bTo3d').onclick=async()=>{if(!drawn(frames[cur])){$('info').textContent='Dibuja algo primero';return}try{localStorage.setItem('gr-a3d',frames[cur].toDataURL())}catch(_){$('info').textContent='No se pudo pasar el dibujo';return}await GRProj.flush();location.href='modelador-3d.html'};
+$('bTo3d').onclick=async()=>{if(!drawn(frames[cur])){$('info').textContent='Dibuja algo primero';return}try{localStorage.setItem('gr-a3d',frames[cur].toDataURL())}catch(_){$('info').textContent='No se pudo pasar el dibujo';return}await GRProj.flush();if(window.GRAsc)GRAsc.ir('modelador');else location.href='modelador-3d.html'};
 GRMochila.init({useText:'Pegar en el lienzo',save:()=>drawn(frames[cur])?{canvas:frames[cur],name:'Mi sprite'}:null,
  use:src=>{if(playing)stop();if(drawn(frames[cur])&&!confirm('Se reemplaza el frame actual (puedes volver con Atrás). ¿Seguir?'))return;push();
   const k=(N-2)/Math.max(src.width,src.height),w=Math.max(1,Math.round(src.width*k)),h=Math.max(1,Math.round(src.height*k)),c=g();c.clearRect(0,0,N,N);c.imageSmoothingEnabled=k<1;c.imageSmoothingQuality='high';c.drawImage(src,(N-w)>>1,(N-h)>>1,w,h);c.imageSmoothingEnabled=true;

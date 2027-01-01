@@ -45,17 +45,42 @@ input[type=range]{cursor:pointer}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}@view-transition{navigation:none}}
 
 /* ascensor entre herramientas */
-#asc{position:fixed;inset:0;z-index:500;background:#141218;overflow:hidden;font-family:Inter,system-ui,sans-serif}
-#asc .hueco{position:absolute;inset:0;display:block}
+#asc{position:fixed;inset:0;z-index:500;background:#141218;overflow:hidden;font-family:Inter,system-ui,sans-serif;will-change:transform,opacity}
+#asc .hueco{position:absolute;inset:0;display:block;will-change:transform}
 #asc .piso{height:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh;padding:5vh 90px;border-top:6px solid #0b0a0e;border-bottom:6px solid #0b0a0e;background:radial-gradient(ellipse at 50% 55%,#2b2735,#17151c 70%);color:#ece9f4}
 #asc header{display:flex;align-items:center;gap:16px;font:800 clamp(20px,3.4vh,32px)/1 Inter,system-ui,sans-serif}
 #asc header b{display:grid;place-items:center;width:2em;height:2em;border-radius:50%;background:var(--c);color:#17151c}
 #asc figure{margin:0;width:min(74vw,105vh);aspect-ratio:16/10;display:grid;place-items:center;background:#1f1c26;border:3px solid var(--c);border-radius:18px;box-shadow:0 24px 60px #000a;overflow:hidden}
 #asc img{width:80%;height:80%;object-fit:contain}
 #asc img.real{width:100%;height:100%}
-#asc nav{position:absolute;right:22px;top:50%;translate:0 -50%;display:flex;flex-direction:column;gap:7px;padding:8px;background:#0b0a0ecc;border:1px solid #3a3546;border-radius:30px}
-#asc nav i{width:30px;height:30px;display:grid;place-items:center;border-radius:50%;font:800 13px Inter,system-ui,sans-serif;color:#8d879c;transition:background-color .1s,color .1s}
+#asc .piso u{width:180px;height:5px;border-radius:9px;visibility:hidden;background:linear-gradient(90deg,#0000,var(--c),#0000) 0 0/60% 100% no-repeat #ffffff14;animation:gr-barra .9s linear infinite}
+#asc.esperando .piso u{visibility:visible}
+#asc.puertas::after{content:'';position:absolute;top:0;bottom:0;left:calc(50% - 3px);width:6px;background:#0b0a0e}
+#asc nav{position:absolute;right:22px;top:50%;translate:0 -50%;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px;background:#0b0a0ecc;border:1px solid #3a3546;border-radius:30px}
+#asc nav em{font:800 13px/1 Inter,system-ui,sans-serif;font-style:normal;color:#ffd84d;min-height:13px}
+#asc nav i{width:30px;height:30px;display:grid;place-items:center;border-radius:50%;font:800 13px Inter,system-ui,sans-serif;font-style:normal;color:#8d879c;transition:background-color .1s,color .1s}
 #asc nav i.on{background:var(--c);color:#17151c}
+#asc .pasajero{width:28px;height:40px;margin-top:4px;transform-origin:50% 100%}
+#asc .pasajero.sube{animation:gr-sube .5s ease-in-out infinite alternate}
+#asc .pasajero.baja{animation:gr-flota .45s ease-in-out infinite alternate}
+#asc .pasajero.llega{animation:gr-cae .35s cubic-bezier(.2,1.6,.4,1)}
+#asc .pasajero.llega .brazos{animation:gr-saluda .3s ease-in-out 2 alternate;transform-origin:16px 20px}
+@keyframes gr-sube{from{scale:1 .82}to{scale:1 .9}}
+@keyframes gr-flota{from{translate:0 -3px}to{translate:0 -8px}}
+@keyframes gr-cae{from{scale:1.15 .75}}
+@keyframes gr-saluda{to{rotate:-12deg}}
+@keyframes gr-barra{from{background-position:-120% 0}to{background-position:220% 0}}
+
+/* pantalla de carga: el palito se dibuja mientras se abre tu proyecto */
+#grc-carga{position:fixed;inset:0;z-index:490;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#17151c;color:#ece9f4;font:800 16px Inter,system-ui,sans-serif;transition:opacity .24s,scale .24s}
+#grc-carga svg{width:92px;height:92px;animation:gr-late 1.2s ease-in-out infinite}
+#grc-carga svg g>*{stroke-dasharray:1 1;animation:gr-dibuja 1.2s ease-in-out infinite both}
+#grc-carga svg g>*:nth-child(2){animation-delay:.08s}#grc-carga svg g>*:nth-child(3){animation-delay:.16s}#grc-carga svg g>*:nth-child(4){animation-delay:.24s}
+#grc-carga i{width:170px;height:5px;border-radius:9px;background:linear-gradient(90deg,#0000,#ffd84d,#0000) 0 0/60% 100% no-repeat #ffffff14;animation:gr-barra .9s linear infinite}
+#grc-carga.fuera{opacity:0;scale:1.04;pointer-events:none}
+@keyframes gr-dibuja{0%{stroke-dashoffset:1}45%,80%{stroke-dashoffset:0}100%{stroke-dashoffset:-1}}
+@keyframes gr-late{50%{scale:1.06;rotate:-3deg}}
+@media(prefers-reduced-motion:reduce){#grc-carga *{animation:none!important}}
 
 /* animador: columna ordenada, cada botón con su nombre */
 @media(min-width:1000px){

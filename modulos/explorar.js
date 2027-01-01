@@ -69,7 +69,7 @@ async function abrirPorId(id){try{const r=await N.rest('publicaciones?select='+C
 async function menuPublicar(){if(necesita()||baneado())return;const c=await GRPub.leer();if(c)return formulario(c);
   const f=el('input',{type:'file',accept:'image/png',hidden:true});
   f.onchange=async()=>{const x=f.files[0];if(!x)return;try{const vista=await miniatura(x);formulario({tipo:'arte',nombre:x.name.replace(/\.[^.]+$/,''),vista,cuadros:1,archivos:[{ext:'png',blob:x}]})}catch(_){aviso('No pude leer esa imagen')}};
-  abrir(el('h2',{},'➕ Publicar'),el('button',{onclick:()=>f.click()},'🎨 Imagen PNG de tu compu'),f,el('button',{onclick:()=>{location.href='modelador-3d.html'}},'🧊 Modelo: Modelador → Exportar → 🌍 Publicar'),el('button',{onclick:()=>{location.href='sprites.html'}},'👾 Sprite: Sprites → Exportar → 🌍 Publicar'))}
+  abrir(el('h2',{},'➕ Publicar'),el('button',{onclick:()=>f.click()},'🎨 Imagen PNG de tu compu'),f,el('button',{onclick:()=>{GRAsc.ir('modelador')}},'🧊 Modelo: Modelador → Exportar → 🌍 Publicar'),el('button',{onclick:()=>{GRAsc.ir('sprites')}},'👾 Sprite: Sprites → Exportar → 🌍 Publicar'))}
 async function miniatura(blob){const i=await createImageBitmap(blob),k=Math.min(1,512/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(i.width*k));c.height=Math.max(1,Math.round(i.height*k));
   c.getContext('2d').drawImage(i,0,0,c.width,c.height);return new Promise(ok=>c.toBlob(ok,'image/png'))}
 function formulario(c){const url=URL.createObjectURL(c.vista),n=el('input',{maxLength:60,value:(c.nombre||'').slice(0,60),placeholder:'Nombre'}),d=el('textarea',{maxLength:300,placeholder:'Descripción'});

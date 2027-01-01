@@ -1,25 +1,45 @@
-/* El ascensor: las 7 herramientas son pisos. Cambiar de herramienta sube o baja,
-   y cada piso del camino muestra su última imagen (o una portada si no hay). Alt + ↑ / ↓. */
+/* Carga y ascensor.
+   Carga: tapa la página hasta que tu proyecto guardado ya está puesto (así no parpadea vacío).
+   Ascensor: las 7 herramientas son pisos; cambiar de herramienta sube o baja y cada piso
+   del camino muestra su última imagen (o una portada si no hay). Alt + ↑ / ↓. */
 (function(){
 'use strict';
 const enMod=location.pathname.includes('/modulos/'),R=enMod?'../':'',M=enMod?'':'modulos/';
 const P=[ /* de arriba a abajo */
- {id:'animador',n:7,nombre:'Animador',icono:'✏️',color:'#b9a6f2',url:R+'index.html',arch:'index.html'},
+ {id:'animador',n:7,nombre:'Animador',icono:'✏️',color:'#b9a6f2',url:R+'index.html',arch:'index'},
  {id:'video',n:6,nombre:'Editor de video',icono:'🎬',color:'#f2a6c4',url:R+'index.html#editor-video'},
- {id:'fuentes',n:5,nombre:'Creador de fuentes',icono:'🔤',color:'#f5c98a',url:M+'fuentes.html',arch:'fuentes.html'},
- {id:'particulas',n:4,nombre:'Editor de partículas',icono:'✨',color:'#ffe27a',url:M+'particulas.html',arch:'particulas.html'},
- {id:'modelador',n:3,nombre:'Modelador 3D',icono:'🧊',color:'#9fd8a8',url:M+'modelador-3d.html',arch:'modelador-3d.html'},
- {id:'sprites',n:2,nombre:'Sprites',icono:'👾',color:'#8fdcc2',url:M+'sprites.html',arch:'sprites.html'},
- {id:'explorar',n:1,nombre:'Explorar',icono:'🌍',color:'#9cc4f5',url:M+'explorar.html',arch:'explorar.html'}];
+ {id:'fuentes',n:5,nombre:'Creador de fuentes',icono:'🔤',color:'#f5c98a',url:M+'fuentes.html',arch:'fuentes'},
+ {id:'particulas',n:4,nombre:'Editor de partículas',icono:'✨',color:'#ffe27a',url:M+'particulas.html',arch:'particulas'},
+ {id:'modelador',n:3,nombre:'Modelador 3D',icono:'🧊',color:'#9fd8a8',url:M+'modelador-3d.html',arch:'modelador-3d'},
+ {id:'sprites',n:2,nombre:'Sprites',icono:'👾',color:'#8fdcc2',url:M+'sprites.html',arch:'sprites'},
+ {id:'explorar',n:1,nombre:'Explorar',icono:'🌍',color:'#9cc4f5',url:M+'explorar.html',arch:'explorar'}];
 const pos=id=>P.findIndex(p=>p.id===id);
 const leer=k=>{try{return localStorage.getItem(k)}catch(_){return null}},guardar=(k,v)=>{try{localStorage.setItem(k,v)}catch(_){}};
 const $=s=>document.querySelector(s);
-const quieto=()=>matchMedia('(prefers-reduced-motion: reduce)').matches||leer('grc-asc')==='no';
+const espera=ms=>new Promise(r=>setTimeout(r,ms));
+const poco=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const quieto=()=>poco()||leer('grc-asc')==='no';
+/* Cloudflare quita el «.html» de las direcciones: hay que reconocer las dos formas */
+function archivo(ruta){const a=ruta.split('/').pop().replace(/\.html$/,'');return/^(|en|ja|zh|fr)$/.test(a)?'index':a}
 function actual(){
-  const a=location.pathname.split('/').pop()||'index.html',p=P.find(x=>x.arch===a);
+  const a=archivo(location.pathname),p=P.find(x=>x.arch===a);
   if(!p)return null;
   if(p.id==='animador'){const ed=$('#ed');if(ed&&ed.getClientRects().length)return'video'}
   return p.id}
+
+/* ---------- ¿ya está todo puesto? ---------- */
+let darListo;const listo=new Promise(r=>{darListo=r});
+window.GRCarga={listo:()=>darListo()};
+addEventListener('load',()=>{
+  let n=0;
+  const mira=()=>{
+    /* las herramientas con proyectos avisan cuando terminan de abrir el tuyo; el animador llama a GRCarga.listo() */
+    if(window.GRProj){if(GRProj.ready)return darListo()}
+    else if(!$('#ed'))return darListo();
+    if(++n<160)setTimeout(mira,50);else darListo()};
+  mira()});
+setTimeout(()=>darListo(),9000);
+const pintado=()=>new Promise(r=>{requestAnimationFrame(()=>requestAnimationFrame(r));setTimeout(r,200)});
 
 /* ---------- última imagen de cada piso ---------- */
 function lienzo(id){
@@ -49,85 +69,118 @@ function arte(p){
   sprites:`<g fill="${c}">${['0110110','1111111','1111111','0111110','0011100','0001000'].map((f,y)=>[...f].map((v,x)=>v==='1'?`<rect x="${76+x*24}" y="${30+y*24}" width="22" height="22"/>`:'').join('')).join('')}</g>`,
   explorar:`<g fill="none" stroke="${c}" stroke-width="6"><circle cx="160" cy="100" r="72"/><ellipse cx="160" cy="100" rx="32" ry="72"/><path d="M88 100h144M100 62h120M100 138h120"/></g>`}[p.id];
   return'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" width="640" height="400">${d}</svg>`)}
+const miniatura=p=>leer('grc-piso-'+p.id)||arte(p);
 
 /* ---------- la cabina ---------- */
+const BRAZOS={quieto:'M8 27l8-7 8 7',arriba:'M7 12l9 8 9-8',saludo:'M8 27l8-7 9-9'};
 function portada(p){
   const d=document.createElement('div');d.className='piso';d.style.setProperty('--c',p.color);
-  d.innerHTML='<header><b></b><span></span></header><figure><img alt=""></figure>';
+  d.innerHTML='<header><b></b><span></span></header><figure><img alt=""></figure><u></u>';
   d.querySelector('b').textContent=p.n;d.querySelector('span').textContent=p.icono+' '+p.nombre;
   const im=d.querySelector('img'),f=leer('grc-piso-'+p.id);im.src=f||arte(p);if(f)im.className='real';
   return d}
 function cabina(){
-  const o=document.createElement('div');o.id='asc';o.innerHTML='<div class="hueco"></div><nav></nav>';
+  const o=document.createElement('div');o.id='asc';o.innerHTML='<div class="hueco"></div><nav><em></em></nav>';
   const nav=o.lastChild;for(const p of P){const b=document.createElement('i');b.textContent=p.n;b.style.setProperty('--c',p.color);nav.append(b)}
+  nav.insertAdjacentHTML('beforeend','<svg class="pasajero" viewBox="0 0 32 46" aria-hidden="true"><g fill="none" stroke="#ffd84d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="9" r="6"/><path d="M16 15v15"/><path class="brazos" d="'+BRAZOS.quieto+'"/><path d="M9 43l7-13 7 13"/></g></svg>');
   return o}
 const luz=(o,i)=>o.querySelectorAll('nav i').forEach((b,k)=>b.classList.toggle('on',k===i));
+function gesto(o,clase,brazos){const s=o.querySelector('.pasajero');if(!s)return;s.setAttribute('class','pasajero '+clase);s.querySelector('.brazos').setAttribute('d',BRAZOS[brazos])}
 let ac=null;
 function ding(){
   if(leer('grc-ding')==='no')return;
   try{ac=ac||new AudioContext();const t=ac.currentTime;
     for(const[f,d]of[[1318,0],[1047,.09]]){const os=ac.createOscillator(),g=ac.createGain();os.frequency.value=f;g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.05,t+d+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d+.35);os.connect(g).connect(ac.destination);os.start(t+d);os.stop(t+d+.4)}}catch(_){}}
-const espera=ms=>new Promise(r=>setTimeout(r,ms));
+/* las puertas se parten por la mitad y se abren hacia los lados */
 async function abrirPuertas(o){
-  await o.animate([{opacity:1},{opacity:0}],{duration:240,easing:'ease-out',fill:'forwards'}).finished;o.remove()}
+  o.classList.add('puertas');
+  const d=o.cloneNode(true);o.style.clipPath='inset(0 50% 0 0)';d.style.clipPath='inset(0 0 0 50%)';document.documentElement.append(d);
+  const op={duration:poco()?1:460,easing:'cubic-bezier(.7,0,.25,1)',fill:'forwards'};
+  try{await Promise.race([Promise.all([o.animate([{transform:'none'},{transform:'translateX(-50%)'}],op).finished,d.animate([{transform:'none'},{transform:'translateX(50%)'}],op).finished]),espera(900)])}catch(_){}
+  o.remove();d.remove()}
+
+/* antes de irte de una herramienta, se guarda */
+function guardarTodo(){
+  const f=window.GRProj&&GRProj.ready?GRProj.flush:window.GRGuardar;
+  return f?Promise.race([Promise.resolve().then(f),espera(1500)]).catch(()=>{}):Promise.resolve()}
 
 let viajando=false;
 async function ir(id,accion){
-  const de=actual(),a=pos(id);if(a<0||viajando)return;
+  const de=actual(),a=pos(id);if(a<0||viajando||de===id)return;
   const p=P[a],d=pos(de);
   /* dentro de index.html, animador y editor son la misma página */
   const misma=(id==='video'&&de==='animador')||(id==='animador'&&de==='video');
-  if(de===id)return;
   const hacer=accion||(misma?()=>$(id==='video'?'#btnEditor':'#edAnim').click():null);
-  const navegar=()=>{if(misma)hacer();else location.href=p.url};
-  if(quieto()||d<0){navegar();return}
-  viajando=true;foto();
-  const o=cabina(),h=o.firstChild,i0=Math.min(a,d),i1=Math.max(a,d),k=i1-i0;
+  const guardado=misma?Promise.resolve():guardarTodo();
+  const salir=async()=>{
+    if(misma){hacer();return}
+    await guardado;
+    /* para caer en el piso que pediste y no en el último que usaste */
+    if(id==='animador')guardar('tp-mode','anim');else if(id==='video')guardar('tp-mode','editor');
+    location.href=p.url};
+  viajando=true;
+  if(quieto()||d<0){await salir();if(misma)viajando=false;return}
+  foto();
+  const o=cabina(),h=o.firstChild,i0=Math.min(a,d),i1=Math.max(a,d),k=i1-i0,sube=a<d;
   for(let i=i0;i<=i1;i++)h.append(portada(P[i]));
-  const y=i=>`translateY(${-(i-i0)*100}%)`;h.style.transform=y(d);luz(o,d);document.documentElement.append(o);
+  const y=i=>`translateY(${-(i-i0)*100}%)`;h.style.transform=y(d);luz(o,d);
+  o.querySelector('em').textContent=sube?'▲':'▼';document.documentElement.append(o);
   try{
     await o.animate([{opacity:0},{opacity:1}],{duration:110}).finished;
-    const dur=Math.min(1250,430+190*(k-1)),an=h.animate([{transform:y(d)},{transform:y(a)}],{duration:dur,easing:'cubic-bezier(.65,0,.25,1)',fill:'forwards'});
-    const t=setInterval(()=>{const m=new DOMMatrix(getComputedStyle(h).transform);luz(o,i0+Math.round(-m.m42/(h.clientHeight||1)))},40);
+    const dur=Math.min(1200,420+180*(k-1)),an=h.animate([{transform:y(d)},{transform:y(a)}],{duration:dur,easing:'cubic-bezier(.65,0,.25,1)',fill:'forwards'});
+    gesto(o,sube?'sube':'baja',sube?'quieto':'arriba');
+    const t=setInterval(()=>{const m=new DOMMatrix(getComputedStyle(h).transform);luz(o,i0+Math.round(-m.m42/(h.clientHeight||1)))},50);
     setTimeout(ding,Math.max(0,dur-180));
-    await an.finished;clearInterval(t);luz(o,a);
-    if(misma){hacer();await espera(260);foto();await abrirPuertas(o);viajando=false}
+    await an.finished;clearInterval(t);luz(o,a);gesto(o,'llega','saludo');
+    if(misma){hacer();await espera(200);await pintado();foto();await abrirPuertas(o);viajando=false}
     else{try{sessionStorage.setItem('grc-llega',JSON.stringify({id,t:Date.now()}))}catch(_){}
-      await espera(60);location.href=p.url;
+      await salir();
       /* si no se llega a ir (sin internet, descarga…), no dejar la puerta cerrada */
-      setTimeout(()=>{o.remove();viajando=false},4000)}
-  }catch(_){o.remove();viajando=false;navegar()}}
+      setTimeout(()=>{o.remove();viajando=false},6000)}
+  }catch(_){o.remove();viajando=false;salir()}}
 
-/* ---------- llegada a la otra página ---------- */
+/* ---------- llegada a la otra página, o primera carga ---------- */
 let llega=null;try{llega=JSON.parse(sessionStorage.getItem('grc-llega'));sessionStorage.removeItem('grc-llega')}catch(_){}
-if(llega&&Date.now()-llega.t<6000&&pos(llega.id)>=0){
-  const a=pos(llega.id),o=cabina();o.firstChild.append(portada(P[a]));luz(o,a);document.documentElement.append(o);
-  const abrir=async()=>{for(let i=0;i<40&&llega.id==='video'&&actual()!=='video';i++)await espera(60);await espera(180);await abrirPuertas(o)};
-  if(document.readyState==='complete')abrir();else addEventListener('load',abrir);
-  setTimeout(()=>o.remove(),5000)}
+if(llega&&Date.now()-llega.t<8000&&pos(llega.id)>=0){
+  const a=pos(llega.id),o=cabina();o.firstChild.append(portada(P[a]));luz(o,a);gesto(o,'','saludo');document.documentElement.append(o);
+  const tarda=setTimeout(()=>o.classList.add('esperando'),450);
+  (async()=>{await listo;for(let i=0;i<50&&llega.id==='video'&&actual()!=='video';i++)await espera(60);await pintado();clearTimeout(tarda);await abrirPuertas(o)})();
+  setTimeout(()=>o.remove(),11000)}
+else if(actual()&&actual()!=='explorar'){
+  llega=null;
+  const p=P[pos(actual())],o=document.createElement('div');o.id='grc-carga';
+  o.innerHTML='<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="2" width="60" height="60" rx="17" fill="#ffd84d"/><g fill="none" stroke="#141218" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="17" r="7" pathLength="1"/><path d="M32 24v17" pathLength="1"/><path d="M20 35l12-8 12 8" pathLength="1"/><path d="M22 54l10-13 10 13" pathLength="1"/></g></svg><b></b><i></i>';
+  o.querySelector('b').textContent=p.arch==='index'?'Game Resources Creator':p.nombre;document.documentElement.append(o);
+  const desde=performance.now();
+  (async()=>{await listo;await pintado();await espera(Math.max(0,260-(performance.now()-desde)));
+    o.classList.add('fuera');await espera(260);o.remove()})();
+  setTimeout(()=>o.remove(),11000)}
+else llega=null;
 addEventListener('pageswap',e=>{if(viajando&&e.viewTransition)e.viewTransition.skipTransition()});
 addEventListener('pagereveal',e=>{if(llega&&e.viewTransition)e.viewTransition.skipTransition()});
-addEventListener('pageshow',e=>{if(e.persisted){const o=$('#asc');if(o)o.remove();viajando=false}});
+addEventListener('pageshow',e=>{if(e.persisted){document.querySelectorAll('#asc,#grc-carga').forEach(o=>o.remove());viajando=false}});
 addEventListener('pagehide',foto);
 
 /* ---------- por dónde se llama al ascensor ---------- */
 function piso(url){
   const u=new URL(url,location.href);if(u.origin!==location.origin)return null;
-  const a=u.pathname.split('/').pop()||'index.html';
-  if(a==='index.html'&&u.hash==='#editor-video')return'video';
+  const a=archivo(u.pathname);
+  if(a==='index'&&u.hash==='#editor-video')return'video';
   if(u.hash)return null;
+  if(a==='index'&&/\/modulos\/$/.test(u.pathname))return null;
   const p=P.find(x=>x.arch===a);return p?p.id:null}
+/* se atiende antes que nadie, para que ningún otro código cambie de página a mitad del viaje */
 addEventListener('click',e=>{
   if(!e.isTrusted||e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||!e.target.closest)return;
   const b=e.target.closest('#btnEditor,#edAnim');
   if(b){if(quieto())return;e.preventDefault();e.stopImmediatePropagation();ir(b.id==='edAnim'?'animador':'video',()=>b.click());return}
   const l=e.target.closest('a[href]');if(!l||l.target||l.hasAttribute('download'))return;
-  const id=piso(l.href);if(!id||!actual()||id===actual())return;
-  e.preventDefault();ir(id)},true);
+  const id=piso(l.href);if(!id||!actual())return;
+  e.preventDefault();e.stopImmediatePropagation();if(id!==actual())ir(id)},true);
 addEventListener('keydown',e=>{
   if(!e.altKey||e.ctrlKey||e.metaKey||(e.key!=='ArrowUp'&&e.key!=='ArrowDown'))return;
   const i=pos(actual()),n=i+(e.key==='ArrowUp'?-1:1);if(i<0)return;
   e.preventDefault();e.stopImmediatePropagation();if(P[n])ir(P[n].id)},true);
 
-window.GRAsc={ir,pisos:P,foto,actual};
+window.GRAsc={ir,pisos:P,foto,actual,miniatura};
 })();

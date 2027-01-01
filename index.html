@@ -10254,8 +10254,8 @@ p.hint:empty, #edLibTip:empty { display: none !important; }
     function gate() {
       return new Promise((resolve) => {
         if (cur) { resolve(); return; }
-        if (!list.length) { if (ls.get('tp-guest')) { resolve(); return; } open('welcome', resolve); return; }
-        open('login', resolve);
+        if (!list.length) { if (ls.get('tp-guest')) { resolve(); return; } if (window.GRCarga) GRCarga.listo(); open('welcome', resolve); return; }
+        if (window.GRCarga) GRCarga.listo(); open('login', resolve);
       });
     }
     // Botón de arriba a la derecha y su menú
@@ -10594,6 +10594,7 @@ p.hint:empty, #edLibTip:empty { display: none !important; }
     }
   }
   async function flush() { if (state.dirty) await save(); }
+  window.GRGuardar = flush;
 
   function paintFromUrl(l, url) {
     return new Promise((res) => {
@@ -17149,7 +17150,8 @@ p.hint:empty, #edLibTip:empty { display: none !important; }
     let modo = 'editor';
     try { modo = localStorage.getItem('tp-mode') || 'editor'; } catch (_) {}
     /* el tutorial ya no sale solo: queda en el perfil, «Ver el tutorial» */
-    if (modo !== 'anim' && !abierto) ED.open();
+    if (modo !== 'anim' && !abierto) await ED.open();
+    if (window.GRCarga) GRCarga.listo();
   })();
 })();
 </script>

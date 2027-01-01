@@ -605,6 +605,6 @@ function showId(id,ok){const d=document.createElement('div');d.id='idBox';d.styl
   d.innerHTML='<div style="width:min(320px,92vw);display:flex;flex-direction:column;gap:10px;padding:16px;background:#24212b;border:1px solid #3a3546;border-radius:14px;text-align:center"><b></b><div id="idNum" style="font:800 30px Inter,system-ui,sans-serif;color:#ffe14d;letter-spacing:3px;user-select:all">'+id+'</div><button id="idCopy">'+(ok?'✓ Copiado':'📋 Copiar')+'</button><button id="idGo" class="on">🧊 Ir al Modelador</button><button id="idNo">✕ Cerrar</button></div>';
   d.querySelector('b').textContent='ID de «'+curName+'»';document.body.appendChild(d);
   d.querySelector('#idCopy').onclick=async e=>{try{await navigator.clipboard.writeText(id);e.target.textContent='✓ Copiado'}catch(_){}};
-  d.querySelector('#idGo').onclick=()=>{location.href='modelador-3d.html'};d.querySelector('#idNo').onclick=()=>d.remove()}
+  d.querySelector('#idGo').onclick=()=>{window.GRAsc?GRAsc.ir('modelador'):location.assign('modelador-3d.html')};d.querySelector('#idNo').onclick=()=>d.remove()}
 window.__p={loadPre,fire,step,gen,runExport,applyFx,mutate,fromText,get gOpts(){return gOpts},get parts(){return parts},get layers(){return layers},G};
 </script></body></html>
