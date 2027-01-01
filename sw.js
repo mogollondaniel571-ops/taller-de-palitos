@@ -1,6 +1,6 @@
 // Game Resources Creator: funciona sin internet. Cambia VERSION en cada actualización.
-const VERSION = 'tp-v193';
-const CORE = ['./', 'index.html', 'en.html', 'ja.html', 'zh.html', 'fr.html', 'manifest.webmanifest', 'privacidad.html', 'modulos/estilo.css', 'modulos/estilo.js', 'icons/icon-192.png', 'icons/icon-512.png'];
+const VERSION = 'tp-v194';
+const CORE = ['./', 'index.html', 'en.html', 'ja.html', 'zh.html', 'fr.html', 'manifest.webmanifest', 'privacidad.html', 'modulos/estilo.css', 'modulos/estilo.js', 'modulos/ascensor.js', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));
 });

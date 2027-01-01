@@ -1609,7 +1609,7 @@ body.phone #ed #edAnim { display: none !important; }
 p.hint:empty, #edLibTip:empty { display: none !important; }
 </style>
 
-<link rel="stylesheet" href="modulos/estilo.css"><script src="modulos/estilo.js" defer></script>
+<link rel="stylesheet" href="modulos/estilo.css"><script src="modulos/ascensor.js"></script><script src="modulos/estilo.js" defer></script>
 </head>
 <body>
 <div class="app">
@@ -17205,12 +17205,12 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && locat
     { cap: t.mode },
     { id: 'anim', mode: 1, tip: t.anim, act: () => { if (pressed('#toolSkel')) $('#toolSkel').click(); }, on: () => !pressed('#toolSkel') },
     { id: 'skel', mode: 1, tip: t.skel, k: 'K', act: () => { if (!pressed('#toolSkel')) $('#toolSkel').click(); setTab('tool'); }, on: () => pressed('#toolSkel') },
-    { id: 'video', mode: 1, tip: t.video, act: () => $('#btnEditor').click(), on: () => false },
-    { id: 'typo', mode: 1, tip: 'Creador de fuentes', act: () => { location.href = 'modulos/fuentes.html'; }, on: () => false },
-    { id: 'part', mode: 1, tip: 'Editor de partículas', act: () => { location.href = 'modulos/particulas.html'; }, on: () => false },
-    { id: 'm3d', mode: 1, tip: 'Modelador 3D', act: () => { location.href = 'modulos/modelador-3d.html'; }, on: () => false },
-    { id: 'spr', mode: 1, tip: 'Pixel art (Sprites)', act: () => { location.href = 'modulos/sprites.html'; }, on: () => false },
-    { id: 'explo', mode: 1, tip: 'Explorar', act: () => { location.href = 'modulos/explorar.html'; }, on: () => false },
+    { id: 'video', mode: 1, tip: t.video, act: () => GRAsc.ir('video'), on: () => false },
+    { id: 'typo', mode: 1, tip: 'Creador de fuentes', act: () => { GRAsc.ir('fuentes'); }, on: () => false },
+    { id: 'part', mode: 1, tip: 'Editor de partículas', act: () => { GRAsc.ir('particulas'); }, on: () => false },
+    { id: 'm3d', mode: 1, tip: 'Modelador 3D', act: () => { GRAsc.ir('modelador'); }, on: () => false },
+    { id: 'spr', mode: 1, tip: 'Pixel art (Sprites)', act: () => { GRAsc.ir('sprites'); }, on: () => false },
+    { id: 'explo', mode: 1, tip: 'Explorar', act: () => { GRAsc.ir('explorar'); }, on: () => false },
     { sep: 1 }, { cap: t.draw },
     { id: 'pen', tip: t.pen, k: 'B', act: () => key('b'), on: () => anyPressed('.tools .brushes') && !pressed('#toolSkel') },
     { id: 'eraser', tip: t.eraser, k: 'E', act: () => $('#toolEraser').click(), on: () => pressed('#toolEraser') },
