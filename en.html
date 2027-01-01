@@ -9,15 +9,10 @@
 <meta name="apple-mobile-web-app-title" content="Stickman">
 <meta name="color-scheme" content="dark">
 <script>
-(function(){var ME='en',F={"es": "./", "en": "en.html", "ja": "ja.html", "zh": "zh.html", "fr": "fr.html"},L=null;window.__tpLang={me:ME,f:F};/*v116-lang*/try{L=localStorage.getItem('tp-lang');}catch(e){}
+(function(){var ME='en',F={"es": "./", "en": "en.html"},L=null;window.__tpLang={me:ME,f:F};/*v116-lang*/try{L=localStorage.getItem('tp-lang');}catch(e){}
+if(L&&!F[L])L=null;
 if(L&&L!==ME&&F[L]){location.replace(F[L]+location.search);return;}
-if(!L){document.addEventListener('DOMContentLoaded',function(){
-var o=document.createElement('div');o.id='langPick';
-o.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#16161d;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;font:600 18px system-ui,sans-serif;padding:20px';
-o.innerHTML='<img src="icons/icon-192.png" width="110" height="110" alt=""><div style="font-size:30px;font-weight:900">Game Resources Creator</div><div style="opacity:.75;text-align:center">Choose your language · Elige tu idioma · 言語を選択 · 选择语言 · Choisis ta langue</div><div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;max-width:720px"><button data-l="en">English</button><button data-l="es">Español</button><button data-l="ja">日本語</button><button data-l="zh">中文</button><button data-l="fr">Français</button></div>';
-o.querySelectorAll('button').forEach(function(b){b.style.cssText='font:800 20px system-ui,sans-serif;padding:16px 28px;border-radius:14px;border:2px solid #ffc93c;background:#24232f;color:#fff;cursor:pointer;min-width:170px';
-b.onclick=function(){var l=b.getAttribute('data-l');try{localStorage.setItem('tp-lang',l);}catch(e){}if(l!==ME)location.replace(F[l]+location.search);else o.remove();};});
-document.body.appendChild(o);});}
+if(!L){/*v196: primera vez, el idioma del navegador*/L=/^es/i.test(navigator.language||'es')?'es':'en';try{localStorage.setItem('tp-lang',L);}catch(e){}if(L!==ME){location.replace(F[L]+location.search);return;}}
 window.TP_LANG=ME;})();
 </script>
 <title>Game Resources Creator</title>
@@ -10253,7 +10248,7 @@ body.phone #ed #edAnim { display: none !important; }
     function langMenu() {
       menu.textContent = '';
       const LG = window.__tpLang || { me: 'es', f: {} };
-      [['es','Español'],['en','English'],['fr','Français'],['ja','日本語'],['zh','中文']].forEach(([k, n]) => {
+      [['es','Español'],['en','English']].forEach(([k, n]) => {
         menu.append(menuBtn((k === LG.me ? '✓ ' : '\u2003') + n, () => {
           closeMenu();
           try { localStorage.setItem('tp-lang', k); } catch (_) {}
@@ -10267,7 +10262,7 @@ body.phone #ed #edAnim { display: none !important; }
       if (cur) {
         menu.append(
           menuBtn('Switch profile', () => { closeMenu(); open('login', null); }),
-          menuBtn('🌐 Idioma · Language · 言語 · 语言 · Langue', (ev) => { ev.stopPropagation(); langMenu(); }),
+          menuBtn('🌐 Idioma · Language', (ev) => { ev.stopPropagation(); langMenu(); }),
           menuBtn('Watch the tutorial', () => { closeMenu(); TUT.start(); }),
           menuBtn('Log out', () => { closeMenu(); logout(); }),
           menuBtn('Delete my profile…', () => confirmDel(), { warn: true })
