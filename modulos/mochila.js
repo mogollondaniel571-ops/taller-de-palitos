@@ -31,7 +31,8 @@ async function save(src,name,extra){const t=trim(src);if(!t)throw new Error('vac
   const big=canvas(1280,720),x=big.getContext('2d'),k=Math.min(360/t.height,640/t.width),w=Math.round(t.width*k),h=Math.round(t.height*k);
   x.imageSmoothingEnabled=k<1;x.drawImage(t,(1280-w)>>1,(720-h)>>1,w,h);
   const th=canvas(144,81),y=th.getContext('2d');y.fillStyle='#fff';y.fillRect(0,0,144,81);y.drawImage(big,0,0,144,81);
-  await put('library',{...extra,id:(extra&&extra.rid)||'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name,kind:'obj',updated:Date.now(),thumb:th.toDataURL('image/jpeg',.8),png:big.toDataURL('image/png')})}
+  await put('library',{...extra,id:(extra&&extra.rid)||'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name,kind:'obj',updated:Date.now(),thumb:th.toDataURL('image/jpeg',.8),png:big.toDataURL('image/png')});
+  if(window.GRAnima)GRAnima.mochila(t)}
 
 let O=null,box=null,tab='library',once=null;
 const use=()=>once||O;
@@ -66,7 +67,7 @@ function show(t){once=t&&t.use?t:null;if(!box){box=el('div');box.id='gm';const c
     card.append(head,el('div','','gm-grid'));
     const foot=el('div','','gm-head');
     if(O.save){const s=el('button','⬆ Guardar lo que tengo aquí','gm-save');s.onclick=async()=>{const m=box.querySelector('.gm-msg');try{const v=O.save();if(!v){m.textContent='No hay nada que guardar';return}
-        const name=(prompt('Nombre para tu Mochila',v.name)||'').trim().slice(0,40);if(!name)return;await save(v.canvas,name,v.extra);tab='library';await render();m.textContent='Guardado. También aparece en la Biblioteca del Animador.'}
+        const name=(prompt('Nombre para tu Mochila',v.name)||'').trim().slice(0,40);if(!name)return;await save(v.canvas,name,v.extra);tab='library';await render();if(window.GRAnima&&GRAnima.si())hide();m.textContent='Guardado. También aparece en la Biblioteca del Animador.'}
       catch(e){m.textContent=e&&e.message==='vacío'?'No hay nada que guardar':'No se pudo guardar en este navegador.'}};foot.appendChild(s)}
     foot.appendChild(el('div','','gm-msg'));card.appendChild(foot);box.appendChild(card);document.body.appendChild(box);
     box.addEventListener('pointerdown',e=>{if(e.target===box)hide()});

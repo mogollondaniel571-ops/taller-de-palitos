@@ -222,7 +222,7 @@ function cielo(){const r=document.documentElement;if(si('cielo')&&(leer('grc-tem
 setInterval(cielo,60000);
 
 /* ---------- panel «Diversión» ---------- */
-const COSAS=[['carga','🏃',t('Palito cargador','Loading stickman')],['chispas','✨',t('Chispas del pincel','Brush sparks')],['racha','🔥',t('Racha','Streak')],['repe','⏪',t('Repetición','Replay')],['travieso','🤸',t('Palito travieso','Playful stickman')],['bomba','💣',t('Borrar con bomba','Bomb erase')],['cielo','🌙',t('Cielo','Sky')],['rueda','🌀',t('Rueda de herramientas','Tool wheel')],['vivos','🔍',t('Botones vivos','Lively buttons')]];
+const COSAS=[['anim','🎬',t('Animaciones','Animations')],['carga','🏃',t('Palito cargador','Loading stickman')],['chispas','✨',t('Chispas del pincel','Brush sparks')],['racha','🔥',t('Racha','Streak')],['repe','⏪',t('Repetición','Replay')],['travieso','🤸',t('Palito travieso','Playful stickman')],['bomba','💣',t('Borrar con bomba','Bomb erase')],['cielo','🌙',t('Cielo','Sky')],['rueda','🌀',t('Rueda de herramientas','Tool wheel')],['vivos','🔍',t('Botones vivos','Lively buttons')]];
 function panel(){
   const v=velo(t('Diversión','Fun')),l=nodo('div','');l.className='grf-lista';v.firstChild.append(l);
   for(const[k,i,n]of COSAS){const b=boton(i+' '+n,()=>{guardar('grc-fx-'+k,si(k)?'no':'si');b.setAttribute('aria-pressed',String(si(k)));aplicar()});b.setAttribute('aria-pressed',String(si(k)));l.append(b)}}
