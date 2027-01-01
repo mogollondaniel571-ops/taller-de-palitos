@@ -91,12 +91,12 @@ function fuego(piezas,alReves,fin){
     return{a,U,mats,viejos:p.mats,lo,hi,pts,centro,radio:Math.max(alto,bb.max.x-bb.min.x,bb.max.z-bb.min.z)/2,geo:p.geo}});
   /* que la tarjeta de escena vacía no tape el incendio */
   const vacia=$g('empty');if(vacia)vacia.style.visibility='hidden';
-  const DUR=1500,t0=performance.now();let antes=t0;
+  const DUR=1500,t0=performance.now();let antes=t0,listo=false;
   const cuadro=t=>{const dt=Math.min(2.5,Math.max(0,(t-antes)/16.7));antes=t;
     const k=Math.max(0,(t-t0)/DUR),q=Math.min(1,k),av=q*q*(3-2*q),h=alReves?1-av:av,r=$g('gl').getBoundingClientRect();
     const pant=v=>{const s=v.clone().project(cam);return{x:r.left+(s.x+1)/2*r.width,y:r.top+(1-s.y)/2*r.height,z:s.z}};
     x.clearRect(0,0,c.width,c.height);
-    for(const p of L){const G=p.U.uG.value,y=p.lo-G*1.4+(p.hi-p.lo+G*2.8)*h;p.U.uH.value=y;p.U.uT.value=t/1000;
+    for(const p of listo?[]:L){const G=p.U.uG.value,y=p.lo-G*1.4+(p.hi-p.lo+G*2.8)*h;p.U.uH.value=y;p.U.uT.value=t/1000;
       const o=pant(p.centro),px=Math.max(18,Math.abs(pant(p.centro.clone().add(new THREE.Vector3(0,p.radio,0))).y-o.y)),
         fuerza=k<1?Math.min(1,k*6)*Math.min(1,(1-k)*5+.15):0;
       if(fuerza>0){
@@ -122,9 +122,10 @@ function fuego(piezas,alReves,fin){
     x.lineCap='round';
     for(const a of part)if(a.t==='chispa'){x.globalAlpha=Math.min(1,a.v*1.8)*(.7+Math.sin(a.f*5)*.3);x.strokeStyle=a.v>.55?'#fff1b0':a.v>.25?'#ff9d2e':'#e0380c';x.lineWidth=a.s;x.beginPath();x.moveTo(a.x,a.y);x.lineTo(a.x-a.vx*2.4,a.y-a.vy*2.4);x.stroke()}
     x.globalAlpha=1;
-    if(k<1||part.length)return requestAnimationFrame(cuadro);
-    for(const p of L){sc.remove(p.a);p.geo.dispose();p.mats.forEach(m=>m.dispose());p.viejos.forEach(m=>m.dispose())}c.remove();if(vacia)vacia.style.visibility='';wake();if(fin)fin()};
-  /* al reconstruir, el objeto real reaparece en cuanto las llamas llegan abajo */
+    /* el objeto queda listo en cuanto termina el fuego; las últimas chispas se apagan solas */
+    if(k>=1&&!listo){listo=true;for(const p of L){sc.remove(p.a);p.geo.dispose();p.mats.forEach(m=>m.dispose());p.viejos.forEach(m=>m.dispose())}if(vacia)vacia.style.visibility='';wake();if(fin)fin()}
+    if(!listo||part.length)return requestAnimationFrame(cuadro);
+    c.remove()};
   requestAnimationFrame(cuadro)}
 function alBorrar(){
   const b=$g('bDel');if(!b||!modelador())return;const borrar=b.onclick;
