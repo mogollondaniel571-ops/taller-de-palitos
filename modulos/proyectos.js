@@ -96,5 +96,8 @@ async function init(o){
   setInterval(()=>{const t=Date.now();if(document.hidden&&!toco)return;if(toco||t-visto>9000){toco=false;visto=t;flush()}},1200);
   window.GRProj.ready=true;
 }
-window.GRProj={init,flush,ready:false,id:()=>active};
+window.GRProj={init,flush,ready:false,id:()=>active,
+  /* para la Máquina del tiempo */
+  datos:()=>({tool:O.tool,id:active,texto:O.get()}),
+  poner:async s=>{await O.set(s);await flush()}};
 })();

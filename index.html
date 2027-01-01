@@ -1604,7 +1604,7 @@ body.phone #ed #edAnim { display: none !important; }
 p.hint:empty, #edLibTip:empty { display: none !important; }
 </style>
 
-<link rel="stylesheet" href="modulos/estilo.css"><script src="modulos/ascensor.js"></script><script src="modulos/estilo.js" defer></script><script src="modulos/extras.js" defer></script><script src="modulos/chispa.js" defer></script><script src="modulos/interfaz.js" defer></script><script src="modulos/animas.js" defer></script><script src="modulos/explota.js" defer></script>
+<link rel="stylesheet" href="modulos/estilo.css"><script src="modulos/ascensor.js"></script><script src="modulos/estilo.js" defer></script><script src="modulos/extras.js" defer></script><script src="modulos/chispa.js" defer></script><script src="modulos/interfaz.js" defer></script><script src="modulos/animas.js" defer></script><script src="modulos/explota.js" defer></script><script src="modulos/camino.js" defer></script>
 </head>
 <body>
 <script src="modulos/intro.js"></script>
@@ -3177,6 +3177,19 @@ p.hint:empty, #edLibTip:empty { display: none !important; }
     }
     return null;
   }
+  /* ---------- Puente para los módulos (Camino, Máquina del tiempo, Papel) ---------- */
+  window.GRApp = {
+    get W() { return W; }, get H() { return H; }, view, get frames() { return state.frames; }, get fi() { return state.fi; }, get rig() { return state.rig; }, get id() { return state.id; }, get ver() { return state.ver; },
+    frame: () => frame(), active: () => active(), layerM, poseM, mInv, mApply, groupOfKey, toast: (m) => toast(m),
+    puedo: () => COLLAB.structOK(),
+    asentar() { commitSel(); cancelText(); },
+    prepararFrames(n) { commitSel(); cancelText(); while (state.frames.length < state.fi + n) state.frames.push(copyFrame(state.frames[state.frames.length - 1])); },
+    listo() { dropOnion(); renderLayers(); renderFrames(); requestRender(); markDirty(); },
+    datos: () => serialize(),
+    async poner(rec) { commitSel(); cancelText(); await openRecord(rec); markDirty(); },
+    imagen: (file) => insertStatic(file)
+  };
+
   /* ---------- Borrar explotando: dibuja solo lo que desapareció, donde se ve en pantalla ---------- */
   function boomDraw(paint) {
     if (!window.GRBoom || !GRBoom.si()) return null;
