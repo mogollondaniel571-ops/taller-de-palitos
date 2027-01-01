@@ -38,6 +38,7 @@ function ola(el,antes,px,py){cuando(el,antes,({img,caja})=>{
 
 /* ⏪ fantasma: lo que se deshizo brilla y vuelve a su sitio */
 function fantasma(el,antes,redo){cuando(el,antes,({img})=>{
+  if(window.GRBoom&&GRBoom.reciente())return;
   const{c}=encima(el);c.width=img.width;c.height=img.height;c.className='gra-fantasma';const x=c.getContext('2d'),color=redo?'#8fdcc2':'#b9a6f2';
   const t=document.createElement('canvas');t.width=img.width;t.height=img.height;const y=t.getContext('2d');y.drawImage(img,0,0);y.globalCompositeOperation='source-atop';y.globalAlpha=.6;y.fillStyle=color;y.fillRect(0,0,t.width,t.height);
   c.style.filter='drop-shadow(0 0 9px '+color+')';document.body.appendChild(c);

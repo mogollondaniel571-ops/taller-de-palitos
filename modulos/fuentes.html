@@ -52,7 +52,7 @@ a.mod:hover{background:#3a3546;color:#fff}.mod.act{background:#b9a6f2;color:#111
 @media(max-width:1380px){.gr-brand span{display:none}}
 @media(max-width:1000px){a.mod b{display:none}a.mod{display:inline-flex!important}}
 </style>
-<link rel="stylesheet" href="estilo.css"><script src="ascensor.js"></script><script src="estilo.js" defer></script><script src="extras.js" defer></script><script src="chispa.js" defer></script><script src="interfaz.js" defer></script><script src="animas.js" defer></script><script src="guia.js" defer></script>
+<link rel="stylesheet" href="estilo.css"><script src="ascensor.js"></script><script src="estilo.js" defer></script><script src="extras.js" defer></script><script src="chispa.js" defer></script><script src="interfaz.js" defer></script><script src="animas.js" defer></script><script src="explota.js" defer></script><script src="guia.js" defer></script>
 </head><body>
 <div id="app">
 <div id="top"><div class="gr-brand"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#ffcf33"/><circle cx="16" cy="9.5" r="3.6" fill="none" stroke="#171a24" stroke-width="2"/><path d="M16 13.5v7M10 17l6-1.5 6 1.5M16 20.5l-4 6M16 20.5l4 6" fill="none" stroke="#171a24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Game Resources Creator</span></div><a class="mod" href="../index.html" title="Animador">✏️ <b>Animador</b></a><a class="mod" href="../index.html#editor-video" title="Editor de video">🎬 <b>Editor de video</b></a><span class="mod act">🔤 <b>Fuentes</b></span><a class="mod" href="particulas.html" title="Partículas">✨ <b>Partículas</b></a><a class="mod" href="modelador-3d.html" title="Modelador 3D">🧊 <b>Modelador 3D</b></a><a class="mod" href="sprites.html" title="Sprites">👾 <b>Sprites</b></a><a class="mod" href="explorar.html" title="Explorar">🌍 <b>Explorar</b></a><span class="sp"></span><button id="bUndo">↶ Deshacer</button><button id="bRedo">↷ Rehacer</button></div>
@@ -227,11 +227,17 @@ function drawPreview(){const c=$('pvc'),x=c.getContext('2d'),w=c.width/DPR,h=c.h
 // ---------- cambios
 function pushH(){const s=JSON.stringify(F);if(hist[hist.length-1]!==s){hist.push(s);if(hist.length>120)hist.shift()}redo=[]}
 function setF(s){F=JSON.parse(s);ps=null;drag=null;syncUI();renderList();draw();drawPreview()}
-function undo(){if(!hist.length)return;redo.push(JSON.stringify(F));setF(hist.pop())}
-function redoF(){if(!redo.length)return;hist.push(JSON.stringify(F));setF(redo.pop())}
+function undo(){if(!hist.length)return;redo.push(JSON.stringify(F));const s=hist.pop(),p=boomPiezas.get(s);if(p&&window.GRBoom&&p.ch===cur)GRBoom.volver(p);setF(s)}
+function redoF(){if(!redo.length)return;const s=JSON.stringify(F),p=boomPiezas.get(s);hist.push(s);if(p&&window.GRBoom&&p.ch===cur)GRBoom.explotar(p);setF(redo.pop())}
 function changed(){draw();tileDraw(cur);drawPreview()}
 function endPen(){ps=null;draw()}
 function removeNode(g,st,i){if(st.n.length<=2||(st.closed&&st.n.length<=3)){g.strokes.splice(g.strokes.indexOf(st),1)}else{const k=st.n.length;st.c[(i-1+k)%k]=null;st.n.splice(i,1);st.c.splice(i,1)}if(ps&&!g.strokes.includes(ps))ps=null}
+// ---------- borrar explotando: dibuja la letra antes y después, y lo que falta revienta
+const boomPiezas=new Map();
+function letraSola(){const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;const x=c.getContext('2d'),v=view();x.setTransform(DPR,0,0,DPR,0,0);x.translate(v.ox,v.oy);x.scale(v.s,v.s);strokeGlyph(x,G(cur),0,true);return c}
+function borrando(fn){if(!window.GRBoom||!GRBoom.si()){fn();return}const antes=hist[hist.length-1],c=letraSola();fn();
+ const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='destination-out';x.drawImage(letraSola(),0,0);
+ const p=GRBoom.borrado(c,cv);if(p&&antes){p.ch=cur;boomPiezas.set(antes,p);if(boomPiezas.size>40)boomPiezas.delete(boomPiezas.keys().next().value)}}
 // ---------- herramientas
 const R=e=>(e.pointerType==='touch'?22:11)/view().s;
 function nodeHit(p,r){const g=G(cur);for(let a=g.strokes.length-1;a>=0;a--){const st=g.strokes[a];for(let i=0;i<st.n.length;i++)if(dist(st.n[i],p)<r)return{st,i}}return null}
@@ -243,8 +249,8 @@ cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);const ra
  if(tool==='move'){const h=nodeHit(raw,r);if(h){sel={st:h.st,i:h.i};pushH();drag={t:'node',st:h.st,i:h.i}}else{const b=bodyHit(raw,r);if(b){sel={st:b.st,i:-1};pushH();drag={t:'body',st:b.st,orig:JSON.stringify(b.st),p0:raw}}else sel=null}draw();return}
  if(tool==='curve'){let best=null,bd=1e9;for(const st of g.strokes){const q=strokeDist(st,raw);if(q.i>=0&&q.d<bd){bd=q.d;best={st,i:q.i}}}
   if(best&&bd<Math.max(r*1.6,F.grosor*.55)){pushH();const m=segMid(best.st,best.i);drag={t:'curve',st:best.st,i:best.i,off:{x:m.x-raw.x,y:m.y-raw.y}}}return}
- if(tool==='erase'){const h=nodeHit(raw,r);if(h){pushH();removeNode(g,h.st,h.i);changed();renderTileOnly();return}
-  const b=bodyHit(raw,r);if(b){pushH();g.strokes.splice(g.strokes.indexOf(b.st),1);if(ps===b.st)ps=null;changed()}return}
+ if(tool==='erase'){const h=nodeHit(raw,r);if(h){pushH();borrando(()=>{removeNode(g,h.st,h.i);changed()});renderTileOnly();return}
+  const b=bodyHit(raw,r);if(b){pushH();borrando(()=>{g.strokes.splice(g.strokes.indexOf(b.st),1);if(ps===b.st)ps=null;changed()})}return}
  if(tool==='liq'){const b=bodyHit(raw,r);if(b){pushH();drag={t:'liq',st:b.st,s0:b.st.s,x0:e.clientX,moved:false}}return}});
 function renderTileOnly(){tileDraw(cur)}
 cv.addEventListener('pointermove',e=>{const raw=toG(e);mouse=raw;if(!drag){if(tool==='pen'&&ps)draw();return}
@@ -262,7 +268,7 @@ document.querySelectorAll('.tool').forEach(b=>b.onclick=()=>setTool(b.dataset.t)
 $('bEnd').onclick=endPen;
 $('bLiqAll').onclick=()=>{const g=G(cur);if(!g.strokes.length)return;pushH();const all=g.strokes.every(s=>s.s>0);for(const s of g.strokes)s.s=all?0:F.licuado;changed()};
 $('bMir').onclick=()=>{const g=G(cur);if(!g.strokes.length)return;pushH();for(const s of g.strokes){s.n=s.n.map(p=>({x:g.w-p.x,y:p.y}));s.c=s.c.map(p=>p?{x:g.w-p.x,y:p.y}:null)}changed()};
-$('bClr').onclick=()=>{const g=G(cur);if(!g.strokes.length)return;pushH();g.strokes=[];ps=null;changed()};
+$('bClr').onclick=()=>{const g=G(cur);if(!g.strokes.length)return;pushH();borrando(()=>{g.strokes=[];ps=null;changed()})};
 $('bCopy').onclick=()=>{const ch=$('sCopy').value;if(!ch||!drawn(ch))return;pushH();const s=F.glyphs[ch],g=G(cur);g.w=s.w;g.strokes=JSON.parse(JSON.stringify(s.strokes));ps=null;syncUI();changed()};
 $('bRest').onclick=()=>{const d=defaultGlyphs()[cur];if(!d){alert('Esta letra no tiene una original. Usa "Limpiar letra" para empezar de cero.');return}pushH();const g=G(cur);g.w=d.w;g.l=0;g.strokes=d.strokes;ps=null;syncUI();changed()};
 $('bUndo').onclick=undo;$('bRedo').onclick=redoF;
@@ -347,7 +353,7 @@ $('bTtf').onclick=exportTtf;
 document.addEventListener('keydown',e=>{const t=e.target.tagName;if(t==='INPUT'&&e.target.type==='text')return;
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redoF():undo();return}
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();redoF();return}
- if((e.key==='Delete'||e.key==='Backspace')&&sel){e.preventDefault();const g=G(cur);if(g.strokes.includes(sel.st)){pushH();if(sel.i<0)g.strokes.splice(g.strokes.indexOf(sel.st),1);else removeNode(g,sel.st,sel.i);sel=null;changed()}return}
+ if((e.key==='Delete'||e.key==='Backspace')&&sel){e.preventDefault();const g=G(cur);if(g.strokes.includes(sel.st)){pushH();borrando(()=>{if(sel.i<0)g.strokes.splice(g.strokes.indexOf(sel.st),1);else removeNode(g,sel.st,sel.i);sel=null;changed()})}return}
  if(e.key==='Enter'||e.key==='Escape'){sel=null;endPen();return}
  if(e.key==='0'){Z=1;PX=0;PY=0;draw();return}const m={'1':'pen','2':'move','3':'curve','4':'erase','5':'liq'}[e.key];if(m)setTool(m)});
 // ---------- pestañas y nombres de herramientas

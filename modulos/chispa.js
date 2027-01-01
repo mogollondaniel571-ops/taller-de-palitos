@@ -189,7 +189,8 @@ addEventListener('resize',()=>mudarse(true));
 
 /* ---------- 6. borrar con bomba: el dibujo sale volando (Atrás lo devuelve) ---------- */
 function bomba(){
-  const c=FUENTE();if(!si('bomba')||poco()||!c)return;
+  /* en el Animador explota con explota.js; esta versión simple queda para Sprites */
+  const c=FUENTE();if(window.GRBoom||!si('bomba')||poco()||!c)return;
   const r=c.getBoundingClientRect();if(!r.width)return;
   const copia=document.createElement('canvas');copia.width=Math.min(960,c.width);copia.height=Math.max(1,Math.round(copia.width*c.height/c.width));
   const cx=copia.getContext('2d');cx.imageSmoothingEnabled=c.width>256;cx.drawImage(c,0,0,copia.width,copia.height);
@@ -222,7 +223,7 @@ function cielo(){const r=document.documentElement;if(si('cielo')&&(leer('grc-tem
 setInterval(cielo,60000);
 
 /* ---------- panel «Diversión» ---------- */
-const COSAS=[['anim','🎬',t('Animaciones','Animations')],['carga','🏃',t('Palito cargador','Loading stickman')],['chispas','✨',t('Chispas del pincel','Brush sparks')],['racha','🔥',t('Racha','Streak')],['repe','⏪',t('Repetición','Replay')],['travieso','🤸',t('Palito travieso','Playful stickman')],['bomba','💣',t('Borrar con bomba','Bomb erase')],['cielo','🌙',t('Cielo','Sky')],['rueda','🌀',t('Rueda de herramientas','Tool wheel')],['vivos','🔍',t('Botones vivos','Lively buttons')]];
+const COSAS=[['anim','🎬',t('Animaciones','Animations')],['carga','🏃',t('Palito cargador','Loading stickman')],['chispas','✨',t('Chispas del pincel','Brush sparks')],['racha','🔥',t('Racha','Streak')],['repe','⏪',t('Repetición','Replay')],['travieso','🤸',t('Palito travieso','Playful stickman')],['bomba','💣',t('Borrar con explosión','Explosive erase')],['sonido','🔊',t('Sonido al borrar','Erase sound')],['cielo','🌙',t('Cielo','Sky')],['rueda','🌀',t('Rueda de herramientas','Tool wheel')],['vivos','🔍',t('Botones vivos','Lively buttons')]];
 function panel(){
   const v=velo(t('Diversión','Fun')),l=nodo('div','');l.className='grf-lista';v.firstChild.append(l);
   for(const[k,i,n]of COSAS){const b=boton(i+' '+n,()=>{guardar('grc-fx-'+k,si(k)?'no':'si');b.setAttribute('aria-pressed',String(si(k)));aplicar()});b.setAttribute('aria-pressed',String(si(k)));l.append(b)}}

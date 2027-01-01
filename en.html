@@ -1602,7 +1602,7 @@ body.phone #ed #edAnim { display: none !important; }
 @media (max-width: 640px) { body.phone #ed#ed .ed-zoom { margin-left: 0; } body.phone #ed#ed .ed-zoom input { width: 3.6rem; } }
 </style>
 
-<link rel="stylesheet" href="modulos/estilo.css"><script src="modulos/ascensor.js"></script><script src="modulos/estilo.js" defer></script><script src="modulos/extras.js" defer></script><script src="modulos/chispa.js" defer></script><script src="modulos/interfaz.js" defer></script><script src="modulos/animas.js" defer></script>
+<link rel="stylesheet" href="modulos/estilo.css"><script src="modulos/ascensor.js"></script><script src="modulos/estilo.js" defer></script><script src="modulos/extras.js" defer></script><script src="modulos/chispa.js" defer></script><script src="modulos/interfaz.js" defer></script><script src="modulos/animas.js" defer></script><script src="modulos/explota.js" defer></script>
 </head>
 <body>
 <div class="app">
@@ -3174,6 +3174,23 @@ body.phone #ed #edAnim { display: none !important; }
     }
     return null;
   }
+  /* ---------- Borrar explotando: dibuja solo lo que desapareció, donde se ve en pantalla ---------- */
+  function boomDraw(paint) {
+    if (!window.GRBoom || !GRBoom.si()) return null;
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    paint(c.getContext('2d'));
+    return GRBoom.borrado(c, view);
+  }
+  const boomPut = (ctx, img, l, f) => { const m = layerM(l, f); ctx.save(); ctx.setTransform(m[0], m[1], m[2], m[3], m[4], m[5]); ctx.drawImage(img, 0, 0); ctx.restore(); };
+  function boomErased(layer, before) {
+    return boomDraw((ctx) => {
+      const old = document.createElement('canvas'); old.width = W; old.height = H;
+      const o = old.getContext('2d'); o.putImageData(before, 0, 0);
+      o.globalCompositeOperation = 'destination-out'; o.drawImage(layer.canvas, 0, 0);
+      boomPut(ctx, old, layer, frame());
+    });
+  }
+  const boomFrame = (f) => boomDraw((ctx) => { for (const l of f.layers) if (l.visible) boomPut(ctx, l.canvas, l, f); });
   function stepHistory(from, to) {
     let e = null, hit = null;
     while ((e = from.pop())) {
@@ -3197,7 +3214,9 @@ body.phone #ed #edAnim { display: none !important; }
       if (e.prev) fr.gt[id] = { x: e.prev.x, y: e.prev.y, r: e.prev.r }; else delete fr.gt[id];
     } else {
       const layer = hit.layer;
-      to.push({ layerId: layer.id, snap: layer.ctx.getImageData(0, 0, W, H) });
+      to.push({ layerId: layer.id, snap: layer.ctx.getImageData(0, 0, W, H), boom: e.boom });
+      // si lo que se deshace fue un borrado, los pedazos regresan (y al rehacer, vuelve a explotar)
+      if (e.boom && window.GRBoom) { if (from === state.undo) GRBoom.volver(e.boom); else GRBoom.explotar(e.boom); }
       layer.ctx.putImageData(e.snap, 0, 0);
     }
     state.fi = hit.f;
@@ -4054,6 +4073,10 @@ body.phone #ed #edAnim { display: none !important; }
       c.save(); c.globalAlpha = drawing.alpha; if (drawing.layer.lock) c.globalCompositeOperation = 'source-atop'; c.drawImage(buf, 0, 0); c.restore();
       bctx.clearRect(0, 0, W, H);
     }
+    if (drawing.kind === 'eraser') {
+      const u = state.undo[state.undo.length - 1];
+      if (u && u.snap && u.layerId === drawing.layer.id) u.boom = boomErased(drawing.layer, u.snap);
+    }
     drawing = null;
     requestRender();
     renderLayers(); renderFrames();
@@ -4546,6 +4569,16 @@ body.phone #ed #edAnim { display: none !important; }
   $('#selApply').addEventListener('click', commitSel);
   $('#selDel').addEventListener('click', () => {
     if (!sel) return;
+    {
+      const s = sel, hit = findLayer(s.layerId), u = state.undo[state.undo.length - 1];
+      const piece = hit && boomDraw((ctx) => {
+        const m = layerM(hit.layer, frame());
+        ctx.setTransform(m[0], m[1], m[2], m[3], m[4], m[5]);
+        ctx.translate(s.x + s.w / 2, s.y + s.h / 2); ctx.rotate(s.rot || 0); ctx.scale(s.flipH ? -1 : 1, s.flipV ? -1 : 1);
+        ctx.drawImage(s.canvas, -s.w / 2, -s.h / 2, s.w, s.h);
+      });
+      if (u && u.snap && u.layerId === s.layerId) u.boom = piece;
+    }
     sel = null; selDrag = null;
     selInfo();
     requestRender(); renderLayers(); renderFrames(); markDirty();
@@ -4990,6 +5023,7 @@ body.phone #ed #edAnim { display: none !important; }
     // la selección flotante también se descarta (antes parecía que el dibujo seguía ahí)
     if (sel && sel.layerId === l.id) { sel = null; selDrag = null; marq = null; selInfo(); }
     pushUndo(l);
+    state.undo[state.undo.length - 1].boom = boomDraw((ctx) => boomPut(ctx, l.canvas, l, frame()));
     l.ctx.clearRect(0, 0, W, H);
     requestRender(); renderLayers(); renderFrames(); markDirty();
     toast('Everything was erased in «' + l.name + '». You can undo.');
@@ -8328,6 +8362,7 @@ body.phone #ed #edAnim { display: none !important; }
     if (!COLLAB.structOK('layer', state.layers.find((l) => l.id === id) || null)) return;
     if (state.layers.length <= 1) { toast('At least one layer has to remain.'); return; }
     const i = idxOf(id); if (i < 0) return;
+    if (state.layers[i].visible) boomDraw((ctx) => boomPut(ctx, state.layers[i].canvas, state.layers[i], frame()));
     state.layers.splice(i, 1);
     pruneRig();
     if (state.activeId === id) state.activeId = state.layers[Math.min(i, state.layers.length - 1)].id;
@@ -8805,6 +8840,7 @@ body.phone #ed #edAnim { display: none !important; }
     commitSel(); cancelText();
     if (!COLLAB.structOK('frame', state.frames[i] || null)) return;
     if (state.frames.length <= 1) { toast('At least one frame has to remain.'); return; }
+    boomFrame(state.frames[i]);
     state.frames.splice(i, 1);
     pruneRig();
     if (state.fi >= state.frames.length) state.fi = state.frames.length - 1;
