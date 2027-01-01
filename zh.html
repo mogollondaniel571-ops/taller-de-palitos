@@ -11372,7 +11372,7 @@ body.clean .work { grid-template-columns: minmax(0, 1fr) !important; }
     for (const b of document.querySelectorAll('#edExpBox [data-h]')) b.addEventListener('click', () => { expH = +b.dataset.h; for (const x of document.querySelectorAll('#edExpBox [data-h]')) x.setAttribute('aria-pressed', String(x === b)); });
     $('#edExport').addEventListener('click', () => {
       if (!E.clips.length) { toast('先放至少一个场景。'); return; }
-      stop(); $('#edExpMsg').textContent = '持续 ' + fmt(videoEnd()) + ' · 形状 ' + (E.ratio === 'auto' ? '和你的动画一样' : E.ratio) + '.'; $('#edExpBox').hidden = false;
+      stop(); $('#edExpMsg').textContent = '持续 ' + fmt(videoEnd()) + (E.ratio === 'auto' ? '' : ' · ' + E.ratio); $('#edExpBox').hidden = false;
     });
     $('#edExpClose').addEventListener('click', () => { if (expBusy2) expStop = true; else $('#edExpBox').hidden = true; });
     $('#edExpGo').addEventListener('click', () => exportE());
@@ -11438,7 +11438,7 @@ body.clean .work { grid-template-columns: minmax(0, 1fr) !important; }
         try { enc.close(); } catch (_) {}
         if (err || !avcC || !samples.length) throw err || new Error('空');
         const blob = new Blob([mp4Mux(w, h, fps, samples, avcC, au)], { type: 'video/mp4' });
-        const filename = '我的视频 ' + new Date().toISOString().slice(0, 10) + '.mp4';
+        const filename = '我的视频 ' + new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10) + '.mp4';
         if (downloads) await downloads.save({ filename, data: blob });
         else { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 20000); }
         msg('✅ 完成：「' + filename + '» (' + (blob.size / 1048576).toFixed(1) + ' MB' + (au ? '，有声音' : '') + '）。在「下载」文件夹里。' + (conSon && !au ? ' 注意：这个浏览器不能把音频放进 MP4，所以导出是无声的。' : ''));

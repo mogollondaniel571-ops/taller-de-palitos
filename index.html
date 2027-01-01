@@ -14420,7 +14420,7 @@ p.hint:empty, #edLibTip:empty { display: none !important; }
           for (const id of ids) { const r = await audGet(id); if (!r || !r.blob) continue; const meta = Object.assign({}, r); delete meta.blob; meta._type = r.blob.type || ''; meta._size = r.blob.size; items.push(meta); blobs.push(r.blob); }
           const head = new Blob([JSON.stringify({ v: 1, edit: raw, items })]);
           const file = new Blob(['TPBK1', pad(head.size), head, ...blobs], { type: 'application/octet-stream' });
-          const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = 'taller-edit-' + new Date().toISOString().slice(0, 10) + '.tpbak'; document.body.appendChild(a); a.click(); a.remove();
+          const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = 'taller-edit-' + new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10) + '.tpbak'; document.body.appendChild(a); a.click(); a.remove();
           setTimeout(() => URL.revokeObjectURL(a.href), 60000); toast('💾 Copia guardada ({n} archivos)'.replace('{n}', items.length));
         } catch (_) { toast('No se pudo guardar la copia.'); }
       });
@@ -14795,11 +14795,11 @@ p.hint:empty, #edLibTip:empty { display: none !important; }
       const lab = (t) => { const p = document.createElement('p'); p.className = 'ed-exp-lab'; p.textContent = t; return p; };
       const fr = document.createElement('div'); fr.className = 'ed-exp-row wrapr';
       for (const f of [24, 30, 36, 50, 60]) { const b = document.createElement('button'); b.className = 'btn small'; b.type = 'button'; b.dataset.f = f; b.setAttribute('aria-pressed', String(f === 30)); b.textContent = f + ' fps' + (f > 30 ? ' 👑' : ''); b.addEventListener('click', () => { if (f > 30 && !PRO.has()) { PRO.ask('res'); return; } expFps = f; for (const x of fr.children) x.setAttribute('aria-pressed', String(x === b)); }); fr.appendChild(b); }
-      row.before(lab('Calidad')); row.after(fr); fr.before(lab('Cuadros por segundo')); fr.after(Object.assign(lab('2160p usa mucha memoria; si tu PC es flojita, mejor 1080p.'), { style: 'font-size:.72rem;opacity:.65' })); }
+      row.before(lab('Calidad')); row.after(fr); fr.before(lab('Cuadros por segundo')); }
     for (const b of document.querySelectorAll('#edExpBox [data-h]')) b.addEventListener('click', () => { expH = +b.dataset.h; for (const x of document.querySelectorAll('#edExpBox [data-h]')) x.setAttribute('aria-pressed', String(x === b)); });
     $('#edExport').addEventListener('click', () => {
       if (!E.clips.length) { toast('Primero pon al menos una escena.'); return; }
-      stop(); $('#edExpMsg').textContent = 'Dura ' + fmt(videoEnd()) + ' · forma ' + (E.ratio === 'auto' ? 'como tus animaciones' : E.ratio) + '.'; $('#edExpBox').hidden = false;
+      stop(); $('#edExpMsg').textContent = 'Dura ' + fmt(videoEnd()) + (E.ratio === 'auto' ? '' : ' · ' + E.ratio); $('#edExpBox').hidden = false;
     });
     $('#edExpClose').addEventListener('click', () => { if (expBusy2) expStop = true; else $('#edExpBox').hidden = true; });
     $('#edExpGo').addEventListener('click', () => exportE());
@@ -14869,7 +14869,7 @@ p.hint:empty, #edLibTip:empty { display: none !important; }
         try { enc.close(); } catch (_) {}
         if (err || !avcC || !samples.length) throw err || new Error('vacío');
         const blob = new Blob([mp4Mux(w, h, fps, samples, avcC, au)], { type: 'video/mp4' });
-        const filename = 'Mi video ' + new Date().toISOString().slice(0, 10) + '.mp4';
+        const filename = 'Mi video ' + new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10) + '.mp4';
         if (downloads) await downloads.save({ filename, data: blob });
         else { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 20000); }
         msg('✅ Listo: «' + filename + '» (' + (blob.size / 1048576).toFixed(1) + ' MB' + (au ? ', con sonido' : '') + '). Lo encuentras en Descargas.' + (conSon && !au ? ' Ojo: salió sin sonido porque este navegador no sabe meter audio en MP4.' : ''));
