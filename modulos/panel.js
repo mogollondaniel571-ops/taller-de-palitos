@@ -27,7 +27,7 @@ function sync(){const any=chosen().length>0,paint=tool==='paint';
 function init(){const st=el('style');st.textContent=
   '#Rp{width:284px!important}#tabs{display:grid!important;grid-template-columns:repeat(4,1fr)}#tabs button{flex-direction:column!important;gap:2px!important;padding:7px 0!important;font-size:10px!important}#tabs button i{width:auto!important;height:auto!important;font-style:normal;font-size:17px;border-radius:0!important}'+
   '#Rp .pane{padding:10px}#Rp .sec{display:flex;flex-direction:column;gap:6px}#Rp .sec[hidden],#Rp [hidden]{display:none!important}'+
-  '#Rp .gb{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}#Rp .tb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:50px;padding:5px 2px;margin:0;width:auto;height:auto;background:#2f2b38;color:#ece9f4;border:1px solid #0b0a0e;border-radius:9px;font:700 10.5px Inter,system-ui,sans-serif}#Rp .tb i{font-style:normal;font-size:18px;line-height:1}#Rp .tb small{font-size:10.5px;color:inherit;white-space:nowrap}#Rp .tb svg{display:none}#Rp .tb.on{background:#b9a6f2;color:#111}#Rp .tb:hover{outline:2px solid #ffe14d}'+
+  '#Rp .gb{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}#Rp .tb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:50px;padding:5px 2px;margin:0;width:auto;height:auto;background:#2f2b38;color:#ece9f4;border:1px solid #0b0a0e;border-radius:9px;font:700 10.5px Inter,system-ui,sans-serif}#Rp .tb i{font-style:normal;font-size:18px;line-height:1}#Rp .tb small{font-size:10.5px;color:inherit;white-space:nowrap}#Rp .tb>svg{display:none}#Rp .tb.on{background:#b9a6f2;color:#111}#Rp .tb:hover{outline:2px solid #ffe14d}'+
   '.xyz{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px}.xyz label{display:flex;align-items:center;gap:4px;font-weight:700;color:#a49fb4}.xyz input,#prNom{width:100%;min-width:0;background:#1b1922;color:#fff;border:1px solid #3a3546;border-radius:7px;padding:6px;font:600 12px Inter,system-ui,sans-serif}.xyz input:disabled,#prNom:disabled{opacity:.4}'+
   '#Rp .pane.nada>.sec{display:none}#Rp .pane.nada.pinta>.pintar{display:flex}'+
   '#Rp #fxPan{position:static!important;width:auto;max-height:none;padding:0;border:0;background:none;overflow:visible}'+
@@ -52,7 +52,7 @@ function init(){const st=el('style');st.textContent=
   const xyz=(p)=>'<div class="xyz">'+['X','Y','Z'].map(a=>`<label>${a}<input type="number" step="0.1" id="${p}${a}"></label>`).join('')+'</div>';
   const id=el('div','sec','<h4>Nombre</h4><input id="prNom" maxlength="30"><h4>Posición</h4>'+xyz('p')+'<h4>Medidas</h4>'+xyz('s'));P.pro.appendChild(id);
   const col=el('div','sec pintar'),tex=el('div','sec pintar'),forma=el('div','sec');
-  const h=t=>[...pa.querySelectorAll('h4')].find(x=>x.textContent.trim().startsWith(t));
+  const h=t=>[...pa.querySelectorAll('h4')].find(x=>{const s=x.textContent.trim();return s.startsWith(t)||!!(window.GRIco&&GRIco.texto)&&s.startsWith(GRIco.texto(t))});
   const run=(from,to,box)=>{let n=from;while(n&&n!==to){const next=n.nextElementSibling;box.appendChild(n);n=next}};
   const hR=h('Redondear'),hC=h('Color'),hT=h('Textura'),px=$g('pxBox'),dead=h('Cara elegida');
   forma.appendChild(px);run(hR,hC,forma);run(hC,hT,col);run(hT,null,tex);P.pro.append(col,tex,forma);

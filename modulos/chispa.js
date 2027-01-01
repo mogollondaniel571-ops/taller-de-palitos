@@ -17,9 +17,9 @@ document.head.append(nodo('style','',`
 .grf-b{display:inline-flex;align-items:center;gap:6px;flex:none;padding:6px 10px;border-radius:9px;border:1px solid #0b0a0e;background:#2f2b38;color:#f3f1f8;font:700 12px Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
 .grf-b:hover{background:#3b3647}
 .grf-b.fuego.apagado i{filter:grayscale(1);opacity:.6}
-.grf-b.fuego i{font-style:normal;display:inline-block;transform-origin:50% 90%;animation:grf-llama .9s ease-in-out infinite alternate}
+.grf-b.fuego i{font-style:normal;display:inline-block;transform-origin:50% 90%}.grf-b.fuego:hover i{animation:grf-fuego .45s ease-in-out infinite alternate}
 .grf-b.fuego.sube{animation:grf-sube .7s}
-@keyframes grf-llama{to{transform:scale(1.12,.92) rotate(5deg)}}
+@keyframes grf-fuego{to{transform:scale(1.12,.92) rotate(5deg)}}
 @keyframes grf-sube{40%{transform:scale(1.4);box-shadow:0 0 18px #ff9d3c}}
 #grf-capa{position:fixed;inset:0;pointer-events:none;z-index:2147483000}
 #grf-carga{position:fixed;left:50%;bottom:28px;translate:-50% 0;width:min(460px,90vw);height:96px;z-index:2147483001;pointer-events:none;color:#f3f1f8}

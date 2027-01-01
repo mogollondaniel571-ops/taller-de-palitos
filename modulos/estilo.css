@@ -125,14 +125,6 @@ html body.gr-nom:not(.focus) .quickbar>*{flex:none}
 
 /* ===== una sola barra de arriba para todas las herramientas =====
    logo · proyecto · mochila · IA · los pisos (icono arriba, nombre abajo) · acciones */
-:is(#top,.bar) .gr-brand,#top .marca{order:-4}
-#grp-btn{order:-3}#gm-btn{order:-2}#gia-btn{order:-1}
-:is(#top,.bar) :is(a.mod,span.mod),#top>:is(a,.act){display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2px;flex:none;height:40px;min-width:58px;padding:0 7px!important;font-size:13px!important;line-height:1.05;white-space:nowrap}
-:is(#top,.bar) :is(a.mod,span.mod) b,#top>a b,#top>.act{margin:0!important;letter-spacing:0!important;color:inherit!important}
-:is(#top,.bar) :is(a.mod,span.mod) b,#top>a b{font:700 10px/1.1 Inter,system-ui,sans-serif!important}
-#top>.act{font:700 10px/1.1 Inter,system-ui,sans-serif!important;color:#111!important}
-.bar #info:empty{display:none}
-@media(max-width:1180px){#top>a b{display:block!important}}
 
 /* columnas de partículas y fuentes: cada botón con su nombre */
 .rail .rb[data-nom]{width:54px;height:46px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
@@ -155,8 +147,6 @@ html body.gr-nom:not(.focus) .quickbar>*{flex:none}
 
 /* botón Pisos y el edificio */
 button.grx-pisos{cursor:pointer}
-:is(#top,.bar)>button.grx-pisos{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;flex:none;width:auto;height:40px;min-width:52px;margin:0;padding:0 8px;font:700 13px Inter,system-ui,sans-serif;background:#2f2b38;border:1px solid #ffd84d;border-radius:10px;color:#ece9f4}
-:is(#top,.bar)>button.grx-pisos b{font:700 10px/1.1 Inter,system-ui,sans-serif;margin:0;color:#ffd84d}
 .grx-pisos.btn b{font:inherit}
 #grx-edif{position:fixed;inset:0;z-index:450;display:flex;align-items:center;justify-content:center;background:#0b0a0ed9;animation:grx-fundido .18s}
 #grx-edif.fuera{opacity:0;transition:opacity .17s;pointer-events:none}
@@ -204,19 +194,6 @@ button.grx-pisos{cursor:pointer}
 @keyframes grx-z{0%{opacity:0;translate:0 0}30%{opacity:1}100%{opacity:0;translate:16px -44px}}
 @keyframes grx-susto{30%{translate:0 -34px;rotate:-9deg}100%{translate:0 130%}}
 
-/* animador: la barra de arriba también con borde, icono y nombre */
-@media(min-width:1000px){
-html body header.top .top-actions .btn:not(.primary):not(.pro-btn):not(.profbtn){display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:2.6rem;min-width:3rem;padding:0 .35rem;border:1px solid var(--line);border-radius:9px;background:var(--raise);color:#ece9f4}
-html body header.top .top-actions .btn:not(.primary):not(.pro-btn):not(.profbtn) .t{display:block!important;margin:0;font:700 .58rem/1.05 Inter,system-ui,sans-serif;white-space:nowrap}
-html body header.top .top-actions .btn:not(.primary):not(.pro-btn) svg{width:17px;height:17px;flex:none}
-html body header.top .top-actions .btn.grx-pisos{border-color:#ffd84d;font-size:.85rem;line-height:1}
-html body header.top .top-actions .btn.grx-pisos b{font:700 .58rem/1.05 Inter,system-ui,sans-serif;color:#ffd84d}
-html body header.top .top-actions .vsep{display:none}
-html body header.top .name-field{display:flex;flex-direction:row;align-items:center;gap:6px;width:auto;flex:0 1 24rem;max-width:24rem}
-html body header.top .name-field input{flex:1;min-width:6rem;font-size:.85rem}
-html body header.top .sizetag{flex:none;font-size:.68rem;overflow:hidden}
-}
-@media(max-width:1760px){html body header.top .brand span{display:none}}
 /* editor de video en pantallas de laptop: la barra cabe en una sola fila */
 @media(min-width:1440px) and (max-width:1700px){
 html body #ed .ed-bar{gap:2px;padding-inline:6px}

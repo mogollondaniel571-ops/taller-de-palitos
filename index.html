@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head><script>window.__recKd=null;window.addEventListener("keydown",function(e){if(window.__recKd)window.__recKd(e)},true);</script>
-<meta charset="utf-8">
+<meta charset="utf-8"><script src="modulos/iconos.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -9,10 +9,10 @@
 <meta name="apple-mobile-web-app-title" content="Stickman">
 <meta name="color-scheme" content="dark">
 <script>
-(function(){var ME='es',F={"es": "./", "en": "en.html"},L=null;window.__tpLang={me:ME,f:F};/*v116-lang*/try{L=localStorage.getItem('tp-lang');}catch(e){}
+(function(){var ME='es',F={"es": "./", "en": "en.html", "pt": "./"},L=null;window.__tpLang={me:ME,f:F};/*v116-lang*/try{L=localStorage.getItem('tp-lang');}catch(e){}
 if(L&&!F[L])L=null;
-if(L&&L!==ME&&F[L]){location.replace(F[L]+location.search);return;}
-if(!L){/*v196: primera vez, el idioma del navegador*/L=/^es/i.test(navigator.language||'es')?'es':'en';try{localStorage.setItem('tp-lang',L);}catch(e){}if(L!==ME){location.replace(F[L]+location.search);return;}}
+if(L&&L!==ME&&F[L]&&F[L]!==F[ME]){location.replace(F[L]+location.search);return;}
+if(!L){/*v196: primera vez, el idioma del navegador*/L=/^es/i.test(navigator.language||'es')?'es':/^pt/i.test(navigator.language)?'pt':'en';try{localStorage.setItem('tp-lang',L);}catch(e){}if(F[L]!==F[ME]){location.replace(F[L]+location.search);return;}}
 window.TP_LANG=ME;})();
 </script>
 <title>Game Resources Creator</title>
@@ -1604,7 +1604,7 @@ body.phone #ed #edAnim { display: none !important; }
 p.hint:empty, #edLibTip:empty { display: none !important; }
 </style>
 
-<link rel="stylesheet" href="modulos/estilo.css"><script src="modulos/ascensor.js"></script><script src="modulos/estilo.js" defer></script><script src="modulos/extras.js" defer></script><script src="modulos/chispa.js" defer></script><script src="modulos/interfaz.js" defer></script><script src="modulos/animas.js" defer></script><script src="modulos/explota.js" defer></script><script src="modulos/camino.js" defer></script>
+<link rel="stylesheet" href="modulos/estilo.css"><script src="modulos/ascensor.js"></script><script src="modulos/estilo.js" defer></script><script src="modulos/extras.js" defer></script><script src="modulos/chispa.js" defer></script><script src="modulos/interfaz.js" defer></script><script src="modulos/animas.js" defer></script><script src="modulos/explota.js" defer></script><script src="modulos/camino.js" defer></script><link rel="stylesheet" href="modulos/marco.css"><script src="modulos/marco.js" defer></script>
 </head>
 <body>
 <script src="modulos/intro.js"></script>
@@ -1627,7 +1627,7 @@ p.hint:empty, #edLibTip:empty { display: none !important; }
       <button class="btn" id="btnTemplates" type="button" hidden>Ver plantillas</button>
       <button class="btn" id="btnFile" type="button" aria-haspopup="menu" title="Guardar, abrir y más"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="t">Archivo</span></button>
       <button class="btn" id="btnEditor" type="button"><span class="t">🎬 Editor</span></button>
-      <button class="btn primary" id="btnExport" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M10 9l5 3-5 3z"/></svg><span class="t">Exportar video</span></button>
+      <button class="btn primary" id="btnExport" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M10 9l5 3-5 3z"/></svg><span class="t">Exportar</span></button>
       <input id="importFile" type="file" accept=".json,application/json" hidden>
       <button class="btn" id="btnRoom" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M15 14.2c3 0 6 1.6 6 5.8"/></svg><span class="t">Sala</span><span class="cnt" id="roomCnt" hidden></span></button>
       <button class="btn profbtn" id="btnProfile" type="button" aria-haspopup="menu" title="Tu perfil"></button>
@@ -1704,7 +1704,7 @@ p.hint:empty, #edLibTip:empty { display: none !important; }
       <div class="tool-group" id="camOpts" hidden>
         <label>Cámara</label>
         <p class="hint" id="camInfo"></p>
-        <label for="camZoom">Acercar <span id="camZoomOut">1.0</span>×</label>
+        <label for="camZoom">Acercar <span><span id="camZoomOut">1.0</span>×</span></label>
         <input id="camZoom" type="range" min="100" max="500" value="100">
         
         <button class="btn small" id="camClear" type="button">Quitar de este frame</button>
@@ -1771,7 +1771,7 @@ p.hint:empty, #edLibTip:empty { display: none !important; }
       <div class="tool-group">
         <label for="size">Grosor <span id="sizeOut">6</span></label>
         <input id="size" type="range" min="1" max="60" value="6">
-        <label for="opa">Opacidad <span id="opaOut">100</span>%</label>
+        <label for="opa">Opacidad <span><span id="opaOut">100</span>%</span></label>
         <input id="opa" type="range" min="5" max="100" value="100">
         <label for="stab">Pulso <span id="stabOut">5</span></label>
         <input id="stab" type="range" min="0" max="10" value="5">
@@ -1785,7 +1785,7 @@ p.hint:empty, #edLibTip:empty { display: none !important; }
         <input id="onionPrev" type="range" min="0" max="3" value="1">
         <label for="onionNext">Frames después (azul) <span id="onionNextOut">1</span></label>
         <input id="onionNext" type="range" min="0" max="3" value="1">
-        <label for="onionOp">Intensidad <span id="onionOpOut">30</span>%</label>
+        <label for="onionOp">Intensidad <span><span id="onionOpOut">30</span>%</span></label>
         <input id="onionOp" type="range" min="10" max="70" value="30">
       </div>
       <div class="tool-group">
@@ -1803,9 +1803,9 @@ p.hint:empty, #edLibTip:empty { display: none !important; }
             <button class="btn small" id="refToggle" type="button">Ocultar</button>
             <button class="btn small" id="refRemove" type="button">Quitar</button>
           </div>
-          <label for="refOp">Opacidad <span id="refOpOut">50</span>%</label>
+          <label for="refOp">Opacidad <span><span id="refOpOut">50</span>%</span></label>
           <input id="refOp" type="range" min="5" max="100" value="50">
-          <label for="refSize">Tamaño <span id="refSizeOut">100</span>%</label>
+          <label for="refSize">Tamaño <span><span id="refSizeOut">100</span>%</span></label>
           <input id="refSize" type="range" min="20" max="300" value="100">
           <button class="btn small" id="refMove" type="button" aria-pressed="false">Mover imagen</button>
           
@@ -3136,7 +3136,7 @@ p.hint:empty, #edLibTip:empty { display: none !important; }
     if (!MODE_NAMES[state.mode]) state.mode = 'anim';
     document.body.dataset.mode = state.mode;
     const bt = $('#btnExport .t');
-    if (bt) bt.textContent = state.mode === 'anim' ? 'Exportar video' : 'Guardar imagen';
+    if (bt) bt.textContent = state.mode === 'anim' ? 'Exportar' : 'Guardar';
     if (state.mode !== 'anim') { state.camMode = false; state.camView = false; state.onion = false; }
     state.guide = 0;
     const gb = $('#btnGuides'); if (gb) gb.setAttribute('aria-pressed', 'false');
@@ -10316,12 +10316,9 @@ p.hint:empty, #edLibTip:empty { display: none !important; }
     function langMenu() {
       menu.textContent = '';
       const LG = window.__tpLang || { me: 'es', f: {} };
-      [['es','Español'],['en','English']].forEach(([k, n]) => {
-        menu.append(menuBtn((k === LG.me ? '✓ ' : '\u2003') + n, () => {
-          closeMenu();
-          try { localStorage.setItem('tp-lang', k); } catch (_) {}
-          if (k !== LG.me && LG.f[k]) location.href = LG.f[k] + location.search; else if (k === LG.me) { /* ya está */ }
-        }));
+      let now = LG.me; try { now = localStorage.getItem('tp-lang') || LG.me; } catch (_) {}
+      [['es','Español'],['en','English'],['pt','Português']].forEach(([k, n]) => {
+        menu.append(menuBtn((k === now ? '✓ ' : '\u2003') + n, () => { closeMenu(); if (k !== now && window.GRMarco) GRMarco.ponerIdioma(k); }));
       });
       placeMenu(btn);
     }
@@ -17231,12 +17228,12 @@ p.hint:empty, #edLibTip:empty { display: none !important; }
   if (!work || $('.rail')) return;
   const L = (document.documentElement.lang || 'es').slice(0, 2);
   const T = {
-    es: { mode: 'Modo', draw: 'Dibujo', anim: 'Animar', skel: 'Esqueleto', video: 'Editor de video', pen: 'Pincel', eraser: 'Borrador', fill: 'Relleno', lasso: 'Lazo', shapes: 'Formas', text: 'Texto', sel: 'Selección', grad: 'Degradado y fondos', liq: 'Licuar', pick: 'Cuentagotas', cam: 'Cámara', img: 'Imagen', tTool: 'Herramienta', tFx: 'Efectos', tLay: 'Capas', tap2: 'Toca otra vez para usar' },
-    en: { mode: 'Mode', draw: 'Draw', anim: 'Animate', skel: 'Skeleton', video: 'Video editor', pen: 'Brush', eraser: 'Eraser', fill: 'Fill', lasso: 'Lasso', shapes: 'Shapes', text: 'Text', sel: 'Selection', grad: 'Gradient and backgrounds', liq: 'Liquify', pick: 'Eyedropper', cam: 'Camera', img: 'Image', tTool: 'Tool', tFx: 'Effects', tLay: 'Layers', tap2: 'Tap again to use' },
-    fr: { mode: 'Mode', draw: 'Dessin', anim: 'Animer', skel: 'Squelette', video: 'Montage vidéo', pen: 'Pinceau', eraser: 'Gomme', fill: 'Remplissage', lasso: 'Lasso', shapes: 'Formes', text: 'Texte', sel: 'Sélection', grad: 'Dégradé et fonds', liq: 'Liquéfier', pick: 'Pipette', cam: 'Caméra', img: 'Image', tTool: 'Outil', tFx: 'Effets', tLay: 'Calques', tap2: 'Touchez encore pour utiliser' },
-    ja: { mode: 'モード', draw: '描画', anim: 'アニメ', skel: 'スケルトン', video: '動画編集', pen: 'ブラシ', eraser: '消しゴム', fill: '塗りつぶし', lasso: 'なげなわ', shapes: '図形', text: 'テキスト', sel: '選択', grad: 'グラデーションと背景', liq: 'ゆがみ', pick: 'スポイト', cam: 'カメラ', img: '画像', tTool: 'ツール', tFx: 'エフェクト', tLay: 'レイヤー', tap2: 'もう一度タップで使用' }
+    es: { make: 'Crear', see: 'Ayudas', mode: 'Modo', draw: 'Dibujo', anim: 'Animar', skel: 'Esqueleto', video: 'Editor de video', pen: 'Pincel', eraser: 'Borrador', fill: 'Relleno', lasso: 'Lazo', shapes: 'Formas', text: 'Texto', sel: 'Selección', grad: 'Degradado y fondos', liq: 'Licuar', pick: 'Cuentagotas', cam: 'Cámara', img: 'Imagen', tTool: 'Herramienta', tFx: 'Efectos', tLay: 'Capas', tap2: 'Toca otra vez para usar' },
+    en: { make: 'Create', see: 'Helpers', mode: 'Mode', draw: 'Draw', anim: 'Animate', skel: 'Skeleton', video: 'Video editor', pen: 'Brush', eraser: 'Eraser', fill: 'Fill', lasso: 'Lasso', shapes: 'Shapes', text: 'Text', sel: 'Selection', grad: 'Gradient and backgrounds', liq: 'Liquify', pick: 'Eyedropper', cam: 'Camera', img: 'Image', tTool: 'Tool', tFx: 'Effects', tLay: 'Layers', tap2: 'Tap again to use' },
+    fr: { make: 'Créer', see: 'Aides', mode: 'Mode', draw: 'Dessin', anim: 'Animer', skel: 'Squelette', video: 'Montage vidéo', pen: 'Pinceau', eraser: 'Gomme', fill: 'Remplissage', lasso: 'Lasso', shapes: 'Formes', text: 'Texte', sel: 'Sélection', grad: 'Dégradé et fonds', liq: 'Liquéfier', pick: 'Pipette', cam: 'Caméra', img: 'Image', tTool: 'Outil', tFx: 'Effets', tLay: 'Calques', tap2: 'Touchez encore pour utiliser' },
+    ja: { make: '作成', see: '補助', mode: 'モード', draw: '描画', anim: 'アニメ', skel: 'スケルトン', video: '動画編集', pen: 'ブラシ', eraser: '消しゴム', fill: '塗りつぶし', lasso: 'なげなわ', shapes: '図形', text: 'テキスト', sel: '選択', grad: 'グラデーションと背景', liq: 'ゆがみ', pick: 'スポイト', cam: 'カメラ', img: '画像', tTool: 'ツール', tFx: 'エフェクト', tLay: 'レイヤー', tap2: 'もう一度タップで使用' }
   }[L] || null;
-  const t = T || { mode: 'Modo', draw: 'Dibujo', anim: 'Animar', skel: 'Esqueleto', video: 'Editor de video', pen: 'Pincel', eraser: 'Borrador', fill: 'Relleno', lasso: 'Lazo', shapes: 'Formas', text: 'Texto', sel: 'Selección', grad: 'Degradado y fondos', liq: 'Licuar', pick: 'Cuentagotas', cam: 'Cámara', img: 'Imagen', tTool: 'Herramienta', tFx: 'Efectos', tLay: 'Capas', tap2: 'Toca otra vez para usar' };
+  const t = T || { make: 'Crear', see: 'Ayudas', mode: 'Modo', draw: 'Dibujo', anim: 'Animar', skel: 'Esqueleto', video: 'Editor de video', pen: 'Pincel', eraser: 'Borrador', fill: 'Relleno', lasso: 'Lazo', shapes: 'Formas', text: 'Texto', sel: 'Selección', grad: 'Degradado y fondos', liq: 'Licuar', pick: 'Cuentagotas', cam: 'Cámara', img: 'Imagen', tTool: 'Herramienta', tFx: 'Efectos', tLay: 'Capas', tap2: 'Toca otra vez para usar' };
 
   const ic = {
     anim: '<circle cx="12" cy="5" r="2.5"/><path d="M12 8v7M12 10l-5 3M12 10l5 3M12 15l-4 6M12 15l4 6"/>',
@@ -17269,27 +17266,22 @@ p.hint:empty, #edLibTip:empty { display: none !important; }
     { cap: t.mode },
     { id: 'anim', mode: 1, tip: t.anim, act: () => { if (pressed('#toolSkel')) $('#toolSkel').click(); }, on: () => !pressed('#toolSkel') },
     { id: 'skel', mode: 1, tip: t.skel, k: 'K', act: () => { if (!pressed('#toolSkel')) $('#toolSkel').click(); setTab('tool'); }, on: () => pressed('#toolSkel') },
-    { id: 'video', mode: 1, tip: t.video, act: () => GRAsc.ir('video'), on: () => false },
-    { id: 'typo', mode: 1, tip: 'Creador de fuentes', act: () => { GRAsc.ir('fuentes'); }, on: () => false },
-    { id: 'part', mode: 1, tip: 'Editor de partículas', act: () => { GRAsc.ir('particulas'); }, on: () => false },
-    { id: 'm3d', mode: 1, tip: 'Modelador 3D', act: () => { GRAsc.ir('modelador'); }, on: () => false },
-    { id: 'spr', mode: 1, tip: 'Pixel art (Sprites)', act: () => { GRAsc.ir('sprites'); }, on: () => false },
-    { id: 'explo', mode: 1, tip: 'Explorar', act: () => { GRAsc.ir('explorar'); }, on: () => false },
     { sep: 1 }, { cap: t.draw },
     { id: 'pen', tip: t.pen, k: 'B', act: () => key('b'), on: () => anyPressed('.tools .brushes') && !pressed('#toolSkel') },
     { id: 'eraser', tip: t.eraser, k: 'E', act: () => $('#toolEraser').click(), on: () => pressed('#toolEraser') },
     { id: 'fill', tip: t.fill, k: 'G', act: () => $('#toolFill').click(), on: () => pressed('#toolFill') },
     { id: 'lasso', tip: t.lasso, k: 'L', act: () => $('#toolLasso').click(), on: () => pressed('#toolLasso') },
-    { id: 'shapes', tip: t.shapes, act: () => { const s = $('#shapes [aria-pressed="true"]') || $('#shapes button'); if (s) s.click(); setTab('tool'); }, on: () => anyPressed('#shapes') },
-    { id: 'text', tip: t.text, k: 'T', act: () => $('#toolText').click(), on: () => pressed('#toolText') },
     { id: 'sel', tip: t.sel, k: 'V', act: () => $('#toolSel').click(), on: () => pressed('#toolSel') },
     { id: 'quick', tip: 'Pincel rápido (grosor y opacidad)', act: () => $('#toolQuick').click(), on: () => pressed('#toolQuick') },
-    { id: 'pick', tip: t.pick, k: 'I', act: () => $('#btnPick').click(), on: () => pressed('#btnPick') },
+    { sep: 1 }, { cap: t.make },
+    { id: 'shapes', tip: t.shapes, act: () => { const s = $('#shapes [aria-pressed="true"]') || $('#shapes button'); if (s) s.click(); setTab('tool'); }, on: () => anyPressed('#shapes') },
+    { id: 'text', tip: t.text, k: 'T', act: () => $('#toolText').click(), on: () => pressed('#toolText') },
+    { id: 'img', tip: t.img, act: () => $('#toolImg').click(), on: () => false },
     { id: 'grad', tip: t.grad, act: () => $('#toolGrad').click(), on: () => { const g = document.getElementById('grPanel'); return !!g && !!g.offsetParent; } },
     { id: 'liq', tip: t.liq, act: () => $('#toolLiq').click(), on: () => { const g = document.getElementById('lqPanel'); return !!g && !!g.offsetParent; } },
-    { sep: 1 },
-    { id: 'cam', tip: t.cam, k: 'C', act: () => $('#btnCam').click(), on: () => pressed('#btnCam') },
-    { id: 'img', tip: t.img, act: () => $('#toolImg').click(), on: () => false }
+    { sep: 1 }, { cap: t.see },
+    { id: 'pick', tip: t.pick, k: 'I', act: () => $('#btnPick').click(), on: () => pressed('#btnPick') },
+    { id: 'cam', tip: t.cam, k: 'C', act: () => $('#btnCam').click(), on: () => pressed('#btnCam') }
   ];
 
   const rail = document.createElement('nav');
@@ -17348,7 +17340,8 @@ p.hint:empty, #edLibTip:empty { display: none !important; }
   const tabs = document.createElement('div');
   tabs.className = 'rtabs';
   tabs.setAttribute('role', 'tablist');
-  const defs = [['tool', t.tTool, 'var(--c-anim)'], ['fx', t.tFx, 'var(--c-fx)'], ['layers', t.tLay, 'var(--c-skel)']];
+  const movil = window.matchMedia && matchMedia('(max-width: 760px)').matches;
+  const defs = [['tool', t.tTool, 'var(--c-anim)'], ['fx', t.tFx, 'var(--c-fx)'], ...(movil ? [['layers', t.tLay, 'var(--c-skel)']] : [])];
   for (const [id, name, col] of defs) {
     const b = document.createElement('button');
     b.type = 'button'; b.setAttribute('role', 'tab'); b.dataset.tab = id;
@@ -17365,7 +17358,7 @@ p.hint:empty, #edLibTip:empty { display: none !important; }
   }
   let start = 'tool';
   try { start = localStorage.getItem('tp-rtab') || 'tool'; } catch (_) {}
-  setTab(/^(tool|fx|layers)$/.test(start) ? start : 'tool');
+  setTab(/^(tool|fx)$/.test(start) || (movil && start === 'layers') ? start : 'tool');
 
   // El viejo botón de "Animación" ya está en la columna de modos
   const sk = $('#toolSkel');

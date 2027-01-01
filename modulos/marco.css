@@ -1,0 +1,179 @@
+/* Marco común: la misma barra, menús, pestañas y barra de estado en todas las herramientas. */
+:root{--gm-alto:44px;--gm-pie:24px;--gm-fondo:#1d1b23;--gm-panel:#26232e;--gm-boton:#2a2732;--gm-borde:#3a3546;--gm-linea:#0b0a0e;--gm-tinta:#ece9f4;--gm-suave:#a49fb4;--gm-acento:#b9a6f2;--gm-sale:cubic-bezier(.16,1,.3,1)}
+@view-transition{navigation:auto}
+
+/* ---------- la barra ---------- */
+html body .gm-barra.gm-barra{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;gap:8px!important;height:var(--gm-alto)!important;min-height:var(--gm-alto)!important;box-sizing:border-box!important;padding:0 8px!important;margin:0!important;overflow:visible!important;background:var(--gm-fondo)!important;border:0!important;border-bottom:1px solid var(--gm-linea)!important;position:relative}
+body:not(.gr-p-modelador) .gm-barra{z-index:30}
+.gr-p-modelador .gm-barra{position:fixed!important}
+.gm-izq,.gm-der{display:flex;align-items:center;gap:4px;flex:none;min-width:0}
+.gm-der{margin-left:auto}
+html body .gm-barra .gm-izq>:is(.gr-brand,.brand,.marca,.ed-title){display:flex!important;align-items:center;margin:0 4px 0 0!important;padding:0!important;font-size:0!important;order:0!important;flex:none}
+.gm-barra .gm-izq>:is(.gr-brand,.brand,.marca,.ed-title)>:not(.logo){display:none!important}
+.gm-barra .logo{width:28px!important;height:28px!important;cursor:pointer}
+.gm-oculto{display:none!important}
+
+html body .gm-btn.gm-btn{display:inline-flex;flex-direction:row;align-items:center;justify-content:center;gap:6px;height:31px;min-height:0;min-width:31px;width:auto;margin:0;padding:0 9px;box-sizing:border-box;background:var(--gm-boton);color:var(--gm-tinta);border:1px solid var(--gm-borde);border-radius:8px;font:600 12.5px/1 Inter,system-ui,sans-serif;letter-spacing:0;text-transform:none;white-space:nowrap;cursor:pointer;box-shadow:none;flex:none}
+html body .gm-btn.gm-btn:hover:not(:disabled){background:#38333f;border-color:#555066;color:#fff}
+html body .gm-btn.gm-btn.gm-abierto{background:var(--gm-acento);border-color:var(--gm-acento);color:#17151c}
+.gm-btn>gr-i{font-size:15px}
+.gm-barra .gm-m{padding:0 8px!important;gap:5px!important}
+
+/* ---------- pestañas de herramientas ---------- */
+.gm-tabs{position:relative;display:flex;align-items:center;gap:2px;flex:none;margin:0 0 0 auto;padding:3px;background:#131117;border:1px solid var(--gm-linea);border-radius:11px}
+.gm-tabs+.gm-der{margin-left:auto}
+html body .gm-tab.gm-tab{position:relative;z-index:1;display:inline-flex;flex-direction:row;align-items:center;gap:6px;height:28px;min-height:0;min-width:30px;width:auto;margin:0;padding:0 8px;background:transparent;border:1px solid transparent;border-radius:8px;color:var(--gm-suave);font:600 12px/1 Inter,system-ui,sans-serif;letter-spacing:0;text-transform:none;cursor:pointer;box-shadow:none;white-space:nowrap;transition:color .2s}
+html body .gm-tab.gm-tab:hover{color:#fff;background:#ffffff0d;translate:none}
+html body .gm-tab.gm-tab.on{color:#fff;background:transparent}
+.gm-tab>gr-i{font-size:15px;color:var(--c,inherit)}
+.gm-lomo{position:absolute;top:3px;bottom:3px;left:0;width:0;border-radius:8px;background:var(--gm-borde);box-shadow:inset 0 -2px 0 var(--c,var(--gm-acento));transition:transform .34s var(--gm-sale),width .34s var(--gm-sale)}
+
+/* ---------- menús desplegables ---------- */
+.gm-menu{position:fixed;z-index:400;min-width:248px;max-width:320px;max-height:calc(100vh - 64px);overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:2px;padding:6px;box-sizing:border-box;background:var(--gm-panel);border:1px solid var(--gm-linea);border-radius:12px;box-shadow:0 0 0 1px var(--gm-borde) inset,0 18px 44px #000a;transform-origin:var(--ox,0) 0;animation:gm-abre .18s var(--gm-sale)}
+.gm-menu[hidden]{display:none}
+@keyframes gm-abre{from{opacity:0;transform:translateY(-6px) scale(.97)}}
+.gm-parte{display:flex;flex-direction:column;gap:2px}
+.gm-parte:empty{display:none}
+.gm-sep{flex:none;height:1px;margin:4px 6px;background:var(--gm-borde)}
+.gm-tit{padding:6px 10px 2px;font:700 10px/1 Inter,system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--gm-suave)}
+html body .gm-menu.gm-menu :is(button,label.btn,a){display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:10px;flex:none;width:100%!important;min-width:0;height:auto!important;min-height:29px;margin:0!important;padding:4px 10px!important;box-sizing:border-box;background:transparent;border:1px solid var(--gm-linea);border-color:transparent;border-radius:8px;color:var(--gm-tinta);font:500 13px/1.25 Inter,system-ui,sans-serif;letter-spacing:0;text-align:left;text-transform:none;white-space:normal;cursor:pointer;box-shadow:none;translate:none;scale:none}
+html body .gm-menu.gm-menu :is(button,label.btn,a):hover:not(:disabled){background:#3a3546;border-color:#4d4760;color:#fff}
+html body .gm-menu.gm-menu button:disabled{opacity:.4;cursor:default}
+.gm-menu button>gr-i{font-size:16px;color:var(--gm-suave)}
+.gm-menu button:hover>gr-i{color:inherit}
+.gm-menu button[hidden]{display:none!important}
+.gm-menu :is(button,a)>:is(b,i){font-style:normal;font-weight:500;margin:0;color:inherit}
+.gm-menu button>.t{display:inline!important}
+.gm-menu button>svg{width:16px!important;height:16px!important;flex:none}
+.gm-menu button>small{margin-left:auto;font-size:11px;color:var(--gm-suave)}
+.gm-menu kbd{margin-left:auto;padding:0;background:none;border:0;font:600 11px/1 ui-monospace,Consolas,monospace;color:var(--gm-suave);white-space:nowrap}
+.gm-menu .gm-marca{margin-left:auto;font-size:14px;color:var(--gm-acento)}
+.gm-menu kbd+.gm-marca{margin-left:8px}
+
+/* ---------- apretado (pantallas angostas) ---------- */
+.gm-c1 .gm-m>span{display:none}
+.gm-c2 .gm-tab:not(.on)>span{display:none}
+.gm-c3 .gm-der .gm-btn:not(.primary)>:is(span,.t,b){display:none!important}
+.gm-c3 .gm-tab>span{display:none}
+.gm-c3.gm-barra{gap:5px!important}
+
+/* ---------- lo que se muda a la derecha de la barra ---------- */
+html body .gm-barra .gm-der>:is(button,a){display:inline-flex;flex-direction:row;align-items:center;justify-content:center;gap:6px;height:31px;min-height:0;min-width:31px;max-width:170px;width:auto;margin:0;padding:0 9px;box-sizing:border-box;background:var(--gm-boton);color:var(--gm-tinta);border:1px solid var(--gm-borde);border-radius:8px;font:600 12.5px/1 Inter,system-ui,sans-serif;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;box-shadow:none;flex:none}
+html body .gm-barra .gm-der>button[hidden]{display:none!important}
+html body .gm-barra .gm-der>button:hover:not(:disabled){background:#38333f;border-color:#555066}
+.gm-barra .gm-der>button>gr-i{font-size:15px}
+.gm-barra .gm-der>button>svg{width:15px!important;height:15px!important;flex:none}
+.gm-barra .gm-der>button>.t{display:inline!important;font:inherit!important;margin:0}
+html body .gm-barra .gm-der>:is(.primary,#bExp,#bEx.on,#btnExport,#edExport,#bEntrar){background:var(--gm-acento);border-color:var(--gm-acento);color:#17151c}
+html body .gm-barra .gm-der>:is(.primary,#bExp,#bEx.on,#btnExport,#edExport,#bEntrar):hover:not(:disabled){background:#cbbcf8;border-color:#cbbcf8}
+html body .gm-barra .gm-der>.pro-btn{background:#ffd84d;border-color:#ffd84d;color:#17151c}
+html body .gm-barra .gm-der>.pro-btn:hover{background:#ffe27a;border-color:#ffe27a}
+html body .gm-barra .gm-der>.icono>:is(.t,span:not(.rc-dot)),html body .gm-barra .gm-der>.icono>b{display:none!important}
+html body .gm-barra .gm-der>.icono{font-size:0;width:31px;padding:0}
+html body .gm-barra .gm-der>.icono>gr-i{font-size:15px}
+html body .gm-barra .gm-der>.profbtn{width:31px;padding:0;border-radius:50%}
+html body .gm-barra .gm-der>.name-field{display:flex;align-items:center;flex:0 1 112px;width:112px;max-width:112px;min-width:80px;margin:0}
+html body .gm-barra .gm-der>.name-field input{width:100%;min-width:0;min-height:0;height:31px;box-sizing:border-box;font-size:12.5px;border:1px solid var(--gm-borde);background:#131117}
+.gm-barra .gm-der>.name-field .sizetag{display:none}
+.gm-barra .gm-der>.sp{display:none}
+
+/* ---------- barra de estado ---------- */
+#gm-estado{position:fixed;left:0;right:0;bottom:0;height:var(--gm-pie);box-sizing:border-box;z-index:45;display:flex;align-items:center;gap:14px;padding:0 10px;background:var(--gm-fondo);border-top:1px solid var(--gm-linea);color:var(--gm-suave);font:500 11.5px/1 Inter,system-ui,sans-serif;white-space:nowrap;overflow:hidden;view-transition-name:gm-pie}
+#gm-estado .gm-pista{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:14px}
+#gm-estado .gm-pista>span{display:inline-flex;align-items:center;gap:5px}
+#gm-estado kbd{display:inline-block;min-width:11px;padding:2px 5px;border:1px solid var(--gm-borde);border-bottom-width:2px;border-radius:4px;background:#131117;color:var(--gm-tinta);font:600 10px/1.2 ui-monospace,Consolas,monospace;text-align:center}
+#gm-estado .gm-pista b{color:var(--gm-tinta);font-weight:600}
+#gm-estado #status,#gm-estado #workTime{margin:0;font-size:11.5px;color:inherit;opacity:1}
+#gm-estado .gm-idioma{height:18px;padding:0 6px;display:inline-flex;align-items:center;gap:5px;background:none;border:1px solid transparent;border-radius:5px;color:inherit;font:inherit;cursor:pointer}
+#gm-estado .gm-idioma:hover{border-color:var(--gm-borde);color:#fff}
+
+/* ---------- cada herramienta deja sitio al marco ---------- */
+html body.gr-p-animador .app{height:calc(100% - var(--gm-pie))!important}
+html body.gr-p-animador #ed{bottom:var(--gm-pie)}
+html body.gr-p-animador .gm-barra.top{view-transition-name:gm-barra}
+body.gr-p-modelador .gm-barra,body.gr-p-sprites .gm-barra,body.gr-p-particulas .gm-barra,body.gr-p-fuentes .gm-barra,body.gr-p-explorar .gm-barra{view-transition-name:gm-barra}
+html body.gr-p-modelador :is(.rail,#Rp){top:var(--gm-alto)!important;bottom:var(--gm-pie)!important}
+html body.gr-p-modelador :is(#cp,#hint){margin-bottom:var(--gm-pie)}
+html body.gr-p-modelador #views{top:52px}
+html body.gr-p-modelador #menu{top:46px}
+html body.gr-p-sprites{grid-template-rows:var(--gm-alto) 1fr 128px!important;height:calc(100% - var(--gm-pie))!important}
+html body.gr-p-sprites #menu{top:46px}
+html body.gr-p-particulas #app{grid-template-rows:var(--gm-alto) 1fr 150px!important;height:calc(100% - var(--gm-pie))!important}
+html body.gr-p-fuentes #app{grid-template-rows:var(--gm-alto) 1fr!important;height:calc(100% - var(--gm-pie))!important}
+html body.gr-p-explorar{height:calc(100% - var(--gm-pie))!important}
+
+/* los avisos salen por encima de la barra de estado */
+body[class*=gr-p-] :is(#toast,#aviso,#msg,.toast){margin-bottom:var(--gm-pie)}
+
+/* ---------- animador: capas siempre a la vista (como en Blender), propiedades debajo ---------- */
+@media (min-width:761px){
+html body.gr-p-animador:not(.focus):not(.clean) .work{grid-template-rows:minmax(160px,42%) auto minmax(0,1fr);grid-template-areas:"rail stage rlay" "rail stage rtabs" "rail stage rpanel"}
+html body.gr-p-animador:not(.focus) .work>.layers{display:flex!important;grid-area:rlay;border-bottom:1px solid var(--gm-linea);overflow:hidden}
+html body.gr-p-animador:not(.focus) .work>.tools{grid-area:rpanel}
+html body.gr-p-animador:not(.focus) .work>.rtabs{grid-area:rtabs;border-top:1px solid var(--gm-linea)}
+html body.gr-p-animador:not(.focus) .work>.rtabs button{min-height:2.2rem}
+html body.gr-p-animador:not(.focus) .layers-head{padding:.35rem .6rem}
+html body.gr-p-animador:not(.focus) .layers>:not(.layers-head){min-height:0}
+}
+html body.gr-p-animador .layers>.groupbox{flex:none;max-height:38%;overflow:auto}
+html body.gr-p-animador .layers>#layerList{flex:1 1 0;min-height:0;overflow-y:auto}
+html body.gr-p-animador .layer .pick{min-height:2rem}
+html body.gr-p-animador .layer .mini{height:2rem;width:1.9rem}
+html body.gr-p-animador .layer{grid-template-columns:1.9rem minmax(0,1fr) 1.9rem;padding:.05rem}
+html body.gr-p-animador #layerList{gap:2px;padding:4px 6px}
+html body.gr-p-animador .groupbox{padding-top:4px}
+html body.gr-p-animador .tools .swatches{grid-template-columns:repeat(8,1fr);gap:6px}
+html body.gr-p-animador .tools .swatch{aspect-ratio:1;width:100%;height:auto;min-width:0;min-height:0;padding:0}
+/* orden del panel: color y trazo primero, después los pinceles */
+html body.gr-p-animador .tools{gap:.7rem}
+.gr-p-animador .tools>.tool-group{order:6}
+.gr-p-animador .tools>.tool-group:has(>#fillOpts),.gr-p-animador .tools>:is(#camOpts,#selOpts,#fillOpts,#skelOpts){order:1}
+.gr-p-animador .tools>.tool-group:has(>#swatches){order:2}
+.gr-p-animador .tools>.tool-group:has(>#size){order:3}
+.gr-p-animador .tools>#favGroup{order:4}
+.gr-p-animador .tools>.tool-group:has(>#brushes){order:5}
+.gr-p-animador .tools>#onionOpts{order:7}
+.gr-p-animador .tools>#refGroup{order:9}
+.gr-p-animador .tools>.tool-group:has(>#toolSkel){display:none}
+.gr-p-animador .quickbar :is(#btnKeys,#btnCursor,#btnFocus){display:none!important}
+
+/* ---------- editor de video ---------- */
+html body #ed#ed .ed-bar{gap:1px;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin}
+html body #ed#ed .ed-bar .tbi{width:auto!important;min-width:40px!important;padding-inline:3px!important;flex:none}
+html body #ed#ed .ed-bar>*{flex-shrink:0}
+html body #ed#ed .ed-bar :is(#edProj,#edUndo,#edRedo){display:none!important}
+html body #ed#ed .ed-bar .ed-sep{width:1px;min-width:1px;align-self:center;height:26px;margin:0 3px;background:var(--gm-borde);opacity:1;display:block}
+html body #ed#ed .ed-bar .ed-sep+.ed-sep{display:none}
+
+/* ---------- secciones plegables de los paneles ---------- */
+.gm-plegable{cursor:pointer;user-select:none;display:flex!important;justify-content:flex-start!important;align-items:center;gap:6px}
+.gm-plegable>:is(output,span:last-child){margin-left:4px}
+.gm-plegable::before{content:'';flex:none;width:5px;height:5px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(45deg);transition:transform .2s var(--gm-sale);opacity:.8}
+.gm-plegable.gm-cerrado::before{transform:rotate(-45deg)}
+.gm-plegable:hover{color:#fff}
+.gm-plegado{display:none!important}
+.gm-despliega{animation:gm-abre .22s var(--gm-sale)}
+
+/* ---------- movimiento suave en ventanas y paneles ---------- */
+@media (prefers-reduced-motion:no-preference){
+:is(#projDlg,#tplDlg,#tplSaveDlg,#audDlg,#libDlg,#roomDlg,#profDlg,#newDlg,#imgDlg,#libSaveDlg,#armDlg,#grpDlg,#expDlg,#keysDlg,#edExpBox,#help,#modal,#velo,.grf-velo):not([hidden]){animation:gm-velo .18s ease}
+:is(#projDlg,#tplDlg,#tplSaveDlg,#audDlg,#libDlg,#roomDlg,#profDlg,#newDlg,#imgDlg,#libSaveDlg,#armDlg,#grpDlg,#expDlg,#keysDlg,#help,#modal,#velo,.grf-velo):not([hidden])>*:first-child{animation:gm-sube .28s var(--gm-sale)}
+#menu:not([hidden]),#grp.show,#cxPan,#eqPan,#grPan,#hsPan,#rbPan,#lzPan,#pnPan,#rdPan,#fxPan,#txPan,#vhPan,#textPanel:not([hidden]){animation:gm-abre .2s var(--gm-sale)}
+.tool-group:not([hidden]),.pane:not([hidden]){animation:gm-aparece .2s ease}
+}
+@keyframes gm-velo{from{opacity:0}}
+@keyframes gm-sube{from{opacity:0;transform:translateY(14px) scale(.975)}}
+@keyframes gm-aparece{from{opacity:0}}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.22s}
+::view-transition-group(gm-barra),::view-transition-group(gm-pie){animation-duration:.28s;animation-timing-function:var(--gm-sale)}
+
+/* ---------- menos cosas moviéndose sin que las toques (ahorra batería y CPU) ---------- */
+.gm-barra .grf-llama,.gm-menu .grf-llama{animation:none!important}
+.gm-menu button:hover .grf-llama{animation:grf-llama .6s ease-in-out infinite!important}
+/* pantallas de 1366: la barra del video cabe en una sola línea */
+@media (max-width:1440px){
+ html body #ed#ed .ed-bar{flex-wrap:nowrap}
+ html body #ed#ed .ed-bar .tbi{min-width:36px!important;padding-inline:1px!important}
+ html body #ed#ed .ed-bar .ed-sep{margin:0 1px}
+ html body #ed#ed .ed-bar input[type=range]{width:80px!important;flex:none}
+}

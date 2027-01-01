@@ -203,8 +203,3 @@ function arrancar(){pintar();setTimeout(pintar,2600)}
 if(document.readyState==='complete')arrancar();else addEventListener('load',arrancar);
 })();
 
-/* la barra de arriba se aprieta sola cuando no caben los botones (portátiles) */
-(()=>{const top=document.querySelector('#top')||(document.getElementById('bExp')||{}).parentElement;if(!top)return;top.classList.add('gr-top');
-const st=document.createElement('style');st.textContent='.gr-top.gr-c1 .gr-brand span,.gr-top.gr-c1>b{display:none!important}.gr-top.gr-c2{gap:3px!important;padding-left:6px!important;padding-right:6px!important}.gr-top.gr-c2 button,.gr-top.gr-c2 .mod{padding-left:6px!important;padding-right:6px!important;min-width:0!important;margin-left:0!important;margin-right:0!important}.gr-top.gr-c3 button,.gr-top.gr-c3 .mod,.gr-top.gr-c3 .mod b{font-size:10.5px!important;letter-spacing:0!important}.gr-top.gr-c3 button,.gr-top.gr-c3 .mod{padding-left:4px!important;padding-right:4px!important}.gr-top.gr-c3 .gr-brand{margin-right:2px!important}';document.head.appendChild(st);
-let t=0;const medir=()=>{top.classList.remove('gr-c1','gr-c2','gr-c3');for(const c of['gr-c1','gr-c2','gr-c3']){if(top.scrollWidth<=top.clientWidth+1)break;top.classList.add(c)}};
-const luego=()=>{clearTimeout(t);t=setTimeout(medir,120)};addEventListener('resize',luego);new MutationObserver(luego).observe(top,{childList:true,subtree:true,characterData:true});luego();setTimeout(medir,1200)})();
