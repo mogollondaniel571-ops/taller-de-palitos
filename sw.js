@@ -1,7 +1,7 @@
 // Game Resources Creator: abre al instante y funciona sin internet. Cambia VERSION en cada actualización.
-const VERSION = 'tp-v208';
+const VERSION = 'tp-v209';
 const PESADOS = 'tp-pesados'; // librerías y sonidos grandes: llevan su versión en el nombre y no se vuelven a bajar
-const MODULOS = ['anim-glb', 'anim-id', 'animar', 'ascensor', 'calco','pincel','fuentes-mas','guia','animas','explota','intro','pajaro', 'chat3d', 'chispa', 'cine-video', 'cine', 'dibujos', 'efecto-id', 'efecto3d',
+const MODULOS = ['anim-glb', 'anim-id', 'animar', 'ascensor', 'calco','pincel','fuentes-mas','guia','animas','explota','intro','pajaro','disenador', 'chat3d', 'chispa', 'cine-video', 'cine', 'dibujos', 'efecto-id', 'efecto3d',
   'equipar', 'estilo', 'explorar', 'extras', 'giro', 'grietas', 'grupos', 'herramientas3d', 'huesos', 'ia-doc', 'ia-mas', 'ia', 'interfaz', 'luces', 'mascara',
   'mochila', 'nombres', 'nube-config', 'nube', 'obj', 'panel', 'particulas3d', 'pixel3d', 'portada', 'proyectos', 'publicar', 'reducir',
   'referencia', 'revisar', 'rigs-roblox', 'sala-npc', 'sala', 'sonidos', 'texto', 'texto3d', 'texturas', 'vehiculo'];

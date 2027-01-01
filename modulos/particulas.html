@@ -129,6 +129,7 @@ a.mod:hover{background:#3a3546;color:#fff}.mod.act{background:#b9a6f2;color:#111
  <progress id="xProg" max="1" value="0" style="width:100%;display:none"></progress>
  <div class="hint" id="xInfo"></div>
 </div></div>
+<script src="disenador.js"></script>
 <script src="proyectos.js"></script>
 <script src="mochila.js"></script>
 <script src="efecto-id.js"></script>
@@ -526,10 +527,14 @@ function gen(kind,text){const tok=++gTok;gLast={t:kind,v:text};let r;
  if(kind==='mut'){const cur={layers:clone(layers),G:clone(G)};r={opts:[.5,.85,1.25].map((k,i)=>{const m=mutate(cur,k,false);m.name=curName.replace(/ mutado \d$/,'')+' mutado '+(i+1);return m}),msg:''}}
  else r=fromText(text);
  gOpts=r.opts;gFrames=[[],[],[]];gTiles.forEach(b=>{b.classList.add('ld');b.disabled=true;b.firstChild.getContext('2d').clearRect(0,0,112,112)});$('gMsg').textContent=r.msg;genThumbs(tok)}
-$('gGo').onclick=()=>gen('text',$('gTxt').value);$('gTxt').onkeydown=e=>{if(e.key==='Enter')gen('text',$('gTxt').value);e.stopPropagation()};
+/* el monito sentado encima del generador ajusta su consola antes de entregar */
+const dis=window.GRDis?GRDis.montar($('gTxt').parentElement,'consola'):null;
+const TONOS={azul:'#4aa8ff',rojo:'#ff4d4d',verde:'#57e389',morado:'#b07cff',rosa:'#ff7eb6',dorado:'#ffc93c',amarillo:'#ffe14d',naranja:'#ff8a1f',negro:'#8a8494',blanco:'#ffffff',celeste:'#8fe3ff'};
+function pedir(v){if(!v.trim()||!dis)return gen('text',v);const k=Object.keys(TONOS).find(k=>v.toLowerCase().includes(k.slice(0,-1)));dis.trabajar({color:TONOS[k]}).then(()=>gen('text',v))}
+$('gGo').onclick=()=>pedir($('gTxt').value);$('gTxt').onkeydown=e=>{if(e.key==='Enter')pedir($('gTxt').value);e.stopPropagation()};
 $('gRe').onclick=()=>gen(gLast.t,gLast.v);$('gMut').onclick=$('rMut').onclick=()=>gen('mut','');
 $('rGen').onclick=()=>{$('L').scrollTop=0;$('gTxt').focus()};$('rFire').onclick=()=>fire();
-for(const c of['explosión azul','fuego morado con chispas','magia rosa','lluvia con rayos','nieve','monedas doradas','humo negro']){const b=document.createElement('button');b.textContent=c;b.onclick=()=>{$('gTxt').value=c;gen('text',c)};$('gChips').appendChild(b)}
+for(const c of['explosión azul','fuego morado con chispas','magia rosa','lluvia con rayos','nieve','monedas doradas','humo negro']){const b=document.createElement('button');b.textContent=c;b.onclick=()=>{$('gTxt').value=c;pedir(c)};$('gChips').appendChild(b)}
 {const tip=document.createElement('div');tip.id='tip';document.body.appendChild(tip);
  document.querySelectorAll('.rb').forEach(b=>{b.addEventListener('pointerenter',e=>{if(e.pointerType==='touch')return;const r=b.getBoundingClientRect();tip.textContent=b.dataset.tip;tip.style.left=(r.right+10)+'px';tip.style.top=(r.top+r.height/2-14)+'px';tip.classList.add('show')});
   b.addEventListener('pointerleave',()=>tip.classList.remove('show'));b.addEventListener('click',()=>setTimeout(()=>tip.classList.remove('show'),700));b.setAttribute('aria-label',b.dataset.tip)})}

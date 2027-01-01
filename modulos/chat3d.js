@@ -464,7 +464,12 @@ function options(it){const d=say('<b>'+(it.n>1?it.n+' × ':'')+RECIPES[it.key][1
   d.querySelector('[data-more]').onclick=()=>{mine=++seed*31+7;fill()};fill()}
 function ask(text){text=text.trim();if(!text)return;say(esc(text),true);const items=parse(text);
   if(!items.length)return say('Todavía no sé hacer eso. Toca uno de la lista o escribe, por ejemplo, «escudo rojo».');
-  seed++;items.slice(0,4).forEach(options)}
+  seed++;disenar(items.slice(0,4))}
+/* el monito de encima del chat dibuja el plano antes de entregar las opciones */
+let dis=null;
+function disenar(items){if(!dis)return items.forEach(options);
+  let pl=[];try{pl=GRDis.plano(assemble(items[0],0,seed))}catch(_){}
+  dis.trabajar({plano:pl}).then(()=>items.forEach(options))}
 function close(){box_.classList.remove('show')}
 function build(){const st=document.createElement('style');st.textContent=
 '#chat3{position:fixed;z-index:55;right:0;top:0;bottom:0;width:340px;background:#24212bfa;border-left:1px solid #3a3546;display:none;flex-direction:column;font:13px Inter,system-ui,sans-serif;color:#ece9f4}#chat3.show{display:flex}'+
@@ -477,8 +482,9 @@ function build(){const st=document.createElement('style');st.textContent=
   document.body.appendChild(box_);log=box_.querySelector('.log');input=box_.querySelector('input');
   box_.querySelector('[data-x]').onclick=close;box_.querySelector('[data-new]').onclick=()=>{seed=1;hello()};
   box_.querySelector('form').onsubmit=e=>{e.preventDefault();ask(input.value);input.value=''};
-  log.addEventListener('click',e=>{const k=e.target.dataset.ask;if(k){say(RECIPES[k][1],true);seed++;options({key:k,n:1,scale:1})}});
+  log.addEventListener('click',e=>{const k=e.target.dataset.ask;if(k){say(RECIPES[k][1],true);seed++;disenar([{key:k,n:1,scale:1}])}});
   addEventListener('keydown',e=>{if(!box_.classList.contains('show')||!box_.contains(e.target))return;e.stopImmediatePropagation();if(e.key==='Escape')close()},true);
+  if(window.GRDis)dis=GRDis.montar(box_.querySelector('form'),'plano');
   hello()}
 function open(){if(!box_)build();if(window.GRCrack&&GRCrack.isOn()){GRCrack.off();refresh()}box_.classList.add('show');if(innerWidth>820)input.focus()}
 const b=document.createElement('button');b.id='tChat';b.textContent='💬 Crear';b.style.cssText='background:#8fdcc2;color:#111';b.onclick=()=>box_&&box_.classList.contains('show')?close():open();document.getElementById('tbar').prepend(b);
