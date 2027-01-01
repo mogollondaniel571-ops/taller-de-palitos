@@ -20,9 +20,10 @@ const ATAJOS={
  video:[[ESP,t('Reproducir','Play')],['s',t('Dividir','Split')],['b','Beat']],
  modelador:[['g',t('Mover','Move')],['r',t('Girar','Rotate')],['s',t('Tamaño','Scale')],['e',t('Extruir','Extrude')],['i',t('Insertar','Inset')],['p',t('Pintar','Paint')],['m',t('Espejo','Mirror')],['f',t('Centrar','Focus')]],
  sprites:[['b',t('Lápiz','Pencil')],['e',t('Borrar','Erase')],['g',t('Cubo','Fill')],['i',t('Gotero','Eyedropper')],['l',t('Línea','Line')],['r',t('Cuadro','Rectangle')],['c',t('Círculo','Circle')],['m',t('Mover','Move')],['h',t('Espejo ↔','Mirror ↔')],['v',t('Espejo ↕','Mirror ↕')],[ESP,t('Animar','Play')]],
+ interfaces:[['m',t('Marco','Frame')],['b',t('Botón','Button')],['t',t('Texto','Text')],['r',t('Barra','Bar')],['k',t('Icono','Icon')],['i',t('Imagen','Image')],['p',t('Probar','Test')]],
  fuentes:[['1',t('Pluma','Pen')],['2',t('Mover','Move')],['3',t('Curva','Curve')],['4',t('Borrar','Erase')],['5',t('Licuar','Liquify')],['0',t('Centrar vista','Reset view')]],
  batalla:[['b',t('Pincel','Brush')],['e',t('Borrador','Eraser')]]};
-const NOMBRES={animador:t('Animador','Animator'),video:'Video',modelador:t('3D','3D'),sprites:'Sprites',fuentes:t('Fuentes','Fonts'),batalla:t('Batalla','Battle')};
+const NOMBRES={animador:t('Animador','Animator'),video:'Video',modelador:t('3D','3D'),sprites:'Sprites',interfaces:'Interfaces',fuentes:t('Fuentes','Fonts'),batalla:t('Batalla','Battle')};
 const norma=k=>k.length===1?k.toLowerCase():k;
 const verTecla=k=>k===ESP?t('Espacio','Space'):k==='Tab'?'Tab':k.toUpperCase();
 const teclaDe=(p,orig)=>(A.teclas[p]&&A.teclas[p][orig])||orig;
@@ -78,6 +79,8 @@ function estilos(){
   '@media(max-height:900px){html.gr-z body.gr-p-sprites{grid-template-columns:calc(136px*var(--gr-z)) 1fr calc(240px*var(--gr-z))!important}}'+
   'html.gr-z .gr-p-particulas #app>:is(.rail,#L,#R){zoom:var(--gr-z)}'+
   'html.gr-z body.gr-p-particulas #app{grid-template-columns:calc(62px*var(--gr-z)) calc(262px*var(--gr-z)) 1fr calc(296px*var(--gr-z))!important;grid-template-rows:calc(var(--gm-alto)*var(--gr-z)) 1fr 150px!important}'+
+  'html.gr-z body.gr-p-interfaces>:is(#tools,#R){zoom:var(--gr-z)}html.gr-z body.gr-p-interfaces{grid-template-columns:calc(84px*var(--gr-z)) 1fr calc(290px*var(--gr-z))!important}'+
+  'html.gr-limpio body.gr-p-interfaces{grid-template-columns:0 1fr 0!important}html.gr-limpio body.gr-p-interfaces>:is(#tools,#R){visibility:hidden;overflow:hidden;min-width:0;padding:0;border:0}'+
   'html.gr-z .gr-p-fuentes #app>:is(.rail,#Rp){zoom:var(--gr-z)}'+
   'html.gr-z body.gr-p-fuentes #app{grid-template-columns:calc(62px*var(--gr-z)) 1fr calc(296px*var(--gr-z))!important;grid-template-rows:calc(var(--gm-alto)*var(--gr-z)) 1fr!important}'+
   'html.gr-z .gr-p-modelador :is(.rail,#Rp,#cp){zoom:var(--gr-z)}'+
@@ -128,7 +131,7 @@ function aplicar(){
 function poner(k,v){A[k]=v;guardar();aplicar();if(k==='uni')dispatchEvent(new Event('gr-unidades'))}
 
 /* ---------- Tab: esconder paneles (el animador ya tiene su «pantalla limpia») ---------- */
-const CON_TAB=['modelador','sprites','particulas','fuentes'];
+const CON_TAB=['modelador','sprites','particulas','fuentes','interfaces'];
 function limpio(si){
   if(si===undefined)si=!R.classList.contains('gr-limpio');
   R.classList.toggle('gr-limpio',si);let b=$('#graj-volver');

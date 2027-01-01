@@ -1,14 +1,15 @@
 /* Carga y ascensor.
    Carga: tapa la página hasta que tu proyecto guardado ya está puesto (así no parpadea vacío).
-   Ascensor: las 7 herramientas son pisos; cambiar de herramienta sube o baja y cada piso
+   Ascensor: las 8 herramientas son pisos; cambiar de herramienta sube o baja y cada piso
    del camino muestra su última imagen (o una portada si no hay). Alt + ↑ / ↓. */
 (function(){
 'use strict';
 const enMod=location.pathname.includes('/modulos/'),R=enMod?'../':'',M=enMod?'':'modulos/';
 const P=[ /* de arriba a abajo */
- {id:'animador',n:7,nombre:'Animador',icono:'✏️',color:'#b9a6f2',url:R+'index.html',arch:'index'},
- {id:'video',n:6,nombre:'Editor de video',icono:'🎬',color:'#f2a6c4',url:R+'index.html#editor-video'},
- {id:'fuentes',n:5,nombre:'Creador de fuentes',icono:'🔤',color:'#f5c98a',url:M+'fuentes.html',arch:'fuentes'},
+ {id:'animador',n:8,nombre:'Animador',icono:'✏️',color:'#b9a6f2',url:R+'index.html',arch:'index'},
+ {id:'video',n:7,nombre:'Editor de video',icono:'🎬',color:'#f2a6c4',url:R+'index.html#editor-video'},
+ {id:'fuentes',n:6,nombre:'Creador de fuentes',icono:'🔤',color:'#f5c98a',url:M+'fuentes.html',arch:'fuentes'},
+ {id:'interfaces',n:5,nombre:'Creador de interfaces',icono:'🖥',color:'#8ecbff',url:M+'interfaces.html',arch:'interfaces'},
  {id:'particulas',n:4,nombre:'Editor de partículas',icono:'✨',color:'#ffe27a',url:M+'particulas.html',arch:'particulas'},
  {id:'modelador',n:3,nombre:'Modelador 3D',icono:'🧊',color:'#9fd8a8',url:M+'modelador-3d.html',arch:'modelador-3d'},
  {id:'sprites',n:2,nombre:'Sprites',icono:'👾',color:'#8fdcc2',url:M+'sprites.html',arch:'sprites'},
@@ -43,7 +44,7 @@ const pintado=()=>new Promise(r=>{requestAnimationFrame(()=>requestAnimationFram
 
 /* ---------- última imagen de cada piso ---------- */
 function lienzo(id){
-  const s={video:'#edView',modelador:'#gl',sprites:'#cv',particulas:'#cv',fuentes:'#cv'}[id];
+  const s={video:'#edView',modelador:'#gl',sprites:'#cv',particulas:'#cv',fuentes:'#cv',interfaces:'#lz'}[id];
   if(s&&$(s))return $(s);
   let m=null,a=0;for(const c of document.querySelectorAll('canvas')){if(c.closest('#ed,#asc')||!c.getClientRects().length)continue;const r=c.getBoundingClientRect();if(r.width*r.height>a){a=r.width*r.height;m=c}}
   return m}
@@ -67,6 +68,7 @@ function arte(p){
   particulas:`<g fill="${c}">${Array.from({length:34},(_,i)=>{const a=i*2.4,r=14+i*2.4;return`<circle cx="${(160+Math.cos(a)*r).toFixed(1)}" cy="${(100+Math.sin(a)*r).toFixed(1)}" r="${(9-i*.2).toFixed(1)}"/>`}).join('')}</g>`,
   modelador:`<g stroke="#17151c" stroke-width="3" stroke-linejoin="round"><path d="M160 30l66 36-66 36-66-36z" fill="${c}"/><path d="M94 66l66 36v70l-66-36z" fill="${c}" opacity=".7"/><path d="M226 66l-66 36v70l66-36z" fill="${c}" opacity=".45"/></g>`,
   sprites:`<g fill="${c}">${['0110110','1111111','1111111','0111110','0011100','0001000'].map((f,y)=>[...f].map((v,x)=>v==='1'?`<rect x="${76+x*24}" y="${30+y*24}" width="22" height="22"/>`:'').join('')).join('')}</g>`,
+  interfaces:`<rect x="45" y="30" width="230" height="140" rx="16" fill="none" stroke="${c}" stroke-width="7"/><rect x="66" y="50" width="96" height="18" rx="9" fill="${c}"/><circle cx="246" cy="59" r="11" fill="${c}"/><rect x="110" y="92" width="100" height="30" rx="12" fill="${c}"/><rect x="110" y="130" width="100" height="22" rx="10" fill="${c}" opacity=".55"/>`,
   explorar:`<g fill="none" stroke="${c}" stroke-width="6"><circle cx="160" cy="100" r="72"/><ellipse cx="160" cy="100" rx="32" ry="72"/><path d="M88 100h144M100 62h120M100 138h120"/></g>`}[p.id];
   return'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" width="640" height="400">${d}</svg>`)}
 const miniatura=p=>leer('grc-piso-'+p.id)||arte(p);

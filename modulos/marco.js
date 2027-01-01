@@ -11,13 +11,13 @@ const RAIZ=new URL('../',document.currentScript.src).href;
 const nodo=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
 const ico=n=>window.GRIco?GRIco.icono(n):nodo('i');
 
-const PAG=document.body.dataset.pag==='batalla'?'batalla':$('header.top .top-actions')?'animador':$('#top .marca')?'explorar':$('#gl')?'modelador':$('#tools')&&$('#cv')?'sprites':$('#C')?'particulas':$('#Cp')?'fuentes':null;
+const PAG=document.body.dataset.pag==='batalla'?'batalla':$('header.top .top-actions')?'animador':$('#top .marca')?'explorar':$('#gl')?'modelador':$('#tools')&&$('#cv')?'sprites':$('#C')?'particulas':$('#Cp')?'fuentes':document.body.dataset.pag==='interfaces'?'interfaces':null;
 if(!PAG)return;
 document.body.classList.add('gr-p-'+PAG);
 
 /* ---------- las herramientas ---------- */
 const HERR=[['animador','stick',t('Animador','Animator'),'#b9a6f2'],['video','video','Video','#f2a6c4'],['sprites','pixels','Sprites','#8fdcc2'],['modelador','cube','3D','#9fd8a8'],
-  ['particulas','particles',t('Partículas','Particles'),'#ffe27a'],['fuentes','fontA',t('Fuentes','Fonts'),'#f5c98a'],['explorar','earth',t('Explorar','Explore'),'#9cc4f5'],['batalla','bolt',t('Batalla','Battle'),'#ff9d7a']];
+  ['particulas','particles',t('Partículas','Particles'),'#ffe27a'],['fuentes','fontA',t('Fuentes','Fonts'),'#f5c98a'],['interfaces','monitor','Interfaces','#8ecbff'],['explorar','earth',t('Explorar','Explore'),'#9cc4f5'],['batalla','bolt',t('Batalla','Battle'),'#ff9d7a']];
 const aqui=()=>(window.GRAsc&&GRAsc.actual())||PAG;
 function irA(id){
   if(id===aqui())return;
@@ -136,6 +136,12 @@ const CONF={
   editar:[{i:'undo',n:['Deshacer','Undo'],s:'#bUndo',k:'Ctrl+Z'},{i:'redo',n:['Rehacer','Redo'],s:'#bRedo',k:'Ctrl+Y'},'-',{i:'check',n:['Terminar trazo','Finish stroke'],s:'#bEnd',k:'Enter'},{i:'mirror',n:['Espejo','Mirror'],s:'#bMir'},{i:'rotl',n:['Letra original','Original letter'],s:'#bRest'},{i:'trash',n:['Limpiar letra','Clear letter'],s:'#bClr'}],
   ver:[paneles,colocar_],ayuda:[],mudar:[],iconos:['#bUndo','#bRedo'],
   pistas:[['1–5',t('Herramientas','Tools')],[t('Espacio + arrastrar','Space + drag'),t('Mover la vista','Pan')],[t('Supr','Del'),t('Borrar trazo','Delete stroke')],['Ctrl Z',t('Deshacer','Undo')]]},
+ interfaces:{
+  archivo:[{i:'save',n:['Guardar proyecto (.json)','Save project (.json)'],f:()=>GRInterfaz.guardar()},{i:'folderopen',n:['Abrir proyecto (.json)','Open project (.json)'],f:()=>GRInterfaz.abrir()},'-',{i:'gamepad',n:['Script para Roblox','Roblox script'],f:()=>GRInterfaz.script()},{i:'image',n:['Pantalla en PNG','Screen as PNG'],f:()=>GRInterfaz.png()},{i:'puzzle',n:['Piezas sueltas (ZIP)','Pieces (ZIP)'],f:()=>GRInterfaz.zip()},paquete],
+  editar:[{i:'undo',n:['Deshacer','Undo'],s:'#bUndo',k:'Ctrl+Z'},{i:'redo',n:['Rehacer','Redo'],s:'#bRedo',k:'Ctrl+Y'},'-',{i:'copy',n:['Duplicar','Duplicate'],k:'Ctrl+D',f:()=>GRInterfaz.duplicar()},{i:'trash',n:['Borrar','Delete'],k:'Supr',f:()=>GRInterfaz.borrar()}],
+  ver:[paneles,colocar_,{i:'grid',n:['Plantillas…','Templates…'],s:'#bPlant'},{i:'play',n:['Probar','Test'],s:'#bProbar',k:'P'}],
+  ayuda:[],mudar:[],
+  pistas:[['M B T R K I',t('Agregar pieza','Add piece')],['Ctrl D',t('Duplicar','Duplicate')],[t('Supr','Del'),t('Borrar','Delete')],['P',t('Probar','Test')]]},
  explorar:{archivo:[],editar:[],ver:[],ayuda:[],mudar:[],pistas:[]},
  batalla:{archivo:[],editar:[],ver:[],ayuda:[],mudar:[],pistas:[['B',t('Pincel','Brush')],['E',t('Borrador','Eraser')],['Ctrl Z',t('Deshacer','Undo')]]}
 };

@@ -20,6 +20,7 @@ const CONF={
  modelador:{fijo:true,p:[P('herr',t('Herramientas','Tools'),'body>.rail','izq'),P('lado',t('Panel 3D','3D panel'),'#Rp','der')]},
  sprites:{cont:'body',centro:['#stage','#B'],p:[P('herr',t('Herramientas','Tools'),'#tools','izq'),P('lado',t('Colores y ajustes','Colors and settings'),'#R','der'),P('cuadros',t('Cuadros','Frames'),'#B','abajo')]},
  particulas:{cont:'#app',centro:['#C','#B'],p:[P('herr',t('Herramientas','Tools'),'#app>.rail','izq'),P('gen',t('Generador','Generator'),'#L','izq'),P('lado',t('Propiedades','Properties'),'#R','der'),P('tiempo',t('Tiempo','Timeline'),'#B','abajo')]},
+ interfaces:{cont:'body',centro:['#stage'],p:[P('herr',t('Herramientas','Tools'),'#tools','izq'),P('lado',t('Propiedades y capas','Properties and layers'),'#R','der')]},
  fuentes:{cont:'#app',centro:['#Cp'],p:[P('herr',t('Herramientas','Tools'),'#app>.rail','izq'),P('lado',t('Letra y estilo','Letter and style'),'#Rp','der')]}};
 
 const pag=()=>{const m=document.body.className.match(/gr-p-(\w+)/);if(m&&m[1]!=='animador')return m[1];const ed=$('#ed');return ed&&!ed.hidden&&ed.getClientRects().length?'video':'animador'};

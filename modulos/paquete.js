@@ -7,7 +7,7 @@ const en=(document.documentElement.lang||'es').slice(0,2)==='en',t=(a,b)=>en?b:a
 const MAX=30*1048576,FUERA=/\.(mp4|webm|mov|mkv)$|respaldo|backup|^paquete-del-juego|^game-pack/i;
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e};
 const carpeta=()=>{const m=document.body.className.match(/gr-p-(\w+)/),p=m?m[1]:'animador';
-  return({animador:t('animaciones','animations'),modelador:t('modelos','models'),sprites:'sprites',particulas:t('particulas','particles'),fuentes:t('fuentes','fonts'),batalla:t('dibujos','drawings')})[p]||t('otros','other')};
+  return({animador:t('animaciones','animations'),modelador:t('modelos','models'),sprites:'sprites',particulas:t('particulas','particles'),fuentes:t('fuentes','fonts'),batalla:t('dibujos','drawings'),interfaces:'interfaces'})[p]||t('otros','other')};
 const abre=()=>new Promise((res,rej)=>{const r=indexedDB.open('gr-paquete',1);r.onupgradeneeded=()=>r.result.createObjectStore('f',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
 async function con(modo,fn){const db=await abre();try{return await new Promise((res,rej)=>{const x=db.transaction('f',modo),q=fn(x.objectStore('f'));x.oncomplete=()=>res(q&&q.result);x.onerror=x.onabort=()=>rej(x.error)})}finally{db.close()}}
 const todos=()=>con('readonly',s=>s.getAll()).catch(()=>[]);

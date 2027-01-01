@@ -78,7 +78,7 @@ const limpio=(s,usados,carpeta='')=>{let n=String(s||'sin nombre').replace(/[^\p
 async function juntar(){
   if(window.GRGuardar)await GRGuardar();if(window.GRProj&&GRProj.ready)await GRProj.flush();
   const db=dbName(),[tpl,lib,sfx,kv]=await Promise.all([todo(db,'templates'),todo(db,'library'),todo(db,'sfx'),llaves('gr-proyectos','kv')]);
-  const G={objetos:[],personajes:[],sonidos:[],sprites:[],fuentes:[],particulas:[],modelos:[]},u=new Set();
+  const G={objetos:[],personajes:[],sonidos:[],sprites:[],fuentes:[],particulas:[],modelos:[],interfaces:[]},u=new Set();
   for(const r of lib){if(r.png)G.objetos.push(['Objetos/'+limpio(r.name,u,'Objetos')+'.png',deData(r.png)]);if(r.m3d)G.modelos.push(['Modelos3D/'+limpio(r.name,u,'Modelos3D')+'.json',typeof r.m3d==='string'?r.m3d:JSON.stringify(r.m3d)])}
   for(const r of tpl){const n=limpio(r.name,u,'P'),c=lienzo(1280,720),x=c.getContext('2d');let hay=false;for(const l of r.layers||[])if(l.png&&l.visible!==false){x.drawImage(await carga(l.png),0,0,1280,720);hay=true}
     if(hay)G.personajes.push(['Personajes/'+n+'.png',deData(c.toDataURL())]);for(const[i,l]of(r.layers||[]).entries())if(l.png)G.personajes.push(['Personajes/'+n+' partes/'+(i+1)+' '+limpio(l.name,new Set())+'.png',deData(l.png)])}
@@ -88,6 +88,7 @@ async function juntar(){
     try{if(h==='sprites'){const j=JSON.parse(v),imgs=await Promise.all(j.frames.map(carga)),col=Math.ceil(Math.sqrt(imgs.length)),c=lienzo(j.n*col,j.n*Math.ceil(imgs.length/col)),x=c.getContext('2d');imgs.forEach((i,q)=>x.drawImage(i,(q%col)*j.n,Math.floor(q/col)*j.n));
           if(c.getContext('2d').getImageData(0,0,c.width,c.height).data.some((a,i)=>i%4===3&&a)){const n=limpio(nombres[k],u,'Sp');G.sprites.push(['Sprites/'+n+' hoja '+j.n+'px.png',deData(c.toDataURL())])}}
         else if(h==='fuentes')G.fuentes.push(['Fuentes/'+limpio(nombres[k],u,'Fuentes')+'.json',v]);
+        else if(h==='interfaces'){if(v.includes('"tipo"'))G.interfaces.push(['Interfaces/'+limpio(nombres[k],u,'Interfaces')+'.json',v])}
         else if(h==='particulas')G.particulas.push(['Particulas/'+limpio(nombres[k],u,'Particulas')+'.json',v]);
         else if(h==='modelador'&&v.includes('"verts"'))G.modelos.push(['Modelos3D/'+limpio(nombres[k],u,'Modelos3D')+'.json',v])}catch(_){}}
   return G}
@@ -105,7 +106,7 @@ UNITY
 LOS .json (modelos, fuentes, partículas)
 - Son los proyectos editables: ábrelos en su herramienta para exportar .obj, .glb, .ttf o GIF.
 `;
-const NOMBRES={objetos:['🖼 Objetos y fondos','🖼 Objects'],personajes:['🧍 Personajes','🧍 Characters'],sprites:['👾 Sprites','👾 Sprites'],sonidos:['🔊 Sonidos','🔊 Sounds'],modelos:['🧊 Modelos 3D','🧊 3D models'],fuentes:['🔤 Fuentes','🔤 Fonts'],particulas:['✨ Partículas','✨ Particles']};
+const NOMBRES={objetos:['🖼 Objetos y fondos','🖼 Objects'],personajes:['🧍 Personajes','🧍 Characters'],sprites:['👾 Sprites','👾 Sprites'],sonidos:['🔊 Sonidos','🔊 Sounds'],modelos:['🧊 Modelos 3D','🧊 3D models'],fuentes:['🔤 Fuentes','🔤 Fonts'],particulas:['✨ Partículas','✨ Particles'],interfaces:['🖥 Interfaces','🖥 Interfaces']};
 async function paquete(){
   const c=ventana('📦 '+t('Paquete para mi juego','Game package')),espera=el('div',t('Juntando…','Collecting…'));c.appendChild(espera);
   let G;try{G=await juntar()}catch(e){espera.textContent=t('No pude leer tus cosas en este navegador.','Could not read your stuff.');return}espera.remove();

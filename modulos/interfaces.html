@@ -1,0 +1,53 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><script src="iconos.js"></script><meta name="viewport" content="width=device-width,initial-scale=1"><title>Game Resources Creator · Interfaces</title>
+<style>
+*{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#b9a6f2 #0b0a0e}[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:#1a181f;color:#ece9f4;font-size:13px;overflow:hidden;user-select:none}
+body{display:grid;grid-template-columns:84px 1fr 290px;grid-template-rows:52px 1fr}
+#top{grid-column:1/4;display:flex;align-items:center;gap:6px;padding:0 12px;background:#24212b;border-bottom:1px solid #0b0a0e;overflow-x:auto}#top .sp{flex:1}
+button,select,input,textarea{font:700 12px Inter,system-ui,sans-serif;color:#ece9f4;background:#2f2b38;border:1px solid #0b0a0e;border-radius:8px;padding:8px}
+button,select{cursor:pointer}button:hover:not(:disabled){background:#3a3546}button:disabled{opacity:.35;cursor:default}.on{background:#b9a6f2!important;color:#111}
+#tools{grid-row:2;grid-column:1;background:#24212b;border-right:1px solid #0b0a0e;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 0;overflow-y:auto;overflow-x:hidden;min-height:0}
+#tools hr{width:56px;border:0;border-top:1px solid #0b0a0e;margin:1px 0}
+.rb{width:68px;min-height:48px;flex:none;padding:4px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:#a39cb8;color:#111;border-radius:10px;font-size:10px}.rb svg{width:19px;height:19px;fill:none;stroke:#111;stroke-width:2}.rb:hover:not(:disabled){filter:brightness(1.1);background:#a39cb8}
+.rb.vi{background:#d9ccff!important}.rb.pk{background:#f2a9c9!important}.rb.or{background:#f7b98b!important}.rb.gr{background:#8fdcc2!important}
+#stage{grid-row:2;grid-column:2;display:flex;flex-direction:column;min-width:0;min-height:0;background:#131117}
+#barra{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:8px 10px;border-bottom:1px solid #0b0a0e;background:#1c1a22}#barra span{flex:1}
+#area{flex:1;min-height:0;position:relative;overflow:hidden}#lz{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#R{grid-row:2;grid-column:3;background:#24212b;border-left:1px solid #0b0a0e;padding:10px;display:flex;flex-direction:column;gap:6px;overflow-y:auto;min-height:0}#R>*{flex:none}
+h4{margin:6px 0 0;font-size:11px;color:#b9a6f2;letter-spacing:.09em;text-transform:uppercase}
+.row{display:flex;gap:6px;align-items:center}.row>*{flex:1;min-width:0}
+.campo{display:grid;grid-template-columns:82px 1fr;gap:6px;align-items:center}.campo>label{color:#a49fb4;font-weight:600}
+input[type=color]{height:32px;padding:2px;width:100%}input[type=range]{padding:0;border:0;background:none;width:100%;accent-color:#b9a6f2}
+input[type=number]{width:100%}input[type=text],textarea{width:100%;background:#131117;user-select:text;font-weight:600}textarea{resize:vertical}
+.ck{display:flex;gap:7px;align-items:center;cursor:pointer}.ck input{accent-color:#b9a6f2;padding:0}
+.iconos{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}.iconos button{padding:2px;aspect-ratio:1;font-size:16px}
+#capas{display:flex;flex-direction:column;gap:3px}.capa{display:flex;gap:4px;align-items:center}.capa button{padding:6px 8px}.capa .n{flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.capa .o{flex:none;width:34px}
+.nota{color:#a49fb4;line-height:1.5;font-weight:500}
+#vel{position:fixed;inset:0;z-index:455;background:#000a;display:flex;align-items:center;justify-content:center}
+#vel .c{width:min(720px,94vw);max-height:90vh;display:flex;flex-direction:column;gap:10px;padding:16px;background:#24212b;border:1px solid #3a3546;border-radius:14px;overflow-y:auto}#vel h3{margin:0;flex:1;font-size:16px}
+#vel textarea{height:46vh;font:12px ui-monospace,Consolas,monospace;white-space:pre;background:#131117}
+.plant{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.plant button{display:flex;flex-direction:column;gap:6px;align-items:center;padding:8px}.plant canvas{width:100%;background:#131117;border-radius:6px}
+@media(max-height:760px){.rb{min-height:40px;font-size:9px}.rb svg{width:16px;height:16px}#tools{gap:3px;padding:4px 0}}
+</style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style id="gr-nav">
+body,button,input,select{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+.gr-brand{display:flex;align-items:center;gap:8px;margin-right:8px;white-space:nowrap;flex:none}.gr-brand svg{width:28px;height:28px}.gr-brand span{color:#ece9f4;font-weight:700;font-size:16px}
+a.mod,span.mod{display:inline-flex;align-items:center;gap:6px;flex:none;height:35px;padding:0 10px;border:1px solid #0b0a0e;border-radius:10px;background:#2f2b38;color:#ece9f4;font:700 13px Inter,system-ui,"Segoe UI",sans-serif;text-decoration:none;white-space:nowrap}
+a.mod:hover{background:#3a3546;color:#fff}.mod.act{background:#b9a6f2;color:#111}.mod.dis{opacity:.4;cursor:default;font-size:13px}.mod.dis b{display:none}.mod b{color:inherit!important;margin:0!important;letter-spacing:0!important;font:inherit}
+@media(max-width:1380px){.gr-brand span{display:none}}
+@media(max-width:1000px){a.mod b{display:none}a.mod{display:inline-flex!important}}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;800&family=Fredoka:wght@500;700&family=Press+Start+2P&family=Merriweather:wght@400;900&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="estilo.css"><script src="ascensor.js"></script><script src="estilo.js" defer></script><script src="extras.js" defer></script><script src="chispa.js" defer></script><script src="interfaz.js" defer></script><script src="animas.js" defer></script><script src="guia.js" defer></script><link rel="stylesheet" href="marco.css"><script src="marco.js" defer></script>
+</head><body data-pag="interfaces">
+<div id="top"><div class="gr-brand"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#ffcf33"/><circle cx="16" cy="9.5" r="3.6" fill="none" stroke="#171a24" stroke-width="2"/><path d="M16 13.5v7M10 17l6-1.5 6 1.5M16 20.5l-4 6M16 20.5l4 6" fill="none" stroke="#171a24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Game Resources Creator</span></div><span class="sp"></span><button id="bExp" class="on">Exportar ▾</button></div>
+<nav class="rail" id="tools" aria-label="Herramientas"></nav>
+<div id="stage"><div id="barra"><select id="sPant" aria-label="Tamaño de la pantalla"></select><select id="sTema" aria-label="Estilo"></select><button id="bPlant">Plantillas</button><span></span><button id="bProbar">▶ Probar</button></div><div id="area"><canvas id="lz"></canvas></div></div>
+<aside id="R"></aside>
+<input type="file" id="fImg" accept="image/*" hidden><input type="file" id="fPrj" accept=".json" hidden>
+<script src="publicar.js"></script>
+<script src="proyectos.js"></script>
+<script src="mochila.js"></script>
+<script src="interfaces-dibujo.js"></script>
+<script src="interfaces-lua.js"></script>
+<script src="interfaces.js"></script>
+</body></html>

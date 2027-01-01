@@ -4,6 +4,7 @@
 if(window.GRNovedades)return;
 const en=(document.documentElement.lang||'es').slice(0,2)==='en',t=(a,b)=>en?b:a;
 const LISTA=[
+ [217,[['🖥','Creador de interfaces: botones, barras y menús, con script para Roblox','Interface maker: buttons, bars and menus, with a Roblox script'],['▦','6 plantillas y 5 estilos de un clic, y modo Probar','6 templates and 5 one-click styles, plus Test mode'],['🗑','Borrar en el 3D ya no prende fuego','Deleting in 3D no longer catches fire']]],
  [216,[['✥','Arrastra los paneles donde quieras','Drag panels wherever you want'],['🏆','Tu año en resumen, con tarjeta y video','Your year in review, with card and video'],['🏛','Museo de tus modelos, para caminar y grabar','A museum of your models to walk and record']]],
  [215,[['⚙','Ajustes: botón abajo o Ctrl + ,','Settings: button at the bottom or Ctrl + ,'],['☀️','Tema claro, «Como Windows» y tu propio color','Light theme, Follow Windows and your own color'],['🌱','Modo principiante y experto','Beginner and expert modes'],['🔳','Interfaz de 50 % a 150 % y botones solo con icono','Interface from 50% to 150% and icon-only buttons'],['⌨','Cambia cualquier atajo','Change any shortcut'],['⇥','Tab esconde los paneles','Tab hides the panels'],['📏','Medidas en studs o metros en el 3D','Sizes in studs or meters in 3D']]],
  [214,[['🔍','Buscador en la Mochila, la Biblioteca y tus proyectos','Search in the Backpack, Library and projects'],['⧉','Duplicar proyectos en el Animador','Duplicate projects in the Animator'],['🎞','GIF sin fondo','GIF without background'],
