@@ -13,7 +13,7 @@ function paint(){const n=links.size;btn.textContent=n?'🟢 IA':on?'🟡 IA':'�
     box.querySelector('#gia-go').textContent=on?'⏹ Desconectar':'▶ Conectar';undo.disabled=getB()===null}}
 async function handle(port,m){
   let out;try{
-    if(m.cmd==='ir_a'){await reply(port,{id:m.id,ok:true,data:'ok'});await window.GRProj.flush();location.href=(m.args.herramienta==='sprites'?'sprites':'modelador-3d')+'.html';return}
+    if(m.cmd==='ir_a'){await reply(port,{id:m.id,ok:true,data:'ok'});await window.GRProj.flush();const h=m.args.herramienta==='sprites'?'sprites':'modelador';if(window.GRAsc)GRAsc.ir(h);else location.href=(h==='sprites'?'sprites':'modelador-3d')+'.html';return}
     const f=O.run[m.cmd];if(!f)throw new Error('Esa orden no va en esta herramienta.');
     if(!READ.includes(m.cmd)&&getB()===null){setB(O.snap());paint()}
     out=Object.assign({ok:true},await f(m.args||{}))}

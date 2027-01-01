@@ -7,6 +7,11 @@ const leer=k=>{try{return localStorage.getItem(k)}catch(_){return null}},guardar
 const poco=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $=s=>document.querySelector(s);
 const nodo=(tag,id,html)=>{const e=document.createElement(tag);if(id)e.id=id;if(html)e.innerHTML=html;return e};
+/* los idiomas de la portada también */
+const IDIOMA=(document.documentElement.lang||'es').slice(0,2);
+const T={es:['Pisos','¡Listo!','archivos',a=>'¡Feliz '+a+'!'],en:['Floors','Done!','files',a=>'Happy '+a+'!'],fr:['Étages','C’est fait !','fichiers',a=>'Bonne année '+a+' !'],
+  ja:['フロア','完了！','ファイル',a=>a+'年あけましておめでとう！'],zh:['楼层','完成！','个文件',a=>a+' 新年快乐！']}[IDIOMA]||null;
+const L=T||['Pisos','¡Listo!','archivos',a=>'¡Feliz '+a+'!'];
 const COLORES=['#b9a6f2','#f2a6c4','#f5c98a','#ffe27a','#9fd8a8','#8fdcc2','#9cc4f5'];
 const al=(a,b)=>a+Math.random()*(b-a);
 /* el palito de la casa; los brazos se pueden animar aparte */
@@ -21,9 +26,10 @@ function anotar(a){
 function celebrar(){
   const n=cola.splice(0);if(!n.length)return;
   const v=$('#grx-listo');if(v)v.remove();
-  const d=nodo('div','grx-listo',`<div class="grx-conf"></div><div class="grx-salta">${palito('','M8 14l16 14 16-14')}</div><div class="grx-txt"><b>¡Listo!</b><span></span></div>`);
+  const d=nodo('div','grx-listo',`<div class="grx-conf"></div><div class="grx-salta">${palito('','M8 14l16 14 16-14')}</div><div class="grx-txt"><b></b><span></span></div>`);
+  d.querySelector('b').textContent=L[1];
   d.setAttribute('role','status');
-  d.querySelector('span').textContent=n.length>1?'⬇ '+n.length+' archivos':'⬇ '+n[0];
+  d.querySelector('span').textContent=n.length>1?'⬇ '+n.length+' '+L[2]:'⬇ '+n[0];
   const c=d.querySelector('.grx-conf');
   if(!poco())for(let i=0;i<30;i++){const p=document.createElement('i'),g=al(-2.8,-.35),r=al(60,170);
     p.style.cssText=`--x:${(Math.cos(g)*r).toFixed(0)}px;--y:${(Math.sin(g)*r).toFixed(0)}px;--g:${al(-400,400).toFixed(0)}deg;--c:${COLORES[i%COLORES.length]};animation-delay:${al(0,.12).toFixed(2)}s`;c.append(p)}
@@ -73,7 +79,7 @@ async function sotano(){
 /* botón «Pisos» junto al logo, en todas las barras */
 function ponerBoton(){
   if($('#grx-pisos')||!window.GRAsc)return;
-  const boton=()=>{const b=nodo('button','','🛗 <b>Pisos</b>');b.type='button';b.className='grx-pisos';b.title='Pisos (Alt + P)';b.onclick=edificio;return b};
+  const boton=()=>{const b=nodo('button','','🛗 <b></b>');b.querySelector('b').textContent=L[0];b.type='button';b.className='grx-pisos';b.title=L[0]+' (Alt + P)';b.onclick=edificio;return b};
   const marca=$('#top .marca, #top .gr-brand, .bar .gr-brand');
   if(marca){const b=boton();b.id='grx-pisos';marca.after(b);return}
   const acts=$('#ed .ed-acts');if(acts){const b=boton();b.id='grx-pisos';b.classList.add('btn');acts.prepend(b)}
@@ -87,7 +93,7 @@ function fiesta(forzar){
   if($('#grx-fiesta'))return;
   const anio=m===11?h.getFullYear()+1:h.getFullYear();
   const f=nodo('div','grx-fiesta',`<canvas></canvas><div class="cartel"><div class="saluda">${palito('<path d="M17 8l7-12 7 12z" fill="#ff7fa8" stroke="none"/><circle cx="24" cy="-4" r="2.6" fill="#ffd84d"/>','M10 40l14-12 13-14')}</div><b></b><button type="button" aria-label="Cerrar">✕</button></div>`);
-  const cartel=f.querySelector('.cartel');cartel.querySelector('b').textContent=esDia?'¡Feliz '+anio+'!':'🎆';
+  const cartel=f.querySelector('.cartel');cartel.querySelector('b').textContent=esDia?L[3](anio):'🎆';
   document.body.append(f);
   const c=f.querySelector('canvas'),g=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
   let chispas=[],vivo=true,t0=performance.now(),ultima=0;
