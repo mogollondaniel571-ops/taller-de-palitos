@@ -11,17 +11,17 @@ const RAIZ=new URL('../',document.currentScript.src).href;
 const nodo=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
 const ico=n=>window.GRIco?GRIco.icono(n):nodo('i');
 
-const PAG=$('header.top .top-actions')?'animador':$('#top .marca')?'explorar':$('#gl')?'modelador':$('#tools')&&$('#cv')?'sprites':$('#C')?'particulas':$('#Cp')?'fuentes':null;
+const PAG=document.body.dataset.pag==='batalla'?'batalla':$('header.top .top-actions')?'animador':$('#top .marca')?'explorar':$('#gl')?'modelador':$('#tools')&&$('#cv')?'sprites':$('#C')?'particulas':$('#Cp')?'fuentes':null;
 if(!PAG)return;
 document.body.classList.add('gr-p-'+PAG);
 
 /* ---------- las herramientas ---------- */
 const HERR=[['animador','stick',t('Animador','Animator'),'#b9a6f2'],['video','video','Video','#f2a6c4'],['sprites','pixels','Sprites','#8fdcc2'],['modelador','cube','3D','#9fd8a8'],
-  ['particulas','particles',t('Partículas','Particles'),'#ffe27a'],['fuentes','fontA',t('Fuentes','Fonts'),'#f5c98a'],['explorar','earth',t('Explorar','Explore'),'#9cc4f5']];
+  ['particulas','particles',t('Partículas','Particles'),'#ffe27a'],['fuentes','fontA',t('Fuentes','Fonts'),'#f5c98a'],['explorar','earth',t('Explorar','Explore'),'#9cc4f5'],['batalla','bolt',t('Batalla','Battle'),'#ff9d7a']];
 const aqui=()=>(window.GRAsc&&GRAsc.actual())||PAG;
 function irA(id){
   if(id===aqui())return;
-  if(window.GRAsc)return GRAsc.ir(id);
+  if(window.GRAsc&&id!=='batalla')return GRAsc.ir(id);
   const p={animador:'index.html',video:'index.html#editor-video',explorar:'modulos/explorar.html',modelador:'modulos/modelador-3d.html'}[id]||'modulos/'+id+'.html';
   location.href=RAIZ+p}
 
@@ -129,7 +129,8 @@ const CONF={
   editar:[{i:'undo',n:['Deshacer','Undo'],s:'#bUndo',k:'Ctrl+Z'},{i:'redo',n:['Rehacer','Redo'],s:'#bRedo',k:'Ctrl+Y'},'-',{i:'check',n:['Terminar trazo','Finish stroke'],s:'#bEnd',k:'Enter'},{i:'mirror',n:['Espejo','Mirror'],s:'#bMir'},{i:'rotl',n:['Letra original','Original letter'],s:'#bRest'},{i:'trash',n:['Limpiar letra','Clear letter'],s:'#bClr'}],
   ver:[],ayuda:[],mudar:[],iconos:['#bUndo','#bRedo'],
   pistas:[['1–5',t('Herramientas','Tools')],[t('Espacio + arrastrar','Space + drag'),t('Mover la vista','Pan')],[t('Supr','Del'),t('Borrar trazo','Delete stroke')],['Ctrl Z',t('Deshacer','Undo')]]},
- explorar:{archivo:[],editar:[],ver:[],ayuda:[],mudar:[],pistas:[]}
+ explorar:{archivo:[],editar:[],ver:[],ayuda:[],mudar:[],pistas:[]},
+ batalla:{archivo:[],editar:[],ver:[],ayuda:[],mudar:[],pistas:[['B',t('Pincel','Brush')],['E',t('Borrador','Eraser')],['Ctrl Z',t('Deshacer','Undo')]]}
 };
 
 /* ---------- armar una barra ---------- */

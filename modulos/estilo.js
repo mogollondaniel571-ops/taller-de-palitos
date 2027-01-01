@@ -2,7 +2,7 @@
 (function(){
 'use strict';
 const enModulos=location.pathname.includes('/modulos/'),ir=p=>enModulos?p:'modulos/'+p,raiz=enModulos?'../':'';
-const SITIOS=[['✏️ Animador','animador',raiz+'index.html'],['🎬 Editor de video','video',raiz+'index.html#editor-video'],['🔤 Fuentes','fuentes',ir('fuentes.html')],['✨ Partículas','particulas',ir('particulas.html')],['🧊 Modelador 3D','modelador',ir('modelador-3d.html')],['👾 Sprites','sprites',ir('sprites.html')],['🌍 Explorar','explorar',ir('explorar.html')]];
+const SITIOS=[['⚡ Batalla de dibujo','batalla',ir('batalla.html')],['✏️ Animador','animador',raiz+'index.html'],['🎬 Editor de video','video',raiz+'index.html#editor-video'],['🔤 Fuentes','fuentes',ir('fuentes.html')],['✨ Partículas','particulas',ir('particulas.html')],['🧊 Modelador 3D','modelador',ir('modelador-3d.html')],['👾 Sprites','sprites',ir('sprites.html')],['🌍 Explorar','explorar',ir('explorar.html')]];
 const pref=k=>{try{return localStorage.getItem(k)}catch(_){return null}},poner=(k,v)=>{try{localStorage.setItem(k,v)}catch(_){}};
 const llano=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 let caja=null,lista=[],vistos=[],n=0,antes=null;
