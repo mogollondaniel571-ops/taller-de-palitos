@@ -59,12 +59,16 @@ function cantar(){
 
 let ave=null,raf=0,espera=0,dibujando=false,rx=-999,ry=-999;
 const programar=s=>{clearTimeout(espera);espera=setTimeout(()=>venir(),s*1000)};
+/* cada 5 a 7 minutos; la hora se recuerda para que cambiar de herramienta no reinicie la cuenta */
+function proxima(nueva){let h=0;try{h=+sessionStorage.getItem('grc-pajaro')||0}catch(_){}
+  if(nueva||!h){h=Date.now()+al(300,420)*1000;try{sessionStorage.setItem('grc-pajaro',h)}catch(_){}}
+  programar(Math.max(5,(h-Date.now())/1000))}
 const ocupado=()=>document.hidden||dibujando||!!document.getElementById('gr-intro');
 /* un botón libre donde posarse, que no quede pegado arriba */
 function percha(){const l=[...document.querySelectorAll('button')].map(b=>({b,r:b.getBoundingClientRect()})).filter(({b,r})=>r.width>44&&r.height>18&&r.top>80&&r.bottom<innerHeight-8&&!b.closest('.grf-velo,.overlay,[hidden],#gr-pajaro')&&document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)?.closest('button')===b);
   return l.length?l[al(0,l.length)|0].b:null}
 function irse(){if(ave)ave.meta='fuera'}
-function quitar(){cancelAnimationFrame(raf);if(ave){ave.el.remove();ave=null}if(si())programar(al(50,110))}
+function quitar(){cancelAnimationFrame(raf);if(ave){ave.el.remove();ave=null}if(si())proxima(true)}
 function venir(ya){
   if(ave)return;if(!ya&&(!si()||quieto()))return;if(!ya&&ocupado())return programar(8);
   const dir=Math.random()<.5?1:-1,el=document.createElement('button');el.type='button';el.id='gr-pajaro';el.className='vuela';el.innerHTML=SVG;el.setAttribute('aria-label',t('Pájaro','Bird'));document.body.appendChild(el);
@@ -114,6 +118,6 @@ addEventListener('pointerdown',e=>{if(!e.target||e.target.tagName!=='CANVAS')ret
   if(ave){ave.el.style.pointerEvents='none';if(Math.hypot(ave.x+43-e.clientX,ave.y+36-e.clientY)<260){ave.dir=ave.x+43<e.clientX?-1:1;ave.meta='susto'}}},true);
 addEventListener('pointerup',()=>{dibujando=false;if(ave)ave.el.style.pointerEvents=''},true);
 addEventListener('gr-boom',()=>{if(ave){ave.dir=ave.x<innerWidth/2?-1:1;ave.meta='susto'}});
-window.GRPajaro={venir:()=>{clearTimeout(espera);venir(true)},aplicar:()=>{if(si())programar(3);else{clearTimeout(espera);if(ave){ave.el.remove();ave=null;cancelAnimationFrame(raf)}}}};
-if(si())programar(14);
+window.GRPajaro={venir:()=>{clearTimeout(espera);venir(true)},aplicar:()=>{if(si())proxima(true);else{clearTimeout(espera);if(ave){ave.el.remove();ave=null;cancelAnimationFrame(raf)}}}};
+if(si())proxima();
 })();
