@@ -623,4 +623,5 @@ function showId(id,ok){const d=document.createElement('div');d.id='idBox';d.styl
   d.querySelector('#idCopy').onclick=async e=>{try{await navigator.clipboard.writeText(id);e.target.textContent='✓ Copiado'}catch(_){}};
   d.querySelector('#idGo').onclick=()=>{window.GRAsc?GRAsc.ir('modelador'):location.assign('modelador-3d.html')};d.querySelector('#idNo').onclick=()=>d.remove()}
 window.__p={loadPre,fire,step,gen,runExport,applyFx,mutate,fromText,get gOpts(){return gOpts},get parts(){return parts},get layers(){return layers},G};
-</script></body></html>
+</script><script src="ia.js"></script><script src="ia-particulas.js"></script>
+</body></html>

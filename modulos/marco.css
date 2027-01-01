@@ -177,3 +177,6 @@ html body #ed#ed .ed-bar .ed-sep+.ed-sep{display:none}
  html body #ed#ed .ed-bar .ed-sep{margin:0 1px}
  html body #ed#ed .ed-bar input[type=range]{width:80px!important;flex:none}
 }
+
+/* en cinemática la pantalla es toda para la cámara */
+html body.cine .gm-barra.gm-barra.gm-barra,html body.cine #gm-estado,body.cine .cnHide{display:none!important}

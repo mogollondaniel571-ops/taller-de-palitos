@@ -3185,7 +3185,21 @@ body.phone #ed #edAnim { display: none !important; }
     listo() { dropOnion(); renderLayers(); renderFrames(); requestRender(); markDirty(); },
     datos: () => serialize(),
     async poner(rec) { commitSel(); cancelText(); await openRecord(rec); markDirty(); },
-    imagen: (file) => insertStatic(file)
+    imagen: (file) => insertStatic(file),
+    // para el conector de IA
+    foto: (i, w) => composeFrame(state.frames[i], w, Math.max(2, Math.round(w * H / W)), camAt(i)).toDataURL('image/png'),
+    ir(i) { setFrame(i); },
+    tocar(si) { if (si) startPlay(); else stopPlay(); return !!state.playing; },
+    fps(v) { const e = $('#fps'); e.value = v; e.dispatchEvent(new Event('input')); markDirty(); return state.fps; },
+    async gif(nombre) { $('#expName').value = nombre; await exportGif(); return $('#expMsg').textContent; },
+    cuadros(op, i, n) {
+      commitSel(); cancelText(); stopPlay();
+      if (op === 'borrar') { state.frames.splice(i, n); if (!state.frames.length) state.frames.push(makeFrame([makeLayer('Capa 1')])); }
+      else for (let k = 0; k < n; k++) state.frames.splice(i + 1 + k, 0, op === 'duplicar' ? copyFrame(state.frames[i]) : makeFrame(state.frames[i].layers.map((l) => makeLayer(l.name, l.visible, null, l.key))));
+      state.fi = Math.max(0, Math.min(op === 'borrar' ? i : i + n, state.frames.length - 1));
+      this.listo();
+    },
+    capa(f, nombre, key) { let l = f.layers.find((q) => q.name === nombre); if (!l) { l = makeLayer(nombre, true, null, key); f.layers.push(l); } return l; }
   };
 
   /* ---------- Borrar explotando: dibuja solo lo que desapareció, donde se ve en pantalla ---------- */
@@ -17522,5 +17536,6 @@ body.phone #ed #edAnim { display: none !important; }
   setInterval(sync, 700); sync();
 })();
 </script>
+<script src="modulos/ia.js"></script><script src="modulos/ia-animador.js"></script>
 </body>
 </html>

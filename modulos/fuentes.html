@@ -340,9 +340,9 @@ function outlineGlyph(g){const hw=Math.max(F.grosor,10)/2,t=Math.tan((F.skew||0)
   for(let i=0;i<pts.length;i++){const end=i===0||i===pts.length-1;if(round||(!end&&true))circ(pts[i])}
  }
  return polys}
-function exportTtf(){const chars=Object.keys(F.glyphs).filter(drawn);if(!chars.length){alert('Dibuja al menos una letra antes de exportar.');return}
+function exportTtf(dado){const chars=Object.keys(F.glyphs).filter(drawn);if(!chars.length){alert('Dibuja al menos una letra antes de exportar.');return}
  if(typeof opentype==='undefined'){alert('No se cargó la librería del .ttf.');return}
- const name=(prompt('Nombre de tu fuente:','MiFuente')||'').replace(/[^A-Za-z0-9 ]/g,'').trim();if(!name)return;
+ const name=((typeof dado==='string'?dado:prompt('Nombre de tu fuente:','MiFuente'))||'').replace(/[^A-Za-z0-9 ]/g,'').trim();if(!name)return;
  const glyphs=[new opentype.Glyph({name:'.notdef',unicode:0,advanceWidth:500,path:new opentype.Path()}),new opentype.Glyph({name:'space',unicode:32,advanceWidth:350,path:new opentype.Path()})];
  for(const ch of chars){const g=F.glyphs[ch],path=new opentype.Path();
   for(const poly of outlineGlyph(g)){path.moveTo(Math.round(poly[0].x),Math.round(poly[0].y));for(let i=1;i<poly.length;i++)path.lineTo(Math.round(poly[i].x),Math.round(poly[i].y));path.close()}
@@ -374,4 +374,5 @@ $('bCalco').onclick=()=>{calco=null;$('bCalco').hidden=true;draw()};
 </script>
 <script src="fuentes-mas.js"></script>
 <script>window.__f={get F(){return F},setTool,get cur(){return cur}};
-</script></body></html>
+</script><script src="ia.js"></script><script src="ia-fuentes.js"></script>
+</body></html>

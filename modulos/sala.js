@@ -127,11 +127,19 @@ function update(dt){const H=ch.H,r=H*.16;let ix=(held('right')?1:0)-(held('left'
   /* con Caminar o Correr gira hacia donde va; con atrás o de lado sigue mirando al frente */
   if(moving){const turn=['walk','run','crouch','jump'].includes(pick)&&slotAnim(pick),want=turn?Math.atan2(dx,dz):Math.atan2(fx,fz);let d=want-ch.head;d=Math.atan2(Math.sin(d),Math.cos(d));ch.head+=d*Math.min(1,dt*14)}
   ch.group.position.copy(ch.pos);ch.group.rotation.y=ch.head}
+/* la cámara sigue con suavidad, el zoom de la rueda no da saltos y al correr se abre un poco */
+const look={p:V(0,0,0),d:0,who:null,last:V(0,0,0)};
+function follow(dt){const who=car||ch,t=car?car.pos.clone().add(V(0,car.h*.8,0)):ch.pos.clone().add(V(0,ch.H*.7,0)),u=car?car.len:ch.H;
+  if(look.who!==who||look.p.distanceTo(t)>u*4){look.who=who;look.p.copy(t);look.d=dist;look.last.copy(t)}
+  const speed=Math.hypot(t.x-look.last.x,t.z-look.last.z)/Math.max(dt,.001)/u;look.last.copy(t);
+  const k=1-Math.exp(-dt*14);look.p.lerp(t,k);look.d+=(dist-look.d)*(1-Math.exp(-dt*10));
+  const fov=50+Math.max(0,Math.min(8,(speed-1.3)*8));if(Math.abs(cam.fov-fov)>.05){cam.fov+=(fov-cam.fov)*(1-Math.exp(-dt*5));cam.updateProjectionMatrix()}
+  const p=look.p,d=look.d;cam.position.set(p.x+Math.sin(yaw)*Math.cos(pitch)*d,p.y+Math.sin(pitch)*d,p.z+Math.cos(yaw)*Math.cos(pitch)*d);cam.lookAt(p)}
 function frame(n){if(!on)return;const dt=Math.min(.05,(n-last)/1000||0)*(slow?.3:1);last=n;
   try{if(car)drive(dt);else{update(dt);pose(dt)}if(window.GRNpc)GRNpc.update(dt);tickFight(dt);for(const c of cars)if(c!==car){if(Math.abs(c.v)+Math.abs(c.vy)>0||c.fly)c.update(dt,{gas:0,turn:0,up:c.fly&&c.pos.y>c.floor?-.6:0},solids);else c.apply(dt)}hitCones(dt)}catch(e){return fail(e)}
   const near=!car&&nearCar(),cb=$g('slCar');cb.hidden=car?!ch&&cars.length<2:!near;cb.textContent=car?(ch?'⏏ Bajarse (E)':'🔀 Otro vehículo (E)'):'🚗 Subirse (E)';
   const w=box.clientWidth,h=box.clientHeight;if(cv.width!==Math.round(w*R.getPixelRatio())||cv.height!==Math.round(h*R.getPixelRatio())){R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
-  const t=car?car.pos.clone().add(V(0,car.h*.8,0)):ch.pos.clone().add(V(0,ch.H*.7,0));cam.position.set(t.x+Math.sin(yaw)*Math.cos(pitch)*dist,t.y+Math.sin(pitch)*dist,t.z+Math.cos(yaw)*Math.cos(pitch)*dist);cam.lookAt(t);
+  follow(dt);
   if(parts)parts.update(dt,cam,R);cycle(dt);if(luz)luz.sync(objs,light==='noche'||light==='tarde',0,n/1000);for(const l of lamps){l.userData.m.getWorldPosition(l.position);l.position.y+=unit*.15}R.render(S,cam);$g('slState').textContent=car?(car.fly?'🚁 ':'🚗 ')+car.name+' · '+Math.round(Math.abs(car.v)/car.len*22)+' km/h':action?'▶ '+(action.name||'animación'):SLOTS[state][0]+(slotAnim(state)?' · ID '+slotId(state):' · sin animación');raf=requestAnimationFrame(frame)}
 
 /* ---------- controles ---------- */

@@ -26,12 +26,48 @@ function setView(v){if(v!==inView){inView=v;if(v){free=state();}else if(free)put
 function viewCam(){stop();manual=!manual;setView(manual);bar();hint(manual?'Arrastra: girar · clic derecho: mover · rueda: acercar':'')}
 /* lleva la cámara a lo que estás viendo ahora y te aparta para que la veas */
 function placeCam(){stop();if(manual)return;const D=data();D.cam=state(1);if(D.keys.length)camKey();orb.r=Math.min(60,orb.r*1.8);orb.th+=.6;commit();bar();wake();hint('📍 Cámara puesta')}
-function camModel(){const g=new THREE.Group(),m=c=>new THREE.MeshBasicMaterial({color:c});
-  const body=new THREE.Mesh(new THREE.BoxGeometry(.6,.45,.7),m(0x2f2b38)),lens=new THREE.Mesh(new THREE.CylinderGeometry(.17,.21,.3,20),m(0x8d889d)),dot=new THREE.Mesh(new THREE.SphereGeometry(.09,16,12),new THREE.MeshBasicMaterial({color:0xff2a2a,depthTest:false}));
-  lens.rotation.x=Math.PI/2;lens.position.z=.48;dot.position.z=.66;dot.renderOrder=20;g.add(body,lens,dot);
-  g.add(new THREE.LineSegments(new THREE.EdgesGeometry(body.geometry),new THREE.LineBasicMaterial({color:0xece9f4})));
-  const p=[],c=[[-.7,-.4],[.7,-.4],[.7,.4],[-.7,.4]];c.forEach(([x,y],i)=>{const[a,b]=c[(i+1)%4];p.push(0,0,.6,x,y,2,x,y,2,a,b,2)});
-  const gm=new THREE.BufferGeometry();gm.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.add(new THREE.LineSegments(gm,new THREE.LineBasicMaterial({color:0xff6b6b})));return g}
+/* la cámara: de cine, con carretes que giran, lente con vidrio, visera y luz de grabar */
+function camModel(){const g=new THREE.Group(),PI=Math.PI;
+  const S=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.38,metalness:.45,emissive:c,emissiveIntensity:.14},o));
+  const negro=S(0x2b2735),oscuro=S(0x15131b),metal=S(0xc9c6da,{metalness:.75,roughness:.25}),lila=S(0xb9a6f2,{metalness:.2}),oro=S(0xffcf33,{metalness:.65,roughness:.3});
+  const add=(geo,mat,x,y,z,p=g)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);p.add(m);return m};
+  const tubo=(r1,r2,h,mat,x,y,z)=>{const m=add(new THREE.CylinderGeometry(r1,r2,h,32),mat,x,y,z);m.rotation.x=PI/2;return m};
+  const redondo=(w,h,d,r,mat,x,y,z)=>{const q=new THREE.Shape(),a=w/2,b=h/2;q.moveTo(-a+r,-b);q.lineTo(a-r,-b);q.quadraticCurveTo(a,-b,a,-b+r);q.lineTo(a,b-r);q.quadraticCurveTo(a,b,a-r,b);q.lineTo(-a+r,b);q.quadraticCurveTo(-a,b,-a,b-r);q.lineTo(-a,-b+r);q.quadraticCurveTo(-a,-b,-a+r,-b);
+    const geo=new THREE.ExtrudeGeometry(q,{depth:d-.06,bevelEnabled:true,bevelThickness:.03,bevelSize:.025,bevelSegments:3,curveSegments:8});geo.translate(0,0,-(d-.06)/2);return add(geo,mat,x,y,z)};
+  redondo(.46,.46,.72,.11,negro,0,0,0);
+  for(const x of[-.262,.262]){add(new THREE.BoxGeometry(.012,.2,.46),lila,x,.02,-.02);for(const z of[-.2,.16])add(new THREE.SphereGeometry(.022,10,8),metal,x*1.03,.02,z)}
+  /* carretes */
+  const carretes=[];for(const[z,r]of[[-.2,.25],[.25,.19]]){const c=new THREE.Group();c.position.set(0,.25+r,z);g.add(c);carretes.push(c);
+    const disco=(rad,ancho,mat,y,zz)=>{const m=add(new THREE.CylinderGeometry(rad,rad,ancho,32),mat,0,y,zz,c);m.rotation.z=PI/2;return m};
+    for(const x of[-.065,.065])disco(r,.025,negro,0,0).position.x=x;disco(r*.72,.1,oscuro,0,0);
+    const aro=add(new THREE.TorusGeometry(r,.014,8,36),metal,.08,0,0,c);aro.rotation.y=PI/2;disco(r*.2,.18,oro,0,0);
+    for(let i=0;i<3;i++){const a=i*PI*2/3;disco(r*.2,.165,oscuro,Math.sin(a)*r*.56,Math.cos(a)*r*.56)}
+    add(new THREE.BoxGeometry(.06,r,.06),metal,0,.25+r/2-.02,z)}
+  /* lente */
+  tubo(.205,.205,.07,metal,0,-.01,.4);tubo(.165,.17,.24,negro,0,-.01,.52);tubo(.185,.185,.08,oscuro,0,-.01,.52);
+  for(let i=0;i<24;i++){const a=i*PI/12;add(new THREE.BoxGeometry(.018,.018,.08),metal,Math.cos(a)*.187,-.01+Math.sin(a)*.187,.52).rotation.z=a}
+  tubo(.176,.176,.025,oro,0,-.01,.635);
+  add(new THREE.CircleGeometry(.14,40),S(0x2a5ccc,{metalness:.9,roughness:.08,emissiveIntensity:.5}),0,-.01,.655);
+  add(new THREE.CircleGeometry(.07,32),new THREE.MeshBasicMaterial({color:0x0b1030}),0,-.01,.657);
+  add(new THREE.CircleGeometry(.026,16),new THREE.MeshBasicMaterial({color:0xdff4ff}),-.05,.04,.659);
+  /* visera: cuatro aletas */
+  const q=(pts,mat,p=g)=>{const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute([0,1,2,0,2,3].flatMap(i=>pts[i]),3));geo.computeVertexNormals();const m=new THREE.Mesh(geo,mat);p.add(m);return m};
+  const ch=[[-.23,-.2,.66],[.23,-.2,.66],[.23,.18,.66],[-.23,.18,.66]],gr=[[-.36,-.29,.9],[.36,-.29,.9],[.36,.27,.9],[-.36,.27,.9]],aleta=S(0x1d1a24,{side:THREE.DoubleSide,metalness:.2});
+  for(let i=0;i<4;i++){const j=(i+1)%4;q([ch[i],ch[j],gr[j],gr[i]],aleta)}
+  g.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(gr.map(p=>new THREE.Vector3(...p))),new THREE.LineBasicMaterial({color:0xb9a6f2})));
+  /* visor, empuñadura y base */
+  redondo(.13,.13,.26,.04,negro,-.31,.13,-.2);tubo(.085,.062,.1,oscuro,-.31,.13,-.38);tubo(.05,.05,.01,metal,-.31,.13,-.055);
+  add(new THREE.BoxGeometry(.3,.06,.46),metal,0,-.29,0);const mango=add(new THREE.CylinderGeometry(.065,.055,.34,20),oscuro,0,-.47,-.1);mango.rotation.x=.22;add(new THREE.SphereGeometry(.068,16,10),oro,0,-.64,-.138);
+  /* luz de grabar */
+  const luz=add(new THREE.SphereGeometry(.06,20,14),new THREE.MeshBasicMaterial({color:0xff3b3b}),.15,.27,.34);
+  const halo=add(new THREE.SphereGeometry(.11,20,14),new THREE.MeshBasicMaterial({color:0xff3b3b,transparent:true,opacity:.22,depthWrite:false}),.15,.27,.34);
+  /* lo que ve */
+  const p=[],c=[[-.85,-.52],[.85,-.52],[.85,.48],[-.85,.48]],caras=[];c.forEach(([x,y],i)=>{const[a,b]=c[(i+1)%4];p.push(0,0,.9,x,y,2.3,x,y,2.3,a,b,2.3);caras.push(0,0,.9,x,y,2.3,a,b,2.3)});
+  const gm=new THREE.BufferGeometry();gm.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.add(new THREE.LineSegments(gm,new THREE.LineBasicMaterial({color:0xff8f8f,transparent:true,opacity:.75})));
+  const gc=new THREE.BufferGeometry();gc.setAttribute('position',new THREE.Float32BufferAttribute(caras,3));g.add(new THREE.Mesh(gc,new THREE.MeshBasicMaterial({color:0xff6b6b,transparent:true,opacity:.06,side:THREE.DoubleSide,depthWrite:false})));
+  g.userData={carretes,luz,halo};return g}
+/* mientras se reproduce: giran los carretes y parpadea la luz */
+function camVive(dt){if(!model)return;const u=model.userData,on_=!playing||performance.now()%900<600;if(playing)u.carretes.forEach((c,i)=>c.rotation.x+=dt*(i?5:3.8));u.luz.visible=u.halo.visible=on_}
 /* el mapa de la sala de pruebas como decorado */
 function buildStage(){const g=new THREE.Group(),u=H,W=u*7;
   const mesh=(w,h,d,color,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color,roughness:.85}));m.position.set(x,y+h/2,z);g.add(m)};
@@ -105,11 +141,11 @@ function tick(){if(!on)return;const n=performance.now(),dt=Math.min(.05,(n-lastN
   if((f||r)&&!playing){const v=H*1.6*dt,fx=-Math.sin(orb.th),fz=-Math.cos(orb.th);orb.t.x+=(fx*f-fz*r)*v;orb.t.z+=(fz*f+fx*r)*v;camUpd();wake()}
   if(inView&&!playing){if(sig()!==applied){Object.assign(D.cam,state(D.cam.z));applied=sig();dirty=n;wake()}
     else if(dirty&&!down&&!(f||r)&&n-dirty>350){dirty=0;if(D.keys.length){camKey();pick={row:'cam',t:snapT(time)}}commit();bar()}}
-  const s=inView?null:camAt(time);model.visible=!inView;if(s){const p=posOf(s);model.position.copy(p);model.lookAt(V(s.c))}
+  camVive(dt);const s=inView?null:camAt(time);model.visible=!inView;if(s){const p=posOf(s);model.position.copy(p);model.lookAt(V(s.c))}
   stage.visible=D.stage!==false;
   place(s);if(!playing)rows()}
 /* dentro de la cámara el editor va arriba a la derecha; fuera, justo encima de ella cuando estás cerca */
-function place(s){const E=$g('cnCam');let show=!playing,x,y;if(show&&s){const p=model.position.clone(),d=cam.position.distanceTo(p);p.y+=.4*model.scale.x;p.project(cam);show=d<Math.max(H*6,20)&&Math.abs(p.x)<.95&&Math.abs(p.y)<.95&&p.z<1;x=(p.x+1)/2*innerWidth;y=(1-p.y)/2*innerHeight}
+function place(s){const E=$g('cnCam');let show=!playing,x,y;if(show&&s){const p=model.position.clone(),d=cam.position.distanceTo(p);p.y+=.9*model.scale.x;p.project(cam);show=d<Math.max(H*6,20)&&Math.abs(p.x)<.95&&Math.abs(p.y)<.95&&p.z<1;x=(p.x+1)/2*innerWidth;y=(1-p.y)/2*innerHeight}
   if(E.hidden===show){E.hidden=!show;if(show){rowsSig='';rows();bar()}}if(!show)return;const w=E.offsetWidth,h=E.offsetHeight,max=box.querySelector('.bot').getBoundingClientRect().top-h-6;
   E.style.left=Math.round(s?Math.max(8,Math.min(innerWidth-w-8,x-w/2)):innerWidth-w-8)+'px';E.style.top=Math.round(s?Math.max(50,Math.min(max,y-h-14)):50)+'px'}
 
@@ -117,7 +153,7 @@ function place(s){const E=$g('cnCam');let show=!playing,x,y;if(show&&s){const p=
 function open(){if(on)return;if(window.GRRig)GRRig.off();if(window.GREquip)GREquip.toggle(false);if(!box)build();on=true;time=0;playing=manual=inView=false;pick=null;base={};srcs={};held={};rowsSig='';
   const L=actors();H=L.length?Math.max(1,boxOf(GRRig.skeleton(L[0])).s[1]):3;remember();const D=data();
   if(!D.cam){const B=L.length?boxOf(L.flatMap(k=>GRRig.skeleton(k))):{c:[0,H/2,0],s:[H,H,H]};D.cam={c:B.c.map(f4),th:0,ph:1.45,r:f4(Math.min(60,Math.max(...B.s)*2.8)),z:1}}
-  {const L=lamps();studio={bg:sc.background.getHex(),sky:L.h.color.getHex(),gr:L.h.groundColor.getHex(),h:L.h.intensity,c:L.sun.color.getHex(),s:L.sun.intensity,p:L.sun.position.toArray(),f:L.fill.intensity}}model=camModel();model.scale.setScalar(Math.max(1.3,H*.45));stage=buildStage();sc.add(model,stage);
+  {const L=lamps();studio={bg:sc.background.getHex(),sky:L.h.color.getHex(),gr:L.h.groundColor.getHex(),h:L.h.intensity,c:L.sun.color.getHex(),s:L.sun.intensity,p:L.sun.position.toArray(),f:L.fill.intensity}}model=camModel();model.scale.setScalar(Math.max(1.3,H*.42));stage=buildStage();sc.add(model,stage);
   const keep=state();put({c:D.cam.c,th:.8,ph:1.15,r:Math.min(60,Math.max(H*4.5,D.cam.r*1.5,10))});box._back=keep;
   box.hidden=false;document.body.classList.add('cine');const top=document.querySelector('.gr-brand');if(top)top.parentElement.classList.add('cnHide');
   sel=-1;marks.clear();setTool('rot');refresh();poseAll();camUpd();bar();wake();hint(L.length?'Toca un personaje para posarlo':'Agrega un personaje con 🎒')}

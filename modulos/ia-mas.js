@@ -8,6 +8,9 @@ const list=ids=>{if(!Array.isArray(ids)||!ids.length)throw new Error('Faltan los
 const bone=o=>!!(o.rig&&!o.rig.acc);
 const choose=L=>{solo=null;marks=new Set(L.map(o=>o.id));sel=L.length?objs.indexOf(L[0]):-1;selFace=-1};
 const done=extra=>{buildGizmo();refresh();commit();return{data:Object.assign({},extra)}};
+/* copias con sus propios ids y grupos */
+const copias=(L,mover)=>{const all=JSON.parse(snap()).objs,G={},K={};return L.map(o=>{const d=JSON.parse(JSON.stringify(all.find(q=>q.id===o.id)));d.id=0;if(d.g){if(!G[d.g]){G[d.g]=uid++;groups[G[d.g]]=(groups[d.g]||'Grupo')+' copia'}d.g=G[d.g]}if(d.rig)d.rig.k=K[d.rig.k]=K[d.rig.k]||uid++;mover(d);return addObj(d)})};
+const LADO={arriba:[0,1,0],abajo:[0,-1,0],frente:[0,0,1],atras:[0,0,-1],derecha:[1,0,0],izquierda:[-1,0,0]};
 /* el personaje: cualquiera de sus piezas, o el único que haya */
 function skelOf(id){if(id!==undefined&&id!==null){const o=byId(id);if(!o.rig)throw new Error('Esa pieza no tiene huesos: usa «rig_auto» o «rig_agregar»');return o.rig.k}
   const K=[...new Set(objs.filter(o=>bone(o)&&!o.hidden).map(o=>o.rig.k))];if(!K.length)throw new Error('No hay ningún personaje con huesos: usa «rig_agregar»');if(K.length>1)throw new Error('Hay varios personajes: indica «personaje» con el id de una de sus piezas');return K[0]}
@@ -57,6 +60,36 @@ const run={
    const n=String(a.nombre||'modelo').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w ]+/g,'').trim().replace(/ +/g,'_')||'modelo';
    const keep=objs.map(o=>o.hidden);let data;try{objs.forEach(o=>{if(!L.includes(o))o.hidden=true});data=glb()}finally{objs.forEach((o,i)=>o.hidden=keep[i])}
    dlf(n+'.glb',new Blob([data],{type:'model/gltf-binary'}));return{data:'Descargado '+n+'.glb en la carpeta de Descargas'}},
+ modelo_repetir:async a=>{const L=list(a.ids),n=Math.max(2,Math.min(30,Math.round(+a.cantidad||3))),B=boxOf(L),step=vec(a.paso)||[B.s[0]*1.25||1,0,0],R=+a.radio;if(L.length*n>200)throw new Error('Serían demasiadas piezas: baja la cantidad');
+   const made=[...L];for(let i=1;i<n;i++){const ang=i*Math.PI*2/n,off=R?[Math.sin(ang)*R-0,0,Math.cos(ang)*R-R]:step.map(v=>v*i);made.push(...copias(L,d=>{d.pos=d.pos.map((v,k)=>f5(v+off[k]))}))}
+   choose(made);return done({ids:made.map(o=>o.id)})},
+ modelo_espejo:async a=>{const L=list(a.ids);if(L.some(bone))throw new Error('El espejo es para objetos, no para partes de un personaje');const B=boxOf(L),ax=a.eje==='z'?2:0,
+     c=a.al_lado===false?B.c[ax]:Number.isFinite(+a.centro)?+a.centro:0;
+   const made=copias(L,d=>{d.pos=d.pos.slice();d.pos[ax]=f5(2*c-d.pos[ax]);d.verts=d.verts.map(v=>{const w=v.slice();w[ax]=-w[ax];return w});for(const q of d.faces){q.v=q.v.slice().reverse();if(q.uv)q.uv=q.uv.slice().reverse()}delete d.pv});
+   for(const o of made)rebuild(o);choose(made);return done({ids:made.map(o=>o.id)})},
+ modelo_texto:async a=>{const t=String(a.texto||'').trim().slice(0,40);if(!t)throw new Error('Falta el «texto»');const before=new Set(objs.map(o=>o.id));
+   const set=(id,v)=>{const e=document.getElementById(id);if(!e)return;if(e.type==='checkbox')e.checked=!!v;else e.value=v};
+   set('txS',t);set('txT',Math.max(.2,Math.min(3,+a.tamano||1))/2);set('txD',Math.max(.1,Math.min(1,+a.grosor||.35)));set('txK',Math.max(-1,Math.min(1,+a.curva||0)));if(/^#[0-9a-f]{6}$/i.test(a.color||''))set('txC',a.color);set('txL',false);
+   await GRText3D.create();const made=objs.filter(o=>!before.has(o.id));if(!made.length)throw new Error('No se pudo crear ese texto');
+   if(vec(a.posicion)){const B=boxOf(made),d=[a.posicion[0]-B.c[0],a.posicion[1]-B.mn[1],a.posicion[2]-B.c[2]];for(const o of made){o.pos=o.pos.map((v,i)=>f5(v+d[i]));rebuild(o)}}
+   return done({ids:made.map(o=>o.id)})},
+ modelo_pintar_caras:async a=>{const o=byId(a.id);if(o.lock)throw new Error('Ese objeto está bloqueado');const d=LADO[a.lado];if(!d)throw new Error('lado: '+Object.keys(LADO).join(', '));
+   const col=/^#[0-9a-f]{6}$/i.test(a.color||'')?hex2c(a.color):null,tex=a.textura!==undefined;if(!col&&!tex)throw new Error('Indica «color» o «textura»');
+   const dot=o.faces.map(f=>{const n=normalOf(o.verts,f.v);return n[0]*d[0]+n[1]*d[1]+n[2]*d[2]}),top=Math.max(...dot);let n=0;
+   o.faces.forEach((f,i)=>{if(dot[i]<Math.max(.7,top-.25))return;if(tex)putTex(f,GRTex.canvas(a.textura)?a.textura:null);if(col){f.c=col.slice();delete f.c0}n++});
+   if(!n)throw new Error('Esa pieza no tiene caras mirando hacia ese lado');rebuild(o);choose([o]);return done({caras_pintadas:n})},
+ modelo_vehiculo:async a=>{let L=list(a.ids);if(L.some(bone))throw new Error('Esas piezas son de un personaje');
+   if(a.tipo==='ninguno'){for(const o of L){delete o.veh}return done({vehiculo:false})}
+   const g=L.every(o=>o.g&&o.g===L[0].g)?L[0].g:uid++;if(g!==L[0].g){groups[g]='Vehículo';for(const o of L)o.g=g;cleanGroups()}L=objs.filter(o=>o.g===g);
+   GRVeh.autoWheels(L);for(const o of L)o.veh=Object.assign({w:''},o.veh,{fly:a.tipo==='volador'});choose(L);
+   return done({vehiculo:a.tipo==='volador'?'volador':'carro',ruedas:L.filter(o=>o.veh.w==='f'||o.veh.w==='b').length,probar:'usa «sala_probar»'})},
+ modelo_reducir:async a=>{const L=a.ids?list(a.ids):objs.filter(o=>!o.hidden&&!o.txt),total=()=>L.reduce((s,o)=>s+GRReduce.count(o),0),antes=total();GRReduce.run(Math.max(.05,Math.min(.95,+a.conservar||.5)),L);
+   for(const o of L)rebuild(o);return done({triangulos_antes:antes,triangulos_ahora:total()})},
+ modelo_revisar:async a=>{let P=GRCheck.check();if(a.arreglar){for(const p of P)if(p.fix)p.fix();refresh();commit();P=GRCheck.check()}return{data:{problemas:P.map(p=>p.t),se_pueden_arreglar:P.filter(p=>p.fix).length}}},
+ modelo_luz:async a=>{const K=Object.keys(GRLuz.KINDS),made=[];if(a.agregar!==undefined){if(!GRLuz.KINDS[a.agregar])throw new Error('agregar: '+K.join(', '));const o=GRLuz.add(a.agregar);made.push(o.id);if(vec(a.posicion)){o.pos=a.posicion.map(f5);rebuild(o)}}
+   if(a.hora!==undefined){if(!luzData)luzData={on:true,h:18.8,sh:true,floor:true,cycle:false};luzData.on=true;luzData.h=Math.max(0,Math.min(24,+a.hora||0))}
+   return done({luces:made,hora:luzData&&luzData.h})},
+ exportar_obj:async a=>{if(!objs.some(o=>!o.hidden))throw new Error('No hay nada que exportar');const n=String(a.nombre||'modelo').replace(/[^\w ]+/g,'').trim().replace(/ +/g,'_')||'modelo';dlf(n+'.obj',new Blob([objText()],{type:'text/plain'}));return{data:'Descargado '+n+'.obj'}},
  sala_probar:async a=>{if(a.cerrar){GRSala.close();return{data:'Sala cerrada'}}GRSala.open();return{data:'Sala de pruebas abierta: se juega con WASD, Espacio y Shift'}}
 };
 let this_;
