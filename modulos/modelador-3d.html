@@ -167,7 +167,7 @@ function subdiv(V,F,t){const nv=V.length,fp=F.map(f=>cent(V,f.v)),E=new Map(),vf
  const nf=[];F.forEach((f,fi)=>{const n=f.v.length,key=(a,b)=>E.get(a<b?a+'_'+b:b+'_'+a).i;f.v.forEach((a,i)=>nf.push({v:[a,key(a,f.v[(i+1)%n]),fi0+fi,key(f.v[(i+n-1)%n],a)],c:f.c,t:f.t,src:f.src}))});
  return{V:out,F:nf}}
 const lin=c=>c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4);
-function triData(o,m){let V=o.verts,F=o.faces.map((f,i)=>({v:f.v,c:f.c,t:f.t,src:i}));const sm=o.round>0;
+function triData(o,m){let V=o.verts,F=o.faces.map((f,i)=>({v:f.v,c:f.c,t:f.t,uv:f.uv,src:i}));const sm=o.round>0;
  if(sm)for(let l=0;l<(o.det||2);l++)({V,F}=subdiv(V,F,o.round));
  let VN=null;if(sm){VN=V.map(()=>[0,0,0]);for(const f of F){const n=normalOf(V,f.v);for(const i of f.v)for(let k=0;k<3;k++)VN[i][k]+=n[k]}for(const n of VN){const l=Math.hypot(...n)||1;n[0]/=l;n[1]/=l;n[2]/=l}}
  const P=[],C=[],N=[],T=[],U=[],G=[],s=m?-1:1,tx=o.tx||{s:1,r:0},ca=Math.cos(tx.r*Math.PI/180),sa=Math.sin(tx.r*Math.PI/180);
@@ -178,7 +178,7 @@ function triData(o,m){let V=o.verts,F=o.faces.map((f,i)=>({v:f.v,c:f.c,t:f.t,src
  const soft=(i,n)=>{const q=[0,0,0];for(const a of VF[i])if(a[0]*n[0]+a[1]*n[1]+a[2]*n[2]>.76)for(let k=0;k<3;k++)q[k]+=a[k];const l=Math.hypot(...q)||1;return q.map(v=>v/l)};
  for(const f of F){const fn=FN.get(f)||normalOf(V,f.v),n=sm?null:fn,col=f.c.map(lin),ax=[0,1,2].reduce((a,k)=>Math.abs(fn[k])>Math.abs(fn[a])+1e-6?k:a,0),d=fn[ax]<0?-1:1;
   if(key(f)!==gk){gk=key(f);G.push({start:P.length/3,count:0,t:f.t||null,c:f.c})}G[G.length-1].count+=(f.v.length-2)*3;
-  const FIT=[[0,0],[1,0],[1,1],[0,1]],uv=(p,i)=>{if(o.txt&&FIT[i])return FIT[i];const u=ax===0?-d*p[2]:ax===1?p[0]:d*p[0],v=ax===1?-d*p[2]:p[1];return[(u*ca-v*sa)/tx.s+.5,(u*sa+v*ca)/tx.s+.5]};for(let k=1;k<f.v.length-1;k++){const tri=[f.v[0],f.v[k],f.v[k+1]];if(m)tri.reverse();for(const i of tri){P.push(V[i][0]*s,V[i][1],V[i][2]);C.push(...col);U.push(...uv(V[i],i));const q=sm?VN[i]:soft(i,n);N.push(q[0]*s,q[1],q[2])}T.push(f.src)}}
+  const FIT=[[0,0],[1,0],[1,1],[0,1]],uv=(p,i)=>{if(f.uv){const j=f.v.indexOf(i);if(j>=0)return f.uv[j]}if(o.txt&&FIT[i])return FIT[i];const u=ax===0?-d*p[2]:ax===1?p[0]:d*p[0],v=ax===1?-d*p[2]:p[1];return[(u*ca-v*sa)/tx.s+.5,(u*sa+v*ca)/tx.s+.5]};for(let k=1;k<f.v.length-1;k++){const tri=[f.v[0],f.v[k],f.v[k+1]];if(m)tri.reverse();for(const i of tri){P.push(V[i][0]*s,V[i][1],V[i][2]);C.push(...col);U.push(...uv(V[i],i));const q=sm?VN[i]:soft(i,n);N.push(q[0]*s,q[1],q[2])}T.push(f.src)}}
  return{P,C,N,T,U,G}}
 // ---------- objetos
 const mat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.7,metalness:.02,side:THREE.DoubleSide});
@@ -212,7 +212,7 @@ function setGeo(mesh,d){wake();if(sameShape(mesh.geometry,d)){const o=mesh.geome
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(d.P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(d.C,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(d.N,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(d.U,2));d.G.forEach((q,i)=>g.addGroup(q.start,q.count,i));mesh.material=d.G.map(q=>matOf(q.t));g.computeBoundingSphere();mesh.geometry.dispose();mesh.geometry=g;mesh.userData.T=d.T}
 function addObj(d){const o={id:d.id||uid++,type:d.type,pos:clone(d.pos||[0,.5,0]),verts:clone(d.verts),faces:clone(d.faces),round:d.round||0,det:d.det||2,mirror:!!d.mirror,hidden:!!d.hidden};if(d.px)o.px=clone(d.px);if(d.tx)o.tx=clone(d.tx);if(d.g)o.g=d.g;if(d.pv)o.pv=d.pv.slice();if(d.lock)o.lock=true;if(d.rig)o.rig=clone(d.rig);if(d.nm)o.nm=String(d.nm).slice(0,30);if(d.txt)o.txt=clone(d.txt);if(d.veh)o.veh=clone(d.veh);if(d.fx)o.fx=clone(d.fx);if(d.lt)o.lt=clone(d.lt);if(d.kind==='char'||d.kind==='obj')o.kind=d.kind;
  o.mesh=mk(o);o.lines=new THREE.LineSegments(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0x0b0a0e,transparent:true,opacity:.55}));o.mesh.add(o.lines);o.twin=null;objs.push(o);rebuild(o);return o}
-function rebuild(o){setGeo(o.mesh,triData(o));o.lines.geometry.dispose();o.lines.geometry=new THREE.EdgesGeometry(o.mesh.geometry,o.type==='pixel'?12:40);o.mesh.position.set(...o.pos);o.mesh.visible=!o.hidden;
+function rebuild(o){setGeo(o.mesh,triData(o));o.lines.geometry.dispose();o.lines.geometry=new THREE.EdgesGeometry(o.mesh.geometry,o.type==='pixel'?12:40);o.mesh.position.set(...o.pos);o.mesh.visible=!o.hidden;o.lines.visible=!(o.txt&&o.txt.grid);
  if(o.mirror){if(!o.twin)o.twin=mk(o);setGeo(o.twin,triData(o,true));o.twin.position.set(-o.pos[0],o.pos[1],o.pos[2]);o.twin.visible=!o.hidden}else if(o.twin){sc.remove(o.twin);o.twin.geometry.dispose();o.twin=null}}
 function dropMeshes(o){for(const m of[o.mesh,o.twin])if(m){sc.remove(m);m.geometry.dispose()}}
 function clearAll(){objs.forEach(dropMeshes);objs=[];marks.clear();solo=null}
