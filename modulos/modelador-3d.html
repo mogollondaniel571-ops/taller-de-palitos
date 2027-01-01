@@ -51,7 +51,7 @@ a.mod:hover{background:#3a3546;color:#fff}.mod.act{background:#b9a6f2;color:#111
 @media(max-width:1150px){.gr-brand span{display:none}}
 @media(max-width:1000px){a.mod b{display:none}a.mod{display:inline-flex!important}}
 </style>
-<link rel="stylesheet" href="estilo.css"><script src="ascensor.js"></script><script src="estilo.js" defer></script>
+<link rel="stylesheet" href="estilo.css"><script src="ascensor.js"></script><script src="estilo.js" defer></script><script src="extras.js" defer></script>
 </head><body>
 <canvas id="gl"></canvas>
 <div class="bar" style="overflow-x:auto"><div class="gr-brand"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#ffcf33"/><circle cx="16" cy="9.5" r="3.6" fill="none" stroke="#171a24" stroke-width="2"/><path d="M16 13.5v7M10 17l6-1.5 6 1.5M16 20.5l-4 6M16 20.5l4 6" fill="none" stroke="#171a24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Game Resources Creator</span></div><a class="mod" href="../index.html" title="Animador">✏️ <b>Animador</b></a><a class="mod" href="../index.html#editor-video" title="Editor de video">🎬 <b>Editor de video</b></a><a class="mod" href="fuentes.html" title="Fuentes">🔤 <b>Fuentes</b></a><a class="mod" href="particulas.html" title="Partículas">✨ <b>Partículas</b></a><span class="mod act">🧊 <b>Modelador 3D</b></span><a class="mod" href="sprites.html" title="Sprites">👾 <b>Sprites</b></a><a class="mod" href="explorar.html" title="Explorar">🌍 <b>Explorar</b></a><span id="info"></span><button id="bHelp" title="Ayuda">?</button><button id="bExp" class="on">Exportar ▾</button></div>
@@ -243,7 +243,7 @@ function refreshUI(){while(hl.children.length){const c=hl.children.pop();c.geome
  document.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===tool));
  $('oRound').textContent=Math.round((o?o.round:0)*100)+'%';$('rRound').value=o?o.round*100:0;$('rRound').disabled=$('sDet').disabled=!o||!!o.px;const P=o&&o.px;$('pxBox').hidden=!P;if(P){$('rPx').value=P.layers;$('oPx').textContent=P.layers;$('sPx').value=P.style}if(o)$('sDet').value=o.det;$('bMir').classList.toggle('on',!!(o&&o.mirror));
  drawList();$('empty').hidden=!!objs.length;
- $('info').textContent=marks.size>1?marks.size+' objetos · '+selected().reduce((a,q)=>a+q.mesh.userData.T.length,0)+' triángulos':o?(NAMES[o.type]||o.type)+' · '+(o.mesh.userData.T.length)+' triángulos'+(selFace>=0?' · cara '+(selFace+1):''):'sin selección';
+ $('info').textContent=marks.size>1?marks.size+' objetos · '+selected().reduce((a,q)=>a+q.mesh.userData.T.length,0)+' triángulos':o?(NAMES[o.type]||o.type)+' · '+(o.mesh.userData.T.length)+' triángulos'+(selFace>=0?' · cara '+(selFace+1):''):'';
  $('hint').textContent=''}
 const COUNT=o=>objs.filter((q,i)=>q.type===o.type&&i<=objs.indexOf(o)).length;
 function drawList(){const L=$('list');L.innerHTML='';if(!objs.length){L.innerHTML='<p>Todavía no hay objetos.</p>';return}
@@ -258,7 +258,9 @@ function setExt(o,s,n,d){s.nu.forEach((id,i)=>{o.verts[id]=o.verts[s.old[i]].map
 function setInset(o,s,k){const c=cent(o.verts,s.old);s.nu.forEach((id,i)=>{o.verts[id]=o.verts[s.old[i]].map((v,j)=>lerp(v,c[j],k))})}
 function quick(kind){const o=objs[sel];if(!o||selFace<0){$('hint').textContent='Primero toca una cara';return}if(o.lock)return;const n=normalOf(o.verts,o.faces[selFace].v),s=split(o,selFace);kind==='ext'?setExt(o,s,n,.4):setInset(o,s,.3);rebuild(o);refresh();commit()}
 function setColor(hex){$('col').value=hex;brush=null;texUI();const o=objs[sel];if(!o||tool==='paint'||(selFace>=0&&o.lock))return;const c=hex2c(hex);if(selFace>=0){o.faces[selFace].c=c;rebuild(o)}else eachSel(q=>q.faces.forEach(f=>f.c=c.slice()));refresh();commit()}
-function addPrim(t){const p=prim(t),k=objs.length,c=hex2c($('col').value);p.faces.forEach(f=>f.c=c.slice());addObj({type:t,verts:p.verts,faces:p.faces,pos:[[0,-1.5,1.5,-3,3][k%5],.5,Math.floor(k/5)*1.5]});sel=objs.length-1;selFace=-1;if(faceTool())setTool('move');refresh();commit()}
+function addPrim(t){const p=prim(t),k=objs.length,c=hex2c($('col').value);p.faces.forEach(f=>f.c=c.slice());addObj({type:t,verts:p.verts,faces:p.faces,pos:[[0,-1.5,1.5,-3,3][k%5],.5,Math.floor(k/5)*1.5]});sel=objs.length-1;selFace=-1;if(faceTool())setTool('move');refresh();commit();brinca(objs[sel])}
+/* la forma nueva aparece con un rebote corto */
+function brinca(o){if(!o||!o.mesh||matchMedia('(prefers-reduced-motion: reduce)').matches)return;const t0=performance.now(),paso=t=>{const k=Math.min(1,Math.max(0,(t-t0)/260)),c=1.9,e=1+(c+1)*Math.pow(k-1,3)+c*Math.pow(k-1,2),v=.4+.6*e;o.mesh.scale.setScalar(v);o.lines.scale.setScalar(v);wake();if(k<1)requestAnimationFrame(paso)};o.mesh.scale.setScalar(.4);o.lines.scale.setScalar(.4);requestAnimationFrame(paso)}
 function setTool(t){tool=t;if(t==='paint')selFace=-1;buildGizmo();refresh()}
 function mirror(){const o=objs[sel];if(!o){$('hint').textContent='Selecciona un objeto primero';return}const on=!o.mirror;
  for(const q of free())mirrorOne(q,on);refresh();commit()}
@@ -396,7 +398,7 @@ $('zIn').onclick=()=>{orb.r=Math.max(1.2,orb.r*.85)};$('zOut').onclick=()=>{orb.
 $('bPin').onclick=()=>{try{localStorage.setItem('gr-vista',JSON.stringify({th:orb.th,ph:orb.ph,r:orb.r,t:orb.t.toArray()}));$('hint').textContent='📌 Vista guardada'}catch(_){$('hint').textContent='No se pudo guardar la vista'}};
 $('bPinX').onclick=()=>{try{localStorage.removeItem('gr-vista')}catch(_){}vista()};
 let tl=performance.now();
-function loop(){const n=performance.now(),dt=Math.min(.05,(n-tl)/1000);tl=n;if(CV.x||CV.y){orb.th-=CV.x*1.4*dt;orb.ph=Math.max(.08,Math.min(Math.PI-.08,orb.ph-CV.y*1.1*dt))}camUpd();if(window.GRCine)GRCine.tick();if(window.GRLuz)GRLuz.tick();if(gz.visible)gizScale();if(!(window.GRSala&&GRSala.on)&&(n<wakeT||n-drawnT>500)){drawnT=n;rend.render(sc,cam)}requestAnimationFrame(loop)}
+function loop(){const n=performance.now(),dt=Math.min(.05,(n-tl)/1000);tl=n;if(CV.x||CV.y){orb.th-=CV.x*1.4*dt;orb.ph=Math.max(.08,Math.min(Math.PI-.08,orb.ph-CV.y*1.1*dt))}camUpd();if(window.GRCine)GRCine.tick();if(window.GRLuz)GRLuz.tick();if(gz.visible)gizScale();if(!(window.GRSala&&GRSala.on)&&(n<wakeT||n-drawnT>1000)){drawnT=n;rend.render(sc,cam)}requestAnimationFrame(loop)}
 {let s=null;try{s=localStorage.getItem('gr-m3d')}catch(_){}hist.push(snap());if(s)try{load(s);hist[0]=s}catch(_){clearAll()}}
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));$('pa').hidden=b.dataset.tab!=='a';$('pb').hidden=b.dataset.tab!=='b'});
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{[orb.th,orb.ph]=b.dataset.view.split(',').map(Number)});

@@ -34,7 +34,8 @@ async function cargar(seguir){const mio=++pedido;if(!seguir){desde=0;lista=[];$(
   if(autor)s+='&autor=eq.'+autor.id;if(!autor||!yo||autor.id!==yo.id)s+='&oculta=is.false';
   try{const r=await N.rest(s);if(mio!==pedido)return;lista.push(...r);desde+=r.length;r.forEach(p=>$('rejilla').append(carta(p)));
     $('mas').hidden=r.length<PAGINA;if(!lista.length)$('rejilla').append(el('div',{class:'vacio'},q?'Sin resultados':'Todavía no hay publicaciones'))}
-  catch(e){if(mio===pedido){$('rejilla').textContent='';$('rejilla').append(el('div',{class:'vacio'},'No se pudo cargar'));falla(e)}}}
+  catch(e){if(mio===pedido){$('rejilla').textContent='';$('rejilla').append(el('div',{class:'vacio'},el('div',{class:'caido'},navigator.onLine?'📡':'🔌'),navigator.onLine?'No se pudo cargar':'Sin internet',el('br'),el('button',{class:'si reint',onclick:()=>cargar()},'🔄 Reintentar')));falla(e)}}}
+addEventListener('online',()=>{if($('rejilla').querySelector('.reint'))cargar()});
 function verPerfil(p){autor=p;cerrar();const h=$('perfil');h.textContent='';h.hidden=!p;
   if(p){const mio=yo&&p.id===yo.id;h.append(el('button',{onclick:()=>verPerfil(null)},'← Todos'),cara(p),el('b',{},p.nombre));
     if(mio)h.append(el('button',{onclick:cambiarNombre},'✏️ Nombre'),el('button',{class:'rojo',onclick:async()=>{await N.salir();location.reload()}},'Cerrar sesión'))}

@@ -25,6 +25,8 @@ main{flex:1;overflow-y:auto;padding:0 12px 20px}
 .pie span:last-child{white-space:nowrap}.pie span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .vacio{grid-column:1/-1;text-align:center;color:#a49fb4;padding:50px 10px;font-weight:700}
 #mas{display:block;margin:14px auto}
+.caido{font-size:46px;margin-bottom:8px;animation:flota 2.4s ease-in-out infinite}@keyframes flota{50%{transform:translateY(-8px)}}.reint{margin-top:14px}
+.carta{transition:transform .14s ease,filter .14s ease;animation:sale .28s ease backwards}.carta:hover{transform:translateY(-3px)}@keyframes sale{from{opacity:0;transform:translateY(8px)}}
 #perfil{display:flex;align-items:center;gap:10px;padding:0 12px 10px;flex-wrap:wrap}#perfil .cara{width:40px;height:40px;font-size:18px}#perfil b{font-size:18px}
 #velo{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;z-index:10;padding:12px}
 #caja{width:min(520px,100%);max-height:94vh;overflow-y:auto;background:#24212b;border:1px solid #3a3546;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
@@ -35,11 +37,11 @@ main{flex:1;overflow-y:auto;padding:0 12px 20px}
 .gris{color:#a49fb4}.item{display:flex;flex-direction:column;gap:6px;background:#2f2b38;border-radius:10px;padding:10px;text-align:left;white-space:normal}
 .item.nueva{outline:2px solid #ffcf33}
 #aviso{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#0b0a0e;border:1px solid #3a3546;border-radius:10px;padding:10px 16px;font-weight:700;z-index:20;max-width:90vw}
-</style><link rel="stylesheet" href="estilo.css"><script src="ascensor.js"></script><script src="estilo.js" defer></script>
+</style><link rel="stylesheet" href="estilo.css"><script src="ascensor.js"></script><script src="estilo.js" defer></script><script src="extras.js" defer></script>
 </head><body>
 <div id="top">
  <div class="marca"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#ffcf33"/><circle cx="16" cy="9.5" r="3.6" fill="none" stroke="#171a24" stroke-width="2"/><path d="M16 13.5v7M10 17l6-1.5 6 1.5M16 20.5l-4 6M16 20.5l4 6" fill="none" stroke="#171a24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Game Resources Creator</span></div>
- <a href="../index.html" title="Animador">✏️ <b>Animador</b></a><a href="../index.html#editor-video" title="Editor de video">🎬 <b>Editor de video</b></a><a href="fuentes.html" title="Fuentes">🔤 <b>Fuentes</b></a><a href="particulas.html" title="Partículas">✨ <b>Partículas</b></a><a href="modelador-3d.html" title="Modelador 3D">🧊 <b>Modelador 3D</b></a><a href="sprites.html" title="Sprites">👾 <b>Sprites</b></a><span class="act">🌍 Explorar</span>
+ <a href="../index.html" title="Animador">✏️ <b>Animador</b></a><a href="../index.html#editor-video" title="Editor de video">🎬 <b>Editor de video</b></a><a href="fuentes.html" title="Fuentes">🔤 <b>Fuentes</b></a><a href="particulas.html" title="Partículas">✨ <b>Partículas</b></a><a href="modelador-3d.html" title="Modelador 3D">🧊 <b>Modelador 3D</b></a><a href="sprites.html" title="Sprites">👾 <b>Sprites</b></a><span class="act">🌍 <b>Explorar</b></span>
  <span class="sp"></span>
  <button id="bRep" class="rojo" hidden>🛡 Reportes</button><button id="camp" hidden title="Notificaciones">🔔<i hidden></i></button><button id="yo" hidden></button><button id="bEntrar" class="amarillo" hidden>Entrar con Google</button>
 </div>

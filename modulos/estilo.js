@@ -19,6 +19,7 @@ function juntar(){const L=[],ya=new Set();
     ya.add(clave);L.push({t,usar:()=>b.click()})}
   for(const[t,id,u]of SITIOS)L.push({t,sitio:1,usar:()=>{if(window.GRAsc)GRAsc.ir(id);else location.href=u}});
   for(const[k,t]of[['grc-asc','🛗 Ascensor'],['grc-ding','🔔 Sonido del ascensor']]){const no=pref(k)==='no';L.push({t:t+(no?': activar':': quitar'),usar:()=>poner(k,no?'si':'no')})}
+  if(window.GRExtras)L.push({t:'🎆 Fuegos artificiales',usar:()=>GRExtras.fiesta(true)});
   return L}
 function pintar(q){const s=llano(q.trim()),ul=caja.querySelector('ul');
   vistos=lista.filter(x=>llano(x.t).includes(s)).sort((a,b)=>llano(a.t).replace(/^[^a-z0-9]+/,'').startsWith(s)?-1:0).slice(0,40);n=0;ul.textContent='';
