@@ -156,6 +156,10 @@ function abrir(){
   r.oninput=()=>{o.textContent=r.value+'%'};r.onchange=()=>poner('tam',+r.value);n.onclick=()=>{r.value=100;o.textContent='100%';poner('tam',100)};ft.append(r,o,n);
   opciones(sec(t('Nombres en los botones','Button names')),'iconos',[[false,'🔤 '+t('Con nombre','With name')],[true,'🔳 '+t('Solo iconos','Icons only')]]);
   opciones(sec(t('Unidades (3D)','Units (3D)')),'uni',[['studs','🧱 Studs'],['m','📏 '+t('Metros','Meters')]]);
+  /* paneles */
+  if(window.GRPaneles){const pn=sec(t('Paneles','Panels'));
+    for(const[v,n]of[[false,'✥ '+t('Se pueden arrastrar','Draggable')],[true,'🔒 '+t('Fijos','Locked')]]){const b=el('button',n);b.type='button';b.setAttribute('aria-pressed',String(GRPaneles.fijos()===v));b.onclick=()=>{GRPaneles.fijar(v);for(const o of pn.querySelectorAll('[aria-pressed]'))o.setAttribute('aria-pressed',String(o===b))};pn.append(b)}
+    const rp=el('button','↺ '+t('Como venían','Original layout'));rp.type='button';rp.onclick=()=>GRPaneles.restablecer(true);pn.append(rp)}
   /* atajos */
   c.append(el('h4',t('Atajos','Shortcuts')));const barra=el('div','','f'),sl=el('select'),rs=el('button','↺ '+t('Restablecer','Reset'));rs.type='button';
   for(const[k,v]of Object.entries(NOMBRES)){const op=el('option',v);op.value=k;sl.append(op)}

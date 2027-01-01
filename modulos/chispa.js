@@ -246,7 +246,7 @@ function ponerBotones(){
   aplicar()}
 window.GRChispa={panel,repeticion,lanzar,progreso,si,cielo};
 /* el pájaro se carga junto a la diversión, en todas las herramientas */
-if(YO)for(const m of['pajaro.js','caja.js','nieve.js','paseo.js','paquete.js','cuenta.js','caminante.js','medidor.js','novedades.js','filtro.js','ajustes.js']){const s=document.createElement('script');s.src=new URL(m,YO).href;s.async=false;document.head.appendChild(s)}
+if(YO)for(const m of['pajaro.js','caja.js','nieve.js','paseo.js','paquete.js','cuenta.js','caminante.js','medidor.js','novedades.js','filtro.js','ajustes.js','paneles.js','resumen.js']){const s=document.createElement('script');s.src=new URL(m,YO).href;s.async=false;document.head.appendChild(s)}
 function arrancar(){cielo();setTimeout(ponerBotones,60);setTimeout(travieso,2500)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',arrancar);else arrancar();
 })();

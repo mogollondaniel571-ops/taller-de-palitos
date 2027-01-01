@@ -70,6 +70,7 @@ function show(t){once=t&&t.use?t:null;busca='';if(!box){box=el('div');box.id='gm
     for(const[k,t]of[['library','🖼 Objetos y fondos'],['templates','🧍 Personajes']]){const b=el('button',t);b.dataset.tab=k;b.onclick=()=>{tab=k;box.querySelector('.gm-msg').textContent='';render()};head.appendChild(b)}
     const bi=el('input');bi.type='search';bi.placeholder='🔍 Buscar';bi.setAttribute('aria-label','Buscar');bi.oninput=()=>{busca=bi.value.trim();render()};head.appendChild(bi);
     const or=el('button','🕒 Recientes');or.title='Ordenar';or.onclick=()=>{porNombre=!porNombre;or.textContent=porNombre?'🔤 A–Z':'🕒 Recientes';render()};head.appendChild(or);
+    const mu=el('button','🏛 Museo');mu.title='Mis modelos en un museo';mu.onclick=()=>{hide();if(window.GRMuseo)GRMuseo.abrir();else location.href='modelador-3d.html#museo'};head.appendChild(mu);
     head.appendChild(el('span'));const x=el('button','✕ Cerrar');x.onclick=hide;head.appendChild(x);
     card.append(head,el('div','','gm-grid'));
     const foot=el('div','','gm-head');
