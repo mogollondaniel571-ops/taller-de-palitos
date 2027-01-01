@@ -44,6 +44,24 @@ document.head.append(nodo('style','',`
 .grf-caja .grf-b:disabled{opacity:.45;cursor:default}
 .grf-lista{display:grid;grid-template-columns:repeat(2,minmax(150px,1fr));gap:8px}
 .grf-lista .grf-b{justify-content:center;padding:14px}
+.grf-travi{position:fixed;width:30px;height:41px;z-index:2147481000;pointer-events:none;color:#ffd84d;transition:left 1.4s ease-in-out,top 1.4s ease-in-out;filter:drop-shadow(0 1px 1px #000)}
+.grf-travi svg{width:30px;height:41px;overflow:visible;scale:var(--mira,1) 1;transform-origin:50% 5%}
+.grf-travi.colgado svg{animation:grf-cuelga 1.6s ease-in-out infinite alternate}
+.grf-travi.sentado .p2{transform-origin:38px 44px;animation:grf-patea 1s ease-in-out infinite alternate}
+.grf-travi.corre .p1,.grf-travi.corre .p2{transform-origin:24px 42px;animation:grf-paso .14s linear infinite alternate}
+.grf-travi.corre .p2{animation-direction:alternate-reverse}
+@keyframes grf-cuelga{from{rotate:-9deg}to{rotate:9deg}}
+@keyframes grf-patea{to{transform:rotate(-22deg)}}
+#grf-bomba{position:fixed;inset:0;pointer-events:none;z-index:2147483002}
+html[data-cielo] :is(.stage,#stage){transition:background-color 2s}
+html[data-cielo=amanecer] :is(.stage,#stage){background:linear-gradient(#3b3266,#8a5a7e 55%,#e0a07a)!important}
+html[data-cielo=dia] :is(.stage,#stage){background:linear-gradient(#35527a,#5d86ad 60%,#9dc0d6)!important}
+html[data-cielo=tarde] :is(.stage,#stage){background:linear-gradient(#2c2750,#7b3f6b 55%,#d9774f)!important}
+html[data-cielo=amanecer] :is(header.top,#top){background:linear-gradient(90deg,#2a2440,#523552,#6b4440)!important}
+html[data-cielo=dia] :is(header.top,#top){background:linear-gradient(90deg,#1f2c44,#27425f,#2f5473)!important}
+html[data-cielo=tarde] :is(header.top,#top){background:linear-gradient(90deg,#262140,#4d2b49,#6a3a31)!important}
+html[data-cielo=noche] :is(header.top,#top){background:radial-gradient(1px 1px at 14% 20%,#fff 60%,transparent 100%),radial-gradient(1.5px 1.5px at 38% 75%,#fff 60%,transparent 100%),radial-gradient(1px 1px at 57% 12%,#fff 60%,transparent 100%),radial-gradient(1px 1px at 73% 60%,#fff 60%,transparent 100%),radial-gradient(1.5px 1.5px at 91% 25%,#fff 60%,transparent 100%),linear-gradient(90deg,#11122a,#1d1b42,#2a2250)!important}
+html[data-cielo=noche] :is(.stage,#stage){background:radial-gradient(1.5px 1.5px at 6% 12%,#fff 50%,transparent 100%),radial-gradient(1px 1px at 17% 68%,#fff 50%,transparent 100%),radial-gradient(1px 1px at 23% 31%,#fff 50%,transparent 100%),radial-gradient(1.5px 1.5px at 34% 9%,#fff 50%,transparent 100%),radial-gradient(1px 1px at 41% 83%,#fff 50%,transparent 100%),radial-gradient(1px 1px at 52% 22%,#fff 50%,transparent 100%),radial-gradient(1.5px 1.5px at 63% 72%,#fff 50%,transparent 100%),radial-gradient(1px 1px at 71% 14%,#fff 50%,transparent 100%),radial-gradient(1px 1px at 79% 47%,#fff 50%,transparent 100%),radial-gradient(1.5px 1.5px at 88% 27%,#fff 50%,transparent 100%),radial-gradient(1px 1px at 94% 76%,#fff 50%,transparent 100%),radial-gradient(1px 1px at 11% 91%,#fff 50%,transparent 100%),radial-gradient(1px 1px at 58% 94%,#fff 50%,transparent 100%),radial-gradient(1px 1px at 97% 7%,#fff 50%,transparent 100%),linear-gradient(#0b0c1f,#1c1a3d 65%,#2e2450)!important}
 `));
 
 /* ---------- 1. palito cargador ---------- */
@@ -145,14 +163,72 @@ async function repeticion(){
   if(imgs.length>1){fila.append(hor,ver,baja,cero);caja.append(c,fila);elegir(false);requestAnimationFrame(anima)}
   else{const p=nodo('p','');p.textContent=t('Dibuja algo primero.','Draw something first.');caja.append(p)}}
 
+/* ---------- 5. palito travieso: se sienta en los botones y huye del mouse ---------- */
+let travi=null,tTravi=0,ratonX=-999,ratonY=-999,tHuye=0;
+const POSES={sentado:['M12 38l12-9 12 9','M24 42l-14 2 -2 16','M24 42l14 2 2 16'],colgado:['M14 4l10 25 10-25','M24 42l-7 20','M24 42l7 20'],parado:['M10 38l14-10 14 10','M24 42l-10 20','M24 42l10 20'],corre:['M10 24l14 6 14 10','M24 42l-14 14','M24 42l15 10 2 10']};
+function pose(n){const q=POSES[n];travi.className='grf-travi '+n;['.br','.p1','.p2'].forEach((k,i)=>travi.querySelector(k).setAttribute('d',q[i]))}
+function sitios(){return [...document.querySelectorAll('button')].map(b=>({b,r:b.getBoundingClientRect()})).filter(({b,r})=>r.width>46&&r.height>20&&r.top>4&&r.bottom<innerHeight-4&&!b.closest('.grf-velo,.overlay,[hidden]')&&document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)?.closest('button')===b)}
+function mudarse(huyendo){
+  if(!travi||document.hidden||dibujando)return;
+  const l=sitios().filter(({r})=>Math.hypot(r.left+r.width/2-ratonX,r.top-ratonY)>220);if(!l.length)return;
+  const{r}=l[al(0,l.length)|0],como=r.top>70&&Math.random()<.65?'sentado':'colgado';
+  const x=r.left+al(8,Math.max(9,r.width-38)),y=como==='sentado'?r.top-31:r.bottom-3;
+  const antes=parseFloat(travi.style.left)||0;travi.style.setProperty('--mira',x<antes?-1:1);
+  pose('corre');travi.style.left=x+'px';travi.style.top=y+'px';travi.style.transitionDuration=huyendo?'.35s':'1.4s';
+  clearTimeout(tHuye);tHuye=setTimeout(()=>{if(travi)pose(como)},huyendo?360:1420)}
+function travieso(){
+  const quiero=si('travieso')&&!poco();
+  if(!quiero){if(travi){travi.remove();travi=null;clearInterval(tTravi)}return}
+  if(travi)return;
+  travi=nodo('div','',palito(POSES.parado[0]));pose('parado');travi.style.left='-40px';travi.style.top=innerHeight*.6+'px';document.body.append(travi);
+  const entra=()=>{if(!travi)return;mudarse(false);if(travi.style.left==='-40px')setTimeout(entra,1500)};setTimeout(entra,1200);tTravi=setInterval(()=>mudarse(false),14000)}
+let tMira=0;
+addEventListener('pointermove',e=>{ratonX=e.clientX;ratonY=e.clientY;if(!travi||dibujando)return;const n=performance.now();if(n-tMira<80)return;tMira=n;
+  const q=travi.getBoundingClientRect();if(Math.hypot(q.left+q.width/2-ratonX,q.top+q.height/2-ratonY)<60)mudarse(true)},{passive:true,capture:true});
+addEventListener('resize',()=>mudarse(true));
+
+/* ---------- 6. borrar con bomba: el dibujo sale volando (Atrás lo devuelve) ---------- */
+function bomba(){
+  const c=FUENTE();if(!si('bomba')||poco()||!c)return;
+  const r=c.getBoundingClientRect();if(!r.width)return;
+  const copia=document.createElement('canvas');copia.width=Math.min(960,c.width);copia.height=Math.max(1,Math.round(copia.width*c.height/c.width));
+  const cx=copia.getContext('2d');cx.imageSmoothingEnabled=c.width>256;cx.drawImage(c,0,0,copia.width,copia.height);
+  /* un instante después ya se borró: solo vuela lo que desapareció */
+  setTimeout(()=>estallar(c,r,copia),60)}
+function estallar(c,r,copia){
+  const ahora=document.createElement('canvas');ahora.width=copia.width;ahora.height=copia.height;
+  const a=ahora.getContext('2d',{willReadFrequently:true});a.imageSmoothingEnabled=c.width>256;a.drawImage(c,0,0,copia.width,copia.height);
+  const cx=copia.getContext("2d"),previo=cx.getImageData(0,0,copia.width,copia.height),d=a.getImageData(0,0,copia.width,copia.height).data,q=previo.data;
+  let hay=0;for(let i=0;i<q.length;i+=4){if(Math.abs(q[i]-d[i])+Math.abs(q[i+1]-d[i+1])+Math.abs(q[i+2]-d[i+2])+Math.abs(q[i+3]-d[i+3])<24)q[i+3]=0;else hay++}
+  if(!hay)return;cx.putImageData(previo,0,0);
+  const o=nodo('canvas','grf-bomba');o.width=innerWidth;o.height=innerHeight;document.body.append(o);const x=o.getContext('2d');
+  lanzar(r.left+r.width/2,r.top+r.height/2,60,'#ffb13d',4);
+  const N=12,M=7,w=r.width/N,h=r.height/M,sw=copia.width/N,sh=copia.height/M,trozos=[];
+  for(let i=0;i<N;i++)for(let j=0;j<M;j++){const px=r.left+i*w+w/2,py=r.top+j*h+h/2,a=Math.atan2(py-r.top-r.height/2,px-r.left-r.width/2)+al(-.4,.4),v=al(5,17);
+    trozos.push({i,j,x:px,y:py,vx:Math.cos(a)*v,vy:Math.sin(a)*v-6,g:0,vg:al(-.25,.25)})}
+  const t0=performance.now();let antes=t0;
+  const paso=ahora=>{const k=Math.min(3,(ahora-antes)/16.7),d=(ahora-t0)/1000;antes=ahora;if(d>1.15)return o.remove();
+    x.clearRect(0,0,o.width,o.height);x.globalAlpha=Math.max(0,1-d/1.15);
+    for(const p of trozos){p.x+=p.vx*k;p.y+=p.vy*k;p.vy+=.7*k;p.g+=p.vg*k;x.save();x.translate(p.x,p.y);x.rotate(p.g);x.drawImage(copia,p.i*sw,p.j*sh,sw,sh,-w/2,-h/2,w,h);x.restore()}
+    if(d<.4){x.globalAlpha=1-d/.4;x.font=(90+d*500)+'px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('💥',r.left+r.width/2,r.top+r.height/2)}
+    requestAnimationFrame(paso)};
+  paso(t0)}
+/* antes de que el botón borre, se toma la foto del dibujo */
+addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#btnClear'))bomba()},true);
+
+/* ---------- 7. cielo según tu hora ---------- */
+const momento=h=>h<5||h>=19?'noche':h<8?'amanecer':h<17?'dia':'tarde';
+function cielo(){const r=document.documentElement;if(si('cielo'))r.dataset.cielo=momento(new Date().getHours());else delete r.dataset.cielo}
+setInterval(cielo,60000);
+
 /* ---------- panel «Diversión» ---------- */
-const COSAS=[['carga','🏃',t('Palito cargador','Loading stickman')],['chispas','✨',t('Chispas del pincel','Brush sparks')],['racha','🔥',t('Racha','Streak')],['repe','⏪',t('Repetición','Replay')]];
+const COSAS=[['carga','🏃',t('Palito cargador','Loading stickman')],['chispas','✨',t('Chispas del pincel','Brush sparks')],['racha','🔥',t('Racha','Streak')],['repe','⏪',t('Repetición','Replay')],['travieso','🤸',t('Palito travieso','Playful stickman')],['bomba','💣',t('Borrar con bomba','Bomb erase')],['cielo','🌙',t('Cielo','Sky')]];
 function panel(){
   const v=velo(t('Diversión','Fun')),l=nodo('div','');l.className='grf-lista';v.firstChild.append(l);
   for(const[k,i,n]of COSAS){const b=boton(i+' '+n,()=>{guardar('grc-fx-'+k,si(k)?'no':'si');b.setAttribute('aria-pressed',String(si(k)));aplicar()});b.setAttribute('aria-pressed',String(si(k)));l.append(b)}}
 function aplicar(){
   pintarRacha();document.querySelectorAll('.grf-b.repe').forEach(b=>b.hidden=!si('repe'));
-  if(!si('carga'))finCarga();if(!si('repe'))cuadros=[]}
+  cielo();travieso();if(!si('carga'))finCarga();if(!si('repe'))cuadros=[]}
 function ponerBotones(){
   const pisos=document.querySelectorAll('.grx-pisos');if(!pisos.length)return;
   pisos.forEach(p=>{if(p.nextElementSibling&&p.nextElementSibling.classList.contains('grf-b'))return;
@@ -163,6 +239,6 @@ function ponerBotones(){
     p.after(...lista)});
   aplicar()}
 window.GRChispa={panel,repeticion,lanzar,progreso,si};
-function arrancar(){setTimeout(ponerBotones,60)}
+function arrancar(){cielo();setTimeout(ponerBotones,60);setTimeout(travieso,2500)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',arrancar);else arrancar();
 })();
