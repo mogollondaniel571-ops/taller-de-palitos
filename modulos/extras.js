@@ -120,7 +120,8 @@ function dormir(){
   if(dormido||document.hidden||poco())return;
   if([...document.querySelectorAll('video,audio')].some(v=>!v.paused))return;
   dormido=nodo('div','grx-sueno',`<span class="z"><i>z</i><i>z</i><i>Z</i></span>${palito('','M12 40l12-10 12 10')}`);
-  document.body.append(dormido)}
+  document.body.append(dormido);
+  const d=dormido;setTimeout(()=>d.classList.add('quieto'),30000)}
 for(const e of ['pointermove','pointerdown','keydown','wheel'])addEventListener(e,()=>{if(dormido)despertar();else{clearTimeout(tSueno);tSueno=setTimeout(dormir,240000)}},{passive:true,capture:true});
 
 window.GRExtras={edificio,sotano,fiesta,celebrar:n=>{cola.push(n||'archivo');celebrar()},dormir};

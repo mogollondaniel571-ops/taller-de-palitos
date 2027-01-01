@@ -192,9 +192,11 @@ button.grx-pisos{cursor:pointer}
 
 /* el palito dormilón */
 #grx-sueno{position:fixed;left:14px;bottom:-2px;z-index:440;width:52px;height:72px;color:#b9a6f2;pointer-events:none;animation:grx-asoma 1.1s cubic-bezier(.2,1.3,.4,1)}
-#grx-sueno svg{width:100%;height:100%;overflow:visible;transform-origin:50% 100%;filter:drop-shadow(0 0 3px #000);animation:grx-respira 2.8s ease-in-out infinite}
+#grx-sueno svg{width:100%;height:100%;overflow:visible;transform-origin:50% 100%;will-change:transform;animation:grx-respira 2.8s ease-in-out infinite}
+/* al rato se queda quieto del todo: así no gasta nada */
+#grx-sueno.quieto *{animation-play-state:paused!important}
 #grx-sueno .z{position:absolute;left:36px;top:-2px;font:900 15px Inter,system-ui,sans-serif;color:#ece9f4;text-shadow:0 0 5px #000}
-#grx-sueno .z i{position:absolute;font-style:normal;opacity:0;animation:grx-z 2.4s ease-in infinite}
+#grx-sueno .z i{position:absolute;font-style:normal;opacity:0;will-change:transform,opacity;animation:grx-z 2.4s ease-in infinite}
 #grx-sueno .z i:nth-child(2){left:7px;animation-delay:.8s}#grx-sueno .z i:nth-child(3){left:13px;font-size:20px;animation-delay:1.6s}
 #grx-sueno.susto{animation:grx-susto .7s cubic-bezier(.3,0,.6,1) forwards}#grx-sueno.susto .z{display:none}
 @keyframes grx-asoma{from{translate:0 100%}}
