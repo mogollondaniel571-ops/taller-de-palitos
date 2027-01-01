@@ -218,11 +218,11 @@ addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#btnClear'))
 
 /* ---------- 7. cielo según tu hora ---------- */
 const momento=h=>h<5||h>=19?'noche':h<8?'amanecer':h<17?'dia':'tarde';
-function cielo(){const r=document.documentElement;if(si('cielo'))r.dataset.cielo=momento(new Date().getHours());else delete r.dataset.cielo}
+function cielo(){const r=document.documentElement;if(si('cielo')&&(leer('grc-tema')||'original')==='original')r.dataset.cielo=momento(new Date().getHours());else delete r.dataset.cielo}
 setInterval(cielo,60000);
 
 /* ---------- panel «Diversión» ---------- */
-const COSAS=[['carga','🏃',t('Palito cargador','Loading stickman')],['chispas','✨',t('Chispas del pincel','Brush sparks')],['racha','🔥',t('Racha','Streak')],['repe','⏪',t('Repetición','Replay')],['travieso','🤸',t('Palito travieso','Playful stickman')],['bomba','💣',t('Borrar con bomba','Bomb erase')],['cielo','🌙',t('Cielo','Sky')]];
+const COSAS=[['carga','🏃',t('Palito cargador','Loading stickman')],['chispas','✨',t('Chispas del pincel','Brush sparks')],['racha','🔥',t('Racha','Streak')],['repe','⏪',t('Repetición','Replay')],['travieso','🤸',t('Palito travieso','Playful stickman')],['bomba','💣',t('Borrar con bomba','Bomb erase')],['cielo','🌙',t('Cielo','Sky')],['rueda','🌀',t('Rueda de herramientas','Tool wheel')],['vivos','🔍',t('Botones vivos','Lively buttons')]];
 function panel(){
   const v=velo(t('Diversión','Fun')),l=nodo('div','');l.className='grf-lista';v.firstChild.append(l);
   for(const[k,i,n]of COSAS){const b=boton(i+' '+n,()=>{guardar('grc-fx-'+k,si(k)?'no':'si');b.setAttribute('aria-pressed',String(si(k)));aplicar()});b.setAttribute('aria-pressed',String(si(k)));l.append(b)}}
@@ -235,10 +235,11 @@ function ponerBotones(){
     const lista=[];
     const f=boton('<i>🔥</i> <b></b>',()=>{const q=f.getBoundingClientRect();lanzar(q.left+q.width/2,q.bottom,30,'#ff9d3c',1.5)});f.classList.add('fuego');lista.push(f);
     if(FUENTE()&&!p.closest('#ed')){const r=boton('⏪ <b>'+t('Repetición','Replay')+'</b>',repeticion);r.classList.add('repe');lista.push(r)}
+    lista.push(boton('🎭 <b>'+t('Temas','Themes')+'</b>',()=>window.GRUi&&GRUi.temas()));
     lista.push(boton('🎉 <b>'+t('Diversión','Fun')+'</b>',panel));
     p.after(...lista)});
   aplicar()}
-window.GRChispa={panel,repeticion,lanzar,progreso,si};
+window.GRChispa={panel,repeticion,lanzar,progreso,si,cielo};
 function arrancar(){cielo();setTimeout(ponerBotones,60);setTimeout(travieso,2500)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',arrancar);else arrancar();
 })();
