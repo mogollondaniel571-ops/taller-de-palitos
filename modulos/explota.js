@@ -147,7 +147,7 @@ function borrado(dibujo,el){
   if(!si()||!el||!el.getClientRects().length)return null;
   const p=recortar(dibujo,el);if(!p)return null;
   explotar(p);return p}
-function explotar(p){if(!si())return;ultimo=performance.now();estallar(p);const e=escenas[escenas.length-1];if(e){const L=lugar(p);e.tam={k:L.k,q:L.q}}}
+function explotar(p){if(!si())return;ultimo=performance.now();dispatchEvent(new Event('gr-boom'));estallar(p);const e=escenas[escenas.length-1];if(e){const L=lugar(p);e.tam={k:L.k,q:L.q}}}
 function volver(p){if(!si())return;ultimo=performance.now();regresar(p)}
 /* el sonido del navegador solo arranca después de un toque */
 addEventListener('pointerdown',()=>{if(pref('sonido')&&pref('bomba'))audio()},{once:true,capture:true});

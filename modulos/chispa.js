@@ -2,6 +2,7 @@
 (function(){
 'use strict';
 if(window.GRChispa)return;
+const YO=document.currentScript&&document.currentScript.src;
 const $=s=>document.querySelector(s),leer=k=>{try{return localStorage.getItem(k)}catch(_){return null}},guardar=(k,v)=>{try{localStorage.setItem(k,v)}catch(_){}};
 const en=(document.documentElement.lang||'es').startsWith('en'),t=(es,i)=>en?i:es;
 const si=k=>leer('grc-fx-'+k)!=='no',poco=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -223,10 +224,11 @@ function cielo(){const r=document.documentElement;if(si('cielo')&&(leer('grc-tem
 setInterval(cielo,60000);
 
 /* ---------- panel «Diversión» ---------- */
-const COSAS=[['intro','🎞',t('Intro al entrar','Entry intro')],['anim','🎬',t('Animaciones','Animations')],['carga','🏃',t('Palito cargador','Loading stickman')],['chispas','✨',t('Chispas del pincel','Brush sparks')],['racha','🔥',t('Racha','Streak')],['repe','⏪',t('Repetición','Replay')],['travieso','🤸',t('Palito travieso','Playful stickman')],['bomba','💣',t('Borrar con explosión','Explosive erase')],['sonido','🔊',t('Sonido al borrar','Erase sound')],['cielo','🌙',t('Cielo','Sky')],['rueda','🌀',t('Rueda de herramientas','Tool wheel')],['vivos','🔍',t('Botones vivos','Lively buttons')]];
+const COSAS=[['pajaro','🐦',t('Pájaro','Bird')],['intro','🎞',t('Intro al entrar','Entry intro')],['anim','🎬',t('Animaciones','Animations')],['carga','🏃',t('Palito cargador','Loading stickman')],['chispas','✨',t('Chispas del pincel','Brush sparks')],['racha','🔥',t('Racha','Streak')],['repe','⏪',t('Repetición','Replay')],['travieso','🤸',t('Palito travieso','Playful stickman')],['bomba','💣',t('Borrar con explosión','Explosive erase')],['sonido','🔊',t('Sonido al borrar','Erase sound')],['cielo','🌙',t('Cielo','Sky')],['rueda','🌀',t('Rueda de herramientas','Tool wheel')],['vivos','🔍',t('Botones vivos','Lively buttons')]];
 function panel(){
   const v=velo(t('Diversión','Fun')),l=nodo('div','');l.className='grf-lista';v.firstChild.append(l);
-  for(const[k,i,n]of COSAS){const b=boton(i+' '+n,()=>{guardar('grc-fx-'+k,si(k)?'no':'si');b.setAttribute('aria-pressed',String(si(k)));aplicar()});b.setAttribute('aria-pressed',String(si(k)));l.append(b)}
+  for(const[k,i,n]of COSAS){const b=boton(i+' '+n,()=>{guardar('grc-fx-'+k,si(k)?'no':'si');b.setAttribute('aria-pressed',String(si(k)));aplicar();if(k==='pajaro'&&window.GRPajaro)GRPajaro.aplicar()});b.setAttribute('aria-pressed',String(si(k)));l.append(b)}
+  if(window.GRPajaro)l.append(boton('🐦 '+t('Llamar al pájaro','Call the bird'),()=>{v.remove();GRPajaro.venir()}))
   if(window.GRIntro)l.append(boton('▶ '+t('Ver intro','Watch intro'),()=>{v.remove();GRIntro.ver()}))}
 function aplicar(){
   pintarRacha();document.querySelectorAll('.grf-b.repe').forEach(b=>b.hidden=!si('repe'));
@@ -242,6 +244,8 @@ function ponerBotones(){
     p.after(...lista)});
   aplicar()}
 window.GRChispa={panel,repeticion,lanzar,progreso,si,cielo};
+/* el pájaro se carga junto a la diversión, en todas las herramientas */
+if(YO){const s=document.createElement('script');s.src=new URL('pajaro.js',YO).href;document.head.appendChild(s)}
 function arrancar(){cielo();setTimeout(ponerBotones,60);setTimeout(travieso,2500)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',arrancar);else arrancar();
 })();
