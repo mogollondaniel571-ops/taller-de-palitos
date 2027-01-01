@@ -223,10 +223,11 @@ function cielo(){const r=document.documentElement;if(si('cielo')&&(leer('grc-tem
 setInterval(cielo,60000);
 
 /* ---------- panel «Diversión» ---------- */
-const COSAS=[['anim','🎬',t('Animaciones','Animations')],['carga','🏃',t('Palito cargador','Loading stickman')],['chispas','✨',t('Chispas del pincel','Brush sparks')],['racha','🔥',t('Racha','Streak')],['repe','⏪',t('Repetición','Replay')],['travieso','🤸',t('Palito travieso','Playful stickman')],['bomba','💣',t('Borrar con explosión','Explosive erase')],['sonido','🔊',t('Sonido al borrar','Erase sound')],['cielo','🌙',t('Cielo','Sky')],['rueda','🌀',t('Rueda de herramientas','Tool wheel')],['vivos','🔍',t('Botones vivos','Lively buttons')]];
+const COSAS=[['intro','🎞',t('Intro al entrar','Entry intro')],['anim','🎬',t('Animaciones','Animations')],['carga','🏃',t('Palito cargador','Loading stickman')],['chispas','✨',t('Chispas del pincel','Brush sparks')],['racha','🔥',t('Racha','Streak')],['repe','⏪',t('Repetición','Replay')],['travieso','🤸',t('Palito travieso','Playful stickman')],['bomba','💣',t('Borrar con explosión','Explosive erase')],['sonido','🔊',t('Sonido al borrar','Erase sound')],['cielo','🌙',t('Cielo','Sky')],['rueda','🌀',t('Rueda de herramientas','Tool wheel')],['vivos','🔍',t('Botones vivos','Lively buttons')]];
 function panel(){
   const v=velo(t('Diversión','Fun')),l=nodo('div','');l.className='grf-lista';v.firstChild.append(l);
-  for(const[k,i,n]of COSAS){const b=boton(i+' '+n,()=>{guardar('grc-fx-'+k,si(k)?'no':'si');b.setAttribute('aria-pressed',String(si(k)));aplicar()});b.setAttribute('aria-pressed',String(si(k)));l.append(b)}}
+  for(const[k,i,n]of COSAS){const b=boton(i+' '+n,()=>{guardar('grc-fx-'+k,si(k)?'no':'si');b.setAttribute('aria-pressed',String(si(k)));aplicar()});b.setAttribute('aria-pressed',String(si(k)));l.append(b)}
+  if(window.GRIntro)l.append(boton('▶ '+t('Ver intro','Watch intro'),()=>{v.remove();GRIntro.ver()}))}
 function aplicar(){
   pintarRacha();document.querySelectorAll('.grf-b.repe').forEach(b=>b.hidden=!si('repe'));
   cielo();travieso();if(!si('carga'))finCarga();if(!si('repe'))cuadros=[]}
