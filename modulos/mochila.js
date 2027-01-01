@@ -52,7 +52,7 @@ async function render(){
   const grid=box.querySelector('.gm-grid'),msg=box.querySelector('.gm-msg');grid.textContent='';
   box.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
   let recs=[];try{recs=await all(tab)}catch(_){msg.textContent='No pude leer tu Mochila en este navegador.'}
-  if(!recs.length){grid.appendChild(el('p',tab==='library'?'Todavía no hay objetos. En el Animador usa «Guardar esta capa…» de la Biblioteca y aparecerá aquí.':'Todavía no hay personajes. En el Animador guarda una plantilla y aparecerá aquí.'));return}
+  if(!recs.length){grid.appendChild(el('p',tab==='library'?'🎒 Sin objetos':'🧍 Sin personajes'));return}
   recs.sort((a,b)=>(b.updated||0)-(a.updated||0));
   for(const r of recs){const b=el('button');b.title=use().useText+': '+r.name;const i=el('img');i.src=r.thumb||'';i.alt='';
     b.append(i,el('strong',(r.name||'Sin nombre')+(r.anims?' · 🎞 '+r.anims:'')),el('small',r.m3d&&use().model3d?(r.tipo==='char'?'🧍 Traer personaje 3D':r.tipo==='obj'?'🎒 Traer objeto 3D':'🧊 Traer el modelo 3D'):'＋ '+use().useText));
@@ -65,9 +65,9 @@ function show(t){once=t&&t.use?t:null;if(!box){box=el('div');box.id='gm';const c
     head.appendChild(el('span'));const x=el('button','✕ Cerrar');x.onclick=hide;head.appendChild(x);
     card.append(head,el('div','','gm-grid'));
     const foot=el('div','','gm-head');
-    if(O.save){const s=el('button','⬆ Guardar lo que tengo aquí','gm-save');s.onclick=async()=>{const m=box.querySelector('.gm-msg');try{const v=O.save();if(!v){m.textContent='Todavía no hay nada que guardar.';return}
+    if(O.save){const s=el('button','⬆ Guardar lo que tengo aquí','gm-save');s.onclick=async()=>{const m=box.querySelector('.gm-msg');try{const v=O.save();if(!v){m.textContent='No hay nada que guardar';return}
         const name=(prompt('Nombre para tu Mochila',v.name)||'').trim().slice(0,40);if(!name)return;await save(v.canvas,name,v.extra);tab='library';await render();m.textContent='Guardado. También aparece en la Biblioteca del Animador.'}
-      catch(e){m.textContent=e&&e.message==='vacío'?'Todavía no hay nada que guardar.':'No se pudo guardar en este navegador.'}};foot.appendChild(s)}
+      catch(e){m.textContent=e&&e.message==='vacío'?'No hay nada que guardar':'No se pudo guardar en este navegador.'}};foot.appendChild(s)}
     foot.appendChild(el('div','','gm-msg'));card.appendChild(foot);box.appendChild(card);document.body.appendChild(box);
     box.addEventListener('pointerdown',e=>{if(e.target===box)hide()});
     addEventListener('keydown',e=>{if(e.key==='Escape')hide()})}

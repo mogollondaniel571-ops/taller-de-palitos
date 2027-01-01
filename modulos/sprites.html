@@ -233,7 +233,7 @@ const gSize=()=>Math.max(16,Math.min(64,N));
 function gDraw(){$('gOpts').innerHTML='';const S=gSize();
  gRes=[0,1,2].map(i=>GRDraw.render({...gSpec,ci:gSeed+i-1},gSeed*31+i*7+1,$('gAnim').checked,S));
  gRes.forEach((r,i)=>{const b=document.createElement('button');b.title='Poner la opción '+(i+1);const c=document.createElement('canvas');c.width=c.height=S;c.getContext('2d').drawImage(r.frames[0],0,0);b.appendChild(c);b.onclick=()=>gPut(r);$('gOpts').appendChild(b)});
- $('gRe').hidden=false;$('gMsg').textContent=gSpec.item.name+': toca la que te guste.'}
+ $('gRe').hidden=false;$('gMsg').textContent=gSpec.item.name}
 setInterval(()=>{gTick++;[...$('gOpts').children].forEach((b,i)=>{const r=gRes[i];if(!r||r.frames.length<2)return;const c=b.firstChild,x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);x.drawImage(r.frames[gTick%r.frames.length],0,0)})},130);
 function gen(text){const sp=GRDraw.parse(text);
  if(!sp){gSpec=null;gRes=[];$('gOpts').innerHTML='';$('gRe').hidden=true;$('gMsg').textContent=text.trim()?'Todavía no sé dibujar eso. Mira la lista de abajo.':'';return}
