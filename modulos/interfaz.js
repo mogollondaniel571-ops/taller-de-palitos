@@ -10,14 +10,22 @@ const nodo=(tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.classNa
 
 /* ---------- 1. botones vivos: cada icono hace lo suyo ---------- */
 const GESTOS=[
- [/borrar todo|vaciar|eliminar|papelera|quitar|🗑/,'tiembla'],[/borra|goma|eras/,'frota'],[/deshacer|atras|undo|volver/,'atras'],[/rehacer|redo/,'adelante'],
- [/pincel|lapiz|dibuj|tinta|marcador|crayon|brush|pencil|draw|pen\b/,'escribe'],[/relleno|cubo|fill|bucket/,'vierte'],[/gotero|eyedrop/,'gotea'],[/cortar|dividir|tijera|cut|split|recort/,'corta'],
- [/exportar|descargar|publicar|export|download|⬇/,'baja'],[/importar|abrir|subir|import|open|📂/,'sube'],[/guardar|save|💾|mochila/,'guarda'],[/reproducir|play|animar|probar/,'empuja'],
- [/zoom|acercar|agrandar|escala|scale|modo dibujo|pantalla/,'crece'],[/camara|camera|foto|imagen|portada/,'flash'],[/musica|audio|sonido|voz|music|sound|🔔/,'nota'],
- [/girar|rotar|rotate|bucle|reiniciar|empezar/,'gira'],[/mover|move|seleccion|select|cursor|mano/,'pasea'],[/copiar|duplicar|copy|dup|espejo|mirror|nuevo|new|frame|\+/,'duplica'],
- [/lazo|lasso|curva|curve|forma|shape|circulo|linea|line|cuadro|skel|esqueleto|hueso/,'traza'],[/texto|text|fuente|font|letra/,'salta'],[/ver|ocultar|eye|capa|layer|papel cebolla/,'parpadea'],
- [/efecto|particula|fuego|magia|licuar|luz|pro\b|diversion|tema|racha|explorar/,'brilla']];
-const EMOJI=/^(\s*)((?:\p{Extended_Pictographic}|[＋+▶◀⧉◆▦⬇⬆↺↻✕])(?:\uFE0F|\u200D\p{Extended_Pictographic})*)/u;
+ [/borrar todo|vaciar|papelera|eliminar|quitar|agriet|grieta|explos|bomba|🗑/,'tiembla'],[/borra|goma|eras|\bsuave/,'frota'],[/deshacer|atras|undo|volver|anterior|inicio|inicial|original|↶|↺/,'atras'],[/rehacer|redo|siguiente|reintentar|↷/,'adelante'],
+ [/^#[0-9a-f]{3,8}$|^(amarillo|azul|blanco|negro|rojo|verde|gris|morado|naranja|rosa|cafe|celeste|piel|violeta|turquesa|vino|salmon|violet|teal|wine|salmon|yellow|blue|white|black|red|green|gray|purple|orange|pink|brown)\b|mi color|color|pint|gotero|eyedrop|calcomania|agua|water|gota/,'gotea'],
+ [/espejo|simetr|mirror|symmetr/,'duplica'],[/proyecto|biblioteca|project|library|todo lo/,'sube'],[/corazon|heart|like|favorit/,'late'],[/fuego|llama|lava|fire|flame|boost|energia|racha/,'llama'],[/nieve|lluvia|snow|rain|confeti|confetti|hoja|petalo|moneda|coin/,'cae'],
+ [/nube|fantasma|burbuja|humo|globo|cielo|polvo|cloud|ghost|smoke|bubble|noche|flota/,'flota'],[/cohete|flecha|disparar|rafaga|lanzar|rocket|arrow|shoot/,'lanza'],
+ [/hacha|martillo|\bpico\b|golpe|hammer|reducir|agachar/,'golpe'],[/espada|daga|cortar|dividir|tijera|cut|split|recort|grieta/,'corta'],
+ [/carro|vehiculo|pizza|rueda|ciclo|bucle|loop|repet|continuo|girar|gira |rotar|rotate|reiniciar|empezar|mutar|dado|sorpresa/,'gira'],
+ [/gato|perro|pez|slime|personaje|rig|hueso|esqueleto|skel|equipar|caminar|correr|saltar|3d/,'salta'],
+ [/cerrar|cancelar|close|cancel|✕/,'cierra'],[/aplicar|listo|entendido|terminar|\bok\b|apply|done|✓|revisar/,'guarda'],
+ [/pincel|lapiz|dibuj|tinta|marcador|crayon|carbon|trazo|brush|pencil|draw|pen\b|acuarela|spray|estatica|tiza|pelo|comic|punteada|arco ?iris|chalk|hair|dotted|rainbow/,'escribe'],[/relleno|cubo|fill|bucket/,'vierte'],
+ [/exportar|descargar|publicar|export|download|insertar|⬇|png|gif|mp4|secuencia|atlas|\.ttf|json/,'baja'],[/importar|abrir|subir|import|open|extruir|elevar|📂/,'sube'],[/guardar|save|💾|mochila/,'guarda'],[/reproducir|play|animar|probar|prueba|crear|pausa/,'empuja'],
+ [/zoom|acercar|agrandar|alejar|escala|tamano|scale|estirar|modo dibujo|pantalla|\d+ ?%|－/,'crece'],[/camara|camera|foto|imagen|portada|cinematica|vista|frente|lado|arriba/,'flash'],[/musica|audio|sonido|voz|music|sound|beat|cancion|grabar|🔔/,'nota'],
+ [/mover|move|seleccion|select|cursor|mano|puntos|punto de giro/,'pasea'],[/copiar|duplicar|copy|dup|espejo|mirror|nuevo|new|frame|varios|agrupar|juntar|\+|＋/,'duplica'],
+ [/lazo|lasso|curva|curve|forma|shape|circulo|linea|line|cuadro|hexagono|cruz|triang|esfera|cilindro|piramide|cono|dona|capsula|cuna|caja/,'traza'],[/iman|conectar|codex|connect/,'atrae'],
+ [/ver\b|ocultar|eye|capa|layer|papel cebolla|transparen/,'parpadea'],[/ayuda|atajos|help|reglas|\?/,'salta'],[/texto|text|fuente|font|letra|estilo/,'salta'],
+ [/efecto|particula|magia|licuar|luz|dia\b|sol|sombra|estrella|destello|neon|oro|gema|vidrio|brill|metal|pro\b|diversion|tema|explorar|arte|modelo|poner |\d+ ?fps|\d{3,4}p|\dk /,'brilla']];
+const EMOJI=/^(\s*)((?:\p{Extended_Pictographic}|[＋+－▶◀⧉◆▦⬇⬆↺↻↶↷⟳✕✓✥⤢◠◐▣▭△⬢⌂])(?:\uFE0F|\u200D\p{Extended_Pictographic})*)/u;
 function icono(b){
   let i=b.querySelector('svg,img,.grf-ico,i');if(i)return i;
   const w=document.createTreeWalker(b,NodeFilter.SHOW_TEXT);let n;
@@ -29,12 +37,15 @@ function gestoDe(b){
   return'brinca'}
 function adorno(ic,g){
   const q=ic.getBoundingClientRect();if(!q.width)return;
-  const D={escribe:'',vierte:'💧',gotea:'💧',nota:'🎵',brilla:'✨',corta:'',flash:'',guarda:'✔',traza:''};if(!(g in D))return;
+  const D={escribe:'',vierte:'💧',gotea:'💧',nota:'🎵',brilla:'✨',corta:'',flash:'',guarda:'✔',traza:'',late:'❤',llama:'🔥',cae:'❄',onda:'',atrae:'✨',lanza:'💨'};if(!(g in D))return;
   const e=nodo('span','grf-adorno a-'+g);e.textContent=D[g];e.style.left=q.left+q.width/2+'px';e.style.top=q.top+q.height/2+'px';e.style.color=getComputedStyle(ic).color;
   document.body.append(e);setTimeout(()=>e.remove(),900)}
+const ENTERO={corta:'tiembla',escribe:'late',salta:'sube',vierte:'baja',flash:'late',empuja:'sube',duplica:'late',traza:'late',gira:'late',atras:'late',adelante:'late',parpadea:'late',pasea:'tiembla',atrae:'tiembla',nota:'late',tiembla:'tiembla',cierra:'tiembla',frota:'tiembla',late:'late',gotea:'late',brilla:'late',llama:'late',crece:'late',guarda:'late',baja:'baja',cae:'baja',golpe:'baja',sube:'sube',flota:'sube',lanza:'sube'};
 function vivir(b){
   if(!si('vivos')||poco()||b.disabled||b.closest('.grf-rueda,.grf-velo'))return;
-  const ic=icono(b);if(!ic)return;const g=gestoDe(b);
+  let ic=icono(b),g=gestoDe(b);
+  /* sin icono propio se mueve el botón entero, sin darle vueltas */
+  if(!ic){ic=b;g=ENTERO[g]||'brinca'}
   ic.classList.add('grf-g');ic.dataset.g='';void ic.getBoundingClientRect();ic.dataset.g=g;adorno(ic,g);
   clearTimeout(ic._g);ic._g=setTimeout(()=>{delete ic.dataset.g;ic.classList.remove('grf-g')},900)}
 let ultimo=null;
@@ -128,35 +139,43 @@ document.head.append(nodo('style','',`
 svg.grf-g,img.grf-g,i.grf-g,.grf-ico.grf-g{display:inline-block;transform-origin:50% 50%;overflow:visible}
 .grf-ico{display:inline-block;font-style:normal}
 ${A('tiembla','.5s')}${A('frota','.7s')}${A('atras','.6s')}${A('adelante','.6s')}${A('escribe','.8s')}${A('vierte','.8s')}${A('gotea','.6s')}${A('corta','.6s')}${A('baja','.7s')}${A('sube','.7s')}${A('guarda','.6s')}${A('empuja','.6s')}
-${A('crece','.6s')}${A('flash','.5s')}${A('nota','.7s')}${A('gira','.7s')}${A('pasea','.8s')}${A('duplica','.7s')}${A('traza','.8s')}${A('salta','.6s')}${A('parpadea','.7s')}${A('brilla','.8s')}${A('brinca','.5s')}
-@keyframes grf-tiembla{20%,60%{transform:rotate(-16deg)}40%,80%{transform:rotate(16deg)}}
-@keyframes grf-frota{20%,60%{transform:translateX(-6px) rotate(-14deg)}40%,80%{transform:translateX(6px) rotate(6deg)}}
-@keyframes grf-atras{60%{transform:rotate(-360deg) scale(.85)}61%,100%{transform:rotate(-360deg)}}
-@keyframes grf-adelante{60%{transform:rotate(360deg) scale(.85)}61%,100%{transform:rotate(360deg)}}
-@keyframes grf-escribe{15%{transform:translate(-6px,3px) rotate(-18deg)}40%{transform:translate(-2px,1px) rotate(8deg)}65%{transform:translate(2px,3px) rotate(-14deg)}85%{transform:translate(6px,0) rotate(6deg)}}
-@keyframes grf-vierte{35%,70%{transform:rotate(50deg) translateY(-2px)}}
-@keyframes grf-gotea{40%{transform:scale(1.2,.7) translateY(3px)}70%{transform:scale(.85,1.2) translateY(-3px)}}
-@keyframes grf-corta{25%,75%{transform:rotate(-30deg) scaleY(.7)}50%{transform:rotate(12deg)}}
-@keyframes grf-baja{40%{transform:translateY(7px) scale(1,.8)}65%{transform:translateY(-4px)}}
-@keyframes grf-sube{40%{transform:translateY(-8px) scale(.9,1.15)}70%{transform:translateY(2px)}}
-@keyframes grf-guarda{40%{transform:scale(.65)}70%{transform:scale(1.25)}}
-@keyframes grf-empuja{35%{transform:translateX(-5px)}65%{transform:translateX(7px) scale(1.15)}}
-@keyframes grf-crece{50%{transform:scale(1.5)}}
-@keyframes grf-flash{30%{transform:scale(.8);filter:brightness(1)}55%{transform:scale(1.3);filter:brightness(2.4)}}
-@keyframes grf-nota{25%{transform:rotate(-14deg) translateY(-3px)}50%{transform:rotate(14deg)}75%{transform:rotate(-8deg) translateY(-3px)}}
-@keyframes grf-gira{to{transform:rotate(360deg)}}
-@keyframes grf-pasea{20%{transform:translate(-5px,0)}40%{transform:translate(0,-5px)}60%{transform:translate(5px,0)}80%{transform:translate(0,5px)}}
-@keyframes grf-duplica{45%{transform:translate(-3px,-3px);filter:drop-shadow(6px 6px 0 currentColor)}}
-@keyframes grf-traza{25%{transform:rotate(-20deg) scale(1.15)}50%{transform:rotate(0) scale(.85)}75%{transform:rotate(20deg) scale(1.15)}}
-@keyframes grf-salta{30%{transform:translateY(-9px) scale(.9,1.15)}55%{transform:translateY(0) scale(1.2,.75)}75%{transform:translateY(-3px)}}
-@keyframes grf-parpadea{25%,65%{transform:scaleY(.1)}45%,85%{transform:scaleY(1)}}
-@keyframes grf-brilla{40%{transform:scale(1.35) rotate(14deg);filter:drop-shadow(0 0 6px #ffd84d)}70%{transform:scale(1.05) rotate(-10deg)}}
-@keyframes grf-brinca{40%{transform:translateY(-5px) scale(1.12)}70%{transform:translateY(1px) scale(1,.9)}}
+${A('late','.7s')}${A('llama','.8s')}${A('cae','.8s')}${A('flota','.9s')}${A('lanza','.7s')}${A('golpe','.6s')}${A('atrae','.7s')}${A('cierra','.4s')}${A('crece','.6s')}${A('flash','.5s')}${A('nota','.7s')}${A('gira','.7s')}${A('pasea','.8s')}${A('duplica','.7s')}${A('traza','.8s')}${A('salta','.6s')}${A('parpadea','.7s')}${A('brilla','.8s')}${A('brinca','.5s')}
+@keyframes grf-tiembla{20%,60%{rotate:-7deg;translate:-3px}40%,80%{rotate:7deg;translate:3px}}
+@keyframes grf-frota{20%,60%{translate:-6px;rotate:-14deg}40%,80%{translate:6px;rotate:6deg}}
+@keyframes grf-atras{from{rotate:0deg}60%{rotate:-360deg;scale:.85}61%,100%{rotate:-360deg}}
+@keyframes grf-adelante{from{rotate:0deg}60%{rotate:360deg;scale:.85}61%,100%{rotate:360deg}}
+@keyframes grf-escribe{15%{translate:-6px 3px;rotate:-18deg}40%{translate:-2px 1px;rotate:8deg}65%{translate:2px 3px;rotate:-14deg}85%{translate:6px 0;rotate:6deg}}
+@keyframes grf-vierte{35%,70%{rotate:50deg;translate:0 -2px}}
+@keyframes grf-gotea{40%{scale:1.2 .7;translate:0 3px}70%{scale:.85 1.2;translate:0 -3px}}
+@keyframes grf-corta{25%,75%{rotate:-30deg;scale:1 .7}50%{rotate:12deg}}
+@keyframes grf-baja{40%{translate:0 6px;scale:1 .85}65%{translate:0 -3px}}
+@keyframes grf-sube{40%{translate:0 -7px;scale:.95 1.1}70%{translate:0 2px}}
+@keyframes grf-guarda{40%{scale:.7}70%{scale:1.22}}
+@keyframes grf-empuja{35%{translate:-5px}65%{translate:7px;scale:1.15}}
+@keyframes grf-crece{50%{scale:1.5}}
+@keyframes grf-flash{30%{scale:.8}55%{scale:1.3;filter:brightness(2.4)}}
+@keyframes grf-nota{25%{rotate:-14deg;translate:0 -3px}50%{rotate:14deg}75%{rotate:-8deg;translate:0 -3px}}
+@keyframes grf-gira{from{rotate:0deg}to{rotate:360deg}}
+@keyframes grf-cierra{from{rotate:0deg;scale:1}50%{scale:.6}to{rotate:180deg}}
+@keyframes grf-pasea{20%{translate:-5px}40%{translate:0 -5px}60%{translate:5px}80%{translate:0 5px}}
+@keyframes grf-duplica{45%{translate:-3px -3px;filter:drop-shadow(6px 6px 0 currentColor)}}
+@keyframes grf-traza{25%{rotate:-20deg;scale:1.15}50%{rotate:0deg;scale:.85}75%{rotate:20deg;scale:1.15}}
+@keyframes grf-salta{30%{translate:0 -9px;scale:.9 1.15}55%{translate:0;scale:1.2 .75}75%{translate:0 -3px}}
+@keyframes grf-parpadea{25%,65%{scale:1 .1}45%,85%{scale:1}}
+@keyframes grf-brilla{40%{scale:1.35;rotate:14deg;filter:drop-shadow(0 0 6px #ffd84d)}70%{scale:1.05;rotate:-10deg}}
+@keyframes grf-brinca{40%{translate:0 -4px;scale:1.08}70%{translate:0 1px;scale:1 .93}}
+@keyframes grf-late{20%,60%{scale:1.14}40%{scale:1}}
+@keyframes grf-llama{25%{scale:.9 1.25;rotate:-7deg}50%{scale:1.15 .9}75%{scale:.92 1.2;rotate:7deg;filter:drop-shadow(0 0 5px #ff9d3c)}}
+@keyframes grf-cae{35%{translate:0 7px;rotate:20deg}36%{translate:0 -9px;opacity:0}70%{opacity:1}}
+@keyframes grf-flota{30%{translate:3px -6px}65%{translate:-3px -3px;opacity:.6}}
+@keyframes grf-lanza{20%{translate:0 4px;scale:1.1 .8}55%{translate:0 -14px;opacity:0}56%{translate:0 12px;opacity:0}}
+@keyframes grf-golpe{from{rotate:0deg}30%{rotate:-55deg}55%{rotate:35deg;translate:0 3px}}
+@keyframes grf-atrae{25%,65%{translate:-4px;scale:1.1 .92}45%,85%{translate:4px}}
 .grf-adorno{position:fixed;pointer-events:none;z-index:2147481500;translate:-50% -50%;font:700 12px system-ui}
 .grf-adorno.a-escribe,.grf-adorno.a-traza{width:24px;height:3px;border-radius:3px;background:currentColor;margin-top:11px;transform-origin:left;animation:grf-raya .85s ease-out forwards}
 .grf-adorno.a-corta{width:30px;height:0;border-top:2px dashed currentColor;animation:grf-raya .7s ease-out forwards}
-.grf-adorno.a-vierte,.grf-adorno.a-gotea{animation:grf-cae .8s ease-in .2s both;margin-left:11px}
-.grf-adorno.a-nota,.grf-adorno.a-brilla,.grf-adorno.a-guarda{animation:grf-vuela .85s ease-out forwards;margin-left:12px}
+.grf-adorno.a-vierte,.grf-adorno.a-gotea,.grf-adorno.a-cae,.grf-adorno.a-lanza{animation:grf-cae .8s ease-in .2s both;margin-left:11px}
+.grf-adorno.a-nota,.grf-adorno.a-brilla,.grf-adorno.a-guarda,.grf-adorno.a-late,.grf-adorno.a-llama,.grf-adorno.a-atrae{animation:grf-vuela .85s ease-out forwards;margin-left:12px}
 .grf-adorno.a-flash{width:46px;height:46px;border-radius:50%;background:radial-gradient(#fff,#fff0 70%);animation:grf-destello .5s ease-out .2s both}
 @keyframes grf-raya{from{transform:scaleX(0)}70%{transform:scaleX(1);opacity:1}to{transform:scaleX(1);opacity:0}}
 @keyframes grf-cae{from{transform:translateY(0);opacity:1}to{transform:translateY(18px);opacity:0}}
@@ -179,7 +198,7 @@ ${A('crece','.6s')}${A('flash','.5s')}${A('nota','.7s')}${A('gira','.7s')}${A('p
 .grf-temas button[aria-pressed=true]{outline:3px solid #fff}
 .grf-temas .cerrar{background:#2f2b38;border-color:#0b0a0e}
 `));
-window.GRUi={temas,poner,pintar,actual};
+window.GRUi={temas,poner,pintar,actual,gestoDe,icono};
 function arrancar(){pintar();setTimeout(pintar,2600)}
 if(document.readyState==='complete')arrancar();else addEventListener('load',arrancar);
 })();

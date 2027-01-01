@@ -1,5 +1,5 @@
 // Game Resources Creator: abre al instante y funciona sin internet. Cambia VERSION en cada actualización.
-const VERSION = 'tp-v199';
+const VERSION = 'tp-v200';
 const PESADOS = 'tp-pesados'; // librerías y sonidos grandes: llevan su versión en el nombre y no se vuelven a bajar
 const MODULOS = ['anim-glb', 'anim-id', 'animar', 'ascensor', 'calco', 'chat3d', 'chispa', 'cine-video', 'cine', 'dibujos', 'efecto-id', 'efecto3d',
   'equipar', 'estilo', 'explorar', 'extras', 'giro', 'grietas', 'grupos', 'herramientas3d', 'huesos', 'ia-doc', 'ia-mas', 'ia', 'interfaz', 'luces', 'mascara',
