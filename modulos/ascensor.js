@@ -30,13 +30,13 @@ function actual(){
 /* ---------- ¿ya está todo puesto? ---------- */
 let darListo;const listo=new Promise(r=>{darListo=r});
 window.GRCarga={listo:()=>darListo()};
-addEventListener('load',()=>{
+document.addEventListener('DOMContentLoaded',()=>{
   let n=0;
   const mira=()=>{
     /* las herramientas con proyectos avisan cuando terminan de abrir el tuyo; el animador llama a GRCarga.listo() */
     if(window.GRProj){if(GRProj.ready)return darListo()}
     else if(!$('#ed'))return darListo();
-    if(++n<160)setTimeout(mira,50);else darListo()};
+    if(++n<240)setTimeout(mira,33);else darListo()};
   mira()});
 setTimeout(()=>darListo(),9000);
 const pintado=()=>new Promise(r=>{requestAnimationFrame(()=>requestAnimationFrame(r));setTimeout(r,200)});
@@ -151,9 +151,8 @@ else if(actual()&&actual()!=='explorar'){
   const p=P[pos(actual())],o=document.createElement('div');o.id='grc-carga';
   o.innerHTML='<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="2" width="60" height="60" rx="17" fill="#ffd84d"/><g fill="none" stroke="#141218" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="17" r="7" pathLength="1"/><path d="M32 24v17" pathLength="1"/><path d="M20 35l12-8 12 8" pathLength="1"/><path d="M22 54l10-13 10 13" pathLength="1"/></g></svg><b></b><i></i>';
   o.querySelector('b').textContent=p.arch==='index'?'Game Resources Creator':p.nombre;document.documentElement.append(o);
-  const desde=performance.now();
-  (async()=>{await listo;await pintado();await espera(Math.max(0,260-(performance.now()-desde)));
-    o.classList.add('fuera');await espera(260);o.remove()})();
+  /* sin esperas de adorno: en cuanto está listo, fuera */
+  (async()=>{await listo;await pintado();o.classList.add('fuera');await espera(180);o.remove()})();
   setTimeout(()=>o.remove(),11000)}
 else llega=null;
 addEventListener('pageswap',e=>{if(viajando&&e.viewTransition)e.viewTransition.skipTransition()});
@@ -183,4 +182,16 @@ addEventListener('keydown',e=>{
   e.preventDefault();e.stopImmediatePropagation();if(P[n])ir(P[n].id)},true);
 
 window.GRAsc={ir,pisos:P,foto,actual,miniatura};
+
+/* ---------- apertura instantánea y avisos de versión nueva ---------- */
+if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol)&&location.port!=='47321'){
+  const habia=!!navigator.serviceWorker.controller;let reg=null,ultima=Date.now();
+  addEventListener('load',()=>{navigator.serviceWorker.register(R+'sw.js').then(r=>{reg=r}).catch(()=>{})});
+  /* al volver a la pestaña se mira si hay versión nueva (como mucho cada 10 minutos) */
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&reg&&Date.now()-ultima>6e5){ultima=Date.now();reg.update().catch(()=>{})}});
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{
+    if(!habia||$('#grc-nueva'))return;
+    const d=document.createElement('div');d.id='grc-nueva';d.innerHTML='<span>✨ Versión nueva lista</span><button type="button">🔄 Recargar</button><button type="button" aria-label="Cerrar">✕</button>';
+    const [ir_,no]=d.querySelectorAll('button');
+    ir_.onclick=async()=>{await guardarTodo();location.reload()};no.onclick=()=>d.remove();document.body.append(d)})}
 })();
