@@ -88,6 +88,8 @@ const tecla=k=>()=>document.dispatchEvent(new KeyboardEvent('keydown',{key:k,bub
 const buscar={i:'search',n:['Buscar en toda la app','Search the whole app'],k:'Ctrl+K',f:()=>window.dispatchEvent(new KeyboardEvent('keydown',{key:'k',ctrlKey:true,bubbles:true}))};
 const paquete={i:'box',n:['Paquete del juego (ZIP)','Game pack (ZIP)'],f:()=>window.GRPaquete&&GRPaquete.abrir()};
 const nuevo={i:'sparkle',n:['Qué hay de nuevo',"What's new"],f:()=>window.GRNovedades&&GRNovedades.abrir()};
+const ajustes={i:'wrench',n:['Ajustes','Settings'],k:'Ctrl+,',f:()=>window.GRAjustes&&GRAjustes.abrir()};
+const paneles={i:'fullscreen',n:['Esconder paneles','Hide panels'],k:'Tab',f:()=>window.GRAjustes&&GRAjustes.limpio()};
 const global_=n=>()=>{if(typeof window[n]==='function')window[n]()};
 
 /* ---------- qué va en cada menú de cada herramienta ---------- */
@@ -111,25 +113,25 @@ const CONF={
  modelador:{
   archivo:[{i:'save',n:['Guardar proyecto','Save project'],s:'#bSave'},{i:'folderopen',n:['Abrir proyecto','Open project'],s:'label[for=fOpen]'},'-',{i:'gamepad',n:['Exportar .glb (con colores)','Export .glb (with colors)'],s:'#bGlb'},{i:'box',n:['Exportar .obj (sin colores)','Export .obj (no colors)'],s:'#bObj'},{i:'earth',n:['Publicar en Explorar','Publish to Explore'],s:'#bPubl'},'-',{i:'trash',n:['Empezar de cero','Start over'],s:'#bNew'},paquete],
   editar:[{i:'undo',n:['Deshacer','Undo'],k:'Ctrl+Z',f:global_('undo')},{i:'redo',n:['Rehacer','Redo'],k:'Ctrl+Y',f:global_('redoF')},'-',{i:'copy',n:['Duplicar','Duplicate'],s:'#bDup',k:'Ctrl+D'},{i:'mirror',n:['Espejo','Mirror'],s:'#bMir',k:'M'},{i:'trash',n:['Borrar','Delete'],s:'#bDel',k:'Supr'}],
-  ver:[{i:'cube',n:['Vista 3D','3D view'],s:'#views [data-view="0.7,1.15"]'},{i:'square',n:['Frente','Front'],s:'#views [data-view="0,1.5708"]'},{i:'arrowr',n:['Lado','Side'],s:'#views [data-view="1.5708,1.5708"]'},{i:'arrowd',n:['Arriba','Top'],s:'#views [data-view="0,0.08"]'},'-',{i:'target',n:['Centrar','Focus'],s:'#bFocus',k:'F'},{i:'pin',n:['Fijar vista','Pin view'],s:'#bPin'},{i:'rotl',n:['Vista original','Reset view'],s:'#bPinX'},{i:'bolt',n:['Ahorro de batería','Battery saver'],s:'#bEco'}],
+  ver:[paneles,{i:'cube',n:['Vista 3D','3D view'],s:'#views [data-view="0.7,1.15"]'},{i:'square',n:['Frente','Front'],s:'#views [data-view="0,1.5708"]'},{i:'arrowr',n:['Lado','Side'],s:'#views [data-view="1.5708,1.5708"]'},{i:'arrowd',n:['Arriba','Top'],s:'#views [data-view="0,0.08"]'},'-',{i:'target',n:['Centrar','Focus'],s:'#bFocus',k:'F'},{i:'pin',n:['Fijar vista','Pin view'],s:'#bPin'},{i:'rotl',n:['Vista original','Reset view'],s:'#bPinX'},{i:'bolt',n:['Ahorro de batería','Battery saver'],s:'#bEco'}],
   ayuda:[{i:'help',n:['Controles','Controls'],s:'#bHelp'}],mudar:['#bHelp'],
   pistas:[['G',t('Mover','Move')],['R',t('Girar','Rotate')],['S',t('Tamaño','Scale')],['F',t('Centrar','Focus')],['Ctrl D',t('Duplicar','Duplicate')],[t('Clic der.','Right click'),t('Rueda','Wheel')]]},
  sprites:{
   archivo:[{i:'save',n:['Guardar','Save'],s:'#bSave'},{i:'folderopen',n:['Abrir','Open'],s:'#bOpen'},{i:'image',n:['Importar imagen','Import image'],s:'#bImp'},'-',{i:'image',n:['Exportar PNG','Export PNG'],s:'#xPng'},{i:'film',n:['Exportar GIF','Export GIF'],s:'#xGif'},{i:'puzzle',n:['Hoja de sprites','Sprite sheet'],s:'#xSheet'},{i:'earth',n:['Publicar en Explorar','Publish to Explore'],s:'#xPubl'},'-',{i:'trash',n:['Empezar de cero','Start over'],s:'#bNew'},paquete],
   editar:[{i:'undo',n:['Deshacer','Undo'],k:'Ctrl+Z',f:global_('undo')},{i:'redo',n:['Rehacer','Redo'],k:'Ctrl+Y',f:global_('redo')},'-',{i:'plus',n:['Frame nuevo','New frame'],s:'#fAdd'},{i:'copy',n:['Duplicar frame','Duplicate frame'],s:'#fDup'},{i:'trash',n:['Borrar frame','Delete frame'],s:'#fDel'}],
-  ver:[{i:'grid',n:['Cuadrícula','Grid'],s:'#cGrid'},{i:'play',n:['Animar','Play'],s:'#bPlay',k:'Espacio'}],
+  ver:[paneles,{i:'grid',n:['Cuadrícula','Grid'],s:'#cGrid'},{i:'play',n:['Animar','Play'],s:'#bPlay',k:'Espacio'}],
   ayuda:[],mudar:[],
   pistas:[['H',t('Espejo ↔','Mirror ↔')],['V',t('Espejo ↕','Mirror ↕')],[t('Espacio','Space'),t('Animar','Play')],['Ctrl Z',t('Deshacer','Undo')]]},
  particulas:{
   archivo:[{i:'newfile',n:['Efecto desde cero','Empty effect'],s:'#bNew'},{i:'folderopen',n:['Abrir efecto (.json)','Open effect (.json)'],s:'#rOpen'},{i:'image',n:['Usar mi imagen','Use my image'],s:'#rImg'},'-',{i:'download',n:['Exportar…','Export…'],s:'#bEx'},{i:'hash',n:['Crear ID','Create ID'],s:'#bId'},paquete],
   editar:[{i:'undo',n:['Efecto anterior','Previous effect'],s:'#bUn',k:'Ctrl+Z'},{i:'dice',n:['Mutar','Mutate'],s:'#gMut'},{i:'plus',n:['Capa nueva','New layer'],s:'#bAdd'}],
-  ver:[{i:'pause',n:['Pausa o seguir','Pause or play'],s:'#bPlay'},{i:'burst',n:['Disparar de nuevo','Fire again'],s:'#bFire'},{i:'loop',n:['Repetir','Loop'],s:'#bLoop'}],
+  ver:[paneles,{i:'pause',n:['Pausa o seguir','Pause or play'],s:'#bPlay'},{i:'burst',n:['Disparar de nuevo','Fire again'],s:'#bFire'},{i:'loop',n:['Repetir','Loop'],s:'#bLoop'}],
   ayuda:[],mudar:['#bUn'],
   pistas:[['Enter',t('Crear lo que escribiste','Create what you typed')],['Ctrl Z',t('Efecto anterior','Previous effect')]]},
  fuentes:{
   archivo:[{i:'save',n:['Guardar fuente','Save font'],s:'#bSave'},{i:'folderopen',n:['Abrir fuente','Open font'],s:'#bOpen'},'-',{i:'image',n:['Atlas PNG','PNG atlas'],s:'#bAtlas'},{i:'download',n:['Exportar .ttf','Export .ttf'],s:'#bTtf'},paquete],
   editar:[{i:'undo',n:['Deshacer','Undo'],s:'#bUndo',k:'Ctrl+Z'},{i:'redo',n:['Rehacer','Redo'],s:'#bRedo',k:'Ctrl+Y'},'-',{i:'check',n:['Terminar trazo','Finish stroke'],s:'#bEnd',k:'Enter'},{i:'mirror',n:['Espejo','Mirror'],s:'#bMir'},{i:'rotl',n:['Letra original','Original letter'],s:'#bRest'},{i:'trash',n:['Limpiar letra','Clear letter'],s:'#bClr'}],
-  ver:[],ayuda:[],mudar:[],iconos:['#bUndo','#bRedo'],
+  ver:[paneles],ayuda:[],mudar:[],iconos:['#bUndo','#bRedo'],
   pistas:[['1–5',t('Herramientas','Tools')],[t('Espacio + arrastrar','Space + drag'),t('Mover la vista','Pan')],[t('Supr','Del'),t('Borrar trazo','Delete stroke')],['Ctrl Z',t('Deshacer','Undo')]]},
  explorar:{archivo:[],editar:[],ver:[],ayuda:[],mudar:[],pistas:[]},
  batalla:{archivo:[],editar:[],ver:[],ayuda:[],mudar:[],pistas:[['B',t('Pincel','Brush')],['E',t('Borrador','Eraser')],['Ctrl Z',t('Deshacer','Undo')]]}
@@ -153,7 +155,7 @@ function montar(H,pag){
   pon(t('Editar','Edit'),'pencil',C.editar);
   pon(t('Ver','View'),'eye',C.ver);
   pon('Extras','sparkle',[{parte:extras}]);
-  pon(t('Ayuda','Help'),'help',[...C.ayuda,buscar,nuevo,{parte:ayuda},'-',...opIdioma()]);
+  pon(t('Ayuda','Help'),'help',[...C.ayuda,buscar,ajustes,nuevo,{parte:ayuda},'-',...opIdioma()]);
   /* pestañas */
   const lomo=nodo('i','gm-lomo');tabs.append(lomo);
   const mueve=b=>{if(!b||!b.offsetWidth)return;lomo.style.width=b.offsetWidth+'px';lomo.style.transform=`translateX(${b.offsetLeft}px)`;lomo.style.setProperty('--c',b.style.getPropertyValue('--c'))};
@@ -204,7 +206,10 @@ const dato=(k,n)=>{const s=nodo('span');if(k){s.append(nodo('kbd',null,k))}s.app
 let ultima='';
 function pistas(){
   const C=CONF[aqui()]||CONF[PAG];ultima='';
-  pista.replaceChildren(...C.pistas.map(([k,n])=>dato(k,n)),dato('Ctrl K',t('Buscar','Search')),dato('Alt ↑↓',t('Cambiar de herramienta','Switch tool')))}
+  /* si cambiaste un atajo, aquí sale el tuyo */
+  const q=aqui(),mia=k=>window.GRAjustes&&k.length===1&&GRAjustes.cambiada(q,k.toLowerCase())?GRAjustes.tecla(q,k.toLowerCase()):k;
+  pista.replaceChildren(...C.pistas.map(([k,n])=>dato(mia(k),n)),dato('Ctrl K',t('Buscar','Search')),dato('Alt ↑↓',t('Cambiar de herramienta','Switch tool')))}
+addEventListener('gr-atajos',()=>pistas());
 addEventListener('pointerover',e=>{
   if(e.pointerType==='touch')return;
   const x=e.target.closest&&e.target.closest('button,label.btn,select,input[type=range],input[type=color],[role=slider],[data-tip]');

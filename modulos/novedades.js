@@ -4,6 +4,7 @@
 if(window.GRNovedades)return;
 const en=(document.documentElement.lang||'es').slice(0,2)==='en',t=(a,b)=>en?b:a;
 const LISTA=[
+ [215,[['⚙','Ajustes: botón abajo o Ctrl + ,','Settings: button at the bottom or Ctrl + ,'],['☀️','Tema claro, «Como Windows» y tu propio color','Light theme, Follow Windows and your own color'],['🌱','Modo principiante y experto','Beginner and expert modes'],['🔳','Interfaz de 50 % a 150 % y botones solo con icono','Interface from 50% to 150% and icon-only buttons'],['⌨','Cambia cualquier atajo','Change any shortcut'],['⇥','Tab esconde los paneles','Tab hides the panels'],['📏','Medidas en studs o metros en el 3D','Sizes in studs or meters in 3D']]],
  [214,[['🔍','Buscador en la Mochila, la Biblioteca y tus proyectos','Search in the Backpack, Library and projects'],['⧉','Duplicar proyectos en el Animador','Duplicate projects in the Animator'],['🎞','GIF sin fondo','GIF without background'],
    ['📦','Paquete del juego: lo que exportas, junto en un ZIP','Game pack: your exports together in one ZIP'],['🧠','Medidor de memoria abajo','Memory meter at the bottom'],['🚶','Un palito camina por la barra y se duerme','A stickman walks the bar and naps']]],
  [213,[['🤖','El conector de IA llega a Animador, Partículas y Fuentes','The AI connector now covers Animator, Particles and Fonts'],['🎥','Cámara de cine nueva en la sala de pruebas','New cinema camera in the test room']]]];

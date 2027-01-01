@@ -17184,18 +17184,20 @@ p.hint:empty, #edLibTip:empty { display: none !important; }
     $('#btnEditor').addEventListener('click', openEd);
     // teclas del editor (no llegan al animador)
     window.addEventListener('keydown', (e) => {
-      if (!isOpen || !$('#edExpBox').hidden) return;
+      if (!isOpen || !$('#edExpBox').hidden || document.getElementById('graj')) return;
       if (/^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '')) return;
+      // atajos que el usuario cambió en Ajustes
+      const tk = (window.GRAjustes && !e.ctrlKey && !e.metaKey && !e.altKey ? window.GRAjustes.trad('video', e.key) : e.key) || '';
       if ((e.ctrlKey || e.metaKey) && !e.altKey && /^[zy]$/i.test(e.key)) {
         e.preventDefault(); e.stopImmediatePropagation();
         if (e.key.toLowerCase() === 'y' || e.shiftKey) redo(); else undo();
         return;
       }
-      if (e.key === ' ') { e.preventDefault(); playing ? stop() : play(); }
+      if (tk === ' ') { e.preventDefault(); playing ? stop() : play(); }
       else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); del(); }
       else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); stop(); setT(T + (e.key === 'ArrowRight' ? 1 : -1) / 12); placeHead(true); }
-      else if (e.key.toLowerCase() === 's' && !e.ctrlKey && !e.metaKey) { e.preventDefault(); $('#edSplit').click(); }
-      else if (e.key.toLowerCase() === 'b' && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); if (!e.repeat) beatToggle(); }
+      else if (tk.toLowerCase() === 's' && !e.ctrlKey && !e.metaKey) { e.preventDefault(); $('#edSplit').click(); }
+      else if (tk.toLowerCase() === 'b' && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); if (!e.repeat) beatToggle(); }
       else if (e.key === 'Escape') { closeMenu(); return; }
       else if (e.ctrlKey || e.metaKey) return;
       e.stopImmediatePropagation();

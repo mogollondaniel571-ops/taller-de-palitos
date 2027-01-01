@@ -1,10 +1,10 @@
 // Game Resources Creator: abre al instante y funciona sin internet. Cambia VERSION en cada actualización.
-const VERSION = 'tp-v214';
+const VERSION = 'tp-v215';
 const PESADOS = 'tp-pesados'; // librerías y sonidos grandes: llevan su versión en el nombre y no se vuelven a bajar
 const MODULOS = ['anim-glb', 'anim-id', 'animar', 'ascensor', 'calco','pincel','fuentes-mas','guia','animas','explota','intro','pajaro','disenador','recortar','camino','golpes','caja','nieve','paseo', 'chat3d', 'chispa', 'cine-video', 'cine', 'dibujos', 'efecto-id', 'efecto3d',
   'equipar', 'estilo', 'explorar', 'extras', 'giro', 'grietas', 'grupos', 'herramientas3d', 'huesos', 'ia-doc', 'ia-mas', 'ia-animador', 'ia-particulas', 'ia-fuentes', 'ia-sprites', 'ia', 'interfaz', 'luces', 'mascara',
   'mochila', 'nombres', 'nube-config', 'nube', 'obj', 'panel', 'particulas3d', 'pixel3d', 'portada', 'proyectos', 'publicar', 'reducir',
-  'referencia', 'revisar', 'rigs-roblox', 'sala-npc', 'sala', 'sonidos', 'texto', 'texto3d', 'texturas', 'vehiculo', 'iconos', 'marco', 'idioma-pt', 'red', 'juez', 'batalla', 'paquete', 'cuenta', 'caminante', 'medidor', 'novedades', 'filtro'];
+  'referencia', 'revisar', 'rigs-roblox', 'sala-npc', 'sala', 'sonidos', 'texto', 'texto3d', 'texturas', 'vehiculo', 'iconos', 'marco', 'idioma-pt', 'red', 'juez', 'batalla', 'paquete', 'cuenta', 'caminante', 'medidor', 'novedades', 'filtro', 'ajustes'];
 const CORE = ['index.html', 'manifest.webmanifest', 'privacidad.html', 'icons/icon-192.png', 'icons/icon-512.png', 'modulos/estilo.css', 'modulos/marco.css',
   'modulos/modelador-3d.html', 'modulos/sprites.html', 'modulos/particulas.html', 'modulos/fuentes.html', 'modulos/explorar.html', 'modulos/respaldo.html', 'modulos/batalla.html',
   ...MODULOS.map((n) => 'modulos/' + n + '.js')];
