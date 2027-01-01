@@ -117,7 +117,7 @@ function despertar(){
   clearTimeout(tSueno);tSueno=setTimeout(dormir,240000);
   if(!dormido)return;const d=dormido;dormido=null;d.classList.add('susto');setTimeout(()=>d.remove(),750)}
 function dormir(){
-  if(dormido||document.hidden||poco())return;
+  if(dormido||document.hidden||poco()||(window.GRCamina&&GRCamina.si()))return; /* el de la barra ya duerme */
   if([...document.querySelectorAll('video,audio')].some(v=>!v.paused))return;
   dormido=nodo('div','grx-sueno',`<span class="z"><i>z</i><i>z</i><i>Z</i></span>${palito('','M12 40l12-10 12 10')}`);
   document.body.append(dormido);

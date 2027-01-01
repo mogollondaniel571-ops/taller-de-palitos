@@ -1,0 +1,34 @@
+/* Game Resources Creator: «Qué hay de nuevo». En cada versión, agregar arriba de la lista. */
+(function(){
+'use strict';
+if(window.GRNovedades)return;
+const en=(document.documentElement.lang||'es').slice(0,2)==='en',t=(a,b)=>en?b:a;
+const LISTA=[
+ [214,[['🔍','Buscador en la Mochila, la Biblioteca y tus proyectos','Search in the Backpack, Library and projects'],['⧉','Duplicar proyectos en el Animador','Duplicate projects in the Animator'],['🎞','GIF sin fondo','GIF without background'],
+   ['📦','Paquete del juego: lo que exportas, junto en un ZIP','Game pack: your exports together in one ZIP'],['🧠','Medidor de memoria abajo','Memory meter at the bottom'],['🚶','Un palito camina por la barra y se duerme','A stickman walks the bar and naps']]],
+ [213,[['🤖','El conector de IA llega a Animador, Partículas y Fuentes','The AI connector now covers Animator, Particles and Fonts'],['🎥','Cámara de cine nueva en la sala de pruebas','New cinema camera in the test room']]]];
+const V=LISTA[0][0],CLAVE='grc-vista';
+const leer=()=>{try{return localStorage.getItem(CLAVE)}catch(_){return String(V)}},guardar=v=>{try{localStorage.setItem(CLAVE,v)}catch(_){}};
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e};
+let caja=null;
+const cerrar=()=>{if(caja){caja.remove();caja=null}};
+function abrir(desde){
+  cerrar();guardar(V);
+  if(!document.getElementById('grn-css')){const s=el('style');s.id='grn-css';s.textContent=
+  '#grn{position:fixed;inset:0;z-index:470;background:#000a;display:flex;align-items:center;justify-content:center;font:13px Inter,system-ui,sans-serif;color:#ece9f4}'+
+  '#grn .c{width:min(440px,94vw);max-height:84vh;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:16px;background:#24212b;border:1px solid #3a3546;border-radius:14px}'+
+  '#grn h3{margin:0;font-size:17px}#grn .v{margin-top:6px;font-weight:700;color:#b9a6f2}#grn .f{display:flex;gap:10px;align-items:center;padding:6px 9px;background:#2f2b38;border-radius:8px}#grn .f i{font-style:normal;font-size:17px}'+
+  '#grn button{align-self:flex-end;font:700 12px Inter,system-ui,sans-serif;color:#111;background:#8fdcc2;border:1px solid #0b0a0e;border-radius:8px;padding:8px 14px;cursor:pointer;width:auto;height:auto;margin:6px 0 0}';
+  document.head.appendChild(s)}
+  caja=el('div');caja.id='grn';caja.setAttribute('role','dialog');const c=el('div','','c');c.append(el('h3','✨ '+t('Qué hay de nuevo',"What's new")));
+  const ver=desde?LISTA.filter(x=>x[0]>desde):LISTA;
+  for(const[v,cosas]of(ver.length?ver:LISTA.slice(0,1))){c.append(el('div','v'+v,'v'));for(const[i,es,ing]of cosas){const f=el('div','','f');f.append(el('i',i),el('span',t(es,ing)));c.append(f)}}
+  const b=el('button','✓ '+t('Listo','Done'));b.onclick=cerrar;c.append(b);caja.append(c);document.body.append(caja);b.focus();
+  caja.addEventListener('pointerdown',e=>{if(e.target===caja)cerrar()})}
+addEventListener('keydown',e=>{if(caja&&e.key==='Escape'){e.stopImmediatePropagation();cerrar()}},true);
+/* sale una vez al estrenar versión (a quien ya usaba la app), después de la intro */
+const antes=leer();let usada=false;try{usada=['tp-profiles','tp-lang','tp-session','grc-racha'].some(k=>localStorage.getItem(k)!=null)}catch(_){}
+if(antes==null&&!usada)guardar(V);
+else if(antes==null||+antes<V){const espera=()=>{if(document.getElementById('gr-intro')||document.hidden)return setTimeout(espera,600);abrir(antes==null?V-1:+antes)};setTimeout(espera,2200)}
+window.GRNovedades={abrir:()=>abrir(0),V};
+})();

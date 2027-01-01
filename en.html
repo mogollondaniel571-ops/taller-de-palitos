@@ -126,6 +126,7 @@ button, input { font: inherit; color: inherit; }
 
 .tool-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.4rem; }
 .tool-row .btn { min-width: 0; padding: 0 0.3rem; }
+.expclear { display: flex; align-items: center; gap: 0.45rem; font-size: 0.85rem; cursor: pointer; }
 #cursor.fill { border-style: dotted; }
 .brushes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.4rem; }
 .brush { min-width: 0; padding: 0 0.2rem; font-size: 0.85rem; min-height: 2.2rem; }
@@ -2233,6 +2234,7 @@ body.phone #ed #edAnim { display: none !important; }
         <div class="rpct" id="expPct">0%</div>
       </div>
       <p class="hint" id="expMsg" role="status"></p>
+      <label class="expclear"><input type="checkbox" id="expClear"> GIF without background</label>
       <div class="tool-row"><button class="btn primary" id="expGo" type="button">Export MP4</button><button class="btn" id="expGif" type="button" title="480 px animated GIF for WhatsApp or Discord (no sound)">Export GIF</button></div>
     </div>
   </div>
@@ -3177,6 +3179,7 @@ body.phone #ed #edAnim { display: none !important; }
   }
   /* ---------- Puente para los módulos (Camino, Máquina del tiempo, Papel) ---------- */
   window.GRApp = {
+    peso: () => { let n = 0; for (const fr of state.frames) n += fr.layers.length; return { frames: state.frames.length, layers: state.layers.length, w: W, h: H, mb: n * W * H * 4 / 1048576 }; },
     get W() { return W; }, get H() { return H; }, view, get frames() { return state.frames; }, get fi() { return state.fi; }, get rig() { return state.rig; }, get id() { return state.id; }, get ver() { return state.ver; },
     frame: () => frame(), active: () => active(), layerM, poseM, mInv, mApply, groupOfKey, toast: (m) => toast(m),
     puedo: () => COLLAB.structOK(),
@@ -7689,20 +7692,21 @@ body.phone #ed #edAnim { display: none !important; }
   setTimeout(showWork, 1500);
 
   /* ---------- GIF animado (codificador propio, sin librerías) ---------- */
-  function gifEncode(frames, w, h) { // frames: [{data: Uint8ClampedArray, delay: centésimas}]
+  function gifEncode(frames, w, h, sinFondo) { // frames: [{data: Uint8ClampedArray, delay: centésimas}]
     // paleta: los 255 colores más usados (a 5 bits por canal)
     const hist = new Uint32Array(32768);
-    for (const f of frames) { const d = f.data; for (let i = 0; i < d.length; i += 16) hist[((d[i] >> 3) << 10) | ((d[i + 1] >> 3) << 5) | (d[i + 2] >> 3)]++; }
+    for (const f of frames) { const d = f.data; for (let i = 0; i < d.length; i += 16) if (!sinFondo || d[i + 3] >= 128) hist[((d[i] >> 3) << 10) | ((d[i + 1] >> 3) << 5) | (d[i + 2] >> 3)]++; }
     const idx = []; for (let i = 0; i < 32768; i++) if (hist[i]) idx.push(i);
     idx.sort((a, b) => hist[b] - hist[a]);
-    const pal = idx.slice(0, 256).map((k) => [((k >> 10) & 31) * 8 + 4, ((k >> 5) & 31) * 8 + 4, (k & 31) * 8 + 4]);
+    const colores = sinFondo ? 255 : 256; // sin fondo: el último color es el transparente
+    const pal = idx.slice(0, colores).map((k) => [((k >> 10) & 31) * 8 + 4, ((k >> 5) & 31) * 8 + 4, (k & 31) * 8 + 4]);
     while (pal.length < 256) pal.push([0, 0, 0]);
     const map = new Int16Array(32768).fill(-1);
     const near = (k) => {
       if (map[k] >= 0) return map[k];
       const r = ((k >> 10) & 31) * 8 + 4, g = ((k >> 5) & 31) * 8 + 4, b = (k & 31) * 8 + 4;
       let best = 0, bd = 1e9;
-      for (let i = 0; i < 256; i++) { const p = pal[i], dd = (p[0] - r) * (p[0] - r) * 3 + (p[1] - g) * (p[1] - g) * 4 + (p[2] - b) * (p[2] - b) * 2; if (dd < bd) { bd = dd; best = i; } }
+      for (let i = 0; i < colores; i++) { const p = pal[i], dd = (p[0] - r) * (p[0] - r) * 3 + (p[1] - g) * (p[1] - g) * 4 + (p[2] - b) * (p[2] - b) * 2; if (dd < bd) { bd = dd; best = i; } }
       return (map[k] = best);
     };
     const out = []; const B = (v) => out.push(v & 255); const W16 = (v) => { B(v); B(v >> 8); };
@@ -7711,10 +7715,10 @@ body.phone #ed #edAnim { display: none !important; }
     for (const p of pal) { B(p[0]); B(p[1]); B(p[2]); }
     B(0x21); B(0xff); B(11); for (const c of 'NETSCAPE2.0') B(c.charCodeAt(0)); B(3); B(1); W16(0); B(0);
     for (const f of frames) {
-      B(0x21); B(0xf9); B(4); B(0); W16(Math.max(2, Math.round(f.delay))); B(0); B(0);
+      B(0x21); B(0xf9); B(4); B(sinFondo ? 9 : 0); W16(Math.max(2, Math.round(f.delay))); B(sinFondo ? 255 : 0); B(0);
       B(0x2c); W16(0); W16(0); W16(w); W16(h); B(0);
       const d = f.data, n = w * h, px = new Uint8Array(n);
-      for (let i = 0, j = 0; i < n; i++, j += 4) px[i] = near(((d[j] >> 3) << 10) | ((d[j + 1] >> 3) << 5) | (d[j + 2] >> 3));
+      for (let i = 0, j = 0; i < n; i++, j += 4) px[i] = sinFondo && d[j + 3] < 128 ? 255 : near(((d[j] >> 3) << 10) | ((d[j + 1] >> 3) << 5) | (d[j + 2] >> 3));
       // LZW
       const minCode = 8, clear = 256, eoi = 257;
       B(minCode);
@@ -7744,10 +7748,10 @@ body.phone #ed #edAnim { display: none !important; }
     const name = safeNameOf($('#expName').value);
     expBusy = true; expCancel = false; $('#expGo').disabled = true; $('#expGif').disabled = true;
     try {
-      const frames = [];
-      if (!hasTimed()) {
+      const frames = [], sinFondo = $('#expClear').checked;
+      if (sinFondo || !hasTimed()) {
         for (let i = 0; i < state.frames.length; i++) {
-          const c = composeFrame(state.frames[i], w, h, camAt(i));
+          const c = composeFrame(state.frames[i], w, h, camAt(i), sinFondo);
           firmaDraw(c.getContext('2d'), w, h);
           frames.push({ data: c.getContext('2d').getImageData(0, 0, w, h).data, delay: 100 / state.fps * (state.frames[i].hold || 1) / (state.frames[i].spd || 1) });
           expProgress(i / state.frames.length * 0.5, 'Preparing the GIF…'); await sleep(0);
@@ -7764,7 +7768,7 @@ body.phone #ed #edAnim { display: none !important; }
         }
       }
       expProgress(0.6, 'Building the GIF…'); await sleep(0);
-      const bytes = gifEncode(frames, w, h);
+      const bytes = gifEncode(frames, w, h, sinFondo);
       const blob = new Blob([bytes], { type: 'image/gif' }), filename = name + '.gif';
       if (downloads) {
         try { await downloads.save({ filename, data: blob }); } catch (e) { if (e && e.code === 'declined') { $('#expMsg').textContent = 'You canceled the save.'; return; } throw e; }
@@ -10983,10 +10987,26 @@ body.phone #ed #edAnim { display: none !important; }
         }
         await renderProjects();
       });
-      acts.append(open, del);
+      const dup = document.createElement('button');
+      dup.type = 'button'; dup.className = 'btn small'; dup.textContent = '⧉ Duplicate';
+      dup.addEventListener('click', async () => { dup.disabled = true; try { await duplicar(rec.id); } catch (_) { toast('I could not duplicate that project.'); } await renderProjects(); });
+      acts.append(open, dup, del);
       li.append(img, meta, acts);
       ul.appendChild(li);
     }
+  }
+  /* copia completa de un proyecto, con sus sonidos (borrar uno no le quita nada al otro) */
+  async function duplicar(id) {
+    await flush();
+    const rec = (await dbAll()).find((r) => r.id === id);
+    if (!rec) throw 0;
+    const copia = Object.assign({}, rec, { id: newId(), name: (rec.name || 'Project').slice(0, 35) + ' copy', updated: Date.now() });
+    copia.audio = [];
+    for (const a of (rec.audio || [])) {
+      const t = await audGet(a.id); if (!t) continue;
+      const nid = newId(); await audPut(Object.assign({}, t, { id: nid })); copia.audio.push(Object.assign({}, a, { id: nid }));
+    }
+    await dbPut(copia);
   }
   $('#btnProjects').addEventListener('click', openProjects);
 
