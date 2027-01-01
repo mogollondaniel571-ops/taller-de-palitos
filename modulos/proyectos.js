@@ -11,7 +11,7 @@ const getK=async k=>db?idb('readonly',s=>s.get(k)):mem.get(k);
 const putK=async(k,v)=>{if(db)await idb('readwrite',s=>s.put(v,k));else mem.set(k,v)};
 const delK=async k=>{if(db)await idb('readwrite',s=>s.delete(k));else mem.delete(k)};
 
-let O,active=null,last=null,busy=true,chain=Promise.resolve(),btn,panel,failed=false;
+let O,active=null,last=null,tOk=0,toco=true,visto=0,busy=true,chain=Promise.resolve(),btn,panel,failed=false;
 const q=fn=>{const p=chain.then(fn);chain=p.catch(()=>{});return p};
 const IK=()=>O.tool+':index',DK=id=>O.tool+':'+id;
 const index=async()=>(await getK(IK()))||{active:null,list:[]};
@@ -21,7 +21,9 @@ async function write(){
   if(busy||!active)return;
   const s=O.get();if(s===last)return;
   try{await putK(DK(active),s);const ix=await index(),p=ix.list.find(p=>p.id===active);
-    if(p){p.t=Date.now();await putK(IK(),ix)}last=s;if(failed){failed=false;label(ix)}}
+    if(p){p.t=Date.now();await putK(IK(),ix)}last=s;if(failed){failed=false;label(ix)}
+    /* un destello verde: ya quedó guardado */
+    btn.classList.add('grp-ok');clearTimeout(tOk);tOk=setTimeout(()=>btn.classList.remove('grp-ok'),700)}
   catch(_){failed=true;btn.textContent='⚠ No se pudo guardar';btn.title='El navegador no dejó guardar. Usa «Guardar» para bajar una copia.'}
 }
 const flush=()=>q(write);
@@ -89,7 +91,9 @@ async function init(o){
     else{ /* lo que ya tenías hecho pasa a ser tu primer proyecto */
       const id=newId(),s=O.get();await putK(DK(id),s);await putK(IK(),{active:id,list:[{id,name:'Proyecto 1',t:Date.now()}]});active=id;last=s;busy=false;label(await index())}
   });
-  setInterval(flush,1200);
+  /* solo se arma la copia del proyecto si tocaste algo (y cada 10 s por si la IA cambió algo) */
+  for(const e of ['pointerup','pointercancel','keyup','input','change','drop','paste','wheel','click'])addEventListener(e,()=>{toco=true},{capture:true,passive:true});
+  setInterval(()=>{const t=Date.now();if(document.hidden&&!toco)return;if(toco||t-visto>9000){toco=false;visto=t;flush()}},1200);
   window.GRProj.ready=true;
 }
 window.GRProj={init,flush,ready:false,id:()=>active};

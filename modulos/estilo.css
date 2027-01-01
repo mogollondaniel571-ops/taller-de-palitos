@@ -229,3 +229,7 @@ html body #ed .ed-bar input[type=range]{width:5rem}
 #grx-edif .sotano:hover{filter:brightness(1.25)}
 #grx-edif .sotano em{background:#17151c;color:#f5c98a}
 #grx-edif .sotano b{flex:none}
+
+/* destello al guardar el proyecto */
+html body #grp-btn{transition:box-shadow .35s,translate .12s,scale .12s,filter .12s}
+html body #grp-btn.grp-ok{box-shadow:0 0 0 3px #8fdcc288,0 0 14px #8fdcc2}
