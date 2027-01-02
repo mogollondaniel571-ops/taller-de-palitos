@@ -3,7 +3,7 @@
 'use strict';
 const N=window.GRNube,$=id=>document.getElementById(id);
 const PAGINA=48,CAMPOS='id,autor,tipo,nombre,descripcion,licencia,preview,cuadros,archivos,oculta,creado,gustos,perfiles!publicaciones_autor_fkey(id,nombre,foto,seguidores)';
-const TIPOS={modelo:'🧊 Modelo 3D',arte:'🎨 Arte',animacion:'🏃 Animación',fuente:'🔤 Fuente',efecto:'✨ Efecto'};
+const TIPOS={modelo:'🧊 Modelo 3D',arte:'🎨 Arte',animacion:'🏃 Animación',fuente:'🔤 Fuente',efecto:'✨ Partículas'};
 let yo=null,perfil=null,tipo='',autor=null,lista=[],desde=0,pedido=0;
 let modo='',periodo=7,corona=null;const misG=new Set(),misF=new Set(),misS=new Set();
 /* todo el texto de otras personas entra con textContent, nunca como HTML */
@@ -95,6 +95,12 @@ function cambiarNombre(){const i=el('input',{value:perfil.nombre,maxLength:30});
 const nombreArchivo=(p,ext)=>(p.nombre.replace(/[\\/:*?"<>|#&']+/g,'').trim()||'recurso')+'.'+ext;
 async function descargar(p,a,b){if(necesita())return;b.disabled=true;try{const blob=await N.bajar(a.ruta),u=URL.createObjectURL(blob),l=el('a',{href:u,download:nombreArchivo(p,a.ext)});document.body.append(l);l.click();setTimeout(()=>{URL.revokeObjectURL(u);l.remove()},1500)}catch(e){falla(e)}b.disabled=false}
 async function borrarTodo(p){await N.quitar('archivos',(p.archivos||[]).map(a=>a.ruta));await N.quitar('vistas',[p.preview])}
+/* probar una fuente antes de bajarla */
+let nf=0;function prueba(p,mia){const a=p.tipo==='fuente'&&(p.licencia==='libre'||mia)&&(p.archivos||[]).find(x=>x.ext==='ttf');if(!a)return null;
+  const d=el('div',{class:'prueba',hidden:true}),i=el('input',{maxLength:60,placeholder:'✍ Pruébala'});let lista=null;
+  i.oninput=async()=>{if(!yo)return necesita();d.hidden=!i.value;d.textContent=i.value;if(lista)return;const n='grx'+(++nf);lista=n;
+    try{const f=new FontFace(n,await (await N.bajar(a.ruta)).arrayBuffer());await f.load();document.fonts.add(f);d.style.fontFamily=n}catch(e){lista=null;falla(e)}};
+  return el('div',{},i,d)}
 function ver(p,extra){const f=foto(N.vista(p.preview),p.cuadros),mio=yo&&p.autor===yo.id,admin=perfil&&perfil.rol==='admin';
   const quien=el('button',{onclick:()=>verPerfil(p.perfiles)},cara(p.perfiles),' ',p.perfiles.nombre);
   const botones=el('div',{class:'fila'},bGusto(p),bFavor(p,'Favorito'));
@@ -104,7 +110,7 @@ function ver(p,extra){const f=foto(N.vista(p.preview),p.cuadros),mio=yo&&p.autor
   if(!mio)botones.append(el('button',{onclick:()=>reportar(p)},'🚩 Reportar'));
   if(mio||admin&&!extra)botones.append(el('button',{class:'rojo',onclick:async()=>{if(!confirm('¿Borrar «'+p.nombre+'»?'))return;
     try{await borrarTodo(p);if(admin&&!mio)await N.rpc('moderar',{pub:p.id,accion:'borrar'});else await N.rest('publicaciones?id=eq.'+p.id,{method:'DELETE'});cerrar();cargar();aviso('Borrado')}catch(e){falla(e)}}},'🗑 Borrar'));
-  abrir(el('h2',{},p.nombre),f,el('div',{class:'fila'},quien,bSeguir(p.perfiles),el('span',{class:'gris'},TIPOS[p.tipo]+' · '+new Date(p.creado).toLocaleDateString('es'))),p.descripcion?el('p',{},p.descripcion):null,botones,extra||null);
+  abrir(el('h2',{},p.nombre),f,el('div',{class:'fila'},quien,bSeguir(p.perfiles),el('span',{class:'gris'},TIPOS[p.tipo]+' · '+new Date(p.creado).toLocaleDateString('es'))),p.descripcion?el('p',{},p.descripcion):null,botones,prueba(p,mio||admin),extra||null);
   marcados([p]);
   if(f.paso){let x=null,i0=0,quieto=0;giros.push(setInterval(()=>{if(x===null&&Date.now()>quieto)f.paso()},140));
     f.onpointerdown=e=>{x=e.clientX;i0=f.i();f.setPointerCapture(e.pointerId)};f.onpointermove=e=>{if(x!==null)f.poner(i0+Math.round((e.clientX-x)/18))};f.onpointerup=f.onpointercancel=()=>{x=null;quieto=Date.now()+2500}}}
@@ -117,10 +123,11 @@ async function abrirPorId(id){try{const r=await N.rest('publicaciones?select='+C
 async function menuPublicar(){if(necesita()||baneado())return;const c=await GRPub.leer();if(c)return formulario(c);
   const f=el('input',{type:'file',accept:'image/png',hidden:true});
   f.onchange=async()=>{const x=f.files[0];if(!x)return;try{const vista=await miniatura(x);formulario({tipo:'arte',nombre:x.name.replace(/\.[^.]+$/,''),vista,cuadros:1,archivos:[{ext:'png',blob:x}]})}catch(_){aviso('No pude leer esa imagen')}};
-  abrir(el('h2',{},'➕ Publicar'),el('button',{onclick:()=>f.click()},'🎨 Imagen PNG de tu compu'),f,el('button',{onclick:()=>{GRAsc.ir('modelador')}},'🧊 Modelo: Modelador → Exportar → 🌍 Publicar'),el('button',{onclick:()=>{GRAsc.ir('sprites')}},'👾 Sprite: Sprites → Exportar → 🌍 Publicar'))}
+  const a=(t,id,cual)=>el('button',{onclick:()=>GRPub.busca(id,cual)},t);
+  abrir(el('h2',{},'➕ Publicar'),el('div',{class:'cuales'},a('🧊 Modelo 3D','modelador'),a('🏃 Animación 3D','modelador','anim'),a('✏️ Animación 2D','animador'),a('👾 Sprite','sprites'),a('🔤 Fuente','fuentes'),a('✨ Partículas','particulas'),a('🖥 Interfaz','interfaces'),el('button',{onclick:()=>f.click()},'🎨 Imagen de tu compu')),f)}
 async function miniatura(blob){const i=await createImageBitmap(blob),k=Math.min(1,512/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(i.width*k));c.height=Math.max(1,Math.round(i.height*k));
   c.getContext('2d').drawImage(i,0,0,c.width,c.height);return new Promise(ok=>c.toBlob(ok,'image/png'))}
-function formulario(c){const url=URL.createObjectURL(c.vista),n=el('input',{maxLength:60,value:(c.nombre||'').slice(0,60),placeholder:'Nombre'}),d=el('textarea',{maxLength:300,placeholder:'Descripción'});
+async function formulario(c){c.vista=await liviana(c);const url=URL.createObjectURL(c.vista),n=el('input',{maxLength:60,value:(c.nombre||'').slice(0,60),placeholder:'Nombre'}),d=el('textarea',{maxLength:300,placeholder:'Descripción'});
   const l=el('select',{},el('option',{value:'libre'},'✅ Libre: cualquiera lo descarga'),el('option',{value:'licencia'},'🔒 Con licencia: solo se ve'));
   const mb=c.archivos.map(a=>a.ext.toUpperCase()+' '+Math.max(1,Math.round(a.blob.size/1024))+' KB').join(' · ');
   const grande=c.archivos.some(a=>a.blob.size>5242880)||c.vista.size>2097152;
@@ -131,7 +138,7 @@ async function liviana(c){if(c.vista.size<60000)return c.vista;try{const i=await
   t.width=q*Math.max(1,Math.round(i.width/q*k));t.height=Math.max(1,Math.round(i.height*k));t.getContext('2d').drawImage(i,0,0,t.width,t.height);
   const b=await new Promise(ok=>t.toBlob(ok,'image/webp',.82));return b&&b.type==='image/webp'&&b.size<c.vista.size?b:c.vista}catch(_){return c.vista}}
 async function subir(c,nombre,desc,licencia,b){if(!nombre)return aviso('Ponle un nombre');b.disabled=true;b.textContent='Subiendo…';
-  const mini=await liviana(c),raiz=yo.id+'/'+crypto.randomUUID(),vista=raiz+(mini.type==='image/webp'?'.webp':'.png'),archivos=c.archivos.map(a=>({ext:a.ext,ruta:raiz+'.'+a.ext}));
+  const mini=c.vista,raiz=yo.id+'/'+crypto.randomUUID(),vista=raiz+(mini.type==='image/webp'?'.webp':'.png'),archivos=c.archivos.map(a=>({ext:a.ext,ruta:raiz+'.'+a.ext}));
   try{await N.subir('vistas',vista,mini,mini.type);
     for(let i=0;i<archivos.length;i++)await N.subir('archivos',archivos[i].ruta,c.archivos[i].blob);
     await N.rest('publicaciones',{method:'POST',json:{tipo:c.tipo,nombre,descripcion:desc,licencia,preview:vista,cuadros:c.cuadros||1,archivos}});

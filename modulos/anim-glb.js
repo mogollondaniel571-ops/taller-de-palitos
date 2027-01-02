@@ -47,5 +47,16 @@ function build(k){
 function download(){const hint=t=>{document.getElementById('hint').textContent=t},k=GRRig.curSkel(),g=k!==null&&build(k);if(!g)return hint('Todavía no hay claves ◆ que exportar');
   const n=g.name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w ]+/g,'').trim().replace(/ +/g,'_')||'animacion';
   dlf('animacion_'+n+'.glb',new Blob([g.data],{type:'model/gltf-binary'}));hint('⬇ animacion_'+n+'.glb · en Studio: elige tu Rig, abre Animation Editor y usa Importar')}
-window.GRAnimGLB={build,download};
+/* publicar: la animación en .glb, el script para Roblox y una vista previa en movimiento */
+async function publicar(){const hint=t=>{document.getElementById('hint').textContent=t};GRAnim.stop();const k=GRRig.curSkel(),g=k!==null&&build(k);if(!g)return hint('Todavía no hay claves ◆ que publicar');
+  const A=GRRig.rootOf(k).rig.anim,ids=new Set(GRRig.skeleton(k).map(o=>o.id)),mios=objs.filter(o=>ids.has(o.id)&&!o.hidden),otros=objs.filter(o=>!ids.has(o.id)&&o.mesh.visible),t0=GRAnim.time(),N=Math.max(6,Math.min(24,Math.round(A.len/.13))),T=Array.from({length:N},(_,i)=>A.len*i/N);
+  const gem=otros.map(o=>o.twin&&o.twin.visible);otros.forEach(o=>{o.mesh.visible=false;if(o.twin)o.twin.visible=false});
+  const L=320,tira=document.createElement('canvas');tira.width=L*N;tira.height=L;const x=tira.getContext('2d'),antes={r:orb.r,t:orb.t.clone()};let vista=null;
+  try{const bx=new THREE.Box3();for(const t of T){GRAnim.go(t);sc.updateMatrixWorld(true);mios.forEach(o=>bx.expandByObject(o.mesh))}
+    const medio=cam.fov*Math.PI/360,asp=cam.aspect;orb.t.copy(bx.getCenter(new THREE.Vector3()));orb.r=Math.max(.3,bx.getSize(new THREE.Vector3()).length()/2)/Math.sin(Math.atan(Math.tan(medio)*Math.min(1,asp)));camUpd();
+    for(let i=0;i<N;i++){GRAnim.go(T[i]);sc.updateMatrixWorld(true);const f=shot();if(!f)break;const c=f.canvas,l=Math.min(c.width,c.height);x.drawImage(c,(c.width-l)/2,(c.height-l)/2,l,l,i*L,0,L,L)}
+    vista=await new Promise(ok=>tira.toBlob(ok,'image/png'))}
+  finally{otros.forEach((o,i)=>{o.mesh.visible=true;if(o.twin)o.twin.visible=gem[i]});orb.r=antes.r;orb.t.copy(antes.t);camUpd();GRAnim.go(t0);GRAnim.stop();wake()}
+  try{await GRPub.ir({tipo:'animacion',nombre:(A.name||'').slice(0,60),vista,cuadros:N,archivos:[{ext:'glb',blob:new Blob([g.data],{type:'model/gltf-binary'})},{ext:'roblox.lua',blob:new Blob([GRAnim.script()],{type:'text/plain'})}]})}catch(_){hint('No se pudo preparar la publicación')}}
+window.GRAnimGLB={build,download,publicar};
 })();

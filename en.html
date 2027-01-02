@@ -1603,10 +1603,10 @@ body.phone #ed #edAnim { display: none !important; }
 @media (max-width: 640px) { body.phone #ed#ed .ed-zoom { margin-left: 0; } body.phone #ed#ed .ed-zoom input { width: 3.6rem; } }
 </style>
 
-<link rel="stylesheet" href="modulos/estilo.css"><script src="modulos/ascensor.js"></script><script src="modulos/estilo.js" defer></script><script src="modulos/extras.js" defer></script><script src="modulos/chispa.js" defer></script><script src="modulos/interfaz.js" defer></script><script src="modulos/animas.js" defer></script><script src="modulos/explota.js" defer></script><script src="modulos/camino.js" defer></script><link rel="stylesheet" href="modulos/marco.css"><script src="modulos/marco.js" defer></script>
+<link rel="stylesheet" href="modulos/estilo.css"><script src="modulos/ascensor.js"></script><script src="modulos/estilo.js" defer></script><script src="modulos/extras.js" defer></script><script src="modulos/chispa.js" defer></script><script src="modulos/interfaz.js" defer></script><script src="modulos/animas.js" defer></script><script src="modulos/explota.js" defer></script><script src="modulos/camino.js" defer></script><link rel="stylesheet" href="modulos/marco.css"><script src="modulos/marco.js" defer></script><script src="modulos/calificar.js" defer></script>
 </head>
 <body>
-<script src="modulos/intro.js"></script>
+<script src="modulos/intro.js"></script><script src="modulos/publicar.js"></script>
 <div class="app">
   <header class="top">
     <h1 class="brand"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#ffcf33"/><circle cx="16" cy="9.5" r="3.6" fill="none" stroke="#171a24" stroke-width="2"/><path d="M16 13.5v7M10 17l6-1.5 6 1.5M16 20.5l-4 6M16 20.5l4 6" fill="none" stroke="#171a24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Game Resources Creator</span></h1>
@@ -7627,7 +7627,7 @@ body.phone #ed #edAnim { display: none !important; }
   })();
 
   /* ---------- Hoja de sprites para juegos ---------- */
-  async function exportSprites() {
+  async function exportSprites(solo) {
     if (expBusy) return;
     const n = state.frames.length;
     const maxSide = 256, k = Math.min(1, maxSide / Math.max(W, H));
@@ -7645,6 +7645,7 @@ body.phone #ed #edAnim { display: none !important; }
     }
     const blob = await new Promise((res) => sheet.toBlob(res, 'image/png'));
     if (!blob) { toast('The sprite sheet couldn\'t be created.'); return; }
+    if (solo === true) return blob;
     const filename = safeNameOf($('#expName').value || state.name) + '_sprites_' + cols + 'x' + rows + '_' + cw + 'x' + ch + '.png';
     try {
       if (downloads) await downloads.save({ filename, data: blob });
@@ -7742,7 +7743,7 @@ body.phone #ed #edAnim { display: none !important; }
     B(0x3b);
     return new Uint8Array(out);
   }
-  async function exportGif() {
+  async function exportGif(solo) {
     if (expBusy) return;
     const w0 = 480, rr = W / H, w = rr >= 1 ? w0 : Math.round(w0 * rr), h = rr >= 1 ? Math.round(w0 / rr) : w0;
     const name = safeNameOf($('#expName').value);
@@ -7770,6 +7771,7 @@ body.phone #ed #edAnim { display: none !important; }
       expProgress(0.6, 'Building the GIF…'); await sleep(0);
       const bytes = gifEncode(frames, w, h, sinFondo);
       const blob = new Blob([bytes], { type: 'image/gif' }), filename = name + '.gif';
+      if (solo === true) return blob;
       if (downloads) {
         try { await downloads.save({ filename, data: blob }); } catch (e) { if (e && e.code === 'declined') { $('#expMsg').textContent = 'You canceled the save.'; return; } throw e; }
       } else {
@@ -7782,6 +7784,27 @@ body.phone #ed #edAnim { display: none !important; }
     } finally { expBusy = false; $('#expGo').disabled = false; $('#expGif').disabled = false; }
   }
   $('#expGif').addEventListener('click', exportGif);
+  /* ---------- Publicar en Explorar ---------- */
+  async function publicarAqui() {
+    if (expBusy) return;
+    const nombre = String(state.name || '').slice(0, 60), png = (c) => new Promise((ok) => c.toBlob(ok, 'image/png'));
+    try {
+      if (state.mode !== 'anim') { const b = await png(compose(W, H, false)); await GRPub.ir({ tipo: 'arte', nombre, vista: b, cuadros: 1, archivos: [{ ext: 'png', blob: b }] }); return; }
+      if (expDlg.hidden) openExport();
+      const total = state.frames.length, n = Math.min(24, total), L = 256, k = L / Math.max(W, H), w = Math.max(1, Math.round(W * k)), h = Math.max(1, Math.round(H * k));
+      const tira = document.createElement('canvas'); tira.width = L * n; tira.height = L; const x = tira.getContext('2d');
+      for (let i = 0; i < n; i++) { const f = Math.floor(i * total / n); x.drawImage(composeFrame(state.frames[f], w, h, camAt(f), false), i * L + (L - w) / 2, (L - h) / 2); await sleep(0); }
+      const vista = await png(tira), gif = await exportGif(true); if (!gif) throw new Error('gif');
+      const hoja = await exportSprites(true), archivos = [{ ext: 'gif', blob: gif }, { ext: 'hoja.png', blob: hoja }].filter((a) => a.blob && a.blob.size <= 5242880);
+      if (!archivos.length) throw new Error('grande');
+      await GRPub.ir({ tipo: 'animacion', nombre, vista, cuadros: n, archivos });
+    } catch (_) { $('#expRing').hidden = true; $('#expMsg').textContent = 'The post couldn\'t be prepared.'; }
+  }
+  (function () {
+    if (!window.GRPub) return;
+    GRPub.accion = publicarAqui;
+    for (const ref of ['expGif', 'imgPngT']) { const g = document.getElementById(ref); if (!g) continue; const b = document.createElement('button'); b.type = 'button'; b.className = g.className; b.textContent = '🌍 Publish'; b.onclick = publicarAqui; g.parentElement.append(b); }
+  })();
   window.__gifEncode = gifEncode;
 
 

@@ -52,7 +52,7 @@ a.mod:hover{background:#3a3546;color:#fff}.mod.act{background:#b9a6f2;color:#111
 @media(max-width:1380px){.gr-brand span{display:none}}
 @media(max-width:1000px){a.mod b{display:none}a.mod{display:inline-flex!important}}
 </style>
-<link rel="stylesheet" href="estilo.css"><script src="ascensor.js"></script><script src="estilo.js" defer></script><script src="extras.js" defer></script><script src="chispa.js" defer></script><script src="interfaz.js" defer></script><script src="animas.js" defer></script><script src="explota.js" defer></script><script src="guia.js" defer></script><link rel="stylesheet" href="marco.css"><script src="marco.js" defer></script>
+<link rel="stylesheet" href="estilo.css"><script src="ascensor.js"></script><script src="estilo.js" defer></script><script src="extras.js" defer></script><script src="chispa.js" defer></script><script src="interfaz.js" defer></script><script src="animas.js" defer></script><script src="explota.js" defer></script><script src="guia.js" defer></script><link rel="stylesheet" href="marco.css"><script src="marco.js" defer></script><script src="calificar.js" defer></script>
 </head><body>
 <div id="app">
 <div id="top"><div class="gr-brand"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#ffcf33"/><circle cx="16" cy="9.5" r="3.6" fill="none" stroke="#171a24" stroke-width="2"/><path d="M16 13.5v7M10 17l6-1.5 6 1.5M16 20.5l-4 6M16 20.5l4 6" fill="none" stroke="#171a24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Game Resources Creator</span></div><a class="mod" href="../index.html" title="Animador">✏️ <b>Animador</b></a><a class="mod" href="../index.html#editor-video" title="Editor de video">🎬 <b>Editor de video</b></a><span class="mod act">🔤 <b>Fuentes</b></span><a class="mod" href="particulas.html" title="Partículas">✨ <b>Partículas</b></a><a class="mod" href="modelador-3d.html" title="Modelador 3D">🧊 <b>Modelador 3D</b></a><a class="mod" href="sprites.html" title="Sprites">👾 <b>Sprites</b></a><a class="mod" href="explorar.html" title="Explorar">🌍 <b>Explorar</b></a><span class="sp"></span><button id="bUndo">↶ Deshacer</button><button id="bRedo">↷ Rehacer</button></div>
@@ -100,6 +100,7 @@ a.mod:hover{background:#3a3546;color:#fff}.mod.act{background:#b9a6f2;color:#111
   <h4>Archivo</h4>
   <div class="row"><button id="bSave">Guardar</button><button id="bOpen">Abrir</button></div>
   <div class="row"><button id="bAtlas">Atlas PNG</button><button id="bTtf" style="background:var(--ac);color:#111">Exportar .ttf</button></div>
+  <div class="row"><button id="bPubl">🌍 Publicar</button></div>
   <input type="file" id="fOpen" accept=".json" style="display:none">
   <button id="bCalco" hidden>✕ Quitar calco</button>
   <h4>Trazo</h4>
@@ -125,6 +126,7 @@ a.mod:hover{background:#3a3546;color:#fff}.mod.act{background:#b9a6f2;color:#111
 <script src="opentype-202.js"></script>
 <script src="proyectos.js"></script>
 <script src="mochila.js"></script>
+<script src="publicar.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const CAP=150,XH=330,BASE=750,DESC=950;
@@ -340,7 +342,19 @@ function outlineGlyph(g){const hw=Math.max(F.grosor,10)/2,t=Math.tan((F.skew||0)
   for(let i=0;i<pts.length;i++){const end=i===0||i===pts.length-1;if(round||(!end&&true))circ(pts[i])}
  }
  return polys}
-function exportTtf(dado){const chars=Object.keys(F.glyphs).filter(drawn);if(!chars.length){alert('Dibuja al menos una letra antes de exportar.');return}
+/* publicar: el .ttf, el archivo para seguir editándola y una muestra con sus letras */
+async function publicar(){if(!Object.keys(F.glyphs).some(drawn))return alert('Dibuja al menos una letra antes de publicar.');
+ const nombre=(prompt('Nombre de tu fuente:','MiFuente')||'').trim();if(!nombre)return;
+ const ttf=exportTtf(nombre.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9 ]/g,'').trim()||'MiFuente',true);if(!ttf)return;
+ const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d'),h=parseInt(F.c1.slice(1),16),luz=(h>>16)*.3+(h>>8&255)*.59+(h&255)*.11;
+ x.fillStyle=luz>110?'#1c1a22':'#f4f1fb';x.fillRect(0,0,512,512);
+ const ancho=ch=>F.glyphs[ch].w+(F.glyphs[ch].l||0)+30,linea=(L,y,alto,max)=>{if(!L.length)return;const tot=L.reduce((a,ch)=>a+ancho(ch),0),k=Math.min(alto/600,max/tot);let px=256-tot*k/2;
+  for(const ch of L){x.save();x.setTransform(k,0,0,k,px,y-BASE*k);strokeGlyph(x,F.glyphs[ch]);x.restore();px+=ancho(ch)*k}};
+ const hay=s=>[...s].filter(ch=>F.glyphs[ch]&&drawn(ch));let g=hay('Aa');if(!g.length)g=Object.keys(F.glyphs).filter(drawn).slice(0,2);
+ linea(g,225,170,440);const resto=[...hay('ABCDEFGHIJKLMNOPQRSTUVWXYZ'),...hay('0123456789')].slice(0,36);for(let i=0,y=310;i<resto.length;i+=9,y+=52)linea(resto.slice(i,i+9),y,36,440);
+ try{await GRPub.ir({tipo:'fuente',nombre,vista:await new Promise(ok=>c.toBlob(ok,'image/png')),cuadros:1,archivos:[{ext:'ttf',blob:ttf},{ext:'json',blob:new Blob([JSON.stringify(F)],{type:'application/json'})}]})}catch(_){alert('No se pudo preparar la publicación')}}
+GRPub.accion=$('bPubl').onclick=publicar;
+function exportTtf(dado,solo){const chars=Object.keys(F.glyphs).filter(drawn);if(!chars.length){alert('Dibuja al menos una letra antes de exportar.');return}
  if(typeof opentype==='undefined'){alert('No se cargó la librería del .ttf.');return}
  const name=((typeof dado==='string'?dado:prompt('Nombre de tu fuente:','MiFuente'))||'').replace(/[^A-Za-z0-9 ]/g,'').trim();if(!name)return;
  const glyphs=[new opentype.Glyph({name:'.notdef',unicode:0,advanceWidth:500,path:new opentype.Path()}),new opentype.Glyph({name:'space',unicode:32,advanceWidth:350,path:new opentype.Path()})];
@@ -348,7 +362,7 @@ function exportTtf(dado){const chars=Object.keys(F.glyphs).filter(drawn);if(!cha
   for(const poly of outlineGlyph(g)){path.moveTo(Math.round(poly[0].x),Math.round(poly[0].y));for(let i=1;i<poly.length;i++)path.lineTo(Math.round(poly[i].x),Math.round(poly[i].y));path.close()}
   glyphs.push(new opentype.Glyph({name:'u'+ch.charCodeAt(0).toString(16),unicode:ch.charCodeAt(0),advanceWidth:Math.round(g.w+(g.l||0)),path}))}
  const font=new opentype.Font({familyName:name,styleName:'Regular',unitsPerEm:1000,ascender:800,descender:-200,glyphs});
- dl(name.replace(/ /g,'-')+'.ttf',new Blob([font.toArrayBuffer()],{type:'font/ttf'}))}
+ const blob=new Blob([font.toArrayBuffer()],{type:'font/ttf'});if(solo===true)return blob;dl(name.replace(/ /g,'-')+'.ttf',blob)}
 $('bTtf').onclick=exportTtf;
 // ---------- teclado
 document.addEventListener('keydown',e=>{const t=e.target.tagName;if(t==='INPUT'&&e.target.type==='text')return;

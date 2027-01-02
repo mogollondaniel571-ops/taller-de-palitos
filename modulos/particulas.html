@@ -71,7 +71,7 @@ a.mod:hover{background:#3a3546;color:#fff}.mod.act{background:#b9a6f2;color:#111
 @media(max-width:1380px){.gr-brand span{display:none}}
 @media(max-width:1000px){a.mod b{display:none}a.mod{display:inline-flex!important}}
 </style>
-<link rel="stylesheet" href="estilo.css"><script src="ascensor.js"></script><script src="estilo.js" defer></script><script src="extras.js" defer></script><script src="chispa.js" defer></script><script src="interfaz.js" defer></script><script src="animas.js" defer></script><script src="guia.js" defer></script><link rel="stylesheet" href="marco.css"><script src="marco.js" defer></script>
+<link rel="stylesheet" href="estilo.css"><script src="ascensor.js"></script><script src="estilo.js" defer></script><script src="extras.js" defer></script><script src="chispa.js" defer></script><script src="interfaz.js" defer></script><script src="animas.js" defer></script><script src="guia.js" defer></script><link rel="stylesheet" href="marco.css"><script src="marco.js" defer></script><script src="calificar.js" defer></script>
 </head><body>
 <div id="app">
 <div id="top"><div class="gr-brand"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#ffcf33"/><circle cx="16" cy="9.5" r="3.6" fill="none" stroke="#171a24" stroke-width="2"/><path d="M16 13.5v7M10 17l6-1.5 6 1.5M16 20.5l-4 6M16 20.5l4 6" fill="none" stroke="#171a24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Game Resources Creator</span></div><a class="mod" href="../index.html" title="Animador">✏️ <b>Animador</b></a><a class="mod" href="../index.html#editor-video" title="Editor de video">🎬 <b>Editor de video</b></a><a class="mod" href="fuentes.html" title="Fuentes">🔤 <b>Fuentes</b></a><span class="mod act">✨ <b>Partículas</b></span><a class="mod" href="modelador-3d.html" title="Modelador 3D">🧊 <b>Modelador 3D</b></a><a class="mod" href="sprites.html" title="Sprites">👾 <b>Sprites</b></a><a class="mod" href="explorar.html" title="Explorar">🌍 <b>Explorar</b></a><span class="sp"></span><button id="bUn" disabled>↶ Efecto anterior</button><button id="bEx" class="on">Exportar ▾</button></div>
@@ -126,12 +126,14 @@ a.mod:hover{background:#3a3546;color:#fff}.mod.act{background:#b9a6f2;color:#111
  <h4>Exportar como</h4>
  <div class="row"><button id="xGif" class="on">GIF animado</button><button id="xSheet" class="on">Hoja de sprites</button></div>
  <div class="row"><button id="xSeq" class="on">Secuencia PNG (.zip)</button><button id="xJson">Efecto (.json)</button></div>
+ <div class="row"><button id="xPubl">🌍 Publicar</button></div>
  <progress id="xProg" max="1" value="0" style="width:100%;display:none"></progress>
  <div class="hint" id="xInfo"></div>
 </div></div>
 <script src="disenador.js"></script>
 <script src="proyectos.js"></script>
 <script src="mochila.js"></script>
+<script src="publicar.js"></script>
 <script src="efecto-id.js"></script>
 <script>
 const $=id=>document.getElementById(id);
@@ -438,7 +440,7 @@ function zipBlob(files){
 function norm(t){return t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
 const fname=()=>norm(curName).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'efecto';
 const dlBlob=(b,name)=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
-const xBtns=['xGif','xSheet','xSeq','xJson'];
+const xBtns=['xGif','xSheet','xSeq','xJson','xPubl'];
 function xBusy(b,msg){xBtns.forEach(i=>$(i).disabled=b);$('xProg').style.display=b?'block':'none';if(msg)$('xInfo').textContent=msg}
 async function runExport(kind){
  if(busy)return;await rq;if(!layers.length){$('xInfo').textContent='Primero agrega una capa';return}
@@ -472,6 +474,18 @@ async function runExport(kind){
 $('xGif').onclick=()=>runExport('gif');$('xSheet').onclick=()=>runExport('sheet');$('xSeq').onclick=()=>runExport('seq');
 $('xJson').onclick=()=>dlBlob(new Blob([JSON.stringify({global:G,layers,name:curName},null,1)],{type:'application/json'}),fname()+'.json');
 $('bEx').onclick=$('rExp').onclick=()=>$('modal').style.display='flex';$('xClose').onclick=()=>$('modal').style.display='none';
+/* publicar: el efecto para editarlo, un GIF y una hoja de sprites, con vista previa en movimiento */
+async function publicar(){if(busy)return;await rq;$('modal').style.display='flex';if(!layers.length){$('xInfo').textContent='Primero agrega una capa';return}
+ const S=256,fps=20,n=Math.max(6,Math.min(80,Math.round(G.cy*fps))),cua=[],dat=[];xBusy(true,'Preparando…');$('xProg').value=0;
+ try{await enqueue(()=>renderSeq({lays:layers,g:G,S,fps,n,bgc:null,frameMode:'auto',pre:isCont(layers),onProg:p=>{$('xProg').value=p},
+   onFrame:async(c,c2)=>{const q=document.createElement('canvas');q.width=q.height=S;q.getContext('2d').drawImage(c,0,0);cua.push(q);dat.push(c2.getImageData(0,0,S,S).data)}}));
+  /* la vista empieza en el momento con más efecto, para que la foto quieta no salga vacía */
+  const q=Math.min(24,n),el=Array.from({length:q},(_,i)=>Math.floor(i*n/q)),peso=i=>{let s=0;const d=dat[i];for(let k=3;k<d.length;k+=64)s+=d[k];return s};let ini=0,mx=-1;el.forEach((f,i)=>{const p=peso(f);if(p>mx){mx=p;ini=i}});
+  const hacer=(L,lado,cols)=>{const t=document.createElement('canvas');t.width=lado*cols;t.height=lado*Math.ceil(L.length/cols);const x=t.getContext('2d');L.forEach((f,i)=>x.drawImage(cua[f],(i%cols)*lado,Math.floor(i/cols)*lado,lado,lado));return new Promise(ok=>t.toBlob(ok,'image/png'))};
+  const vista=await hacer([...el.slice(ini),...el.slice(0,ini)],S,q),m=Math.min(36,n),cols=Math.ceil(Math.sqrt(m)),hoja=await hacer(Array.from({length:m},(_,i)=>Math.floor(i*n/m)),Math.floor(1024/cols),cols);
+  await GRPub.ir({tipo:'efecto',nombre:curName.slice(0,60),vista,cuadros:q,archivos:[{ext:'gif',blob:new Blob([gifBytes(dat,S,fps,true,[0,0,0])],{type:'image/gif'})},{ext:'hoja.png',blob:hoja},{ext:'json',blob:new Blob([JSON.stringify({global:G,layers,name:curName},null,1)],{type:'application/json'})}]})
+ }catch(e){$('xInfo').textContent='No se pudo preparar la publicación'}xBusy(false);$('xProg').style.display='none'}
+GRPub.accion=$('xPubl').onclick=publicar;
 // abrir .json
 $('rOpen').onclick=()=>$('fOpenJ').click();
 $('fOpenJ').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(!Array.isArray(j.layers)||!j.layers.length)throw 0;

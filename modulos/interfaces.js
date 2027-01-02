@@ -448,6 +448,9 @@ todo();
 if(window.GRProj)GRProj.init({tool:'interfaces',get:()=>JSON.stringify(doc),set:async s=>{try{doc=sano(JSON.parse(s))}catch(_){doc=nuevo()}sel=null;hist=[];redo=[];if(prueba)probar();todo()},blank:()=>JSON.stringify(nuevo())});
 if(window.GRMochila)GRMochila.init({useText:t('Poner en la pantalla','Place on screen','Colocar na tela'),use:(c,nombre)=>{sel=null;ponerImagen(achicar(c,c.width,c.height),nombre)},
   save:()=>doc.els.length?{canvas:pantalla(),name:t('Interfaz','Interface','Interface')}:null});
-window.GRInterfaz={get doc(){return doc},agregar,probar,duplicar,borrar,script:()=>doc.els.length&&verScript(),png:async()=>doc.els.length&&bajar(await aBlob(pantalla()),'interfaz.png'),zip:()=>doc.els.length&&piezasZip(),
+async function publicar(){if(!doc.els.length)return;const b=await aBlob(pantalla());
+  await GRPub.ir({tipo:'arte',nombre:'',vista:b,cuadros:1,archivos:[{ext:'png',blob:b},{ext:'roblox.lua',blob:new Blob([GRIULua.generar(doc)],{type:'text/plain'})}]})}
+if(window.GRPub)GRPub.accion=publicar;
+window.GRInterfaz={publicar,get doc(){return doc},agregar,probar,duplicar,borrar,script:()=>doc.els.length&&verScript(),png:async()=>doc.els.length&&bajar(await aBlob(pantalla()),'interfaz.png'),zip:()=>doc.els.length&&piezasZip(),
   guardar:()=>bajar(new Blob([JSON.stringify(doc)],{type:'application/json'}),'interfaz.json'),abrir:()=>$('fPrj').click()};
 })();

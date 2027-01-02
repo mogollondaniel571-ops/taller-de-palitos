@@ -44,8 +44,8 @@ main{flex:1;overflow-y:auto;padding:0 12px 20px}
 .puesto{position:absolute;left:50%;top:14px;transform:translateX(-50%);padding:5px 9px;border-radius:9px;background:#ffcf33;color:#111;font-weight:800;font-size:12px;pointer-events:none}
 .dib.rey{position:absolute;left:-7px;top:-13px;width:34px;height:34px;fill:#ffcf33;stroke:#6b4700;stroke-width:1.3;transform:rotate(-20deg);pointer-events:none;z-index:2}
 .dib.vuela{position:fixed;z-index:60;width:14px;height:14px;fill:#ff5d73;stroke:none;pointer-events:none}.item.persona{flex-direction:row;align-items:center}.persona button{display:inline-flex;align-items:center;gap:6px}
-main{padding-top:12px}
-</style><link rel="stylesheet" href="estilo.css"><script src="ascensor.js"></script><script src="estilo.js" defer></script><script src="extras.js" defer></script><script src="chispa.js" defer></script><script src="interfaz.js" defer></script><script src="guia.js" defer></script><link rel="stylesheet" href="marco.css"><script src="marco.js" defer></script>
+main{padding-top:12px}#tipos{display:flex;gap:6px;flex-wrap:wrap;width:100%}#caja .prueba{min-height:84px;max-height:180px;overflow:auto;padding:12px;border-radius:10px;background:#f4f1fb;color:#15131a;font-size:44px;line-height:1.15;overflow-wrap:anywhere;text-align:center}#caja .cuales{display:grid;grid-template-columns:1fr 1fr;gap:8px}#caja .cuales button{text-align:left;padding:13px 14px}
+</style><link rel="stylesheet" href="estilo.css"><script src="ascensor.js"></script><script src="estilo.js" defer></script><script src="extras.js" defer></script><script src="chispa.js" defer></script><script src="interfaz.js" defer></script><script src="guia.js" defer></script><link rel="stylesheet" href="marco.css"><script src="marco.js" defer></script><script src="calificar.js" defer></script>
 </head><body>
 <div id="top">
  <div class="marca"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#ffcf33"/><circle cx="16" cy="9.5" r="3.6" fill="none" stroke="#171a24" stroke-width="2"/><path d="M16 13.5v7M10 17l6-1.5 6 1.5M16 20.5l-4 6M16 20.5l4 6" fill="none" stroke="#171a24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Game Resources Creator</span></div>
@@ -53,7 +53,7 @@ main{padding-top:12px}
  <span class="sp"></span>
  <button id="bRep" class="rojo" hidden>🛡 Reportes</button><button id="camp" hidden title="Notificaciones">🔔<i hidden></i></button><button id="yo" hidden></button><button id="bEntrar" class="amarillo" hidden>Entrar con Google</button>
 </div>
-<div id="barra"><input id="q" type="search" placeholder="🔍 Buscar" maxlength="40"><button data-t="" class="si">Todo</button><button data-t="modelo">🧊 Modelos 3D</button><button data-t="arte">🎨 Arte</button><button data-m="top">❤️ Más gustados</button><button data-m="fav">⭐ Favoritos</button><button data-m="sig">👥 Siguiendo</button><button id="bPub" class="verde">➕ Publicar</button><button id="bReglas">📜 Reglas</button></div>
+<div id="barra"><input id="q" type="search" placeholder="🔍 Buscar" maxlength="40"><button data-m="top">❤️ Más gustados</button><button data-m="fav">⭐ Favoritos</button><button data-m="sig">👥 Siguiendo</button><button id="bPub" class="verde">➕ Publicar</button><button id="bReglas">📜 Reglas</button><div id="tipos"><button data-t="" class="si">Todo</button><button data-t="modelo">🧊 Modelos 3D</button><button data-t="animacion">🏃 Animaciones</button><button data-t="arte">🎨 Arte</button><button data-t="fuente">🔤 Fuentes</button><button data-t="efecto">✨ Partículas</button></div></div>
 <div id="perfil" hidden></div>
 <main><div id="podio" hidden></div><div id="rejilla"></div><button id="mas" hidden>Ver más</button></main>
 <div id="velo" hidden><div id="caja"></div></div>
