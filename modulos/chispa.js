@@ -168,7 +168,7 @@ async function repeticion(){
 /* Se queda pegado a su botón: si el botón se mueve, se esconde o se tapa, se muda. Salta en arco. */
 let travi=null,tTravi=0,tSigue=0,ratonX=-999,ratonY=-999,casa=null,volando=0,llegoEn=0,sinSitio=0;
 const POSES={sentado:['M12 38l12-9 12 9','M24 42l-14 2 -2 16','M24 42l14 2 2 16'],colgado:['M14 4L10 19 24 28 38 19 34 4','M24 42l-7 20','M24 42l7 20'],parado:['M10 38l14-10 14 10','M24 42l-10 20','M24 42l10 20'],salta:['M11 14l13 17 13-17','M24 42l-12 8 5 11','M24 42l12 8 -5 11']};
-const VENTANAS='.grf-velo,.overlay,.gm-menu,#vel,#mExp,#graj,#grq,#grn,#gmu,[role=dialog]';
+const VENTANAS='.grf-velo,.overlay,.gm-menu,#vel,#mExp,#graj,#grq,#grn,#gmu,[role=dialog]:not(#ed)';
 const hayVentana=()=>[...document.querySelectorAll(VENTANAS)].some(v=>v.getClientRects().length&&getComputedStyle(v).visibility!=='hidden');
 function pose(n){const q=POSES[n];travi.className='grf-travi '+n;['.br','.p1','.p2'].forEach((k,i)=>travi.querySelector(k).setAttribute('d',q[i]))}
 /* un botón sirve si se ve entero y nada lo tapa */
