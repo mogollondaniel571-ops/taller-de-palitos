@@ -2,7 +2,7 @@
 (function(){
 'use strict';
 const PI=Math.PI,COL={rojo:'#e5423f',azul:'#3b82f6',verde:'#3fae52',amarillo:'#ffd23f',naranja:'#ff8c2b',morado:'#8e5cf7',violeta:'#8e5cf7',rosa:'#ff7eb6',rosado:'#ff7eb6',negro:'#26252b',blanco:'#f2f2f5',gris:'#8b90a0',cafe:'#8a5a2b',marron:'#8a5a2b',celeste:'#4fc3ff',cian:'#2fd6d0',turquesa:'#2fd6d0',dorado:'#ffc93c',plateado:'#cfd6e4'};
-const MATW={madera:'madera',piedra:'piedra',ladrillo:'ladrillo',ladrillos:'ladrillo',metal:'metal',hierro:'metal',acero:'metalico',metalico:'metalico',oro:'oro',pasto:'pasto',tierra:'tierra',arena:'arena',agua:'agua',vidrio:'vidrio',cristalino:'vidrio',hielo:'vidrio',lava:'lava',tela:'tela',cuero:'cuero',camuflaje:'camo',militar:'camo',brillante:'brillante',rocoso:'rocoso',plastico:'plastico',granito:'granito',suave:'suave',gelatina:'gelatina',gelatinoso:'gelatina',neon:'neon'};
+const MATW={madera:'madera',piedra:'piedra',ladrillo:'ladrillo',ladrillos:'ladrillo',metal:'metal',hierro:'metal',acero:'metalico',metalico:'metalico',oro:'oro',pasto:'pasto',tierra:'tierra',arena:'arena',agua:'agua',vidrio:'vidrio',cristalino:'vidrio',hielo:'vidrio',lava:'lava',tela:'tela',cuero:'cuero',camuflaje:'camo',militar:'camo',brillante:'brillante',rocoso:'rocoso',plastico:'plastico',granito:'granito',suave:'suave',gelatina:'gelatina',gelatinoso:'gelatina',marmol:'marmol',galaxia:'galaxia',espacial:'galaxia',escamas:'escamas',escamoso:'escamas',panal:'panal',miel:'panal',circuito:'circuito',circuitos:'circuito',carbono:'carbono',oxido:'oxido',oxidado:'oxido',tachones:'tachones',holografico:'holo',peluche:'peluche',peludo:'peluche',neon:'neon'};
 const norm=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 
 /* ---------- piezas ---------- */
@@ -89,7 +89,7 @@ function merge(L,o={}){const c=o.at||boxOf(L).c,verts=[],faces=[];for(const g of
   return{type:o.type||'cube',pos:c.slice(),verts,faces,wheel:o.wheel,hinge:o.hinge,keep:o.keep,accent:o.accent}}
 
 /* ---------- recetas: (v = opción 0,1,2 ; m = color o material pedido) ---------- */
-const TINT=['brillante','metalico','plastico','suave','gelatina','neon'];
+const TINT=['brillante','metalico','plastico','suave','gelatina','neon','escamas','tachones','peluche'];
 const M=(m,def,tx)=>({c:m.color||def,t:m.tex!==undefined?m.tex:m.color&&!TINT.includes(tx)?'suave':tx});
 const WOOD='#8a5a2b',DARK='#5a3a1c',STEEL='#c9d2e0',GOLD='#ffc93c',STONE='#8b90a0',LEAF='#3fae52';
 const RECIPES={

@@ -57,7 +57,7 @@ const NOPAGE = 'La app no está conectada. Pide a la persona que abra Game Resou
 const vec = (d) => ({ type: 'array', items: { type: 'number' }, minItems: 3, maxItems: 3, description: d });
 const obj = (properties, required) => ({ type: 'object', properties, required: required || [] });
 const color = { type: 'string', description: 'Color #rrggbb' };
-const textura = { type: 'string', enum: ['madera', 'piedra', 'ladrillo', 'metal', 'oro', 'pasto', 'tierra', 'arena', 'agua', 'vidrio', 'lava', 'tela', 'cuero', 'camo', 'brillante', 'metalico', 'rocoso', 'plastico', 'granito', 'suave', 'gelatina', 'neon', 'ninguna'], description: 'Textura del objeto' };
+const textura = { type: 'string', enum: ['madera', 'piedra', 'ladrillo', 'metal', 'oro', 'pasto', 'tierra', 'arena', 'agua', 'vidrio', 'lava', 'tela', 'cuero', 'camo', 'brillante', 'metalico', 'rocoso', 'plastico', 'granito', 'suave', 'gelatina', 'neon', 'marmol', 'galaxia', 'escamas', 'panal', 'circuito', 'carbono', 'oxido', 'tachones', 'holo', 'peluche', 'ninguna'], description: 'Textura del objeto' };
 const num = (d) => (d ? { type: 'number', description: d } : { type: 'number' });
 const str = (d) => (d ? { type: 'string', description: d } : { type: 'string' });
 const bool = (d) => (d ? { type: 'boolean', description: d } : { type: 'boolean' });

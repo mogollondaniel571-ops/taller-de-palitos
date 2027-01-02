@@ -4,6 +4,7 @@
 if(window.GRNovedades)return;
 const en=(document.documentElement.lang||'es').slice(0,2)==='en',t=(a,b)=>en?b:a;
 const LISTA=[
+ [226,[['📌','Explorar ahora es un tablero como Pinterest, con «Más como esto»','Explore is now a Pinterest style board, with “More like this”'],['🧊','3 herramientas nuevas en el modelador, en la sección Forma','3 new tools in the 3D modeler, under Forma'],['🎨','10 texturas nuevas','10 new textures'],['📦','Alguien te entrega tus descargas','Someone now delivers your downloads'],['⚡','Modo ligero, en Ver','Light mode, in View']]],
  [225,[['⚡','El modelador 3D va más fluido: girar, mover y pasar el mouse pesan mucho menos','The 3D modeler is smoother: orbiting, moving and hovering cost far less'],['📈','Contador de FPS en la barra de abajo','FPS counter in the bottom bar']]],
  [224,[['🌍','Publica de todo: animaciones 3D y 2D, fuentes, partículas e interfaces','Publish everything: 3D and 2D animations, fonts, particles and interfaces'],['✍','Prueba una fuente antes de bajarla','Try a font before downloading it'],['⭐','Califícame, en Ayuda','Rate the app, in Help']]],
  [223,[['❤️','Explorar: likes, favoritos y seguidores','Explore: likes, favorites and followers'],['🏆','Más gustados, con podio de la semana, del mes y de siempre','Most liked, with a podium for the week, the month and all time'],['👑','Corona para lo más gustado de la semana','A crown for the most liked of the week']]],

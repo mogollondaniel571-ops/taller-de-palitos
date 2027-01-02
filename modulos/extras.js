@@ -25,6 +25,9 @@ function anotar(a){
   cola.push(n||'archivo');clearTimeout(tCola);tCola=setTimeout(celebrar,160)}
 function celebrar(){
   const n=cola.splice(0);if(!n.length)return;
+  /* primero el repartidor lleva el archivo; la tarjeta sale cuando llega */
+  if(!(window.GRDetalles&&GRDetalles.entregar(n[0],()=>tarjeta(n))))tarjeta(n)}
+function tarjeta(n){
   const v=$('#grx-listo');if(v)v.remove();
   const d=nodo('div','grx-listo',`<div class="grx-conf"></div><div class="grx-salta">${palito('','M8 14l16 14 16-14')}</div><div class="grx-txt"><b></b><span></span></div>`);
   d.querySelector('b').textContent=L[1];

@@ -110,7 +110,7 @@ let lowres=false,lento=0;function resol(low){if(low===lowres)return;lowres=low;l
 var wakeT=0,drawnT=0;function wake(){wakeT=performance.now()+400}
 for(const t of['pointerdown','pointerup','keydown','keyup','input','change','click','resize','focus'])addEventListener(t,wake,{capture:true,passive:true});
 /* pasar el mouse por los paneles ya no vuelve a dibujar el 3D: solo arrastrar, o el mouse sobre la vista con una herramienta que lo sigue */
-addEventListener('pointermove',e=>{if(e.buttons||e.pointerType!=='mouse'||e.target.id==='gl'&&(MASK&&MASK.on()||tool==='paint'||document.querySelector('#cxPan:not([hidden]),#mkPanel,#cxT:focus')))wake()},{capture:true,passive:true});
+addEventListener('pointermove',e=>{if(e.buttons||e.pointerType!=='mouse'||e.target.id==='gl'&&(MASK&&MASK.on()||tool==='paint'||tool==='forma'||document.querySelector('#cxPan:not([hidden]),#mkPanel,#cxT:focus')))wake()},{capture:true,passive:true});
 addEventListener('wheel',e=>{if(e.target.id==='gl')wake()},{capture:true,passive:true});rend.outputColorSpace=THREE.SRGBColorSpace;
 const sc=new THREE.Scene();sc.background=new THREE.Color(0x131117);
 sc.add(new THREE.HemisphereLight(0xffffff,0x55506a,1.7));const dl=new THREE.DirectionalLight(0xffffff,2);dl.position.set(3,6,4);sc.add(dl);const dl2=new THREE.DirectionalLight(0xb9a6f2,.6);dl2.position.set(-4,2,-3);sc.add(dl2);
@@ -191,10 +191,13 @@ const mat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.7,metalne
 let custom={},brush=null;const TEX={},MATS={};
 const PROPS={metal:{roughness:.35,metalness:.3},oro:{roughness:.3,metalness:.35},vidrio:{roughness:.05,metalness:.1,glass:.38},agua:{roughness:.12},lava:{emissive:true},
  brillante:{tint:1,roughness:.1,metalness:.25,gm:.2,env:1.1},metalico:{tint:1,roughness:.3,metalness:.85,gm:.9,env:1.5},rocoso:{roughness:.95},plastico:{tint:1,roughness:.28,env:.45},
- granito:{roughness:.22,env:.5},suave:{tint:1,roughness:1},gelatina:{tint:1,roughness:.06,metalness:.15,glass:.66,env:1.2},neon:{tint:1,glow:true}};
+ granito:{roughness:.22,env:.5},suave:{tint:1,roughness:1},gelatina:{tint:1,roughness:.06,metalness:.15,glass:.66,env:1.2},neon:{tint:1,glow:true},
+ marmol:{roughness:.15,env:.45},galaxia:{roughness:.4,emissive:true},escamas:{tint:1,roughness:.32,metalness:.3,env:.7},panal:{roughness:.22,env:.55},circuito:{roughness:.4,metalness:.3,emissive:true},
+ carbono:{roughness:.28,metalness:.55,env:.9},oxido:{roughness:.85,metalness:.3},tachones:{tint:1,roughness:.38,env:.3},holo:{roughness:.12,metalness:.75,gm:.7,env:1.5},peluche:{tint:1,roughness:1}};
 /* cómo se llama el material parecido en Roblox */
 const RBX={madera:'Wood',piedra:'Cobblestone',ladrillo:'Brick',metal:'Metal',oro:'Metal',pasto:'Grass',tierra:'Ground',arena:'Sand',agua:'Glass',vidrio:'Glass',lava:'CrackedLava',tela:'Fabric',cuero:'Leather',camo:'Fabric',
- brillante:'SmoothPlastic y Reflectance 0.2',metalico:'Metal',rocoso:'Rock',plastico:'Plastic',granito:'Granite',suave:'Fabric',gelatina:'Glass y Transparency 0.35',neon:'Neon (y borra el TextureID)'};
+ brillante:'SmoothPlastic y Reflectance 0.2',metalico:'Metal',rocoso:'Rock',plastico:'Plastic',granito:'Granite',suave:'Fabric',gelatina:'Glass y Transparency 0.35',neon:'Neon (y borra el TextureID)',
+ marmol:'Marble',galaxia:'SmoothPlastic',escamas:'Slate',panal:'SmoothPlastic',circuito:'Metal',carbono:'Metal',oxido:'CorrodedMetal',tachones:'Plastic',holo:'Foil',peluche:'Carpet'};
 /* reflejo de estudio para lo que brilla */
 let ENV=null;function envTex(){if(ENV)return ENV;const c=document.createElement('canvas');c.width=256;c.height=128;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,128);g.addColorStop(0,'#e8ecf6');g.addColorStop(.5,'#8a8798');g.addColorStop(.55,'#4a4652');g.addColorStop(1,'#2a2830');x.fillStyle=g;x.fillRect(0,0,256,128);
  x.fillStyle='#fff';for(const[a,b,w,h]of[[20,22,34,30],[110,12,60,16],[200,34,20,34]])x.fillRect(a,b,w,h);ENV=new THREE.Texture(c);ENV.mapping=THREE.EquirectangularReflectionMapping;ENV.colorSpace=THREE.SRGBColorSpace;ENV.needsUpdate=true;return ENV}
@@ -228,7 +231,7 @@ function selIds(o){return selFace>=0?[...new Set(o.faces[selFace].v)]:o.verts.ma
 function center(o){const ids=selIds(o),mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];for(const i of ids)for(let k=0;k<3;k++){mn[k]=Math.min(mn[k],o.verts[i][k]);mx[k]=Math.max(mx[k],o.verts[i][k])}return V3(mn.map((v,k)=>(v+mx[k])/2+o.pos[k]))}
 // ---------- resaltado y gizmo
 const hl=new THREE.Group();sc.add(hl);const gz=new THREE.Group();sc.add(gz);let hitm=[];
-function buildGizmo(){while(gz.children.length)gz.remove(gz.children[0]);hitm=[];if(faceTool())return;
+function buildGizmo(){while(gz.children.length)gz.remove(gz.children[0]);hitm=[];if(faceTool()||tool==='forma')return;
  const bm=c=>new THREE.MeshBasicMaterial({color:c,depthTest:false,transparent:true}),inv=()=>new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthTest:false,depthWrite:false});
  const add=(g,m)=>{m.renderOrder=999;g.add(m);return m};
  for(const[n,c,d]of[['x',0xff6b6b,[1,0,0]],['y',0x8fdcc2,[0,1,0]],['z',0x6aa8ff,[0,0,1]]]){const g=new THREE.Group();let hit;
@@ -242,8 +245,8 @@ const pdot=new THREE.Mesh(new THREE.SphereGeometry(.07,16,12),new THREE.MeshBasi
 function refreshUI(){const o=objs[sel];if(!o||selFace>=o.faces.length)selFace=-1;texUI();
  objs.forEach((q,i)=>{q.lines.material.color.set(marks.has(q.id)?0xf7b98b:q.lock?0x6f7fb0:0x0b0a0e);q.lines.material.opacity=marks.has(q.id)?.95:.5});
  hlFace(o);
- gz.visible=!!o&&!o.hidden&&!faceTool()&&(pivotMode||free().length>0);if(gz.visible)gz.position.copy(gizmoPos());
- pdot.visible=!!o&&!faceTool()&&(pivotMode||!!o.pv);if(pdot.visible)pdot.position.fromArray(pivot());
+ gz.visible=!!o&&!o.hidden&&!faceTool()&&tool!=='forma'&&(pivotMode||free().length>0);if(gz.visible)gz.position.copy(gizmoPos());
+ pdot.visible=!!o&&!faceTool()&&tool!=='forma'&&(pivotMode||!!o.pv);if(pdot.visible)pdot.position.fromArray(pivot());
  mline.visible=objs.some(q=>q.mirror);
  document.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===tool));
  $('oRound').textContent=Math.round((o?o.round:0)*100)+'%';$('rRound').value=o?o.round*100:0;$('rRound').disabled=$('sDet').disabled=!o||!!o.px;const P=o&&o.px;$('pxBox').hidden=!P;if(P){$('rPx').value=P.layers;$('oPx').textContent=P.layers;$('sPx').value=P.style}if(o)$('sDet').value=o.det;$('bMir').classList.toggle('on',!!(o&&o.mirror));
@@ -291,8 +294,9 @@ const ptrs=new Map();let drag=null,pinch0=0,moved=0,downAt=null,lastTap=0;
 function gizScale(){gz.scale.setScalar(cam.position.distanceTo(gz.position)*.15)}
 function paint(h){const c=hex2c($('col').value),f=h.o.faces[h.f];if(brush){if(f.t===brush)return;putTex(f,brush)}else{if(f.c.join()===c.join())return;f.c=c}sel=h.i;rebuild(h.o);refresh()}
 $('gl').addEventListener('pointerdown',e=>{$('gl').setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=0;
- if(ptrs.size===2){const p=[...ptrs.values()];pinch0=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);if(drag){if(drag.kind==='rect'){rect.el.remove();rect=null}else if(drag.kind!=='paint'&&drag.kind!=='mask')load(hist[hist.length-1]);drag=null}return}
+ if(ptrs.size===2){const p=[...ptrs.values()];pinch0=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);if(drag){if(drag.kind==='rect'){rect.el.remove();rect=null}else if(drag.kind==='forma')GRForma.up();else if(drag.kind!=='paint'&&drag.kind!=='mask')load(hist[hist.length-1]);drag=null}return}
  ndc(e);downAt={x:e.clientX,y:e.clientY};if(e.button===2)return;
+ if(window.GRForma&&GRForma.down(e)){drag={kind:'forma'};return}
  if(e.shiftKey&&!(MASK&&MASK.on())){rectStart(e);drag={kind:'rect'};return}
  if(gz.visible){gizScale();gz.updateMatrixWorld(true);const h=ray.intersectObjects(hitm,false);if(h.length){const{axis,dir}=h[0].object.userData;if(selFace<0||pivotMode){drag=startDrag(axis,dir,e);return}
    const o=objs[sel],c=center(o),a=scr(c);
@@ -309,6 +313,7 @@ $('gl').addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)r
  if(ptrs.size===2){const q=[...ptrs.values()],d=Math.hypot(q[0].x-q[1].x,q[0].y-q[1].y);orb.r=Math.max(1.2,Math.min(60,orb.r*pinch0/(d||1)));pinch0=d;return}
  moved+=Math.abs(dx)+Math.abs(dy);
  if(drag){const g=drag,o=g.o,X=e.clientX-g.sx,Y=e.clientY-g.sy;
+  if(g.kind==='forma'){GRForma.move(e);return}
   if(g.kind==='mask'){MASK.move(e);return}
   if(g.kind==='rect'){rectMove(e);return}
   if(g.kind==='paint'){if(!brush&&window.GRPincel&&GRPincel.move(e))return;ndc(e);const h=hitObj();if(h)paint(h);return}
@@ -327,6 +332,7 @@ $('gl').addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)r
  else{orb.th-=dx*.008;orb.ph=Math.max(.08,Math.min(Math.PI-.08,orb.ph-dy*.008))}});
 function up(e){if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);
  if(drag){const g=drag;drag=null;
+  if(g.kind==='forma'){GRForma.up();downAt=null;return}
   if(g.kind==='mask'){ndc(e);MASK.up(hitObj());return}
   if(g.kind==='rect'){if(moved<6){rect.el.remove();rect=null;ndc(e);pick(true)}else rectEnd(e);downAt=null;return}
   /* un toque sin arrastrar sobre un control sigue contando como toque en el objeto */
@@ -519,6 +525,7 @@ window.__m={marks:()=>[...marks],groups:()=>groups,pivot,addModel,bagSave,objs:(
 </script>
 <script src="herramientas3d.js"></script>
 <script src="grietas.js"></script>
+<script src="forma.js"></script>
 <script src="disenador.js"></script>
 <script src="chat3d.js"></script>
 <script src="recortar.js"></script>
@@ -526,4 +533,4 @@ window.__m={marks:()=>[...marks],groups:()=>groups,pivot,addModel,bagSave,objs:(
 <script src="huesos.js"></script>
 <script src="animar.js"></script><script src="anim-glb.js"></script><script src="anim-id.js"></script><script src="giro.js"></script><script src="texto.js"></script><script src="vehiculo.js"></script><script src="efecto-id.js"></script><script src="efecto3d.js"></script><script src="particulas3d.js"></script><script src="panel.js"></script><script src="obj.js"></script><script src="texto3d.js"></script><script src="reducir.js"></script><script src="revisar.js"></script><script src="calco.js"></script><script src="pincel.js"></script><script src="sonidos.js"></script>
 <script src="museo.js"></script><script src="equipar.js"></script><script src="sala-npc.js"></script><script src="sala.js"></script><script src="cine.js"></script><script src="cine-video.js"></script><script src="publicar.js"></script><script src="luces.js"></script><script src="referencia.js"></script><script src="nombres.js"></script><script src="ia-mas.js"></script>
-<script>GRCrack.init();GRRig.init();GRAnim.init();GREquip.init();GRSala.init();GRCine.init();GRLuz.init();GRText.init();GRVeh.init();GRFx.init();GRText3D.init();GRReduce.init();GRCheck.init();GRDecal.init();GRPincel.init();GRName.init();GRPanel.init();GRIAMas.init();refresh()</script></body></html>
+<script>GRCrack.init();GRRig.init();GRAnim.init();GREquip.init();GRSala.init();GRCine.init();GRLuz.init();GRText.init();GRVeh.init();GRFx.init();GRText3D.init();GRReduce.init();GRCheck.init();GRDecal.init();GRPincel.init();GRName.init();GRForma.init();GRPanel.init();GRIAMas.init();refresh()</script></body></html>

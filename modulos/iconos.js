@@ -278,12 +278,14 @@ layers:'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5',
 keyboard:'r2 6 20 12 2;M6 10h.500M10 10h.500M14 10h.500M18 10h.500M7 14h10',
 help:'o12 12 9;M9.500 9.500a2.600 2.600 0 015 .800c0 1.800-2.500 2.200-2.500 4M12 17.500v.100',
 zoomin:'o10.500 10.500 6.500;M15.500 15.500L21 21M10.500 7.500v6M7.500 10.500h6',
-zoomout:'o10.500 10.500 6.500;M15.500 15.500L21 21M7.500 10.500h6'
+zoomout:'o10.500 10.500 6.500;M15.500 15.500L21 21M7.500 10.500h6',
+lattice:'r4 4 16 16 2;M4 12c4-3 12 3 16 0M12 4c-3 4 3 12 0 16;*o4 4 1.800;*o20 4 1.800;*o4 20 1.800;*o20 20 1.800',
+sculpt:'M4 20c0-6 3-8 5-8V6a2 2 0 014 0v4c3 0 6 1 6 5v5z;M15 4l4 4M19 3v3h-3'
 };
 
 /* emoji → icono (sin el selector de variante) */
 const M={};
-('📦box ⭐star 👑crown 🎬clapper ✨sparkle 🎥videocam 💧drop ⚡bolt 📐ratio ✏pencil ⛶fullscreen 🎞film 🔊speaker 🏭factory ➕plus ✂scissors ⏱stopwatch 🪄wand 🎙mic 🗑trash 🔍search '+
+('🕸lattice 🗿sculpt 📦box ⭐star 👑crown 🎬clapper ✨sparkle 🎥videocam 💧drop ⚡bolt 📐ratio ✏pencil ⛶fullscreen 🎞film 🔊speaker 🏭factory ➕plus ✂scissors ⏱stopwatch 🪄wand 🎙mic 🗑trash 🔍search '+
 '🧩puzzle 🔤type 🦴bone 👁eye 🌈gradient 🌅sunrise 🫠melt 📈chart 🌑shadow 🔒lock 🏷tag 🕹joystick 🧍person ⬅arrowl ➡arrowr ⬆upload ⬇download 🎭masks ⚫dot ⚪circle 🔵dot ◢ratio 🌫fog 🔄refresh '+
 '🏀ball 🕐clock 🏁finish 🚪door 🔭telescope 🔶diamond 🪭fan 🔃flip 👾invader 🌀spiral 🌊waves 📖book 💎gem 💨wind 🕳hole ✴burst 🌟burst ⏩forward 🔎search 🪀elastic 📹videocam 🚀rocket '+
 '❤heart 🖋nib 🖌brush 🦓stripes 🎪tent 📺tv 💢burstlines 🪞mirror 🔥flame 🔦torch 💥burst 👊fist 📄page 🧊cube 🃏card 🎠carousel 📴tvoff 🫧bubbles 🧱bricks 🐢turtle 🐇rabbit 📳vibrate '+

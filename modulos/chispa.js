@@ -429,7 +429,7 @@ function cielo(){const r=document.documentElement;if(si('cielo')&&(leer('grc-tem
 setInterval(cielo,60000);
 
 /* ---------- panel «Diversión» ---------- */
-const COSAS=[['paseo','🐠',t('Paseo de dibujos','Drawing parade')],['disena','📐',t('Monito diseñador','Designer stickman')],['camina','🚶',t('Palito de la barra','Bar stickman')],['pajaro','🐦',t('Pájaro','Bird')],['intro','🎞',t('Intro al entrar','Entry intro')],['anim','🎬',t('Animaciones','Animations')],['carga','🏃',t('Palito cargador','Loading stickman')],['chispas','✨',t('Chispas del pincel','Brush sparks')],['racha','🔥',t('Racha','Streak')],['repe','⏪',t('Repetición','Replay')],['travieso','🤸',t('Palito travieso','Playful stickman')],['bomba','💣',t('Borrar con explosión','Explosive erase')],['sonido','🔊',t('Sonido al borrar','Erase sound')],['cielo','🌙',t('Cielo','Sky')],['rueda','🌀',t('Rueda de herramientas','Tool wheel')],['vivos','🔍',t('Botones vivos','Lively buttons')]];
+const COSAS=[['entrega','📦',t('Palito repartidor','Delivery stickman')],['paseo','🐠',t('Paseo de dibujos','Drawing parade')],['disena','📐',t('Monito diseñador','Designer stickman')],['camina','🚶',t('Palito de la barra','Bar stickman')],['pajaro','🐦',t('Pájaro','Bird')],['intro','🎞',t('Intro al entrar','Entry intro')],['anim','🎬',t('Animaciones','Animations')],['carga','🏃',t('Palito cargador','Loading stickman')],['chispas','✨',t('Chispas del pincel','Brush sparks')],['racha','🔥',t('Racha','Streak')],['repe','⏪',t('Repetición','Replay')],['travieso','🤸',t('Palito travieso','Playful stickman')],['bomba','💣',t('Borrar con explosión','Explosive erase')],['sonido','🔊',t('Sonido al borrar','Erase sound')],['cielo','🌙',t('Cielo','Sky')],['rueda','🌀',t('Rueda de herramientas','Tool wheel')],['vivos','🔍',t('Botones vivos','Lively buttons')]];
 function panel(){
   const v=velo(t('Diversión','Fun')),l=nodo('div','');l.className='grf-lista';v.firstChild.append(l);
   for(const[k,i,n]of COSAS){const b=boton(i+' '+n,()=>{guardar('grc-fx-'+k,si(k)?'no':'si');b.setAttribute('aria-pressed',String(si(k)));aplicar();if(k==='pajaro'&&window.GRPajaro)GRPajaro.aplicar();if(k==='camina'&&window.GRCamina)GRCamina.aplicar()});b.setAttribute('aria-pressed',String(si(k)));l.append(b)}
@@ -450,9 +450,9 @@ function ponerBotones(){
     lista.push(boton('🎉 <b>'+t('Diversión','Fun')+'</b>',panel));
     p.after(...lista)});
   aplicar()}
-window.GRChispa={panel,repeticion,lanzar,progreso,si,cielo};
+window.GRChispa={panel,repeticion,lanzar,progreso,si,cielo,aplicar};
 /* el pájaro se carga junto a la diversión, en todas las herramientas */
-if(YO)for(const m of['pajaro.js','caja.js','nieve.js','paseo.js','paquete.js','cuenta.js','caminante.js','medidor.js','novedades.js','filtro.js','ajustes.js','paneles.js','resumen.js']){const s=document.createElement('script');s.src=new URL(m,YO).href;s.async=false;document.head.appendChild(s)}
+if(YO)for(const m of['pajaro.js','caja.js','nieve.js','paseo.js','paquete.js','cuenta.js','caminante.js','medidor.js','novedades.js','filtro.js','ajustes.js','paneles.js','resumen.js','detalles.js']){const s=document.createElement('script');s.src=new URL(m,YO).href;s.async=false;document.head.appendChild(s)}
 function arrancar(){cielo();setTimeout(ponerBotones,60);setTimeout(travieso,2500)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',arrancar);else arrancar();
 })();

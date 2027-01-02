@@ -88,6 +88,7 @@ const tecla=k=>()=>document.dispatchEvent(new KeyboardEvent('keydown',{key:k,bub
 const buscar={i:'search',n:['Buscar en toda la app','Search the whole app'],k:'Ctrl+K',f:()=>window.dispatchEvent(new KeyboardEvent('keydown',{key:'k',ctrlKey:true,bubbles:true}))};
 const publicar_={i:'earth',n:['Publicar en Explorar','Publish to Explore'],f:()=>window.GRPub&&GRPub.hacer()};
 const verFps={i:'eye',n:['Contador de FPS','FPS counter'],f:()=>window.GRMedidor&&GRMedidor.fps()};
+const verLigero={i:'bolt',n:['Modo ligero','Light mode'],get marca(){return !!(window.GRDetalles&&GRDetalles.ligero())},f:()=>window.GRDetalles&&GRDetalles.alternar()};
 const calificar={i:'star',n:['Califícame','Rate the app'],f:()=>window.GRCalif&&GRCalif.abrir()};
 const paquete={i:'box',n:['Paquete del juego (ZIP)','Game pack (ZIP)'],f:()=>window.GRPaquete&&GRPaquete.abrir()};
 const nuevo={i:'sparkle',n:['Qué hay de nuevo',"What's new"],f:()=>window.GRNovedades&&GRNovedades.abrir()};
@@ -165,7 +166,7 @@ function montar(H,pag){
   const pon=(n,i,c)=>{if(!c.length)return;const M=menu(n,i,c);menus.push(M);izq.append(M.b)};
   pon(t('Archivo','File'),'folder',C.archivo);
   pon(t('Editar','Edit'),'pencil',C.editar);
-  pon(t('Ver','View'),'eye',[...C.ver,'-',verFps]);
+  pon(t('Ver','View'),'eye',[...C.ver,'-',verLigero,verFps]);
   pon('Extras','sparkle',[{parte:extras}]);
   pon(t('Ayuda','Help'),'help',[...C.ayuda,buscar,ajustes,resumen,museo,nuevo,calificar,{parte:ayuda},'-',...opIdioma()]);
   /* pestañas */
