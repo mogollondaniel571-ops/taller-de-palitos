@@ -8,6 +8,7 @@ let modo=null,S=null,pan=null,guias=null,aro=null,antes='move',ultimo=null,pican
 const OPC={tam:28,fza:50,sim:true,pincel:'jalar',eje:1,pts:3,sim2:false};
 const DEF=[['giro','Torcer',-360,360,'°'],['dobla','Doblar',-180,180,'°'],['afila','Afilar',-100,100,'%'],['estira','Estirar',-60,200,'%'],['bola','Volver bola',0,100,'%']];
 const val={};
+let ocupado=false; /* mientras se cierra, el repintado no debe volver a abrir */
 
 /* ---------- más puntos donde hacen falta, sin cambiar la forma ---------- */
 function cortar(o,parte,tope){
@@ -69,7 +70,8 @@ function alistar(){if(!vivo()||S.listo)return;const o=S.o;preparar(o,modo==='esc
 function volver(o,g){o.verts=g.verts.map(v=>v.slice());o.faces=JSON.parse(JSON.stringify(g.faces));o.round=g.round;if(g.px)o.px=JSON.parse(JSON.stringify(g.px));selFace=-1;rebuild(o)}
 /* aplica (guardar=true) o deja el objeto como estaba */
 function cerrar(guardar){if(!S)return;const s=S;S=null;for(const d of DEF)val[d[0]]=0;quitarGuias();if(!objs.includes(s.o))return;
-  if(!guardar||!s.sucio){if(s.listo){volver(s.o,s.orig);refresh()}}else{rebuild(s.o);refresh();commit()}}
+  const ya=ocupado;ocupado=true;
+  try{if(!guardar||!s.sucio){if(s.listo){volver(s.o,s.orig);refresh()}}else{rebuild(s.o);refresh();commit()}}finally{ocupado=ya}}
 
 /* ---------- 1) deformar con barras ---------- */
 function deformar(){if(!vivo())return;alistar();const o=S.o,b=S.box,a=+OPC.eje,u=a===1?0:1,w=3-a-u,ha=b.h[a]||1e-6;
@@ -158,7 +160,7 @@ function quitarGuias(){quitarJaula();if(aro)aro.visible=false;picando=null;wake(
 function down(e){if(!modo||tool!=='forma'||e.button===2)return false;
   if(modo==='jaula'){const i=cercano(e);if(i>=0){jalaPunto(i,e);return true}}
   ndc(e);let h=modo==='jaula'?null:puntoEn(e);
-  if(!h){ndc(e);const x=hitObj();if(x&&(!vivo()||x.o!==S.o)){cerrar(true);sel=x.i;solo=x.o.id;marks=new Set([x.o.id]);selFace=-1;refresh();if(puede(x.o)){empezar(x.o);if(modo==='jaula')alistar();gizmo();h=modo==='esculpir'?puntoEn(e):null}if(!h)return true}}
+  if(!h){ndc(e);const x=hitObj();if(x&&(!vivo()||x.o!==S.o)){cerrar(true);sel=x.i;solo=x.o.id;marks=new Set([x.o.id]);selFace=-1;refresh();if(puede(x.o)){if(!S||S.o!==x.o)empezar(x.o);if(modo==='jaula')alistar();gizmo();h=modo==='esculpir'?puntoEn(e):null}if(!h)return true}}
   if(modo==='esculpir'&&h){trazoEmpieza(h,e);return true}
   return false}
 function move(e){if(!picando)return;if(picando.punto!==undefined)sigueJaula(e);else trazoSigue(e)}
@@ -181,16 +183,17 @@ function pintarPanel(){if(!pan)return;pan.hidden=!modo;for(const[id,m]of[['tDef'
     h+=`<label class="fc"><input type="checkbox" data-c="sim2" ${OPC.sim2?'checked':''}>🪞 Los dos lados a la vez</label>`;
     h+='<div class="fg">'+B('ok','✔ Aplicar','data-a="aplicar"')+B('','↺ Reiniciar','data-a="reiniciar"')+'</div>'}
   pan.innerHTML=h}
-function salir(guardar){cerrar(guardar);const m=modo;modo=null;pintarPanel();if(m&&tool==='forma')setTool(antes)}
+function salir(guardar){const m=modo;modo=null;cerrar(guardar);pintarPanel();if(m&&tool==='forma')setTool(antes)}
 function abrir(m){if(modo===m){salir(true);return}
   const o=objs[sel];if(!o&&objs.length!==1){aviso(objs.length?'Toca primero un objeto':'Crea primero una forma');return}
   const x=o||objs[0];if(!puede(x))return;
   if(modo)cerrar(true);else antes=tool==='forma'?'move':tool;
   if(!o){sel=0;solo=x.id;marks=new Set([x.id])}
-  modo=m;selFace=-1;setTool('forma');empezar(x);
+  modo=m;selFace=-1;empezar(x);setTool('forma');
   if(m==='jaula')alistar();pintarPanel();gizmo();wake()}
 /* cada vez que el modelador se repinta: si se cambió de herramienta u objeto, se ajusta */
-function sync(){if(!modo)return;
+function sync(){if(!modo||ocupado)return;ocupado=true;try{ajustar()}finally{ocupado=false}}
+function ajustar(){
   if(tool!=='forma'){cerrar(true);modo=null;pintarPanel();return}
   if(S&&!objs.includes(S.o))S=null,quitarGuias();
   const o=objs[sel];
