@@ -80,3 +80,61 @@ alter function propios(jsonb,uuid) set search_path=public;
 revoke execute on function al_reportar(),nuevo_usuario() from public,anon,authenticated;
 revoke execute on function moderar(uuid,text,text),hoy(),puede() from public,anon;
 grant execute on function moderar(uuid,text,text),hoy(),puede() to authenticated;
+
+-- likes, favoritos y seguidores. El total va guardado en la publicación o el perfil, así no hay que contar cada vez
+alter table publicaciones add column if not exists gustos int not null default 0;
+alter table perfiles add column if not exists seguidores int not null default 0;
+create table if not exists gustos(publicacion uuid not null references publicaciones on delete cascade,quien uuid not null default auth.uid() references perfiles on delete cascade,creado timestamptz not null default now(),primary key(publicacion,quien));
+create table if not exists favoritos(quien uuid not null default auth.uid() references perfiles on delete cascade,publicacion uuid not null references publicaciones on delete cascade,creado timestamptz not null default now(),primary key(quien,publicacion));
+create table if not exists seguidos(quien uuid not null default auth.uid() references perfiles on delete cascade,a uuid not null references perfiles on delete cascade,creado timestamptz not null default now(),primary key(quien,a),check(quien<>a));
+create index if not exists gustos_creado on gustos(creado);
+create index if not exists gustos_quien on gustos(quien);
+create index if not exists favoritos_pub on favoritos(publicacion);
+create index if not exists seguidos_a on seguidos(a);
+create index if not exists publicaciones_gustos on publicaciones(gustos desc,creado desc);
+
+-- un solo aviso por publicación (y uno por perfil para los seguidores): se actualiza en vez de llenar la base
+create or replace function avisar(p_para uuid,p_tipo text,p_texto text,p_pub uuid) returns void language plpgsql security definer set search_path=public as $$
+declare n notificaciones;
+begin select * into n from notificaciones where para=p_para and tipo=p_tipo and publicacion is not distinct from p_pub order by id desc limit 1;
+ if n.id is null then insert into notificaciones(para,tipo,texto,publicacion) values(p_para,p_tipo,p_texto,p_pub);
+ elsif n.texto<>p_texto then update notificaciones set texto=p_texto,leida=false,creado=now() where id=n.id; end if; end$$;
+
+create or replace function al_gustar() returns trigger language plpgsql security definer set search_path=public as $$
+declare p publicaciones;
+begin if tg_op='DELETE' then update publicaciones set gustos=greatest(0,gustos-1) where id=old.publicacion; return old; end if;
+ update publicaciones set gustos=gustos+1 where id=new.publicacion returning * into p;
+ perform avisar(p.autor,'gusto','❤️ '||p.gustos||case when p.gustos=1 then ' like' else ' likes' end||' en «'||p.nombre||'»',p.id); return new; end$$;
+drop trigger if exists tras_gusto on gustos;
+create trigger tras_gusto after insert or delete on gustos for each row execute function al_gustar();
+
+create or replace function al_seguir() returns trigger language plpgsql security definer set search_path=public as $$
+declare t int; n text;
+begin if tg_op='DELETE' then update perfiles set seguidores=greatest(0,seguidores-1) where id=old.a; return old; end if;
+ update perfiles set seguidores=seguidores+1 where id=new.a returning seguidores into t; select nombre into n from perfiles where id=new.quien;
+ perform avisar(new.a,'seguidor','👤 '||n||' te sigue · '||t||case when t=1 then ' seguidor' else ' seguidores' end,null); return new; end$$;
+drop trigger if exists tras_seguir on seguidos;
+create trigger tras_seguir after insert or delete on seguidos for each row execute function al_seguir();
+
+-- lo más gustado de los últimos días (solo totales, nunca quién dio like)
+create or replace function podio(dias int,clase text default '',cuantos int default 50) returns table(id uuid,n bigint) language sql stable security definer set search_path=public as
+$$select g.publicacion,count(*) from gustos g join publicaciones p on p.id=g.publicacion where g.creado>now()-make_interval(days=>least(greatest(dias,1),366)) and not p.oculta and (clase='' or p.tipo=clase)
+ group by g.publicacion,p.creado order by 2 desc,p.creado desc limit least(greatest(cuantos,1),100)$$;
+
+alter table gustos enable row level security; alter table favoritos enable row level security; alter table seguidos enable row level security;
+revoke all on gustos,favoritos,seguidos from anon,authenticated;
+grant select,delete on gustos,favoritos,seguidos to authenticated;
+grant insert(publicacion) on gustos,favoritos to authenticated;
+grant insert(a) on seguidos to authenticated;
+drop policy if exists ver on gustos; create policy ver on gustos for select to authenticated using(quien=(select auth.uid()));
+drop policy if exists quitar on gustos; create policy quitar on gustos for delete to authenticated using(quien=(select auth.uid()));
+drop policy if exists dar on gustos; create policy dar on gustos for insert to authenticated with check(quien=(select auth.uid()) and (select puede()) and exists(select 1 from publicaciones p where p.id=publicacion and not p.oculta and p.autor<>(select auth.uid())));
+drop policy if exists ver on favoritos; create policy ver on favoritos for select to authenticated using(quien=(select auth.uid()));
+drop policy if exists quitar on favoritos; create policy quitar on favoritos for delete to authenticated using(quien=(select auth.uid()));
+drop policy if exists dar on favoritos; create policy dar on favoritos for insert to authenticated with check(quien=(select auth.uid()) and (select puede()) and exists(select 1 from publicaciones p where p.id=publicacion));
+drop policy if exists ver on seguidos; create policy ver on seguidos for select to authenticated using(true);
+drop policy if exists quitar on seguidos; create policy quitar on seguidos for delete to authenticated using(quien=(select auth.uid()));
+drop policy if exists dar on seguidos; create policy dar on seguidos for insert to authenticated with check(quien=(select auth.uid()) and (select puede()));
+revoke execute on function avisar(uuid,text,text,uuid),al_gustar(),al_seguir() from public,anon,authenticated;
+revoke execute on function podio(int,text,int) from public;
+grant execute on function podio(int,text,int) to anon,authenticated;

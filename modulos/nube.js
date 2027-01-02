@@ -29,7 +29,9 @@ window.GRNube={
   async yo(){if(!await token())return null;try{return await pedir('/auth/v1/user')}catch(e){if(e.status===401||e.status===403)guardar(null);return null}},
   rest:(q,o)=>pedir('/rest/v1/'+q,o),
   rpc:(f,a)=>pedir('/rest/v1/rpc/'+f,{method:'POST',json:a}),
-  subir:(caja,p,blob,tipo)=>pedir('/storage/v1/object/'+caja+'/'+ruta(p),{method:'POST',body:blob,headers:{'Content-Type':tipo||blob.type||'application/octet-stream'}}),
+  /* las vistas quedan guardadas un año en el navegador de quien las mira */
+  subir:(caja,p,blob,tipo)=>{if(caja==='vistas'){const f=new FormData();f.append('cacheControl','31536000');f.append('',blob);return pedir('/storage/v1/object/vistas/'+ruta(p),{method:'POST',body:f})}
+    return pedir('/storage/v1/object/'+caja+'/'+ruta(p),{method:'POST',body:blob,headers:{'Content-Type':tipo||blob.type||'application/octet-stream'}})},
   bajar:p=>pedir('/storage/v1/object/authenticated/archivos/'+ruta(p),{blob:true}),
   quitar:(caja,rutas)=>rutas.length?pedir('/storage/v1/object/'+caja,{method:'DELETE',json:{prefixes:rutas}}):null,
   vista:p=>base+'/storage/v1/object/public/vistas/'+ruta(p)

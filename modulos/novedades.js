@@ -4,6 +4,7 @@
 if(window.GRNovedades)return;
 const en=(document.documentElement.lang||'es').slice(0,2)==='en',t=(a,b)=>en?b:a;
 const LISTA=[
+ [223,[['❤️','Explorar: likes, favoritos y seguidores','Explore: likes, favorites and followers'],['🏆','Más gustados, con podio de la semana, del mes y de siempre','Most liked, with a podium for the week, the month and all time'],['👑','Corona para lo más gustado de la semana','A crown for the most liked of the week']]],
  [221,[['🎪','El palito travieso pesca, se columpia, cuelga su hamaca, sube en globo y barre','The playful stickman fishes, swings, naps in a hammock, floats on a balloon and sweeps'],['✋','Los dos palitos chocan esos cinco y se persiguen','The two stickmen high five and chase each other'],['↕','Los dos palitos son más grandes','Both stickmen are bigger']]],
  [220,[['🖱','El palito travieso se sube a tu cursor (sacude el mouse para tirarlo)','The playful stickman climbs on your cursor (shake the mouse to drop him)'],['✏️','Agarra el lápiz y hace un garabato','He grabs the pencil and doodles'],['🦵','Ya no se le sale la pierna al sentarse','His leg no longer comes off when sitting']]],
  [219,[['🤸','El palito travieso ahora salta en arco y ya no tiembla ni se queda flotando','The playful stickman now jumps in arcs and no longer jitters or floats']]],
