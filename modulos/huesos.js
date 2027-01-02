@@ -69,6 +69,24 @@ function localPose(k){const L={};for(const o of skeleton(k)){if(o.rig.acc)contin
 const applyPose=(k,L)=>apply(source(k),L);
 const curSkel=()=>{const o=byId(cur);if(o&&o.rig)return o.rig.k;const r=objs.find(q=>q.rig);return r?r.rig.k:null};
 const rootOf=k=>skeleton(k)[0];
+/* ---------- esqueletos sin piezas sueltas ---------- */
+const OF_ROOT=['anim','lib','poses','pnames','slots'];
+const bulk=o=>[0,1,2].reduce((n,a)=>{const v=o.verts.map(p=>p[a]);return n*(Math.max(...v)-Math.min(...v)+.01)},1);
+/* si a algún hueso le falta el de arriba, se cuelga del principal (y las animaciones viajan con él) */
+function mend(k,extra){const B=objs.filter(o=>o.rig&&o.rig.k===k&&!o.rig.acc);if(!B.length)return;
+  const lost=B.filter(o=>!o.rig.p||!B.some(q=>q.rig.n===o.rig.p)),root=lost.find(o=>!o.rig.p&&OF_ROOT.some(f=>o.rig[f]))||lost.slice().sort((a,b)=>bulk(b)-bulk(a))[0];if(!root)return;
+  if(root.rig.p){root.rig.p=null;root.rig.base=root.rig.q.slice()}
+  for(const o of lost)if(o!==root)o.rig.p=root.rig.n;
+  if(extra)for(const f of OF_ROOT)if(extra[f]&&!root.rig[f])root.rig[f]=extra[f];
+  if(B.length<2&&!OF_ROOT.some(f=>root.rig[f]))delete root.rig}
+/* se llama antes de borrar: lo que colgaba de una pieza borrada pasa a la de más arriba */
+function removing(L){const gone=new Set(L);
+  for(const k of new Set(L.filter(o=>o.rig&&!o.rig.acc).map(o=>o.rig.k))){const B=skeleton(k).filter(o=>!o.rig.acc),alive=B.filter(o=>!gone.has(o));if(!alive.length)continue;
+    const root=B.find(o=>!o.rig.p),extra=root&&gone.has(root)?Object.fromEntries(OF_ROOT.map(f=>[f,root.rig[f]])):null;
+    const up=o=>{let p=parentOf(o);const seen=new Set();while(p&&gone.has(p)&&!seen.has(p)){seen.add(p);p=parentOf(p)}return p};
+    for(const[o,p]of alive.map(o=>[o,up(o)]))o.rig.p=p?p.rig.n:null;
+    for(const o of L)if(o.rig&&o.rig.k===k&&!o.rig.acc)delete o.rig;
+    mend(k,extra)}}
 function posed(msg){const k=curSkel();if(window.GRCine&&GRCine.on())GRCine.posed(k);else if(window.GRAnim)GRAnim.posed(k);commit();refresh();hint(msg)}
 function resetPose(){const k=curSkel();if(k===null)return hint('Todavía no hay huesos');if(window.GRAnim)GRAnim.stop();applyPose(k,{});posed('↺ Pose inicial')}
 function savePose(){const k=curSkel();if(k===null)return hint('Todavía no hay huesos');const r=rootOf(k).rig;r.poses=r.poses||[];
@@ -91,7 +109,7 @@ function move(e){const g=drag;if(!g)return;const o=g.o;let val;
   apply(g.src,L);gz.position.copy(joint(o))}
 function end(h){const g=drag;drag=null;if(!g)return;sel=objs.indexOf(g.o);marks=new Set([g.o.id]);if(!g.done)return h?tap(h):refresh();/* un toque encima de un aro sigue eligiendo la pieza */
   if(tab==='pose')posed('🕺 Guardado en la línea de tiempo');else{commit();refresh();hint('📍 Articulación movida')}}
-function tap(h){const o=h.o;if(tab==='pose'&&(!o.rig||o.rig.acc)){off();solo=null;only(h.i);buildGizmo();return refresh()}if(manual){if(!first||!byId(first)){first=o.id;cur=o.id;hint('Ahora toca la pieza que va a colgar de esa')}else{link(byId(first),o);first=null}}else{cur=o.id;hint(o.rig?'🦴 '+GRName.name(o)+(o.rig.p?' (cuelga de '+GRName.name(parentOf(o))+')':' (centro)'):'Esta pieza no tiene hueso todavía')}
+function tap(h){const o=h.o;if(tab==='pose'&&(!o.rig||o.rig.acc)){off();solo=null;only(h.i);buildGizmo();return refresh()}if(manual){if(!first||!byId(first)){first=o.id;cur=o.id;hint('Ahora toca la pieza que va a colgar de esa')}else{link(byId(first),o);first=null}}else{cur=o.id;const up=o.rig&&parentOf(o);hint(o.rig?'🦴 '+GRName.name(o)+(up?' (cuelga de '+GRName.name(up)+')':' (centro)'):'Esta pieza no tiene hueso todavía')}
   sel=objs.indexOf(o);marks=new Set([o.id]);const msg=$g('hint').textContent;refresh();hint(msg)}
 
 /* ---------- menú ---------- */
@@ -166,5 +184,5 @@ function init(){const st=document.createElement('style');st.textContent=
     miss:()=>{if(on&&tab==='pose')leave()},
     sync:()=>{m.sync();if(on&&(faceTool()||(tab==='pose'&&tool==='scale')))off();if(on){const s=objs[sel];if(tab==='pose'&&s&&s.rig&&marks.size===1&&marks.has(s.id))cur=s.id;const o=byId(cur);if(!o)cur=null;pdot.visible=false;gz.visible=!!(o&&o.rig)&&tool!=='scale';if(gz.visible){gz.position.copy(joint(o));gizScale()}ui()}else btn.classList.remove('on')}};
 }
-window.GRRig={init,solve,poseName:i=>{const k=curSkel();return k===null?'':(rootOf(k).rig.pnames||[])[i]||'Pose '+(i+1)},enter,leave,resetPose,savePose,usePose,poseCount:()=>posesOf().length,xform,add,importObj,autoRig,chosen,isOn:()=>on,off,tree,joint,parentOf,startDrag,source,apply,localPose,curSkel,rootOf,skeleton,norm,cur:()=>cur};
+window.GRRig={init,mend,removing,solve,poseName:i=>{const k=curSkel();return k===null?'':(rootOf(k).rig.pnames||[])[i]||'Pose '+(i+1)},enter,leave,resetPose,savePose,usePose,poseCount:()=>posesOf().length,xform,add,importObj,autoRig,chosen,isOn:()=>on,off,tree,joint,parentOf,startDrag,source,apply,localPose,curSkel,rootOf,skeleton,norm,cur:()=>cur};
 })();

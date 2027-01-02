@@ -11,7 +11,7 @@ const EMPTY={len:2,loop:true,keys:[]};
 const everyAnim=r=>[r.anim,...(r.lib||[])].filter(Boolean);
 function freeName(r,base){const used=new Set(everyAnim(r).map(a=>a.name));let n=base==='Animación'?base+' 1':base,i=2;while(used.has(n))n=base+' '+i++;return n}
 const askName=(msg,def)=>{const n=prompt(msg,def);return n===null?null:n.trim().slice(0,30)||def};
-function showCurrent(){const k=skel();time=0;src=null;if(data(k)&&data(k).keys.length)pose();else GRRig.apply(GRRig.source(k),{});commit();refresh();draw();drawAnims()}
+function showCurrent(){const k=skel();time=0;src=null;if(data(k)&&data(k).keys.length)pose();else GRRig.apply(GRRig.source(k),{});commit();refresh();draw();drawAnims();drawSounds()}
 function newAnim(copy){stop();const k=skel();if(k===null)return hint('Primero pon huesos al modelo');const r=GRRig.rootOf(k).rig;data(k,true);
   const n=askName(copy?'Nombre de la copia':'Nombre de la animación nueva (ej. Caminar, Correr, Saltar, Atacar)',freeName(r,copy?r.anim.name+' copia':'Animación'));if(n===null)return;
   const next=copy?Object.assign(JSON.parse(JSON.stringify(r.anim)),{name:freeName(r,n)}):{len:2,loop:true,keys:[],name:freeName(r,n)};delete next.aid;r.lib=[...(r.lib||[]),r.anim];r.anim=next;showCurrent();hint('🎞 «'+next.name+'» guardada con este personaje')}
@@ -101,7 +101,7 @@ function drawSounds(){const L=$g('tlSndPop');if(!L||L.hidden)return;const A=info
   for(const id of GRSnd.list())add(GRSnd.name(id),()=>{GRSnd.play(id);edit(a=>{a.snd=[...(a.snd||[]).filter(q=>!(q.id===id&&Math.abs(q.t-time)<.026)),{t:snapT(time),id}].sort((x,y)=>x.t-y.t);hint('🔊 '+GRSnd.name(id)+' en '+time.toFixed(2)+' s')});drawSounds()});
   add('📂 Mi sonido',()=>$g('tlSndF').click());
   add('👣 Pasos solos',()=>{edit(a=>{const keep=(a.snd||[]).filter(q=>q.id!=='paso');a.snd=[...keep,{t:snapT(a.len*.25),id:'paso'},{t:snapT(a.len*.75),id:'paso'}].sort((x,y)=>x.t-y.t);hint('👣 Dos pasos puestos')});drawSounds()});
-  for(const q of A.snd||[])add('✕ '+GRSnd.name(q.id)+' · '+q.t.toFixed(2)+' s',()=>{edit(a=>{a.snd=a.snd.filter(x=>!(x.id===q.id&&x.t===q.t))});drawSounds()},true)}
+  for(const q of A.snd||[])add('✕ '+GRSnd.name(q.id)+' · '+q.t.toFixed(2)+' s',()=>{edit(a=>{a.snd=(a.snd||[]).filter(x=>!(x.id===q.id&&x.t===q.t))});drawSounds()},true)}
 /* ---------- script para Roblox Studio ---------- */
 function script(){const k=skel(),A=data(k);if(!A||!A.keys.length)return null;const n=v=>+v.toFixed(5);
   /* la app mira al frente de su cámara; en Roblox el personaje mira al revés (media vuelta en Y) */

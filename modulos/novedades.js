@@ -4,6 +4,7 @@
 if(window.GRNovedades)return;
 const en=(document.documentElement.lang||'es').slice(0,2)==='en',t=(a,b)=>en?b:a;
 const LISTA=[
+ [228,[['🎁','Una sorpresa en el modelador: ábrela desde «Exportar»','A surprise in the 3D modeler: open it from Export'],['⚡','Con texturas, el modelador se traba menos mientras te mueves','With textures, the modeler stutters less while you move'],['🦴','Borrar o duplicar piezas de un rig ya no falla','Deleting or duplicating rig pieces no longer fails'],['🔊','Quitar un sonido de una animación ya no da error','Removing a sound from an animation no longer errors']]],
  [227,[['🧊','En Forma, cancelar ya deja la pieza como estaba','In Forma, cancel now really restores the piece']]],
   [226,[['📌','Explorar ahora es un tablero como Pinterest, con «Más como esto»','Explore is now a Pinterest style board, with “More like this”'],['🧊','3 herramientas nuevas en el modelador, en la sección Forma','3 new tools in the 3D modeler, under Forma'],['🎨','10 texturas nuevas','10 new textures'],['📦','Alguien te entrega tus descargas','Someone now delivers your downloads'],['⚡','Modo ligero, en Ver','Light mode, in View']]],
  [225,[['⚡','El modelador 3D va más fluido: girar, mover y pasar el mouse pesan mucho menos','The 3D modeler is smoother: orbiting, moving and hovering cost far less'],['📈','Contador de FPS en la barra de abajo','FPS counter in the bottom bar']]],
