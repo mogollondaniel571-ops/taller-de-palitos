@@ -402,6 +402,7 @@ css.textContent='gr-i{display:inline-block;width:1.18em;height:1.18em;vertical-a
 
 /* el portugués solo se carga si es el idioma elegido */
 /* la primera vez todavía no hay nada elegido: manda el idioma del navegador */
-try{if((localStorage.getItem('tp-lang')||(/^pt/i.test(navigator.language||'')?'pt':''))==='pt'){const yo=document.currentScript.src.replace(/iconos\.js.*$/,'idioma-pt.js');
+try{const L=localStorage.getItem('tp-lang')||(/^pt/i.test(navigator.language||'')?'pt':/^en/i.test(navigator.language||'')?'en':'');if(L==='en')document.documentElement.lang='en';
+  if(L==='pt'||L==='en'){const yo=document.currentScript.src.replace(/iconos\.js.*$/,'idioma-'+L+'.js');
   document.write('<script src="'+yo+'"><\/script>')}}catch(e){}
 })();

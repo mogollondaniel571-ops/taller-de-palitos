@@ -26,7 +26,9 @@ function encima(el){const r=el.getBoundingClientRect(),p=el.parentElement.getBou
   const c=capa(1,1,'left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px');
   c.style.clipPath='inset('+Math.max(0,p.top-r.top)+'px '+Math.max(0,r.right-p.right)+'px '+Math.max(0,r.bottom-p.bottom)+'px '+Math.max(0,p.left-r.left)+'px)';return{c,r}}
 /* espera a que la herramienta termine de dibujar el cambio */
-const cuando=(el,antes,hacer,intentos=3)=>requestAnimationFrame(()=>requestAnimationFrame(()=>{const d=cambios(el,antes);if(d)hacer(d);else if(intentos)setTimeout(()=>cuando(el,antes,hacer,intentos-1),70)}));
+const cuando=(el,antes,hacer,ya,intentos=3)=>{const ver=()=>{const d=cambios(el,antes);if(d)hacer(d);else if(intentos)setTimeout(()=>cuando(el,antes,hacer,false,intentos-1),70)};
+  /* ya: se mira antes de que la pantalla llegue a pintar el cambio */
+  if(ya)setTimeout(ver,0);else requestAnimationFrame(()=>requestAnimationFrame(ver))};
 
 /* 🌊 ola de color: lo nuevo se destapa desde el clic */
 function ola(el,antes,px,py){cuando(el,antes,({img,caja})=>{
@@ -42,7 +44,9 @@ function fantasma(el,antes,redo){cuando(el,antes,({img})=>{
   const{c}=encima(el);c.width=img.width;c.height=img.height;c.className='gra-fantasma';const x=c.getContext('2d'),color=redo?'#8fdcc2':'#b9a6f2';
   const t=document.createElement('canvas');t.width=img.width;t.height=img.height;const y=t.getContext('2d');y.drawImage(img,0,0);y.globalCompositeOperation='source-atop';y.globalAlpha=.6;y.fillStyle=color;y.fillRect(0,0,t.width,t.height);
   c.style.filter='drop-shadow(0 0 9px '+color+')';document.body.appendChild(c);
-  dura(650,k=>{const e=1-Math.pow(1-k,3);x.clearRect(0,0,c.width,c.height);x.globalAlpha=1-k*k;x.drawImage(t,0,0);c.style.transform='translate('+((redo?-1:1)*(1-e)*18)+'px,'+(-(1-e)*10)+'px) scale('+(1+(1-e)*.035)+')'},()=>c.remove())})}
+  x.drawImage(t,0,0);
+  /* tapa el cambio al instante y se deshace: el objeto aparece dentro del fantasma, no antes */
+  dura(520,k=>{x.clearRect(0,0,c.width,c.height);x.globalAlpha=1-k;x.drawImage(img,0,0);x.globalAlpha=(1-k)*.8;x.drawImage(t,0,0);x.globalAlpha=1},()=>c.remove())},true)}
 
 /* 🎒 vuelo a la Mochila */
 function mochila(img){

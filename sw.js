@@ -1,7 +1,7 @@
 // Game Resources Creator: abre al instante y funciona sin internet. Cambia VERSION en cada actualización.
-const VERSION = 'tp-v228';
+const VERSION = 'tp-v229';
 const PESADOS = 'tp-pesados'; // librerías y sonidos grandes: llevan su versión en el nombre y no se vuelven a bajar
-const MODULOS = ['anim-glb', 'anim-id', 'animar', 'ascensor', 'calco','pincel','fuentes-mas','interfaces','interfaces-dibujo','interfaces-lua','guia','animas','explota','intro','pajaro','disenador','recortar','camino','golpes','caja','forma', 'detalles','presentar','nieve','paseo', 'chat3d', 'chispa', 'cine-video', 'cine', 'dibujos', 'efecto-id', 'efecto3d',
+const MODULOS = ['anim-glb', 'anim-id', 'animar', 'ascensor', 'calco','pincel','fuentes-mas','interfaces','interfaces-dibujo','interfaces-lua','guia','animas','explota','intro','pajaro','disenador','recortar','camino','golpes','caja','forma', 'detalles','presentar','idioma-en','nieve','paseo', 'chat3d', 'chispa', 'cine-video', 'cine', 'dibujos', 'efecto-id', 'efecto3d',
   'equipar', 'estilo', 'explorar', 'extras', 'giro', 'grietas', 'grupos', 'herramientas3d', 'huesos', 'ia-doc', 'ia-mas', 'ia-animador', 'ia-particulas', 'ia-fuentes', 'ia-sprites', 'ia', 'interfaz', 'luces', 'mascara',
   'mochila', 'nombres', 'nube-config', 'nube', 'obj', 'panel', 'particulas3d', 'podio', 'calificar', 'pixel3d', 'portada', 'proyectos', 'publicar', 'reducir',
   'referencia', 'revisar', 'rigs-roblox', 'sala-npc', 'sala', 'sonidos', 'texto', 'texto3d', 'texturas', 'vehiculo', 'iconos', 'marco', 'idioma-pt', 'red', 'juez', 'batalla', 'paquete', 'cuenta', 'caminante', 'medidor', 'novedades', 'filtro', 'ajustes', 'paneles', 'resumen', 'museo'];

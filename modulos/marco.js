@@ -27,7 +27,7 @@ function irA(id){
 
 /* ---------- idioma ---------- */
 const IDIOMAS=[['es','Español'],['en','English'],['pt','Português']];
-const idioma=()=>leer('tp-lang')||'es';
+const idioma=()=>leer('tp-lang')||(en?'en':/^pt/i.test(navigator.language||'')?'pt':'es');
 async function ponerIdioma(l){
   if(l===idioma())return;
   guardar('tp-lang',l);
@@ -122,7 +122,7 @@ const CONF={
   editar:[{i:'undo',n:['Deshacer','Undo'],k:'Ctrl+Z',f:global_('undo')},{i:'redo',n:['Rehacer','Redo'],k:'Ctrl+Y',f:global_('redoF')},'-',{i:'copy',n:['Duplicar','Duplicate'],s:'#bDup',k:'Ctrl+D'},{i:'mirror',n:['Espejo','Mirror'],s:'#bMir',k:'M'},{i:'trash',n:['Borrar','Delete'],s:'#bDel',k:'Supr'}],
   ver:[paneles,colocar_,{i:'cube',n:['Vista 3D','3D view'],s:'#views [data-view="0.7,1.15"]'},{i:'square',n:['Frente','Front'],s:'#views [data-view="0,1.5708"]'},{i:'arrowr',n:['Lado','Side'],s:'#views [data-view="1.5708,1.5708"]'},{i:'arrowd',n:['Arriba','Top'],s:'#views [data-view="0,0.08"]'},'-',{i:'target',n:['Centrar','Focus'],s:'#bFocus',k:'F'},{i:'pin',n:['Fijar vista','Pin view'],s:'#bPin'},{i:'rotl',n:['Vista original','Reset view'],s:'#bPinX'},{i:'bolt',n:['Ahorro de batería','Battery saver'],s:'#bEco'}],
   ayuda:[{i:'help',n:['Controles','Controls'],s:'#bHelp'}],mudar:['#bHelp'],
-  pistas:[['G',t('Mover','Move')],['R',t('Girar','Rotate')],['S',t('Tamaño','Scale')],['F',t('Centrar','Focus')],['Ctrl D',t('Duplicar','Duplicate')],[t('Clic der.','Right click'),t('Rueda','Wheel')]]},
+  pistas:[['G',t('Mover','Move')],['R',t('Mover/Girar','Move/Rotate')],['T',t('Tamaño','Scale')],['WASD',t('Cámara','Camera')],['F',t('Centrar','Focus')],['Ctrl D',t('Duplicar','Duplicate')],[t('Clic der.','Right click'),t('Rueda','Wheel')]]},
  sprites:{
   archivo:[{i:'save',n:['Guardar','Save'],s:'#bSave'},{i:'folderopen',n:['Abrir','Open'],s:'#bOpen'},{i:'image',n:['Importar imagen','Import image'],s:'#bImp'},'-',{i:'image',n:['Exportar PNG','Export PNG'],s:'#xPng'},{i:'film',n:['Exportar GIF','Export GIF'],s:'#xGif'},{i:'puzzle',n:['Hoja de sprites','Sprite sheet'],s:'#xSheet'},{i:'earth',n:['Publicar en Explorar','Publish to Explore'],s:'#xPubl'},'-',{i:'trash',n:['Empezar de cero','Start over'],s:'#bNew'},paquete],
   editar:[{i:'undo',n:['Deshacer','Undo'],k:'Ctrl+Z',f:global_('undo')},{i:'redo',n:['Rehacer','Redo'],k:'Ctrl+Y',f:global_('redo')},'-',{i:'plus',n:['Frame nuevo','New frame'],s:'#fAdd'},{i:'copy',n:['Duplicar frame','Duplicate frame'],s:'#fDup'},{i:'trash',n:['Borrar frame','Delete frame'],s:'#fDel'}],

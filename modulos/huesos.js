@@ -93,7 +93,14 @@ function savePose(){const k=curSkel();if(k===null)return hint('Todavía no hay h
   const nm=prompt('Nombre de la pose','Pose '+(r.poses.length+1));if(nm===null)return;r.pnames=r.poses.map((p,i)=>(r.pnames||[])[i]||'Pose '+(i+1));if(r.poses.length>=12){r.poses.shift();r.pnames.shift()}r.poses.push(localPose(k));r.pnames.push(nm.trim().slice(0,30)||'Pose '+r.poses.length);commit();ui();hint('💾 Pose guardada')}
 
 /* ---------- flechas y aros (los mismos del Modelador) puestos en la articulación ---------- */
-function startDrag(axis,dir,e){const o=byId(cur);if(!o||!o.rig||axis==='all'||!dir)return null;if(window.GRAnim)GRAnim.stop();if(window.GRCine)GRCine.stop();
+/* piezas sueltas: mover una no arrastra a las que cuelgan de ella; el torso mueve a todo el personaje */
+let pegado=false;try{pegado=localStorage.getItem('grc-pegado')==='si'}catch(_){}
+const eff=o=>{if(!pegado&&o&&o.rig&&o.rig.n==='UpperTorso'){const p=parentOf(o);if(p&&!p.rig.p)return p}return o};
+function setPegado(v){pegado=!!v;try{localStorage.setItem('grc-pegado',v?'si':'no')}catch(_){}}
+function quietas(g,o,L){if(pegado||!o.rig.p)return;const up=solve(g.src,L).find(x=>x.o===o);if(!up)return;const inv=up.q.clone().invert();
+  for(const c of g.src){if(c.p!==o||c.o.rig.acc)continue;const J0=V3(c.pos).add(V3(c.j)),base=J0.clone().sub(V3(c.t)).sub(up.J0).applyQuaternion(up.dq).add(up.J);
+    L[c.o.rig.n]={q:qa(inv.clone().multiply(Q(c.q))),t:J0.sub(base).applyQuaternion(inv).toArray().map(f5)}}}
+function startDrag(axis,dir,e){const o=eff(byId(cur));if(!o||!o.rig||axis==='all'||!dir)return null;cur=o.id;if(window.GRAnim)GRAnim.stop();if(window.GRCine)GRCine.stop();
   const J=joint(o),a=scr(J),v=scr(J.clone().add(dir)).sub(a);
   drag={o,dir,J,a,v,l2:Math.max(400,v.lengthSq()),rot:tool==='rot'&&tab==='pose',sx:e.clientX,sy:e.clientY,last:Math.atan2(e.clientY-a.y,e.clientX-a.x),ang:0,done:0,j0:o.rig.j.slice(),
     src:tab==='pose'?source(o.rig.k):null,L:tab==='pose'?localPose(o.rig.k):null};return{kind:'mask'}}
@@ -106,7 +113,7 @@ function move(e){const g=drag;if(!g)return;const o=g.o;let val;
   const s=g.src.find(x=>x.o===o),inv=(s.p?Q(g.src.find(x=>x.o===s.p).q):Q(s.base)).invert(),L=Object.assign({},g.L),e0=norm(g.L[o.rig.n]);
   if(g.rot){const R=new THREE.Quaternion().setFromAxisAngle(g.dir,val);L[o.rig.n]={q:qa(inv.clone().multiply(R).multiply(Q(s.q))),t:e0.t};hint(GRName.name(o)+': '+Math.round(val*180/Math.PI)+'°')}
   else{L[o.rig.n]={q:e0.q,t:V3(s.t).add(d).applyQuaternion(inv).toArray().map(f5)};hint(GRName.name(o)+': '+val.toFixed(2))}
-  apply(g.src,L);gz.position.copy(joint(o))}
+  quietas(g,o,L);apply(g.src,L);gz.position.copy(joint(o))}
 function end(h){const g=drag;drag=null;if(!g)return;sel=objs.indexOf(g.o);marks=new Set([g.o.id]);if(!g.done)return h?tap(h):refresh();/* un toque encima de un aro sigue eligiendo la pieza */
   if(tab==='pose')posed('🕺 Guardado en la línea de tiempo');else{commit();refresh();hint('📍 Articulación movida')}}
 function tap(h){const o=h.o;if(tab==='pose'&&(!o.rig||o.rig.acc)){off();solo=null;only(h.i);buildGizmo();return refresh()}if(manual){if(!first||!byId(first)){first=o.id;cur=o.id;hint('Ahora toca la pieza que va a colgar de esa')}else{link(byId(first),o);first=null}}else{cur=o.id;const up=o.rig&&parentOf(o);hint(o.rig?'🦴 '+GRName.name(o)+(up?' (cuelga de '+GRName.name(up)+')':' (centro)'):'Esta pieza no tiene hueso todavía')}
@@ -120,7 +127,7 @@ function setTab(t){tab=t;manual=false;first=null;const want=t==='join'?'move':'r
   hint(t==='join'?'':'')}
 function off(){if(!on)return;on=false;drag=null;manual=false;first=null;if(window.GRAnim)GRAnim.stop();ui()}
 /* tocar un muñeco abre la animación; tocar el fondo la cierra */
-function enter(h){const o=h.o;if(!o.rig||o.rig.acc||(window.GRCrack&&GRCrack.isOn()))return false;on=true;tab='pose';manual=false;first=null;selFace=-1;cur=o.id;sel=objs.indexOf(o);marks=new Set([o.id]);refresh();
+function enter(h){const o=h.o;if(!o.rig||o.rig.acc||(window.GRCrack&&GRCrack.isOn()))return false;on=true;tab='pose';manual=false;first=null;selFace=-1;cur=eff(o).id;sel=objs.indexOf(o);marks=new Set([o.id]);refresh();
   hint('🕺 '+GRName.name(o));return true}
 function leave(){if(!on)return;off();sel=-1;solo=null;marks=new Set();buildGizmo();refresh();hint('')}
 const posesOf=()=>{const k=curSkel();return k===null?[]:rootOf(k).rig.poses||[]};
@@ -182,7 +189,7 @@ function init(){const st=document.createElement('style');st.textContent=
   for(const id of['tCrack','tChat'])$g(id).addEventListener('click',()=>{off();rb.hidden=true},true);
   const m=MASK;MASK={on:()=>on||m.on(),down:e=>on?false:m.down(e),move:e=>on?move(e):m.move(e),up:h=>on?end(h):m.up(h),tap:h=>on?tap(h):m.tap(h),
     miss:()=>{if(on&&tab==='pose')leave()},
-    sync:()=>{m.sync();if(on&&(faceTool()||(tab==='pose'&&tool==='scale')))off();if(on){const s=objs[sel];if(tab==='pose'&&s&&s.rig&&marks.size===1&&marks.has(s.id))cur=s.id;const o=byId(cur);if(!o)cur=null;pdot.visible=false;gz.visible=!!(o&&o.rig)&&tool!=='scale';if(gz.visible){gz.position.copy(joint(o));gizScale()}ui()}else btn.classList.remove('on')}};
+    sync:()=>{m.sync();if(on&&(faceTool()||(tab==='pose'&&tool==='scale')))off();if(on){const s=objs[sel];if(tab==='pose'&&s&&s.rig&&marks.size===1&&marks.has(s.id))cur=eff(s).id;const o=byId(cur);if(!o)cur=null;pdot.visible=false;gz.visible=!!(o&&o.rig)&&tool!=='scale';if(gz.visible){gz.position.copy(joint(o));gizScale()}ui()}else btn.classList.remove('on')}};
 }
-window.GRRig={init,mend,removing,solve,poseName:i=>{const k=curSkel();return k===null?'':(rootOf(k).rig.pnames||[])[i]||'Pose '+(i+1)},enter,leave,resetPose,savePose,usePose,poseCount:()=>posesOf().length,xform,add,importObj,autoRig,chosen,isOn:()=>on,off,tree,joint,parentOf,startDrag,source,apply,localPose,curSkel,rootOf,skeleton,norm,cur:()=>cur};
+window.GRRig={setPegado,pegado:()=>pegado,init,mend,removing,solve,poseName:i=>{const k=curSkel();return k===null?'':(rootOf(k).rig.pnames||[])[i]||'Pose '+(i+1)},enter,leave,resetPose,savePose,usePose,poseCount:()=>posesOf().length,xform,add,importObj,autoRig,chosen,isOn:()=>on,off,tree,joint,parentOf,startDrag,source,apply,localPose,curSkel,rootOf,skeleton,norm,cur:()=>cur};
 })();

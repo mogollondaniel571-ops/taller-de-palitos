@@ -18,7 +18,7 @@ const ESP=' ';
 const ATAJOS={
  animador:[['b',t('Pincel','Brush')],['e',t('Borrador','Eraser')],['g',t('Relleno','Fill')],['l',t('Lazo','Lasso')],['v',t('Selección','Selection')],['t',t('Texto','Text')],['i',t('Cuentagotas','Eyedropper')],['k',t('Esqueleto','Skeleton')],['c',t('Cámara','Camera')],['f',t('Modo dibujo','Drawing mode')],['p',t('Vista previa','Preview')],[ESP,t('Reproducir','Play')]],
  video:[[ESP,t('Reproducir','Play')],['s',t('Dividir','Split')],['b','Beat']],
- modelador:[['g',t('Mover','Move')],['r',t('Girar','Rotate')],['s',t('Tamaño','Scale')],['e',t('Extruir','Extrude')],['i',t('Insertar','Inset')],['p',t('Pintar','Paint')],['m',t('Espejo','Mirror')],['f',t('Centrar','Focus')]],
+ modelador:[['g',t('Mover','Move')],['r',t('Girar','Rotate')],['t',t('Tamaño','Scale')],['e',t('Extruir','Extrude')],['i',t('Insertar','Inset')],['p',t('Pintar','Paint')],['m',t('Espejo','Mirror')],['f',t('Centrar','Focus')]],
  sprites:[['b',t('Lápiz','Pencil')],['e',t('Borrar','Erase')],['g',t('Cubo','Fill')],['i',t('Gotero','Eyedropper')],['l',t('Línea','Line')],['r',t('Cuadro','Rectangle')],['c',t('Círculo','Circle')],['m',t('Mover','Move')],['h',t('Espejo ↔','Mirror ↔')],['v',t('Espejo ↕','Mirror ↕')],[ESP,t('Animar','Play')]],
  interfaces:[['m',t('Marco','Frame')],['b',t('Botón','Button')],['t',t('Texto','Text')],['r',t('Barra','Bar')],['k',t('Icono','Icon')],['i',t('Imagen','Image')],['p',t('Probar','Test')]],
  fuentes:[['1',t('Pluma','Pen')],['2',t('Mover','Move')],['3',t('Curva','Curve')],['4',t('Borrar','Erase')],['5',t('Licuar','Liquify')],['0',t('Centrar vista','Reset view')]],
