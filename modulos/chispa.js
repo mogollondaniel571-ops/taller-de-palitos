@@ -45,12 +45,12 @@ document.head.append(nodo('style','',`
 .grf-caja .grf-b:disabled{opacity:.45;cursor:default}
 .grf-lista{display:grid;grid-template-columns:repeat(2,minmax(150px,1fr));gap:8px}
 .grf-lista .grf-b{justify-content:center;padding:14px}
-.grf-travi{position:fixed;width:30px;height:41px;z-index:2147481000;pointer-events:none;color:#ffd84d;transition:left 1.4s ease-in-out,top 1.4s ease-in-out;filter:drop-shadow(0 1px 1px #000)}
+.grf-travi{position:fixed;width:30px;height:41px;z-index:2147481000;pointer-events:none;color:#ffd84d;filter:drop-shadow(0 1px 1px #000);transform-origin:50% 66%}
+.grf-travi.cae{animation:grf-cae .24s ease-out}
+@keyframes grf-cae{45%{scale:1.18 .8}}
 .grf-travi svg{width:30px;height:41px;overflow:visible;scale:var(--mira,1) 1;transform-origin:50% 5%}
 .grf-travi.colgado svg{animation:grf-cuelga 1.6s ease-in-out infinite alternate}
 .grf-travi.sentado .p2{transform-origin:38px 44px;animation:grf-patea 1s ease-in-out infinite alternate}
-.grf-travi.corre .p1,.grf-travi.corre .p2{transform-origin:24px 42px;animation:grf-paso .14s linear infinite alternate}
-.grf-travi.corre .p2{animation-direction:alternate-reverse}
 @keyframes grf-cuelga{from{rotate:-9deg}to{rotate:9deg}}
 @keyframes grf-patea{to{transform:rotate(-22deg)}}
 #grf-bomba{position:fixed;inset:0;pointer-events:none;z-index:2147483002}
@@ -165,28 +165,55 @@ async function repeticion(){
   else{const p=nodo('p','');p.textContent=t('Dibuja algo primero.','Draw something first.');caja.append(p)}}
 
 /* ---------- 5. palito travieso: se sienta en los botones y huye del mouse ---------- */
-let travi=null,tTravi=0,ratonX=-999,ratonY=-999,tHuye=0;
-const POSES={sentado:['M12 38l12-9 12 9','M24 42l-14 2 -2 16','M24 42l14 2 2 16'],colgado:['M14 4l10 25 10-25','M24 42l-7 20','M24 42l7 20'],parado:['M10 38l14-10 14 10','M24 42l-10 20','M24 42l10 20'],corre:['M10 24l14 6 14 10','M24 42l-14 14','M24 42l15 10 2 10']};
+/* Se queda pegado a su botón: si el botón se mueve, se esconde o se tapa, se muda. Salta en arco. */
+let travi=null,tTravi=0,tSigue=0,ratonX=-999,ratonY=-999,casa=null,volando=0,llegoEn=0,sinSitio=0;
+const POSES={sentado:['M12 38l12-9 12 9','M24 42l-14 2 -2 16','M24 42l14 2 2 16'],colgado:['M14 4L10 19 24 28 38 19 34 4','M24 42l-7 20','M24 42l7 20'],parado:['M10 38l14-10 14 10','M24 42l-10 20','M24 42l10 20'],salta:['M11 14l13 17 13-17','M24 42l-12 8 5 11','M24 42l12 8 -5 11']};
+const VENTANAS='.grf-velo,.overlay,.gm-menu,#vel,#mExp,#graj,#grq,#grn,#gmu,[role=dialog]';
+const hayVentana=()=>[...document.querySelectorAll(VENTANAS)].some(v=>v.getClientRects().length&&getComputedStyle(v).visibility!=='hidden');
 function pose(n){const q=POSES[n];travi.className='grf-travi '+n;['.br','.p1','.p2'].forEach((k,i)=>travi.querySelector(k).setAttribute('d',q[i]))}
-function sitios(){return [...document.querySelectorAll('button')].map(b=>({b,r:b.getBoundingClientRect()})).filter(({b,r})=>r.width>46&&r.height>20&&r.top>4&&r.bottom<innerHeight-4&&!b.closest('.grf-velo,.overlay,[hidden]')&&document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)?.closest('button')===b)}
-function mudarse(huyendo){
-  if(!travi||document.hidden||dibujando)return;
+/* un botón sirve si se ve entero y nada lo tapa */
+function libre(b){if(!b.isConnected)return null;const r=b.getBoundingClientRect();
+  if(r.width<=46||r.height<=20||r.top<=4||r.bottom>=innerHeight-4||r.left<0||r.right>innerWidth||b.closest('[hidden]')||b.closest(VENTANAS))return null;
+  return document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)?.closest('button')===b?r:null}
+function sitios(){return [...document.querySelectorAll('button')].map(b=>({b,r:libre(b)})).filter(q=>q.r&&(!casa||q.b!==casa.b))}
+/* dónde le toca estar respecto a su botón: sentado con la cadera en el borde, o colgado de las manos */
+function puesto(r){const x=r.left+Math.min(Math.max(0,r.width-30),casa.dx),y=casa.como==='sentado'?r.top-27:r.bottom-3;return{x,y}}
+const mover=(x,y)=>{travi.style.left=x+'px';travi.style.top=y+'px'};
+function saltarA(x1,y1,alLlegar){
+  const x0=parseFloat(travi.style.left)||0,y0=parseFloat(travi.style.top)||0,d=Math.hypot(x1-x0,y1-y0);
+  const dura=Math.min(850,260+d*.55),alto=Math.min(110,34+d*.14),t0=performance.now();
+  if(Math.abs(x1-x0)>4)travi.style.setProperty('--mira',x1<x0?-1:1);
+  pose('salta');cancelAnimationFrame(volando);
+  const paso=ahora=>{if(!travi)return;const k=Math.min(1,Math.max(0,(ahora-t0)/dura));
+    mover(x0+(x1-x0)*k,Math.max(2,y0+(y1-y0)*k-Math.sin(Math.PI*k)*alto));
+    if(k<1)volando=requestAnimationFrame(paso);else{volando=0;llegoEn=performance.now();alLlegar()}};
+  volando=requestAnimationFrame(paso)}
+function mudarse(){
+  if(!travi||document.hidden||dibujando||volando||hayVentana())return;
   const l=sitios().filter(({r})=>Math.hypot(r.left+r.width/2-ratonX,r.top-ratonY)>220);if(!l.length)return;
-  const{r}=l[al(0,l.length)|0],como=r.top>70&&Math.random()<.65?'sentado':'colgado';
-  const x=r.left+al(8,Math.max(9,r.width-38)),y=como==='sentado'?r.top-31:r.bottom-3;
-  const antes=parseFloat(travi.style.left)||0;travi.style.setProperty('--mira',x<antes?-1:1);
-  pose('corre');travi.style.left=x+'px';travi.style.top=y+'px';travi.style.transitionDuration=huyendo?'.35s':'1.4s';
-  clearTimeout(tHuye);tHuye=setTimeout(()=>{if(travi)pose(como)},huyendo?360:1420)}
+  const{b,r}=l[al(0,l.length)|0],como=r.top>70&&Math.random()<.65?'sentado':'colgado';
+  casa={b,como,dx:al(4,Math.max(5,r.width-34))};
+  const{x,y}=puesto(r);
+  saltarA(x,y,()=>{const q=libre(casa.b);if(!q){casa=null;return}const p=puesto(q);mover(p.x,p.y);pose(casa.como);travi.classList.add('cae')})}
+/* mientras está quieto, sigue a su botón */
+function seguir(){
+  if(!travi||document.hidden||volando)return;
+  const ventana=hayVentana();travi.style.opacity=ventana?0:1;if(ventana)return;
+  const r=casa&&libre(casa.b);
+  if(r){sinSitio=0;const{x,y}=puesto(r);mover(x,y);return}
+  /* su botón desapareció: se esconde un momento y se muda */
+  travi.style.opacity=0;if(++sinSitio>2){sinSitio=0;casa=null;mudarse()}}
 function travieso(){
   const quiero=si('travieso')&&!poco();
-  if(!quiero){if(travi){travi.remove();travi=null;clearInterval(tTravi)}return}
+  if(!quiero){if(travi){travi.remove();travi=null;casa=null;clearInterval(tTravi);clearInterval(tSigue);cancelAnimationFrame(volando);volando=0}return}
   if(travi)return;
-  travi=nodo('div','',palito(POSES.parado[0]));pose('parado');travi.style.left='-40px';travi.style.top=innerHeight*.6+'px';document.body.append(travi);
-  const entra=()=>{if(!travi)return;mudarse(false);if(travi.style.left==='-40px')setTimeout(entra,1500)};setTimeout(entra,1200);tTravi=setInterval(()=>mudarse(false),14000)}
+  travi=nodo('div','',palito(POSES.parado[0]));pose('parado');mover(-40,innerHeight*.6);document.body.append(travi);
+  tSigue=setInterval(seguir,120);tTravi=setInterval(mudarse,14000);setTimeout(mudarse,1200)}
 let tMira=0;
-addEventListener('pointermove',e=>{ratonX=e.clientX;ratonY=e.clientY;if(!travi||dibujando)return;const n=performance.now();if(n-tMira<80)return;tMira=n;
-  const q=travi.getBoundingClientRect();if(Math.hypot(q.left+q.width/2-ratonX,q.top+q.height/2-ratonY)<60)mudarse(true)},{passive:true,capture:true});
-addEventListener('resize',()=>mudarse(true));
+addEventListener('pointermove',e=>{ratonX=e.clientX;ratonY=e.clientY;if(!travi||dibujando||volando)return;const n=performance.now();if(n-tMira<80||n-llegoEn<350)return;tMira=n;
+  const q=travi.getBoundingClientRect();if(Math.hypot(q.left+q.width/2-ratonX,q.top+q.height/2-ratonY)<60)mudarse()},{passive:true,capture:true});
+/* si haces clic en su botón, se asusta y se va */
+addEventListener('pointerdown',e=>{if(travi&&casa&&!volando&&e.target.closest&&e.target.closest('button')===casa.b){ratonX=e.clientX;ratonY=e.clientY;mudarse()}},{passive:true,capture:true});
 
 /* ---------- 6. borrar con bomba: el dibujo sale volando (Atrás lo devuelve) ---------- */
 function bomba(){
