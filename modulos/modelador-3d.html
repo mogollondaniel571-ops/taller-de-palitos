@@ -103,10 +103,15 @@ a.mod:hover{background:#3a3546;color:#fff}.mod.act{background:#b9a6f2;color:#111
 const $=id=>document.getElementById(id);
 /* modo ahorro: sin suavizado de bordes y a resolución normal, para PCs modestas */
 var ECO=false;try{ECO=localStorage.getItem('gr-ahorro')==='1'}catch(_){}
-const rend=new THREE.WebGLRenderer({canvas:$('gl'),antialias:!ECO,alpha:true});rend.setPixelRatio(ECO?1:Math.min(devicePixelRatio||1,1.25));
+const rend=new THREE.WebGLRenderer({canvas:$('gl'),antialias:!ECO,alpha:true});const PR=ECO?1:Math.min(devicePixelRatio||1,1.25);rend.setPixelRatio(PR);
+/* si al mover la vista va lento, se baja la resolución mientras tanto y al soltar vuelve */
+let lowres=false,lento=0;function resol(low){if(low===lowres)return;lowres=low;lento=0;rend.setPixelRatio(low?PR*.62:PR);rend.setSize(innerWidth,innerHeight,false);wake()}
 /* solo se dibuja cuando algo cambia: quieto casi no gasta */
 var wakeT=0,drawnT=0;function wake(){wakeT=performance.now()+400}
-for(const t of['pointerdown','pointermove','pointerup','wheel','keydown','keyup','input','change','click','resize','focus'])addEventListener(t,wake,{capture:true,passive:true});rend.outputColorSpace=THREE.SRGBColorSpace;
+for(const t of['pointerdown','pointerup','keydown','keyup','input','change','click','resize','focus'])addEventListener(t,wake,{capture:true,passive:true});
+/* pasar el mouse por los paneles ya no vuelve a dibujar el 3D: solo arrastrar, o el mouse sobre la vista con una herramienta que lo sigue */
+addEventListener('pointermove',e=>{if(e.buttons||e.pointerType!=='mouse'||e.target.id==='gl'&&(MASK&&MASK.on()||tool==='paint'||document.querySelector('#cxPan:not([hidden]),#mkPanel,#cxT:focus')))wake()},{capture:true,passive:true});
+addEventListener('wheel',e=>{if(e.target.id==='gl')wake()},{capture:true,passive:true});rend.outputColorSpace=THREE.SRGBColorSpace;
 const sc=new THREE.Scene();sc.background=new THREE.Color(0x131117);
 sc.add(new THREE.HemisphereLight(0xffffff,0x55506a,1.7));const dl=new THREE.DirectionalLight(0xffffff,2);dl.position.set(3,6,4);sc.add(dl);const dl2=new THREE.DirectionalLight(0xb9a6f2,.6);dl2.position.set(-4,2,-3);sc.add(dl2);
 sc.add(new THREE.GridHelper(20,40,0x6d5fa8,0x2f2b38));
@@ -212,7 +217,10 @@ function setGeo(mesh,d){wake();if(sameShape(mesh.geometry,d)){const o=mesh.geome
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(d.P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(d.C,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(d.N,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(d.U,2));d.G.forEach((q,i)=>g.addGroup(q.start,q.count,i));mesh.material=d.G.map(q=>matOf(q.t));g.computeBoundingSphere();mesh.geometry.dispose();mesh.geometry=g;mesh.userData.T=d.T}
 function addObj(d){const o={id:d.id||uid++,type:d.type,pos:clone(d.pos||[0,.5,0]),verts:clone(d.verts),faces:clone(d.faces),round:d.round||0,det:d.det||2,mirror:!!d.mirror,hidden:!!d.hidden};if(d.px)o.px=clone(d.px);if(d.tx)o.tx=clone(d.tx);if(d.g)o.g=d.g;if(d.pv)o.pv=d.pv.slice();if(d.lock)o.lock=true;if(d.rig)o.rig=clone(d.rig);if(d.nm)o.nm=String(d.nm).slice(0,30);if(d.txt)o.txt=clone(d.txt);if(d.veh)o.veh=clone(d.veh);if(d.fx)o.fx=clone(d.fx);if(d.lt)o.lt=clone(d.lt);if(d.kind==='char'||d.kind==='obj')o.kind=d.kind;
  o.mesh=mk(o);o.lines=new THREE.LineSegments(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0x0b0a0e,transparent:true,opacity:.55}));o.mesh.add(o.lines);o.twin=null;objs.push(o);rebuild(o);return o}
-function rebuild(o){setGeo(o.mesh,triData(o));o.lines.geometry.dispose();o.lines.geometry=new THREE.EdgesGeometry(o.mesh.geometry,o.type==='pixel'?12:40);o.mesh.position.set(...o.pos);o.mesh.visible=!o.hidden;o.lines.visible=!(o.txt&&o.txt.grid);
+function rebuild(o,fast){setGeo(o.mesh,triData(o));
+ /* en modelos grandes, las líneas de los bordes se rehacen al soltar */
+ if(fast&&o.mesh.userData.T.length>900){o.lines.visible=false;o.stale=true}else{o.stale=false;o.lines.geometry.dispose();o.lines.geometry=new THREE.EdgesGeometry(o.mesh.geometry,o.type==='pixel'?12:40);o.lines.visible=!(o.txt&&o.txt.grid)}
+ o.mesh.position.set(...o.pos);o.mesh.visible=!o.hidden;
  if(o.mirror){if(!o.twin)o.twin=mk(o);setGeo(o.twin,triData(o,true));o.twin.position.set(-o.pos[0],o.pos[1],o.pos[2]);o.twin.visible=!o.hidden}else if(o.twin){sc.remove(o.twin);o.twin.geometry.dispose();o.twin=null}}
 function dropMeshes(o){for(const m of[o.mesh,o.twin])if(m){sc.remove(m);m.geometry.dispose()}}
 function clearAll(){objs.forEach(dropMeshes);objs=[];marks.clear();solo=null}
@@ -231,12 +239,9 @@ function buildGizmo(){while(gz.children.length)gz.remove(gz.children[0]);hitm=[]
  if(!pivotMode&&tool==='scale'){const b=add(gz,new THREE.Mesh(new THREE.BoxGeometry(.24,.24,.24),bm(0xf7b98b)));b.userData={axis:'all'};hitm.unshift(b)}}
 function refresh(){wake();syncSel();refreshUI();if(MASK)MASK.sync();if(window.GR3Dui)GR3Dui()}
 const pdot=new THREE.Mesh(new THREE.SphereGeometry(.07,16,12),new THREE.MeshBasicMaterial({color:0xffe14d,depthTest:false,transparent:true}));pdot.renderOrder=1000;sc.add(pdot);
-function refreshUI(){while(hl.children.length){const c=hl.children.pop();c.geometry.dispose();c.material.dispose()}
- const o=objs[sel];if(!o||selFace>=o.faces.length)selFace=-1;texUI();
+function refreshUI(){const o=objs[sel];if(!o||selFace>=o.faces.length)selFace=-1;texUI();
  objs.forEach((q,i)=>{q.lines.material.color.set(marks.has(q.id)?0xf7b98b:q.lock?0x6f7fb0:0x0b0a0e);q.lines.material.opacity=marks.has(q.id)?.95:.5});
- if(o&&selFace>=0&&tool!=='paint'){const pts=o.faces[selFace].v.map(i=>V3(o.verts[i]).add(V3(o.pos))),P=[];for(let k=1;k<pts.length-1;k++)P.push(pts[0],pts[k],pts[k+1]);
-  const m=new THREE.Mesh(new THREE.BufferGeometry().setFromPoints(P),new THREE.MeshBasicMaterial({color:0xffe14d,transparent:true,opacity:.4,depthTest:false,side:THREE.DoubleSide}));m.renderOrder=900;hl.add(m);
-  const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints([...pts,pts[0]]),new THREE.LineBasicMaterial({color:0xffe14d,depthTest:false}));l.renderOrder=901;hl.add(l)}
+ hlFace(o);
  gz.visible=!!o&&!o.hidden&&!faceTool()&&(pivotMode||free().length>0);if(gz.visible)gz.position.copy(gizmoPos());
  pdot.visible=!!o&&!faceTool()&&(pivotMode||!!o.pv);if(pdot.visible)pdot.position.fromArray(pivot());
  mline.visible=objs.some(q=>q.mirror);
@@ -245,8 +250,17 @@ function refreshUI(){while(hl.children.length){const c=hl.children.pop();c.geome
  drawList();$('empty').hidden=!!objs.length;
  $('info').textContent=marks.size>1?marks.size+' objetos · '+selected().reduce((a,q)=>a+q.mesh.userData.T.length,0)+' triángulos':o?(NAMES[o.type]||o.type)+' · '+(o.mesh.userData.T.length)+' triángulos'+(selFace>=0?' · cara '+(selFace+1):''):'';
  $('hint').textContent=''}
+/* mientras se arrastra solo se actualiza lo que se ve moverse; lo demás al soltar */
+let tProps=0;
+function hlClear(){while(hl.children.length){const c=hl.children.pop();c.geometry.dispose();c.material.dispose()}}
+function hlFace(o){hlClear();if(!o||selFace<0||tool==='paint')return;const pts=o.faces[selFace].v.map(i=>V3(o.verts[i]).add(V3(o.pos))),P=[];for(let k=1;k<pts.length-1;k++)P.push(pts[0],pts[k],pts[k+1]);
+  const m=new THREE.Mesh(new THREE.BufferGeometry().setFromPoints(P),new THREE.MeshBasicMaterial({color:0xffe14d,transparent:true,opacity:.4,depthTest:false,side:THREE.DoubleSide}));m.renderOrder=900;hl.add(m);
+  const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints([...pts,pts[0]]),new THREE.LineBasicMaterial({color:0xffe14d,depthTest:false}));l.renderOrder=901;hl.add(l)}
+function refreshDrag(){wake();const o=objs[sel];if(!o)return;if(gz.visible)gz.position.copy(gizmoPos());if(pdot.visible)pdot.position.fromArray(pivot());if(selFace>=0)hlFace(o);if(MASK)MASK.sync();const n=performance.now();if(n-tProps>120&&window.GRPanel){tProps=n;GRPanel.sync()}}
 const COUNT=o=>objs.filter((q,i)=>q.type===o.type&&i<=objs.indexOf(o)).length;
-function drawList(){const L=$('list');L.innerHTML='';if(!objs.length){L.innerHTML='<p>Todavía no hay objetos.</p>';return}
+function drawList(){const L=$('list');
+ /* si la pestaña Escena no está a la vista, no se arma la lista */
+ if(!L.offsetParent)return;L.innerHTML='';if(!objs.length){L.innerHTML='<p>Todavía no hay objetos.</p>';return}
  listInto(L)}
 const NAMES={text:'Texto',cube:'Cubo',sphere:'Esfera',cyl:'Cilindro',pyr:'Pirámide',pixel:'Pixel art',rcube:'Cubo suave',cone:'Cono',torus:'Dona',capsule:'Cápsula',wedge:'Cuña'};
 // ---------- operaciones
@@ -299,7 +313,7 @@ $('gl').addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)r
   if(g.kind==='rect'){rectMove(e);return}
   if(g.kind==='paint'){if(!brush&&window.GRPincel&&GRPincel.move(e))return;ndc(e);const h=hitObj();if(h)paint(h);return}
   if(moved<4)return;
-  if(g.group){dragMove(g,e);refresh();return}
+  if(g.group){dragMove(g,e);refreshDrag();return}
   if(g.kind==='ext'){const l2=g.v.lengthSq(),d=Math.round((l2>900?(X*g.v.x+Y*g.v.y)/l2:-Y*orb.r*.0016)/.05)*.05;if(!g.s){if(!d)return;g.s=split(o,selFace)}setExt(o,g.s,g.n,d);g.d=d}
   else if(g.kind==='inset'){if(!g.s)g.s=split(o,selFace);setInset(o,g.s,Math.min(.9,Math.max(.05,Math.hypot(X,Y)/200)))}
   else if(g.kind==='rot'){const a=Math.atan2(e.clientY-g.a.y,e.clientX-g.a.x);let da=a-g.last;if(da>Math.PI)da-=2*Math.PI;if(da<-Math.PI)da+=2*Math.PI;g.last=a;g.ang+=da;
@@ -307,7 +321,8 @@ $('gl').addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)r
    g.ids.forEach((id,j)=>{const v=V3(g.start[j]).sub(V3(g.c)).applyQuaternion(m).add(V3(g.c));o.verts[id]=v.toArray().map(n=>+n.toFixed(5))})}
   else if(g.kind==='scale'){const t=g.axis==='all'?(X-Y)/120:(X*g.v.x+Y*g.v.y)/g.l2,k=Math.max(.05,1+Math.round(t/.05)*.05);g.ids.forEach((id,j)=>{o.verts[id]=g.start[j].map((n,a)=>g.axis==='all'||a===g.i?g.c[a]+(n-g.c[a])*k:n)})}
   else{const u=Math.round((X*g.v.x+Y*g.v.y)/g.l2/.05)*.05;if(selFace<0)o.pos[g.i]=g.pos[g.i]+u;else g.ids.forEach((id,j)=>{o.verts[id][g.i]=g.start[j][g.i]+u})}
-  rebuild(o);refresh();return}
+  if(g.kind==='move'&&selFace<0){o.mesh.position.set(...o.pos);if(o.twin)o.twin.position.set(-o.pos[0],o.pos[1],o.pos[2])}else rebuild(o,true);
+  refreshDrag();return}
  if(e.buttons&2){const k=orb.r*.0016;orb.t.addScaledVector(new THREE.Vector3().setFromMatrixColumn(cam.matrix,0),-dx*k).addScaledVector(new THREE.Vector3().setFromMatrixColumn(cam.matrix,1),dy*k)}
  else{orb.th-=dx*.008;orb.ph=Math.max(.08,Math.min(Math.PI-.08,orb.ph-dy*.008))}});
 function up(e){if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);
@@ -317,6 +332,7 @@ function up(e){if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);
   /* un toque sin arrastrar sobre un control sigue contando como toque en el objeto */
   if(moved<6&&['move','rot','scale'].includes(g.kind)&&e.type==='pointerup'){ndc(e);if(hitObj())pick(e.shiftKey);return}
   if(g.kind==='paint'&&window.GRPincel)GRPincel.up();
+  else{for(const q of objs)if(q.stale)rebuild(q);refresh()}
   if(g.kind==='ext'&&g.s&&!g.d)load(hist[hist.length-1]);else commit();return}
  if(moved<6&&downAt&&!ptrs.size&&e.button!==2){ndc(e);pick(e.shiftKey)}downAt=null}
 $('gl').addEventListener('pointerup',up);$('gl').addEventListener('pointercancel',up);
@@ -400,7 +416,9 @@ $('zIn').onclick=()=>{orb.r=Math.max(1.2,orb.r*.85)};$('zOut').onclick=()=>{orb.
 $('bPin').onclick=()=>{try{localStorage.setItem('gr-vista',JSON.stringify({th:orb.th,ph:orb.ph,r:orb.r,t:orb.t.toArray()}));$('hint').textContent='📌 Vista guardada'}catch(_){$('hint').textContent='No se pudo guardar la vista'}};
 $('bPinX').onclick=()=>{try{localStorage.removeItem('gr-vista')}catch(_){}vista()};
 let tl=performance.now();
-function loop(){const n=performance.now(),dt=Math.min(.05,(n-tl)/1000);tl=n;if(CV.x||CV.y){orb.th-=CV.x*1.4*dt;orb.ph=Math.max(.08,Math.min(Math.PI-.08,orb.ph-CV.y*1.1*dt))}camUpd();if(window.GRCine)GRCine.tick();if(window.GRLuz)GRLuz.tick();if(gz.visible)gizScale();if(!(window.GRSala&&GRSala.on)&&!(window.GRMuseo&&GRMuseo.on)&&(n<wakeT||n-drawnT>1000)){drawnT=n;rend.render(sc,cam)}requestAnimationFrame(loop)}
+function loop(){const n=performance.now(),d=n-tl,dt=Math.min(.05,d/1000);tl=n;
+ const moviendo=ptrs.size||CV.x||CV.y;if(!moviendo){if(lowres)resol(false)}else if(!lowres&&d>34&&d<500){if(++lento>5)resol(true)}
+ if(CV.x||CV.y){wake();orb.th-=CV.x*1.4*dt;orb.ph=Math.max(.08,Math.min(Math.PI-.08,orb.ph-CV.y*1.1*dt))}camUpd();if(window.GRCine)GRCine.tick();if(window.GRLuz)GRLuz.tick();if(gz.visible)gizScale();if(!(window.GRSala&&GRSala.on)&&!(window.GRMuseo&&GRMuseo.on)&&(n<wakeT||n-drawnT>1000)){drawnT=n;rend.render(sc,cam)}requestAnimationFrame(loop)}
 {let s=null;try{s=localStorage.getItem('gr-m3d')}catch(_){}hist.push(snap());if(s)try{load(s);hist[0]=s}catch(_){clearAll()}}
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));$('pa').hidden=b.dataset.tab!=='a';$('pb').hidden=b.dataset.tab!=='b'});
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{[orb.th,orb.ph]=b.dataset.view.split(',').map(Number)});
@@ -426,7 +444,7 @@ function ownTex(src){const big=Math.max(src.width,src.height),px=big<=64,S=px?Ma
  const k=px?1:S/Math.min(src.width,src.height),w=src.width*k,h=src.height*k;x.drawImage(src,Math.round((S-w)/2),Math.round((S-h)/2),w,h);
  const url=c.toDataURL();let n=0;for(let i=0;i<url.length;i++)n=(n*31+url.charCodeAt(i))>>>0;const id='u'+n.toString(36);custom[id]={url,px};
  const im=new Image();im.src=url;im.decode().then(()=>applyTex(id)).catch(()=>{$('hint').textContent='No pude usar esa imagen'})}
-for(const t of GRTex.list){const b=document.createElement('button');b.dataset.tx=t.id;b.title='Poner '+t.name;const i=document.createElement('img');i.src=GRTex.mini(t.id);i.alt='';b.append(i,t.name);b.onclick=()=>applyTex(t.id);$('tg').appendChild(b)}
+for(const t of GRTex.list){const b=document.createElement('button');b.dataset.tx=t.id;b.title='Poner '+t.name;const i=document.createElement('img');i.src=GRTex.mini(t.id);i.alt='';b.append(i,t.name);b.onclick=()=>applyTex(t.id);b.onpointerenter=()=>setTimeout(()=>matOf(t.id),30);$('tg').appendChild(b)}
 $('bTexNo').onclick=()=>applyTex(null);
 $('bTexImg').onclick=()=>$('fTx').click();
 $('fTx').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const u=URL.createObjectURL(f);try{ownTex(await imgCanvas(u))}catch(_){$('hint').textContent='No pude abrir esa imagen'}URL.revokeObjectURL(u)};

@@ -7,11 +7,11 @@ const si=()=>{try{return localStorage.getItem('grc-fx-camina')!=='no'}catch(_){r
 const quieto=matchMedia('(prefers-reduced-motion: reduce)');
 const DORMIR=60000,ANCHO=36,VEL=38;
 let cita=false,tc=0,y=null,x=60,dir=1,tm=0,ultimo=Date.now(),estado='',salto=0,llega=0;
-const CSS='#gr-camina{position:fixed;left:0;bottom:calc(var(--gm-pie,0px) - 2px);width:36px;height:46px;z-index:46;pointer-events:none;color:#ece9f4;transition:transform linear}'+
+const CSS='#gr-camina{position:fixed;left:0;bottom:calc(var(--gm-pie,0px) - 2px);width:36px;height:46px;z-index:46;pointer-events:none;color:#ece9f4;transition:transform linear;will-change:transform;contain:layout style}'+
 '#gr-camina svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 2px #000c);transform-origin:50% 100%}'+
 '#gr-camina g{fill:none;stroke:currentColor;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}'+
 '#gr-camina .a,#gr-camina .b{transform-box:view-box;transform-origin:24px 40px}#gr-camina .c,#gr-camina .d{transform-box:view-box;transform-origin:24px 27px}'+
-'#gr-camina.camina .a,#gr-camina.camina .d{animation:grc-paso .6s ease-in-out infinite alternate}#gr-camina.camina .b,#gr-camina.camina .c{animation:grc-paso .6s ease-in-out infinite alternate-reverse}'+
+'#gr-camina.camina .a,#gr-camina.camina .d{animation:grc-paso .6s steps(5,jump-both) infinite alternate}#gr-camina.camina .b,#gr-camina.camina .c{animation:grc-paso .6s steps(5,jump-both) infinite alternate-reverse}'+
 '@keyframes grc-paso{from{rotate:-26deg}to{rotate:26deg}}'+
 '#gr-camina.salta svg{animation:grc-salta .5s ease-out}@keyframes grc-salta{45%{translate:0 -22px}}'+
 '#gr-camina.duerme svg{rotate:90deg;translate:-19px -13px;scale:.9}#gr-camina.duerme{opacity:.75}'+

@@ -4,7 +4,7 @@
 const $g=id=>document.getElementById(id),el=(tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!==undefined)e.innerHTML=html;return e};
 const TABS=[['her','🛠','Herramientas'],['pro','🎛','Propiedades'],['fx','✨','Efectos'],['esc','🌍','Escena']];
 const P={},B={};let tab='her',had=false;
-function show(t){tab=t;for(const[k]of TABS){P[k].hidden=k!==t;B[k].classList.toggle('on',k===t)}try{localStorage.setItem('gr-pestana',t)}catch(_){}if(window.GRFx)GRFx.draw()}
+function show(t){tab=t;for(const[k]of TABS){P[k].hidden=k!==t;B[k].classList.toggle('on',k===t)}if(t==='esc'&&window.drawList)drawList();try{localStorage.setItem('gr-pestana',t)}catch(_){}if(window.GRFx)GRFx.draw()}
 /* un bloque con título; se esconde solo si no le queda nada visible */
 function sec(pane,title,cls){const s=el('div','sec');if(title)s.appendChild(el('h4','',title));const g=el('div',cls||'gb');s.appendChild(g);pane.appendChild(s);s.g=g;return s}
 const icon=(t,i,n)=>{const b=$g(t)||document.querySelector(t);if(!b)return null;if(i){b.textContent='';b.append(el('i','',i),el('small','',n))}b.className='tb';b.style.cssText='';return b};

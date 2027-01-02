@@ -327,11 +327,14 @@ function draw(){cx.setTransform(DPR,0,0,DPR,0,0);drawBG();
  cx.restore();cx.globalAlpha=1;cx.globalCompositeOperation='source-over';
  if(!busy)handles();
  if(flash>.01){cx.fillStyle=`rgba(255,255,255,${flash*.55})`;cx.fillRect(0,0,W,H)}
+ /* los números y la raya del tiempo se mueven 10 veces por segundo: más seguido solo gasta */
+ const ya=performance.now();if(ya-tUi<100)return;tUi=ya;
  const txt=parts.length+' partículas · '+T.toFixed(1)+' s';if(txt!==vistoFx)$('fx').textContent=vistoFx=txt;
  const ph=$('ph');if(ph)ph.style.left=Math.min(100,T/G.cy*100)+'%'}
+var tUi=0;
 /* en pausa no se redibuja; sin la ventana delante o sin tocar nada un rato, va a la mitad de cuadros (menos batería) */
 let despierto=0,alterno=0,vistoFx='';for(const t of['pointerdown','pointermove','pointerup','wheel','keyup','input','change','click','resize','focus'])addEventListener(t,()=>{despierto=performance.now()+500},{capture:true,passive:true});
-let last=performance.now(),vistoTxt=0;function frame(n){requestAnimationFrame(frame);if((!document.hasFocus()||n>despierto+8000)&&(alterno^=1))return;
+let last=performance.now(),vistoTxt=0;function frame(n){requestAnimationFrame(frame);if((!document.hasFocus()||n>despierto+8000)&&(alterno=(alterno+1)%(n>despierto+30000?4:2)))return;
  const dt=Math.min(.05,(n-last)/1000)*sp;last=n;if(!busy){if(run){step(dt);draw()}else if(n<despierto||n-vistoTxt>700){vistoTxt=n;draw()}}}
 $('bPlay').onclick=()=>{run=!run;$('bPlay').textContent=run?'⏸ Pausa':'▶ Seguir'};
 $('bLoop').onclick=()=>{loop=!loop;$('bLoop').classList.toggle('on',loop)};

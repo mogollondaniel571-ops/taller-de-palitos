@@ -32,5 +32,23 @@ function crear(){const h=document.querySelector('#gm-estado .gm-extra');if(!h)re
 addEventListener('pointerdown',e=>{if(caja&&!e.target.closest('#grm,#grm-chip'))cerrar()},true);
 addEventListener('keydown',e=>{if(e.key==='Escape')cerrar()});
 crear();
-window.GRMedidor={medir,consejos};
+/* ---------- contador de FPS: cuántos cuadros por segundo va la pantalla ---------- */
+let fps=null,fraf=0,n=0,t0=0,ult=0,peor=0,lentos=0;
+const quiere=()=>{try{return localStorage.getItem('grc-fps')==='1'}catch(_){return false}};
+function cuadro(a){fraf=requestAnimationFrame(cuadro);n++;if(ult&&a-ult>peor)peor=a-ult;ult=a;
+  if(!t0){t0=a;n=0;return}if(a-t0<600)return;
+  const v=Math.round(n*1000/(a-t0)),tirón=Math.round(peor);n=0;t0=a;peor=0;
+  if(!fps)return;fps.querySelector('b').textContent=v+' FPS';
+  fps.dataset.n=v<24?2:v<45?1:0;lentos=v<24?lentos+1:0;
+  let tri=0;try{if(typeof objs!=='undefined')for(const o of objs)if(!o.hidden)tri+=(o.mesh.userData.T||[]).length*(o.mirror?2:1)}catch(_){}
+  fps.querySelector('small').textContent=(tri?' · '+tri.toLocaleString()+t(' triángulos',' triangles'):'')+(tirón>120?t(' · tirón ',' · stutter ')+tirón+' ms':'')+(lentos>3&&tri&&typeof ECO!=='undefined'&&!ECO?t(' · prueba ⚡ Ahorro',' · try ⚡ Saver'):'')}
+function ponerFps(si){try{localStorage.setItem('grc-fps',si?'1':'0')}catch(_){}
+  if(fraf){cancelAnimationFrame(fraf);fraf=0}t0=ult=peor=lentos=0;
+  if(!fps)return;fps.setAttribute('aria-pressed',si);fps.dataset.n=0;fps.querySelector('b').textContent='FPS';fps.querySelector('small').textContent='';
+  if(si)fraf=requestAnimationFrame(cuadro)}
+function crearFps(){const h=document.querySelector('#gm-estado .gm-extra');if(!h)return setTimeout(crearFps,700);if(fps)return;
+  const s=el('style');s.textContent='#gm-estado #grm-fps{display:inline-flex;align-items:center;gap:5px;height:18px;padding:0 8px;margin:0 0 0 10px;background:#2f2b38;border:1px solid #4a4459;border-radius:5px;color:#ece9f4;font:inherit;cursor:pointer;width:auto;white-space:nowrap}#gm-estado #grm-fps:hover{border-color:#b9a6f2}#grm-fps b{font-variant-numeric:tabular-nums}#grm-fps small{color:#a49fb4;font-size:inherit}#grm-fps[aria-pressed="true"] b{color:#7dffb0}#grm-fps[data-n="1"] b{color:#ffe27a!important}#grm-fps[data-n="2"] b{color:#ff8f8f!important}';
+  document.head.appendChild(s);fps=el('button');fps.type='button';fps.id='grm-fps';fps.title=t('Contador de FPS','FPS counter');fps.append(el('span','📈'),el('b','FPS'),el('small',''));fps.onclick=()=>ponerFps(!quiere());h.append(fps);ponerFps(quiere())}
+crearFps();
+window.GRMedidor={medir,consejos,fps:()=>ponerFps(!quiere())};
 })();

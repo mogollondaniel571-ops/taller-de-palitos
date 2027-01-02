@@ -83,7 +83,7 @@ const eachSel=fn=>free().forEach(o=>{fn(o);rebuild(o)});
 const closed=new Set();
 function listInto(L){const done=new Set();
   const item=(o,i,inner)=>{const d=document.createElement('div');d.className='it'+(marks.has(o.id)?' sel':'')+(inner?' in':'');d.innerHTML='<i></i><span></span><button class="rn" title="Cambiar nombre">✏</button><button title="Mostrar u ocultar">'+(o.hidden?'—':'👁')+'</button><button title="Bloquear o desbloquear">'+(o.lock?'🔒':'🔓')+'</button>';
-    const t0=o.faces[0].t,im=t0&&texOf(t0);d.children[0].style.background=im?'url('+(custom[t0]?custom[t0].url:GRTex.canvas(t0).toDataURL())+') center/cover':c2hex(o.faces[0].c);d.children[1].textContent=window.GRName?GRName.name(o):NAMES[o.type]+' '+COUNT(o);
+    const t0=o.faces[0].t,im=t0&&texOf(t0);d.children[0].style.background=im?'url('+(custom[t0]?custom[t0].url:GRTex.mini(t0))+') center/cover':c2hex(o.faces[0].c);d.children[1].textContent=window.GRName?GRName.name(o):NAMES[o.type]+' '+COUNT(o);
     d.onclick=e=>{if(e.shiftKey||e.ctrlKey||many){solo=inner?o.id:solo;toggle(o)}else{solo=inner?o.id:null;only(i)}refresh()};
     d.children[2].onclick=e=>{e.stopPropagation();GRName.rename(o)};
     d.children[3].onclick=e=>{e.stopPropagation();o.hidden=!o.hidden;rebuild(o);refresh();commit()};d.children[4].onclick=e=>{e.stopPropagation();if(o.lock)delete o.lock;else o.lock=true;buildGizmo();refresh();commit()};L.appendChild(d)};
