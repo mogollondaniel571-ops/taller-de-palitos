@@ -45,15 +45,23 @@ document.head.append(nodo('style','',`
 .grf-caja .grf-b:disabled{opacity:.45;cursor:default}
 .grf-lista{display:grid;grid-template-columns:repeat(2,minmax(150px,1fr));gap:8px}
 .grf-lista .grf-b{justify-content:center;padding:14px}
-.grf-travi{position:fixed;width:30px;height:41px;z-index:2147481000;pointer-events:none;color:#ffd84d;filter:drop-shadow(0 1px 1px #000);transform-origin:50% 66%}
+.grf-travi{position:fixed;width:40px;height:55px;z-index:2147481000;pointer-events:none;color:#ffd84d;filter:drop-shadow(0 1px 1px #000);transform-origin:50% 66%}
 .grf-travi.cae{animation:grf-aterriza .24s ease-out}
 @keyframes grf-aterriza{45%{scale:1.18 .8}}
-.grf-travi svg{width:30px;height:41px;overflow:visible;scale:var(--mira,1) 1;transform-origin:50% 5%}
+.grf-travi g{stroke-width:5}.grf-travi svg{width:40px;height:55px;overflow:visible;scale:var(--mira,1) 1;transform-origin:50% 5%}
 .grf-travi.colgado svg{animation:grf-cuelga 1.6s ease-in-out infinite alternate}
 .grf-travi.sentado .p2{animation:grf-patea 1s ease-in-out infinite alternate}
 .grf-travi .lp{display:none}.grf-travi[data-lapiz] .lp{display:inline}
 .grf-travi.dibuja svg{animation:none}
-#grf-garabato{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2147480999;transition:opacity .6s}
+.grf-utileria{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2147480999;transition:opacity .6s}
+.grf-utileria .zz{font:800 15px Inter,system-ui,sans-serif;fill:#ffd84d;animation:grf-zeta 2.4s ease-in-out infinite}
+@keyframes grf-zeta{0%,100%{opacity:0;translate:0 6px}50%{opacity:1;translate:0 -10px}}
+.grf-cosa{position:fixed;pointer-events:none;z-index:2147481001;color:#ffd84d}.grf-cosa svg{width:100%;height:100%}
+.grf-globo{width:44px;height:52px;border-radius:50% 50% 48% 48%;background:radial-gradient(circle at 34% 28%,#ffd1da 0 8%,#ff5c7a 34%,#d92d50);pointer-events:auto;cursor:pointer;animation:grf-infla .5s ease-out}
+@keyframes grf-infla{from{scale:.1}70%{scale:1.15}}
+.grf-travi .es{display:none}.grf-travi[data-escoba] .es{display:inline;transform-origin:36px 30px;animation:grf-barre .34s ease-in-out infinite alternate}
+@keyframes grf-barre{from{rotate:-12deg}to{rotate:16deg}}
+.grf-travi.corre .p1,.grf-travi.corre .p2{transform-origin:24px 42px;animation:grf-paso .14s linear infinite alternate}.grf-travi.corre .p2{animation-direction:alternate-reverse}
 @keyframes grf-cuelga{from{rotate:-9deg}to{rotate:9deg}}
 @keyframes grf-patea{from{d:path("M24 42l14 2 2 16")}to{d:path("M24 42l14 2 12 11")}}
 #grf-bomba{position:fixed;inset:0;pointer-events:none;z-index:2147483002}
@@ -170,7 +178,9 @@ async function repeticion(){
 /* ---------- 5. palito travieso: se sienta en los botones y huye del mouse ---------- */
 /* Se queda pegado a su botón: si el botón se mueve, se esconde o se tapa, se muda. Salta en arco. */
 let travi=null,tTravi=0,tSigue=0,ratonX=-999,ratonY=-999,casa=null,volando=0,llegoEn=0,sinSitio=0;
-const POSES={sentado:['M12 38l12-9 12 9','M24 42l-14 2 -2 16','M24 42l14 2 2 16'],colgado:['M14 4L10 19 24 28 38 19 34 4','M24 42l-7 20','M24 42l7 20'],parado:['M10 38l14-10 14 10','M24 42l-10 20','M24 42l10 20'],salta:['M11 14l13 17 13-17','M24 42l-12 8 5 11','M24 42l12 8 -5 11'],dibuja:['M13 41L24 30 40 35','M24 42l-10 20','M24 42l10 20']};
+const POSES={sentado:['M12 38l12-9 12 9','M24 42l-14 2 -2 16','M24 42l14 2 2 16'],colgado:['M14 4L10 19 24 28 38 19 34 4','M24 42l-7 20','M24 42l7 20'],parado:['M10 38l14-10 14 10','M24 42l-10 20','M24 42l10 20'],salta:['M11 14l13 17 13-17','M24 42l-12 8 5 11','M24 42l12 8 -5 11'],dibuja:['M13 41L24 30 40 35','M24 42l-10 20','M24 42l10 20'],
+  corre:['M10 24l14 6 14 10','M24 42l-14 14','M24 42l15 10 2 10'],choca:['M12 40L24 30 40 13','M24 42l-10 20','M24 42l10 20'],
+  hamaca:['M13 17L24 31 35 17','M24 42l-7 20','M24 42l-1 12 11 8'],barre:['M24 30L37 34M24 30L36 45','M24 42l-12 20','M24 42l12 20']};
 const VENTANAS='.grf-velo,.overlay,.gm-menu,#vel,#mExp,#graj,#grq,#grn,#gmu,[role=dialog]:not(#ed)';
 const hayVentana=()=>[...document.querySelectorAll(VENTANAS)].some(v=>v.getClientRects().length&&getComputedStyle(v).visibility!=='hidden');
 function pose(n){const q=POSES[n];travi.className='grf-travi '+n;['.br','.p1','.p2'].forEach((k,i)=>travi.querySelector(k).setAttribute('d',q[i]))}
@@ -180,7 +190,7 @@ function libre(b){if(!b.isConnected)return null;const r=b.getBoundingClientRect(
   return document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)?.closest('button')===b?r:null}
 function sitios(){return [...document.querySelectorAll('button')].map(b=>({b,r:libre(b)})).filter(q=>q.r&&(!casa||q.b!==casa.b))}
 /* dónde le toca estar respecto a su botón: sentado con la cadera en el borde, o colgado de las manos */
-function puesto(r){const x=r.left+Math.min(Math.max(0,r.width-30),casa.dx),y=casa.como==='sentado'?r.top-27:r.bottom-3;return{x,y}}
+function puesto(r){const x=r.left+Math.min(Math.max(0,r.width-40),casa.dx),y=casa.como==='sentado'?r.top-36:r.bottom-4;return{x,y}}
 const mover=(x,y)=>{travi.style.left=x+'px';travi.style.top=y+'px'};
 function saltarA(x1,y1,alLlegar){
   const x0=parseFloat(travi.style.left)||0,y0=parseFloat(travi.style.top)||0,d=Math.hypot(x1-x0,y1-y0);
@@ -196,7 +206,7 @@ function mudarse(){
   if(!travi||modo||document.hidden||dibujando||volando||hayVentana())return;
   const l=sitios().filter(({r})=>Math.hypot(r.left+r.width/2-ratonX,r.top-ratonY)>220);if(!l.length)return;
   const{b,r}=l[al(0,l.length)|0],como=r.top>70&&Math.random()<.65?'sentado':'colgado';
-  casa={b,como,dx:al(4,Math.max(5,r.width-34))};
+  casa={b,como,dx:al(2,Math.max(3,r.width-42))};
   const{x,y}=puesto(r);
   saltarA(x,y,()=>{const q=libre(casa.b);if(!q){casa=null;return}const p=puesto(q);mover(p.x,p.y);pose(casa.como);travi.classList.add('cae')})}
 /* mientras está quieto, sigue a su botón */
@@ -212,74 +222,176 @@ function travieso(){
   const quiero=si('travieso')&&!poco();
   if(!quiero){if(travi){dejar();travi.remove();travi=null;casa=null;clearInterval(tTravi);clearInterval(tSigue);cancelAnimationFrame(volando);volando=0}return}
   if(travi)return;
-  travi=nodo('div','',palito(POSES.parado[0]));travi.querySelector('svg').insertAdjacentHTML('beforeend','<g class="lp"><path d="M36 23L44 47" fill="none" stroke="#ff9d3c" stroke-width="6" stroke-linecap="round"/><path d="M40.5 48l5.5 5 1-7.5z" fill="#f3f1f8"/></g>');pose('parado');mover(-40,innerHeight*.6);document.body.append(travi);
+  travi=nodo('div','',palito(POSES.parado[0]));travi.querySelector('svg').insertAdjacentHTML('beforeend','<g class="es"><path d="M34 24L45 57" fill="none" stroke="#c8904f" stroke-width="4.5" stroke-linecap="round"/><path d="M40 54l11-2 5 11-20 1z" fill="#ffe27a"/></g><g class="lp"><path d="M36 23L44 47" fill="none" stroke="#ff9d3c" stroke-width="6" stroke-linecap="round"/><path d="M40.5 48l5.5 5 1-7.5z" fill="#f3f1f8"/></g>');pose('parado');mover(-40,innerHeight*.6);document.body.append(travi);
   tSigue=setInterval(seguir,120);tTravi=setInterval(numero,14000);setTimeout(mudarse,1200)}
-/* ---------- sus números: subirse al cursor y dibujar con el lápiz ---------- */
-let modo=null,turno=0,movio=Date.now(),dentro=false,vaivenes=[],antesX=0,rumbo=0,apagado=null;
+/* ---------- sus números ---------- */
+let modo=null,turno=0,movio=Date.now(),dentro=false,vaivenes=[],antesX=0,rumbo=0,apagado=null,ultEscoba=-1e9;
+const NS='http://www.w3.org/2000/svg',pausa=ms=>new Promise(r=>setTimeout(r,ms)),entre=(v,a,b)=>Math.max(a,Math.min(b,v));
+const vuela=(x,y)=>new Promise(r=>saltarA(x,y,r));
+const pieza=(padre,tag,atr)=>{const e=document.createElementNS(NS,tag);for(const k in atr)e.setAttribute(k,atr[k]);padre.append(e);return e};
+const utileria=()=>{const v=document.createElementNS(NS,'svg');v.setAttribute('class','grf-utileria');document.body.append(v);return v};
+const cosa=(clase,x,y)=>{const d=nodo('div','','');d.className='grf-cosa '+(clase||'');d.style.left=x+'px';d.style.top=y+'px';document.body.append(d);return d};
+const ponerEn=(d,x,y)=>{d.style.left=x+'px';d.style.top=y+'px'};
+const mirar=m=>travi.style.setProperty('--mira',m);
+/* repite fn(0..1) durante ms; se corta si fn devuelve true o si el número se canceló */
+const durante=(ms,sigue,fn)=>new Promise(fin=>{const t0=performance.now();const paso=a=>{if(!sigue())return;const k=Math.min(1,Math.max(0,(a-t0)/ms));if(fn(k,(a-t0)/1000)||k>=1)fin();else requestAnimationFrame(paso)};requestAnimationFrame(paso)});
 /* lo deja todo como estaba */
-function dejar(){turno++;modo=null;cancelAnimationFrame(volando);volando=0;$('#grf-garabato')?.remove();
-  if(travi){delete travi.dataset.lapiz;travi.style.removeProperty('--mira')}if(apagado){apagado.style.opacity='';apagado=null}}
+function dejar(){turno++;modo=null;cancelAnimationFrame(volando);volando=0;document.querySelectorAll('.grf-utileria,.grf-cosa').forEach(e=>e.remove());
+  if(travi){delete travi.dataset.lapiz;delete travi.dataset.escoba;travi.style.removeProperty('--mira');travi.style.rotate='';travi.style.transformOrigin=''}
+  if(apagado){apagado.style.opacity='';apagado=null}window.GRCamina?.suelta?.()}
 function bajar(){dejar();casa=null;mudarse()}
+function numeroDe(nombre,fn){return async(...datos)=>{
+  if(!travi||modo||volando||hayVentana())return;
+  dejar();modo=nombre;casa=null;const mio=turno,sigue=()=>mio===turno&&!!travi;
+  await fn(sigue,...datos);if(sigue())bajar()}}
+/* el lienzo más grande que se vea */
+function papel(){let m=null,a=0;for(const c of document.querySelectorAll('canvas')){const r=c.getBoundingClientRect();if(r.width*r.height>a&&r.width>200&&r.height>160&&getComputedStyle(c).visibility!=='hidden'){a=r.width*r.height;m=r}}
+  return m||{left:innerWidth*.25,top:innerHeight*.2,width:innerWidth*.5,height:innerHeight*.6}}
+
+/* 🖱 subirse al cursor */
 function subirAlCursor(){
   if(!travi||modo||volando||hayVentana())return;
   dejar();modo='cursor';casa=null;const mio=turno;vaivenes=[];
-  saltarA(ratonX-12,ratonY-27,()=>{const t0=performance.now();
+  saltarA(ratonX-16,ratonY-36,()=>{const t0=performance.now();
     const paso=()=>{if(mio!==turno||!travi)return;
       if(performance.now()-t0>12000)return bajar();
       /* quieto: sentado encima de la flecha; moviéndose: colgado de ella */
-      const mueve=Date.now()-movio<260,n=mueve?'colgado':'sentado',x=mueve?ratonX-10:ratonX-12,y=mueve?ratonY+17:ratonY-27;
+      const mueve=Date.now()-movio<260,n=mueve?'colgado':'sentado',x=mueve?ratonX-14:ratonX-16,y=mueve?ratonY+16:ratonY-36;
       if(!travi.classList.contains(n))pose(n);
       const ax=parseFloat(travi.style.left)||0,ay=parseFloat(travi.style.top)||0;mover(ax+(x-ax)*.3,ay+(y-ay)*.3);
       requestAnimationFrame(paso)};
     paso()})}
+
+/* ✏️ dibujar con el lápiz */
 const GARABATOS=['M50 88C5 58 8 18 32 18c11 0 18 9 18 18 0-9 7-18 18-18 24 0 27 40-18 70','M50 6L62 38 96 40 69 61 79 94 50 74 21 94 31 61 4 40 38 38 50 6',
   'M50 50c6 0 8 9 0 10-12 1-16-16-2-21 17-6 30 14 18 29-15 18-46 7-43-19 3-30 40-45 62-25','M50 10c54 0 54 80 0 80S-4 10 50 10M34 36v8M66 36v8M30 62c10 16 30 16 40 0',
   'M12 92V46L50 12l38 34v46H12M40 92V64h20v28'];
-const NS='http://www.w3.org/2000/svg',pausa=ms=>new Promise(r=>setTimeout(r,ms));
-const vuela=(x,y)=>new Promise(r=>saltarA(x,y,r));
 const botonLapiz=()=>[...document.querySelectorAll('button')].find(b=>/l[aá]piz|pincel|pencil|brush|lápis|dibujar|draw/i.test((b.title||'')+' '+(b.getAttribute('aria-label')||'')+' '+b.textContent)&&libre(b));
-/* el lienzo más grande que se vea */
-function papel(){let m=null,a=0;for(const c of document.querySelectorAll('canvas')){const r=c.getBoundingClientRect();if(r.width*r.height>a&&r.width>200&&r.height>160&&getComputedStyle(c).visibility!=='hidden'){a=r.width*r.height;m=r}}
-  return m||{left:innerWidth*.25,top:innerHeight*.2,width:innerWidth*.5,height:innerHeight*.6}}
-async function dibujarAlgo(){
-  if(!travi||modo||volando||hayVentana())return;
-  dejar();modo='lapiz';casa=null;const mio=turno,sigue=()=>mio===turno&&travi;
+const dibujarAlgo=numeroDe('lapiz',async sigue=>{
   const b=botonLapiz(),icono=b&&(b.querySelector('svg,gr-i,i,canvas')||b);let r=b&&b.getBoundingClientRect();
-  if(b){await vuela(r.left+r.width/2-15,r.top-30);if(!sigue())return;pose('parado');await pausa(450);if(!sigue())return;apagado=icono;icono.style.opacity='.15'}
+  if(b){await vuela(r.left+r.width/2-20,r.top-40);pose('parado');await pausa(450);if(!sigue())return;apagado=icono;icono.style.opacity='.15'}
   travi.dataset.lapiz='1';pose('parado');await pausa(400);if(!sigue())return;
-  /* busca un hueco en el lienzo */
-  const p=papel(),lado=Math.min(110,p.height*.4),gx=p.left+al(.08,.75)*Math.max(1,p.width-lado),gy=p.top+al(.1,.65)*Math.max(1,p.height-lado),k=lado/100;
-  const svg=document.createElementNS(NS,'svg');svg.id='grf-garabato';const t=document.createElementNS(NS,'path');
-  for(const[n,v]of Object.entries({d:GARABATOS[al(0,GARABATOS.length)|0],transform:`translate(${gx} ${gy}) scale(${k})`,fill:'none',stroke:'#ffd84d','stroke-width':4.5,'stroke-linecap':'round','stroke-linejoin':'round'}))t.setAttribute(n,v);
-  svg.append(t);document.body.append(svg);const L=t.getTotalLength();t.style.strokeDasharray=L;t.style.strokeDashoffset=L;
-  const en=d=>{const q=t.getPointAtLength(d);return{x:gx+q.x*k-29,y:gy+q.y*k-33}};
-  const ini=en(0);await vuela(ini.x,ini.y);if(!sigue())return;travi.style.removeProperty('--mira');pose('dibuja');
-  await new Promise(fin=>{const t0=performance.now();const paso=ahora=>{if(!sigue())return fin();const k2=Math.min(1,Math.max(0,(ahora-t0)/2600)),d=L*k2;t.style.strokeDashoffset=L-d;const q=en(d);mover(q.x,q.y);if(k2<1)requestAnimationFrame(paso);else fin()};requestAnimationFrame(paso)});
-  if(!sigue())return;
-  /* lo admira y celebra */
-  await vuela(gx+lado+8,gy+lado-34);if(!sigue())return;pose('salta');await pausa(1300);if(!sigue())return;
+  const p=papel(),lado=Math.min(120,p.height*.4),gx=p.left+al(.08,.72)*Math.max(1,p.width-lado),gy=p.top+al(.1,.65)*Math.max(1,p.height-lado),k=lado/100;
+  const svg=utileria(),t=pieza(svg,'path',{d:GARABATOS[al(0,GARABATOS.length)|0],transform:`translate(${gx} ${gy}) scale(${k})`,fill:'none',stroke:'#ffd84d','stroke-width':4.5,'stroke-linecap':'round','stroke-linejoin':'round'});
+  const L=t.getTotalLength();t.style.strokeDasharray=L;t.style.strokeDashoffset=L;
+  const en=d=>{const q=t.getPointAtLength(d);return{x:gx+q.x*k-38,y:gy+q.y*k-44}};
+  const ini=en(0);await vuela(ini.x,ini.y);mirar(1);pose('dibuja');
+  await durante(2600,sigue,k2=>{t.style.strokeDashoffset=L-L*k2;const q=en(L*k2);mover(q.x,q.y)});
+  await vuela(gx+lado+8,gy+lado-46);pose('salta');await pausa(1300);if(!sigue())return;
   svg.style.opacity=0;await pausa(500);if(!sigue())return;svg.remove();
-  if(b&&libre(b)){r=b.getBoundingClientRect();await vuela(r.left+r.width/2-15,r.top-30);if(!sigue())return}
-  bajar()}
-/* cada tanto elige qué hacer */
+  if(b&&libre(b)){r=b.getBoundingClientRect();await vuela(r.left+r.width/2-20,r.top-40)}});
+
+/* 🎣 pescar el icono de otro botón */
+const pescar=numeroDe('pesca',async sigue=>{
+  const B=[...document.querySelectorAll('button')].map(b=>({b,r:libre(b),ic:b.querySelector('svg')})).filter(q=>q.r);
+  const presas=B.filter(q=>{const i=q.ic&&q.ic.getBoundingClientRect();return i&&i.width>=10&&i.width<=48}),pares=[];
+  for(const a of B)if(a.r.top>60)for(const t of presas){const i=t.ic.getBoundingClientRect(),dx=i.left+i.width/2-(a.r.left+a.r.width/2),dy=i.top-a.r.top;if(t!==a&&dy>40&&dy<420&&Math.abs(dx)<300&&Math.abs(dx)>20)pares.push([a,t])}
+  if(!pares.length)return;
+  const[a,t]=pares[al(0,pares.length)|0],ir=t.ic.getBoundingClientRect(),fx=ir.left+ir.width/2,fy=ir.top+ir.height/2;
+  const x=a.r.left+a.r.width/2-20,y=a.r.top-36,m=fx<x+20?-1:1;
+  await vuela(x,y);mirar(m);pose('sentado');await pausa(350);if(!sigue())return;
+  const svg=utileria(),mano={x:x+20+m*10,y:y+32},punta={x:x+20+m*44,y:y+2};
+  pieza(svg,'line',{x1:mano.x,y1:mano.y,x2:punta.x,y2:punta.y,stroke:'#c8904f','stroke-width':4,'stroke-linecap':'round'});
+  const hilo=pieza(svg,'path',{fill:'none',stroke:'#f3f1f8','stroke-width':1.5}),anzuelo=pieza(svg,'circle',{r:4,fill:'#ffd84d'});
+  const tirar=(px,py)=>{hilo.setAttribute('d',`M${punta.x} ${punta.y}Q${punta.x} ${(punta.y+py)/2+10} ${px} ${py}`);anzuelo.setAttribute('cx',px);anzuelo.setAttribute('cy',py)};
+  await durante(1300,sigue,k=>tirar(punta.x+(fx-punta.x)*k,punta.y+(fy-punta.y)*k));
+  await durante(900,sigue,(k,s)=>tirar(fx,fy+Math.sin(s*14)*3));if(!sigue())return;
+  const pez=cosa('',ir.left,ir.top);pez.style.width=ir.width+'px';pez.style.height=ir.height+'px';pez.innerHTML=t.ic.outerHTML;apagado=t.ic;t.ic.style.opacity='.12';
+  const fin={x:punta.x,y:punta.y+26};
+  await durante(1100,sigue,k=>{const px=fx+(fin.x-fx)*k,py=fy+(fin.y-fy)*k;tirar(px,py);ponerEn(pez,px-ir.width/2,py-ir.height/2);pez.style.rotate=Math.sin(k*14)*25+'deg'});
+  lanzar(fin.x,fin.y,16,'#ffd84d',1.5);await pausa(1300);if(!sigue())return;
+  await durante(650,sigue,k=>{const px=fin.x+(fx-fin.x)*k,py=fin.y+(fy-fin.y)*k-Math.sin(Math.PI*k)*70;tirar(punta.x,punta.y+14);ponerEn(pez,px-ir.width/2,py-ir.height/2);pez.style.rotate=k*720+'deg'})});
+
+/* 🌿 liana */
+const liana=numeroDe('liana',async sigue=>{
+  const W=innerWidth,L=Math.max(220,innerHeight*.58),px=W/2,py=-30,a0=Math.asin(Math.min(.9,W*.4/L));
+  const en=a=>({x:px+Math.sin(a)*L,y:py+Math.cos(a)*L});
+  const lado=(parseFloat(travi.style.left)||0)<W/2?-1:1,ini=en(a0*lado);
+  const svg=utileria(),cuerda=pieza(svg,'path',{fill:'none',stroke:'#5fbf6a','stroke-width':4,'stroke-linecap':'round'});
+  const poner=(a,agarrado)=>{const h=en(a);cuerda.setAttribute('d',`M${px} ${py}Q${(px+h.x)/2-Math.sin(a)*14} ${(py+h.y)/2+8} ${h.x} ${h.y}`);if(agarrado){mover(h.x-20,h.y-4);travi.style.rotate=(-a*57.3)+'deg'}};
+  poner(a0*lado);await vuela(ini.x-20,ini.y-4);pose('colgado');travi.style.transformOrigin='50% 6%';
+  await durante(4200,sigue,(k,s)=>poner(a0*lado*Math.cos(s*Math.PI/1.4),true));if(!sigue())return;
+  travi.style.rotate='';svg.style.opacity=0});
+
+/* 🛏 hamaca entre dos botones */
+const hamaca=numeroDe('hamaca',async sigue=>{
+  const B=[...document.querySelectorAll('button')].map(libre).filter(r=>r&&r.bottom<innerHeight-100),pares=[];
+  for(const a of B)for(const b of B){const d=b.left+b.width/2-(a.left+a.width/2);if(Math.abs(a.bottom-b.bottom)<8&&d>95&&d<280)pares.push([a,b])}
+  const abajo=pares.filter(([a])=>a.top>70),de=abajo.length?abajo:pares;
+  let A,Bp;
+  if(de.length){const[a,b]=de[al(0,de.length)|0];A={x:a.left+a.width/2,y:a.bottom-4};Bp={x:b.left+b.width/2,y:b.bottom-4}}
+  else{const p=papel();A={x:p.left+p.width*.3,y:p.top+30};Bp={x:A.x+180,y:A.y}}
+  const mid=(A.x+Bp.x)/2,y0=(A.y+Bp.y)/2,fondo=y0+46;
+  const svg=utileria(),tela=pieza(svg,'path',{fill:'#ff7fa866',stroke:'#ff7fa8','stroke-width':3,'stroke-linejoin':'round'}),cuerdas=pieza(svg,'path',{fill:'none',stroke:'#f3f1f8','stroke-width':1.5});
+  const poner=dx=>{const l={x:mid-(Bp.x-A.x)*.33+dx*.6,y:y0+28},r={x:mid+(Bp.x-A.x)*.33+dx*.6,y:y0+28};
+    cuerdas.setAttribute('d',`M${A.x} ${A.y}L${l.x} ${l.y}M${Bp.x} ${Bp.y}L${r.x} ${r.y}`);tela.setAttribute('d',`M${l.x} ${l.y}Q${mid+dx} ${fondo+30} ${r.x} ${r.y}Q${mid+dx} ${fondo} ${l.x} ${l.y}`)};
+  poner(0);await vuela(mid-20,fondo-42);pose('hamaca');mirar(1);travi.style.transformOrigin='50% 50%';travi.style.rotate='-90deg';
+  ['z','z','Z'].forEach((z,i)=>{const e=pieza(svg,'text',{x:mid-18+i*13,y:fondo-30-i*9,class:'zz'});e.textContent=z;e.style.animationDelay=i*.5+'s'});
+  await durante(9000,sigue,(k,s)=>{const dx=Math.sin(s*1.7)*7;poner(dx);mover(mid-20+dx*.8,fondo-27.5-10)})});
+
+/* 🎈 globo: sube hasta que lo revientas (o llega arriba) */
+const globo=numeroDe('globo',async sigue=>{
+  const x0=entre(al(.15,.8)*innerWidth,60,innerWidth-120),y0=innerHeight-170;
+  await vuela(x0,y0);pose('colgado');
+  const g=cosa('grf-globo',x0-2,y0-96),svg=utileria(),hilo=pieza(svg,'path',{fill:'none',stroke:'#f3f1f8','stroke-width':1.5});let pum=false;
+  g.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();pum=true});
+  await durante(11000,sigue,(k,s)=>{const x=x0+Math.sin(s*1.3)*26,y=Math.max(70,y0-s*s*3-s*22),bx=x+20+Math.sin(s*1.3+.7)*6;mover(x,y);ponerEn(g,bx-22,y-96);
+    hilo.setAttribute('d',`M${x+20} ${y+5}Q${x+14} ${y-22} ${bx} ${y-44}`);return pum||y<=70});
+  if(!sigue())return;const q=g.getBoundingClientRect();lanzar(q.left+22,q.top+26,40,'#ff5c7a',3);g.remove();svg.remove();pose('salta');await pausa(140)});
+
+/* 🧹 barrer las migas después de borrar */
+const barrer=numeroDe('escoba',async(sigue,x,y)=>{
+  const p=papel(),dentroP=x!=null&&x>p.left&&x<p.left+p.width&&y>p.top&&y<p.top+p.height;
+  const cx=entre(dentroP?x:p.left+p.width/2,110,innerWidth-130),cy=entre(dentroP?y:p.top+p.height*.7,90,innerHeight-40);
+  const svg=utileria(),migas=Array.from({length:16},(_,i)=>{const q={x:cx-70+al(0,140),y:cy+al(-6,5)};q.e=pieza(svg,'rect',{x:q.x,y:q.y,width:al(3,7),height:al(3,6),fill:['#ffd84d','#b9a6f2','#8fdcc2','#f2a6c4'][i%4],rx:1});return q});
+  await vuela(cx-128,cy-46);mirar(1);pose('barre');travi.dataset.escoba='1';
+  await durante(3000,sigue,k=>{const tx=cx-128+180*k;mover(tx,cy-46);const borde=tx+42;for(const q of migas)if(q.x<borde){q.x=borde+al(0,12);q.e.setAttribute('x',q.x)}});
+  if(!sigue())return;const f=migas[0];lanzar(f.x+6,cy,14,'#ffd84d',1.5);svg.style.opacity=0;delete travi.dataset.escoba;pose('salta');await pausa(700)});
+
+/* ✋ choca esos cinco con el palito de la barra, y a veces lo persigue */
+const cinco=numeroDe('cinco',async(sigue,forzar)=>{
+  const C=window.GRCamina;if(!C||!C.rect())return;
+  let r=C.rect();const ms=C.citar(entre(r.left,innerWidth*.55,innerWidth-200),Math.max(70,Math.abs(innerWidth*.6-r.left)/3));await pausa(ms+80);if(!sigue())return;r=C.rect();
+  const x=r.left+9-33,y=r.top+r.height-3-52;
+  await vuela(x,y);mirar(1);pose('parado');await pausa(300);if(!sigue())return;
+  pose('choca');C.brazo(true);await pausa(170);if(!sigue())return;lanzar(r.left+9,r.top+10,28,'#ffd84d',2.2);await pausa(1000);if(!sigue())return;C.brazo(false);
+  if(!forzar&&Math.random()<.4)return;
+  /* persecución: el amarillo sale corriendo y el blanco detrás */
+  const lejos=60,m=-1,vel=190,t=Math.abs(lejos-x)/vel*1000;
+  mirar(m);pose('corre');await pausa(250);if(!sigue())return;C.citar(lejos-m*55,150);
+  await durante(t,sigue,k=>mover(x+(lejos-x)*k,y-Math.abs(Math.sin(k*Math.PI*7))*6));
+  pose('parado');mirar(-m);await pausa(900)});
+
+/* cada tanto elige qué hacer (solo si llevas un momento quieto) */
+const TRUCOS=[['🖱',t('Subirse al cursor','Climb on the cursor'),()=>subirAlCursor()],['✏️',t('Dibujar','Draw'),()=>dibujarAlgo()],['🎣',t('Pescar un icono','Fish an icon'),()=>pescar()],
+  ['🌿',t('Liana','Vine swing'),()=>liana()],['🛏',t('Hamaca','Hammock'),()=>hamaca()],['🎈',t('Globo','Balloon'),()=>globo()],['🧹',t('Barrer','Sweep'),()=>barrer()],['✋',t('Choca esos cinco','High five'),()=>cinco()]];
+let ultTruco=-1;
 function numero(){
   if(!travi||modo||volando||document.hidden||dibujando||hayVentana())return;
-  const q=Math.random();
-  if(q<.22&&dentro&&Date.now()-movio>2500)subirAlCursor();else if(q<.45&&Date.now()-movio>2500)dibujarAlgo();else mudarse()}
+  if(Date.now()-movio<2500||Math.random()<.35)return mudarse();
+  const l=TRUCOS.map((_,i)=>i).filter(i=>i!==ultTruco&&i!==6&&(i!==0||dentro)&&(i!==7||window.GRCamina?.rect()));
+  ultTruco=l[al(0,l.length)|0];TRUCOS[ultTruco][2]()}
+function menuTrucos(){const v=velo(t('Trucos del palito','Stickman tricks')),l=nodo('div','');l.className='grf-lista';v.firstChild.append(l);
+  for(const[i,n,fn]of TRUCOS)l.append(boton(i+' '+n,()=>{v.remove();setTimeout(fn,150)}))}
+/* al borrar algo, viene con la escoba (como mucho cada 20 s) */
+function seBorro(x,y){if(!travi||performance.now()-ultEscoba<20000)return;ultEscoba=performance.now();setTimeout(()=>{if(modo)bajar();setTimeout(()=>barrer(x,y),900)},300)}
+addEventListener('click',e=>{const b=e.isTrusted&&e.target.closest&&e.target.closest('button');if(b&&!b.closest(VENTANAS)&&/(^|\s)(borrar|eliminar|delete|limpiar|vaciar|clear|apagar)(\s|$)/i.test((b.title||'')+' '+b.textContent))seBorro()},true);
+addEventListener('keydown',e=>{if(e.isTrusted&&(e.key==='Delete'||e.key==='Backspace')&&!e.repeat&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)&&!e.target.isContentEditable&&!hayVentana())seBorro(ratonX,ratonY)},true);
+
 let tMira=0;
 addEventListener('pointermove',e=>{ratonX=e.clientX;ratonY=e.clientY;movio=Date.now();dentro=true;
   if(!travi)return;
   if(modo==='cursor'){ /* sacudir el mouse lo tira */
     const dx=e.clientX-antesX;if(Math.abs(dx)>14){const d=Math.sign(dx);if(rumbo&&d!==rumbo)vaivenes.push(movio);rumbo=d;antesX=e.clientX}
     vaivenes=vaivenes.filter(t=>movio-t<900);if(vaivenes.length>=4){vaivenes=[];bajar()}return}
-  if(dibujando||volando&&!modo)return;const n=performance.now();if(n-tMira<80||n-llegoEn<350)return;tMira=n;
-  const q=travi.getBoundingClientRect();if(Math.hypot(q.left+q.width/2-ratonX,q.top+q.height/2-ratonY)<60){if(modo)bajar();else mudarse()}},{passive:true,capture:true});
+  if(modo==='globo'||dibujando||volando&&!modo)return;const n=performance.now();if(n-tMira<80||n-llegoEn<350)return;tMira=n;
+  const q=travi.getBoundingClientRect();if(Math.hypot(q.left+q.width/2-ratonX,q.top+q.height/2-ratonY)<70){if(modo)bajar();else mudarse()}},{passive:true,capture:true});
 document.documentElement.addEventListener('mouseleave',()=>{dentro=false;if(modo==='cursor')bajar()});
 /* si te pones a dibujar se quita de en medio; si haces clic en su botón, se asusta */
 addEventListener('pointerdown',e=>{if(!travi||!e.target.closest)return;
   if(modo){if(e.target.closest('canvas'))bajar();return}
   if(casa&&!volando&&e.target.closest('button')===casa.b){ratonX=e.clientX;ratonY=e.clientY;mudarse()}},{passive:true,capture:true});
-window.GRTravi={cursor:subirAlCursor,dibujar:dibujarAlgo,estado:()=>modo};
+window.GRTravi={cursor:subirAlCursor,dibujar:dibujarAlgo,pescar,liana,hamaca,globo,barrer,cinco,menu:menuTrucos,estado:()=>modo};
 
 /* ---------- 6. borrar con bomba: el dibujo sale volando (Atrás lo devuelve) ---------- */
 function bomba(){
@@ -321,7 +433,7 @@ const COSAS=[['paseo','🐠',t('Paseo de dibujos','Drawing parade')],['disena','
 function panel(){
   const v=velo(t('Diversión','Fun')),l=nodo('div','');l.className='grf-lista';v.firstChild.append(l);
   for(const[k,i,n]of COSAS){const b=boton(i+' '+n,()=>{guardar('grc-fx-'+k,si(k)?'no':'si');b.setAttribute('aria-pressed',String(si(k)));aplicar();if(k==='pajaro'&&window.GRPajaro)GRPajaro.aplicar();if(k==='camina'&&window.GRCamina)GRCamina.aplicar()});b.setAttribute('aria-pressed',String(si(k)));l.append(b)}
-  if(si('travieso')){l.append(boton('🖱 '+t('Que se suba al cursor','Climb on my cursor'),e=>{v.remove();setTimeout(subirAlCursor,60)}));l.append(boton('✏️ '+t('Que dibuje','Make him draw'),()=>{v.remove();setTimeout(dibujarAlgo,200)}))}
+  if(si('travieso'))l.append(boton('🎪 '+t('Trucos del palito','Stickman tricks'),()=>{v.remove();menuTrucos()}));
   if(window.GRPajaro)l.append(boton('🐦 '+t('Llamar al pájaro','Call the bird'),()=>{v.remove();GRPajaro.venir()}))
   if(window.GRIntro)l.append(boton('▶ '+t('Ver intro','Watch intro'),()=>{v.remove();GRIntro.ver()}))}
 function aplicar(){
