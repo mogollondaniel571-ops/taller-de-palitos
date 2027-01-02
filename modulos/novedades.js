@@ -4,6 +4,7 @@
 if(window.GRNovedades)return;
 const en=(document.documentElement.lang||'es').slice(0,2)==='en',t=(a,b)=>en?b:a;
 const LISTA=[
+ [220,[['🖱','El palito travieso se sube a tu cursor (sacude el mouse para tirarlo)','The playful stickman climbs on your cursor (shake the mouse to drop him)'],['✏️','Agarra el lápiz y hace un garabato','He grabs the pencil and doodles'],['🦵','Ya no se le sale la pierna al sentarse','His leg no longer comes off when sitting']]],
  [219,[['🤸','El palito travieso ahora salta en arco y ya no tiembla ni se queda flotando','The playful stickman now jumps in arcs and no longer jitters or floats']]],
  [217,[['🖥','Creador de interfaces: botones, barras y menús, con script para Roblox','Interface maker: buttons, bars and menus, with a Roblox script'],['▦','6 plantillas y 5 estilos de un clic, y modo Probar','6 templates and 5 one-click styles, plus Test mode'],['🗑','Borrar en el 3D ya no prende fuego','Deleting in 3D no longer catches fire']]],
  [216,[['✥','Arrastra los paneles donde quieras','Drag panels wherever you want'],['🏆','Tu año en resumen, con tarjeta y video','Your year in review, with card and video'],['🏛','Museo de tus modelos, para caminar y grabar','A museum of your models to walk and record']]],

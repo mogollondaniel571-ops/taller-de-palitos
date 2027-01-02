@@ -208,11 +208,11 @@ ${A('late','.7s')}${A('llama','.8s')}${A('cae','.8s')}${A('flota','.9s')}${A('la
 .grf-adorno{position:fixed;pointer-events:none;z-index:2147481500;translate:-50% -50%;font:700 12px system-ui}
 .grf-adorno.a-escribe,.grf-adorno.a-traza{width:24px;height:3px;border-radius:3px;background:currentColor;margin-top:11px;transform-origin:left;animation:grf-raya .85s ease-out forwards}
 .grf-adorno.a-corta{width:30px;height:0;border-top:2px dashed currentColor;animation:grf-raya .7s ease-out forwards}
-.grf-adorno.a-vierte,.grf-adorno.a-gotea,.grf-adorno.a-cae,.grf-adorno.a-lanza{animation:grf-cae .8s ease-in .2s both;margin-left:11px}
+.grf-adorno.a-vierte,.grf-adorno.a-gotea,.grf-adorno.a-cae,.grf-adorno.a-lanza{animation:grf-gotea .8s ease-in .2s both;margin-left:11px}
 .grf-adorno.a-nota,.grf-adorno.a-brilla,.grf-adorno.a-guarda,.grf-adorno.a-late,.grf-adorno.a-llama,.grf-adorno.a-atrae{animation:grf-vuela .85s ease-out forwards;margin-left:12px}
 .grf-adorno.a-flash{width:46px;height:46px;border-radius:50%;background:radial-gradient(#fff,#fff0 70%);animation:grf-destello .5s ease-out .2s both}
 @keyframes grf-raya{from{transform:scaleX(0)}70%{transform:scaleX(1);opacity:1}to{transform:scaleX(1);opacity:0}}
-@keyframes grf-cae{from{transform:translateY(0);opacity:1}to{transform:translateY(18px);opacity:0}}
+@keyframes grf-gotea{from{transform:translateY(0);opacity:1}to{transform:translateY(18px);opacity:0}}
 @keyframes grf-vuela{from{transform:translateY(0) scale(.4);opacity:1}to{transform:translate(6px,-20px) scale(1.2);opacity:0}}
 @keyframes grf-destello{from{transform:scale(.2);opacity:1}to{transform:scale(1.4);opacity:0}}
 .grf-rueda{position:fixed;width:0;height:0;z-index:2147482500;pointer-events:none;color:#f3f1f8;font:700 11px Inter,system-ui,sans-serif}
