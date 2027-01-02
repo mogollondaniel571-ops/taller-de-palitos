@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Game Resources Creator",
   "short_name": "GR Creator",
-  "description": "Animate stick figures frame by frame: layers, skeletons that bend, onion skin, gradients, a speed graph and a video editor with music and sound effects. Everything is saved on your computer. Available in English and Spanish.",
+  "description": "Create animations, 3D models, sprites, particles, fonts, game UI and videos for your game. Export to Roblox Studio, Unity, Unreal Engine and Blender. Available in English, Spanish and Portuguese.",
   "lang": "en",
   "dir": "ltr",
   "start_url": "./",
@@ -16,10 +16,10 @@
   "background_color": "#16161d",
   "theme_color": "#16161d",
   "categories": [
-    "entertainment",
     "graphics",
-    "kids",
-    "productivity"
+    "design",
+    "productivity",
+    "entertainment"
   ],
   "icons": [
     {
@@ -83,5 +83,63 @@
   ],
   "launch_handler": {
     "client_mode": "focus-existing"
-  }
+  },
+  "screenshots": [
+    {
+      "src": "tienda/1-modelador.png",
+      "sizes": "1920x1080",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "3D modeler"
+    },
+    {
+      "src": "tienda/2-animador.png",
+      "sizes": "1920x1080",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Animator"
+    },
+    {
+      "src": "tienda/3-video.png",
+      "sizes": "1920x1080",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Video editor"
+    },
+    {
+      "src": "tienda/4-interfaces.png",
+      "sizes": "1920x1080",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Game UI builder"
+    },
+    {
+      "src": "tienda/5-sala.png",
+      "sizes": "1920x1080",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Test room"
+    },
+    {
+      "src": "tienda/6-particulas.png",
+      "sizes": "1920x1080",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Particle editor"
+    },
+    {
+      "src": "tienda/7-sprites.png",
+      "sizes": "1920x1080",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Pixel art sprites"
+    },
+    {
+      "src": "tienda/8-fuentes.png",
+      "sizes": "1920x1080",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Font creator"
+    }
+  ]
 }

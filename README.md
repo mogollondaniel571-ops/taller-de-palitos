@@ -1,10 +1,28 @@
 # Game Resources Creator
 
-Animate stick figures frame by frame: layers, skeletons that bend, onion skin, gradients, a speed graph and a video editor. Works offline and saves everything on your computer. English and Spanish.
+Crea los recursos de tu juego en una sola app: animaciones, modelos 3D, sprites, partículas, fuentes, interfaces y videos. Para Roblox Studio, Unity, Unreal Engine y Blender. Español, inglés y portugués.
 
-Open: https://mogollondaniel571-ops.github.io/taller-de-palitos/
+*Create your game assets in one app: animations, 3D models, sprites, particles, fonts, game UI and videos. Spanish, English and Portuguese.*
 
-Privacy: https://mogollondaniel571-ops.github.io/taller-de-palitos/privacidad.html
+**Abrir:** https://mogollondaniel571-ops.github.io/taller-de-palitos/ · **Privacidad:** [privacidad.html](https://mogollondaniel571-ops.github.io/taller-de-palitos/privacidad.html)
 
-## Módulos (prototipos)
-Hub: https://mogollondaniel571-ops.github.io/taller-de-palitos/modulos/ — Modelador 3D, Editor de partículas y Creador de fuentes.
+## Herramientas
+
+| Herramienta | Para qué |
+|---|---|
+| Animador | Cuadro por cuadro con capas y esqueleto |
+| Modelador 3D | Modelos, personajes R6/R15, cinemáticas y sala de pruebas |
+| Interfaces | Tiendas, menús y barras con script para Roblox |
+| Sprites | Pixel art animado |
+| Partículas | Fuego, explosiones y magia |
+| Fuentes | Tu propia letra en .ttf |
+| Video | Transiciones, efectos, texto y audio |
+| Explorar | Publicar y descubrir creaciones |
+| Batalla | Competir dibujando |
+
+![Modelador 3D](tienda/1-modelador.png)
+![Animador](tienda/2-animador.png)
+![Interfaces](tienda/4-interfaces.png)
+![Sala de pruebas](tienda/5-sala.png)
+
+Textos y capturas de la Microsoft Store: [tienda/ficha.md](tienda/ficha.md)
